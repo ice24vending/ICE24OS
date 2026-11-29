@@ -1,5 +1,5 @@
 import { demoAdministrationResponse } from "./administration";
-import { authorize, type AuthorizationDecision } from "@ice24/authorization";
+import { authorize, canDelegateRole, type AuthorizationDecision } from "@ice24/authorization";
 import {
   SYSTEM_ACTOR_ID,
   accountCatalogQuerySchema,
@@ -28,6 +28,7 @@ import {
   DEMO_PERSONAS,
   PERMISSION_CLASSIFICATION,
   demoSubject,
+  grantsFor,
   type DemoPersonaKey,
   type PermissionCode,
 } from "./personas";
@@ -867,6 +868,13 @@ export function equipmentWorkspace(request: DemoRequest) {
     hasMfa: subject.assuranceLevel === "aal2",
     accessMode: state.mode,
     accountWide: subject.accountWide,
+    // Same rule as the API (UXD-09); the demo has no SA role, so it is never offered.
+    assignableRoles:
+      subject.accountWide && request.can("identity.membership-manage")
+        ? (["OW", "TC", "OP", "AU"] as const).filter((role) =>
+            canDelegateRole(subject, account.id, grantsFor(role)),
+          )
+        : [],
     configuration: {
       accountCatalog: subject.accountWide && request.can("equipment.catalog-manage"),
       accountFrequencies: accountFrequencies

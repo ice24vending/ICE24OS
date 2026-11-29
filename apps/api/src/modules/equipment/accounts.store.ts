@@ -1,6 +1,7 @@
 import { authorize, type AuthorizationSubject } from "@ice24/authorization";
 import {
   accountDetailsSchema,
+  assignableRoleCodeSchema,
   branchInputSchema,
   branchUpdateSchema,
   type BranchOverview,
@@ -23,6 +24,7 @@ import {
   type RecordRow,
 } from "./equipment.database.js";
 import { mapModuleConfiguration, type ModuleConfigurationRow } from "../identity/identity.store.js";
+import { delegableRoles } from "./members.store.js";
 
 /**
  * RA-01-D2 for the UI (TASK-F4-22): which component and frequency controls the viewer sees.
@@ -80,6 +82,17 @@ export class AccountsStore {
       accessMode: op.subject.accountAccessMode,
       accountWide: op.subject.accountWide,
       configuration: configurationAccess(op.subject),
+      // UXD-09: roles this context may invite or assign, by the rule the writes apply.
+      assignableRoles:
+        op.subject.accountWide &&
+        authorize(op.subject, {
+          accountId: op.accountId,
+          permission: "identity.membership-manage",
+          classification: "RESTRICTED",
+          operation: "READ",
+        }).allowed
+          ? await delegableRoles(client, op, assignableRoleCodeSchema.options)
+          : [],
     }));
   }
   /**

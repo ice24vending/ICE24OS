@@ -103,12 +103,14 @@ describe("UsersTable (UXD-09)", () => {
   });
 });
 
+const ALL_ROLES = ["OW", "OP", "TC", "SA", "AU"];
+
 describe("RoleScopeFields (UXD-09)", () => {
   it("shows the machine list only for the «Máquinas» scope", async () => {
     const user = userEvent.setup();
     render(
       <form>
-        <RoleScopeFields options={options} />
+        <RoleScopeFields options={options} assignable={ALL_ROLES} />
       </form>,
     );
     expect(screen.queryByRole("group", { name: "Máquinas" })).toBeNull();
@@ -119,12 +121,23 @@ describe("RoleScopeFields (UXD-09)", () => {
     expect(screen.getByRole("checkbox", { name: /Despachadora/ })).toBeTruthy();
   });
 
+  it("offers only the roles the viewer can assign", () => {
+    render(
+      <form>
+        <RoleScopeFields options={options} assignable={["OW", "OP", "AU"]} />
+      </form>,
+    );
+    expect(screen.queryByRole("radio", { name: "Técnico" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Dueño" })).toBeTruthy();
+  });
+
   it("keeps the only active Owner in the role and explains why", () => {
     render(
       <form>
         <RoleScopeFields
           options={options}
           initial={{ role: "OW", scope: "ACCOUNT", branchIds: [], machineIds: [] }}
+          assignable={ALL_ROLES}
           ownerOnly
         />
       </form>,
@@ -208,7 +221,13 @@ describe("MemberScreen (UXD-09)", () => {
         const path = new URL(input, "https://x.invalid").searchParams.get("path")!;
         const body =
           path === "equipment-workspace"
-            ? { canManage: true, hasMfa: true, accessMode: "ACTIVE", accountWide: true }
+            ? {
+                canManage: true,
+                hasMfa: true,
+                accessMode: "ACTIVE",
+                accountWide: true,
+                assignableRoles: ALL_ROLES,
+              }
             : path === "branches"
               ? [{ id: "b1", status: "active", data: { name: "Centro" } }]
               : path === "machines"

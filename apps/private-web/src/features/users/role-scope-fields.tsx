@@ -19,12 +19,15 @@ export interface RoleScopeValue {
 export function RoleScopeFields({
   initial,
   options,
+  assignable,
   ownerOnly = false,
   advanced = false,
   errors = {},
 }: {
   initial?: RoleScopeValue | undefined;
   options: ScopeOptions;
+  /** Roles the viewer may grant (equipment-workspace assignableRoles); the others are not offered. */
+  assignable: readonly string[];
   /** The only active Owner keeps the role: the other options explain why they are off. */
   ownerOnly?: boolean;
   /** «Denegar explícitamente cambios de equipos», offered only when editing a membership. */
@@ -40,7 +43,7 @@ export function RoleScopeFields({
         required
         defaultValue={initial?.role}
         error={errors.role}
-        options={ASSIGNABLE_ROLES.map((role) => ({
+        options={ASSIGNABLE_ROLES.filter((role) => assignable.includes(role.value)).map((role) => ({
           ...role,
           disabled: ownerOnly && role.value !== "OW",
           description:

@@ -3,10 +3,15 @@ import { randomUUID } from "node:crypto";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool } from "pg";
-import { accountMemberDetailSchema, accountMemberSchema } from "@ice24/contracts";
+import {
+  accountMemberDetailSchema,
+  accountMemberSchema,
+  assignableRoleCodeSchema,
+} from "@ice24/contracts";
 import { IdentityStore } from "../../apps/api/src/modules/identity/identity.store.js";
 import { EquipmentDatabase } from "../../apps/api/src/modules/equipment/equipment.database.js";
 import { MembersStore } from "../../apps/api/src/modules/equipment/members.store.js";
+import { AccountsStore } from "../../apps/api/src/modules/equipment/accounts.store.js";
 import type { SupabaseAdminClient } from "../../apps/api/src/modules/identity/supabase-admin.client.js";
 import type { SecurityRequest } from "../../apps/api/src/common/security/security-request.js";
 
@@ -200,6 +205,28 @@ describe("UXD-09 account members", () => {
     const reader = rows.find((row) => row.email === "reader@example.test")!;
     expect(reader).toMatchObject({ roles: ["AU"], account_wide: true, status: "ACTIVE" });
     expect(reader.last_access_at).not.toBeNull();
+  });
+
+  it("offers exactly the roles the invitation accepts", async () => {
+    const workspace = await new AccountsStore(db).workspace(req("owner"));
+    // F7: maintenance.orders-execute is TC-only, so an Owner cannot hand out Técnico.
+    expect(workspace.assignableRoles).not.toContain("TC");
+    expect(workspace.assignableRoles).toContain("AU");
+    for (const role of assignableRoleCodeSchema.options) {
+      const invite = members.invite(req("owner"), {
+        email: `rol-${role.toLowerCase()}@example.test`,
+        displayName: `Rol ${role}`,
+        roleCodes: [role],
+        branchIds: [],
+        machineIds: [],
+      });
+      if (workspace.assignableRoles.includes(role)) await expect(invite).resolves.toBeDefined();
+      else
+        await expect(invite).rejects.toSatisfy(
+          (error: { getStatus?: () => number }) => error.getStatus?.() === 403,
+        );
+    }
+    expect((await new AccountsStore(db).workspace(req("reader"))).assignableRoles).toEqual([]);
   });
 
   it("stores phone and job title only for a new identity and never overwrites one", async () => {

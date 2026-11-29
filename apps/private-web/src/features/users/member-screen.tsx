@@ -28,11 +28,11 @@ import { ORDER_LABELS } from "../work-orders/work-orders-collection";
 import { ASSIGNABLE_ROLES, MEMBER_STATUS, roleName } from "./labels";
 import {
   formatAccess,
+  loadAccess,
   loadScopeOptions,
   scopeOf,
   scopeSummary,
   USERS_TAB_HREF,
-  type WorkspaceAccess,
 } from "./model";
 import {
   ReasonDialog,
@@ -88,7 +88,7 @@ export function MemberScreen({
   const [saved, setSaved] = useState(params.get("invitado") ? "Invitación enviada." : "");
   const load = useCallback(async () => {
     const [access, detail, options] = await Promise.all([
-      client.get<WorkspaceAccess>("equipment-workspace"),
+      loadAccess(client),
       client
         .get<unknown>(`account-users/${id}?period=${period}`)
         .then((value) => accountMemberDetailSchema.parse(value)),
@@ -112,6 +112,9 @@ export function MemberScreen({
       : member.is_primary_owner
         ? "Es el titular principal de la cuenta: su rol y su acceso no se cambian desde aquí."
         : "";
+  const roleAssignable = Boolean(
+    member && (data!.access.assignableRoles as readonly string[]).includes(member.roles[0] ?? ""),
+  );
   return (
     <PageWidth
       as="main"
@@ -179,12 +182,16 @@ export function MemberScreen({
               <RoleSection
                 detail={data.detail}
                 options={data.options}
-                canEdit={writable && mfa && !locked && member.status === "ACTIVE"}
+                assignable={data.access.assignableRoles}
+                canEdit={writable && mfa && !locked && member.status === "ACTIVE" && roleAssignable}
                 note={
                   locked ||
                   (member.status !== "ACTIVE"
                     ? "Reactiva la asociación para cambiar su rol o alcance."
-                    : "")
+                    : // The API revalidates the current role on every save: an unheld one is a 403.
+                      writable && !roleAssignable
+                      ? "Solo un usuario con ese permiso puede asignar este rol."
+                      : "")
                 }
                 save={async (value, reason) => {
                   await client.send(
@@ -236,12 +243,14 @@ export function MemberScreen({
 function RoleSection({
   detail,
   options,
+  assignable,
   canEdit,
   note,
   save,
 }: {
   detail: AccountMemberDetail;
   options: Awaited<ReturnType<typeof loadScopeOptions>> | undefined;
+  assignable: readonly string[];
   canEdit: boolean;
   note: string;
   save: (value: RoleScopeValue, reason: string) => Promise<void>;
@@ -291,6 +300,7 @@ function RoleSection({
           <RoleScopeFields
             initial={initial}
             options={options}
+            assignable={assignable}
             ownerOnly={lastActiveOwner}
             advanced
             errors={errors}

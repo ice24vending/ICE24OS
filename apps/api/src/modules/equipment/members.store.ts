@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { authorize } from "@ice24/authorization";
+import { authorize, canDelegateRole, type DataClassification } from "@ice24/authorization";
 import {
   MEMBER_ACTIVITY_DAYS,
   accountInvitationSchema,
@@ -79,25 +79,35 @@ async function validateDelegation(
   );
   if (roles.rowCount !== input.roleCodes.length)
     throw new ConflictException("Duplicate or unavailable role");
-  const permissions = await client.query<{
+  if ((await delegableRoles(client, op, input.roleCodes)).length !== input.roleCodes.length)
+    throw new ForbiddenException("Cannot delegate a permission you do not hold");
+}
+
+/**
+ * Of `roleCodes`, the active roles the actor may assign in the active context: canDelegateRole
+ * over each role's ALLOW permissions. validateDelegation and the screens' assignableRoles both
+ * use it, so the list offered never differs from what the write accepts (UXD-09).
+ */
+export async function delegableRoles(
+  client: PoolClient,
+  op: Operation,
+  roleCodes: readonly string[],
+): Promise<string[]> {
+  const roles = await client.query<{
     code: string;
-    data_classification: "PUBLIC" | "INTERNAL" | "CONFIDENTIAL" | "RESTRICTED";
+    grants: { code: string; classification: DataClassification }[];
   }>(
-    `select p.code,p.data_classification from authz.permissions p
-    join authz.role_permissions rp on rp.permission_id=p.id and rp.effect='ALLOW'
-    join authz.roles r on r.id=rp.role_id where r.code=any($1::text[])`,
-    [input.roleCodes],
+    `select r.code,coalesce(jsonb_agg(jsonb_build_object('code',p.code,'classification',p.data_classification))
+      filter(where p.id is not null),'[]'::jsonb) as grants
+    from authz.roles r
+    left join authz.role_permissions rp on rp.role_id=r.id and rp.effect='ALLOW'
+    left join authz.permissions p on p.id=rp.permission_id
+    where r.code=any($1::text[]) and r.status='ACTIVE' group by r.code`,
+    [roleCodes],
   );
-  for (const p of permissions.rows)
-    if (
-      !authorize(op.subject, {
-        accountId: op.accountId,
-        permission: p.code,
-        classification: p.data_classification,
-        operation: "READ",
-      }).allowed
-    )
-      throw new ForbiddenException("Cannot delegate a permission you do not hold");
+  return roles.rows
+    .filter((role) => canDelegateRole(op.subject, op.accountId, role.grants))
+    .map((role) => role.code);
 }
 
 async function permissionSnapshot(client: PoolClient, id: string) {

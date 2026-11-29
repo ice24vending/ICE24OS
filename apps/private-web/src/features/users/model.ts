@@ -1,4 +1,4 @@
-import type { AccountMember } from "@ice24/contracts";
+import { machineAccessSchema, type AccountMember } from "@ice24/contracts";
 import type { EquipmentClient } from "../equipment/configuration-client";
 import { SCOPE_NAMES, type MemberScope } from "./labels";
 
@@ -6,12 +6,9 @@ export interface ScopeOptions {
   readonly branches: readonly { id: string; name: string }[];
   readonly machines: readonly { id: string; label: string; branchId: string }[];
 }
-export interface WorkspaceAccess {
-  canManage: boolean;
-  hasMfa: boolean;
-  accessMode: string;
-  accountWide: boolean;
-}
+/** `equipment-workspace` as the users screens read it, assignable roles included (UXD-09). */
+export const loadAccess = (client: EquipmentClient) =>
+  client.get<unknown>("equipment-workspace").then((value) => machineAccessSchema.parse(value));
 interface Row {
   id: string;
   status?: string;

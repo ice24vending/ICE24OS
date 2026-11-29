@@ -9,7 +9,7 @@ import { useUnsavedChanges } from "../context/unsaved-changes";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
 import { useResource } from "../equipment/machine-configuration";
-import { loadScopeOptions, USERS_TAB_HREF, type WorkspaceAccess } from "./model";
+import { loadAccess, loadScopeOptions, USERS_TAB_HREF } from "./model";
 import { RoleScopeFields, readRoleScope } from "./role-scope-fields";
 
 /** /account/users/invite (UXD-09): the invitation on its own screen; «Cancelar» returns. */
@@ -18,10 +18,7 @@ export function InviteScreen({ contextId, csrfToken }: { contextId: string; csrf
   const client = useMemo(() => createEquipmentClient(contextId, csrfToken), [contextId, csrfToken]);
   const { syncMode, online } = useAccountAccess();
   const load = useCallback(async () => {
-    const [access, options] = await Promise.all([
-      client.get<WorkspaceAccess>("equipment-workspace"),
-      loadScopeOptions(client),
-    ]);
+    const [access, options] = await Promise.all([loadAccess(client), loadScopeOptions(client)]);
     syncMode(access.accessMode);
     return { access, options };
   }, [client, syncMode]);
@@ -173,7 +170,11 @@ export function InviteScreen({ contextId, csrfToken }: { contextId: string; csrf
                 </Card>
                 <Card title="Rol y alcance" titleAs="h2">
                   <div className="users-stack">
-                    <RoleScopeFields options={data.options} errors={errors} />
+                    <RoleScopeFields
+                      options={data.options}
+                      assignable={data.access.assignableRoles}
+                      errors={errors}
+                    />
                   </div>
                 </Card>
               </fieldset>

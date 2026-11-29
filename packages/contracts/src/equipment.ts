@@ -242,13 +242,12 @@ export const uploadInputSchema = z.strictObject({
   contentBase64: z.string().min(4).max(7_000_000),
 });
 export type ActivityDefinition = z.infer<typeof activityInputSchema>;
+/** Roles an account can invite or assign (UXD-09: the screens show only the delegable ones). */
+export const assignableRoleCodeSchema = z.enum(["OW", "TC", "OP", "SA", "AU"]);
 export const accountInvitationSchema = z.strictObject({
   email: z.email(),
   displayName: name,
-  roleCodes: z
-    .array(z.enum(["OW", "TC", "OP", "SA", "AU"]))
-    .min(1)
-    .max(5),
+  roleCodes: z.array(assignableRoleCodeSchema).min(1).max(5),
   branchIds: z.array(id).max(100),
   machineIds: z.array(id).max(100),
   // UXD-09: stored only when the invitation creates the identity; never overwrites an existing one.
@@ -683,6 +682,8 @@ export const machineAccessSchema = z.object({
   accessMode: z.string(),
   configuration: equipmentConfigurationAccessSchema.optional(),
   accountWide: z.boolean().default(false),
+  /** UXD-09: roles this context may invite or assign; empty without membership management. */
+  assignableRoles: z.array(assignableRoleCodeSchema).default([]),
 });
 export type MachineAccess = z.infer<typeof machineAccessSchema>;
 export const machineBranchSchema = z.object({

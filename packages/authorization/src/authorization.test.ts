@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { authorize, type AuthorizationSubject } from "./index.js";
+import { authorize, canDelegateRole, type AuthorizationSubject } from "./index.js";
 
 const subject: AuthorizationSubject = {
   userId: "018fc248-74fb-7cc5-bf6f-4dd80ac7b102",
@@ -142,4 +142,38 @@ describe("hybrid deny-by-default authorization", () => {
       ).toBe("membership_inactive");
     },
   );
+});
+
+describe("canDelegateRole (UXD-09)", () => {
+  const account = subject.membershipAccountId;
+  it("allows a role whose permissions the delegator holds at the same classification", () => {
+    expect(
+      canDelegateRole(subject, account, [
+        { code: "platform.read", classification: "INTERNAL" },
+        { code: "identity.recover", classification: "RESTRICTED" },
+      ]),
+    ).toBe(true);
+    expect(canDelegateRole(subject, account, [])).toBe(true);
+  });
+  it("refuses a role with a permission the delegator lacks, denies or holds below its class", () => {
+    expect(
+      canDelegateRole(subject, account, [
+        { code: "platform.read", classification: "INTERNAL" },
+        { code: "maintenance.orders-execute", classification: "CONFIDENTIAL" },
+      ]),
+    ).toBe(false);
+    expect(
+      canDelegateRole(subject, account, [{ code: "platform.read", classification: "RESTRICTED" }]),
+    ).toBe(false);
+    const denied = {
+      ...subject,
+      permissions: [
+        ...subject.permissions,
+        { code: "platform.read", effect: "DENY", classification: "CONFIDENTIAL" } as const,
+      ],
+    };
+    expect(
+      canDelegateRole(denied, account, [{ code: "platform.read", classification: "INTERNAL" }]),
+    ).toBe(false);
+  });
 });
