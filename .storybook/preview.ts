@@ -3,7 +3,7 @@ import type { Preview } from "@storybook/react-vite";
 import "../packages/ui/src/styles.css";
 import "../apps/private-web/src/app/styles.css";
 
-/** Viewports of the UX review: the same widths the ux:snapshots gallery captures. */
+/** Established gallery viewports plus wide frames for the UXD-14 review. */
 export const REVIEW_VIEWPORTS = {
   mobile: { name: "Móvil 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
   tablet: { name: "Tableta 768", styles: { width: "768px", height: "1024px" }, type: "tablet" },
@@ -15,6 +15,16 @@ export const REVIEW_VIEWPORTS = {
   wide: {
     name: "Escritorio 1440",
     styles: { width: "1440px", height: "900px" },
+    type: "desktop",
+  },
+  desktop1600: {
+    name: "Escritorio 1600",
+    styles: { width: "1600px", height: "1000px" },
+    type: "desktop",
+  },
+  desktop1920: {
+    name: "Escritorio 1920",
+    styles: { width: "1920px", height: "1080px" },
     type: "desktop",
   },
 } as const;

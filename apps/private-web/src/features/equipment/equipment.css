@@ -1,5 +1,5 @@
 .equipment-shell {
-  max-width: 1250px;
+  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem);
 }
 .equipment-nav {
   display: flex;
@@ -116,7 +116,7 @@
     margin-top: 1rem;
   }
   .equipment-shell {
-    padding: 1rem;
+    padding-block: 1rem;
   }
   .equipment-shell .private-header {
     display: block;
@@ -392,7 +392,13 @@
 /* UXD-08 · Mi cuenta, módulos contratados y transferencias. */
 .account-summary {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: var(--space-4);
+  align-items: start;
+}
+.account-summary__saved,
+.account-summary > form {
+  grid-column: 1 / -1;
 }
 .account-summary__saved:empty {
   display: none;

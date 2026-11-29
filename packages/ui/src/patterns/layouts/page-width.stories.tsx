@@ -15,7 +15,7 @@ const meta = {
       description: {
         component: componentDocs({
           summary:
-            "Un margen común para listas y tableros, con una variante de lectura de hasta 960 px alineada a la izquierda.",
+            "Un marco centrado de hasta 1600 px para todas las páginas, con contenido de lectura de hasta 960 px alineado a su borde izquierdo.",
           use: [
             "Ancho completo para listas, tablas y tableros.",
             "Lectura para formularios y texto extenso.",
@@ -43,7 +43,7 @@ export const Completo: Story = {
     <PageWidth>
       <PageHeader title="Resumen" />
       <Card title="Actividad de la cuenta">
-        <p>Las listas y los tableros aprovechan el ancho disponible con un margen común.</p>
+        <p>Las listas y los tableros comparten un marco centrado de hasta 1600 px.</p>
       </Card>
     </PageWidth>
   ),

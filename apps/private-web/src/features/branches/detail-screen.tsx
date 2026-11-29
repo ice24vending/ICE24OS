@@ -116,7 +116,7 @@ export function BranchDetailScreen({
   return (
     <PageWidth
       as="main"
-      variant={create || editing ? "reading" : "full"}
+      variant="reading"
       id="main-content"
       aria-label={title}
       className="branches-screen"

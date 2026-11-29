@@ -3,6 +3,7 @@ import {
   Button,
   ButtonLink,
   ListLayout,
+  PageWidth,
   Select,
   StatusTag,
   SystemState,
@@ -82,7 +83,7 @@ export function ScheduledScreen({
   query.delete("cursor");
   const href = (view: string) => `/maintenance?${query}&view=${view}`;
   return (
-    <main id="main-content" className="private-shell maintenance-screen" data-page-ready="true">
+    <PageWidth as="main" id="main-content" className="maintenance-screen" data-page-ready="true">
       <ListLayout
         title={calendar ? "Calendario de mantenimiento" : "Actividades programadas"}
         eyebrow="Mantenimiento"
@@ -241,6 +242,6 @@ export function ScheduledScreen({
           </ButtonLink>
         )}
       </ListLayout>
-    </main>
+    </PageWidth>
   );
 }

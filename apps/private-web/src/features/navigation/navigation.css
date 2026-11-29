@@ -175,14 +175,13 @@
 }
 
 .shell-section {
-  width: min(72rem, calc(100% - 2 * var(--space-4)));
-  margin: var(--space-4) auto 0;
+  margin-block: var(--space-4) 0;
   color: var(--color-text-muted);
   font: var(--font-label-sm);
 }
 
 .shell-breadcrumbs {
-  padding: var(--space-4) var(--space-4) 0;
+  padding-block: var(--space-4) 0;
 }
 
 /* The page declares ownership, including in server-rendered/streamed content. */
@@ -236,10 +235,6 @@
 
   .shell-bottom {
     display: none;
-  }
-
-  .shell-breadcrumbs {
-    padding-inline: var(--space-6);
   }
 }
 
@@ -349,10 +344,6 @@
 
   .shell[data-collapsed] .shell-sidebar__inner {
     padding-inline: var(--space-2);
-  }
-
-  .shell-breadcrumbs {
-    padding-inline: var(--space-8);
   }
 }
 

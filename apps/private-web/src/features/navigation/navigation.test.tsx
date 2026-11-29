@@ -10,6 +10,7 @@ import {
   authorizedDestinations,
   bottomDestinations,
   breadcrumbsFor,
+  groupsOf,
   sectionOf,
 } from "./destinations";
 import { PrivateShell } from "./private-shell";
@@ -58,10 +59,10 @@ describe("destination registry", () => {
         "branches",
         "machines",
         "notifications",
-        "files",
         "account",
         "subscription",
         "audit",
+        "files",
         "profile",
       ],
     ],
@@ -70,7 +71,7 @@ describe("destination registry", () => {
     ["technician", ["summary", "branches", "machines", "notifications", "files", "profile"]],
     [
       "readonly",
-      ["summary", "branches", "machines", "notifications", "files", "account", "audit", "profile"],
+      ["summary", "branches", "machines", "notifications", "account", "audit", "files", "profile"],
     ],
     [
       "ice24",
@@ -92,12 +93,12 @@ describe("destination registry", () => {
         "branches",
         "machines",
         "notifications",
-        "files",
         "account",
         "subscription",
         "audit",
         "jobs",
         "ice24",
+        "files",
         "profile",
       ],
     ],
@@ -151,6 +152,26 @@ describe("destination registry", () => {
       ).toBeLessThanOrEqual(BOTTOM_LIMIT);
     expect(BOTTOM_LIMIT + 1).toBeLessThanOrEqual(5);
   });
+
+  it("places Documentos after Administración and ICE24, immediately before Mi cuenta", () => {
+    expect(
+      groupsOf(authorizedDestinations(capabilitiesOf("platform"))).map(([group]) => group),
+    ).toEqual(["Inicio", "Operación", "Administración", "ICE24", "Documentos", "Mi cuenta"]);
+  });
+
+  it.each(Object.keys(DEMO_PERSONAS) as DemoPersonaKey[])(
+    "preserves the mobile shortcuts for %s after moving Documentos",
+    (persona) => {
+      expect(
+        bottomDestinations(authorizedDestinations(capabilitiesOf(persona))).map((item) => item.key),
+      ).toEqual(
+        persona === "ice24"
+          ? ["summary", "machines", "notifications", "profile"]
+          : ["summary", "machines", "notifications", "files"],
+      );
+      expect(BOTTOM_LIMIT).toBe(4);
+    },
+  );
 
   it("builds breadcrumbs from the route under its destination", () => {
     const destinations = authorizedDestinations(capabilitiesOf("owner"));

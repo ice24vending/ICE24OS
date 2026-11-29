@@ -14,8 +14,7 @@
 }
 
 .maintenance-screen {
-  max-width: 90rem;
-  margin-inline: auto;
+  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem);
 }
 .maintenance-filters {
   padding: var(--space-4);

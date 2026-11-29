@@ -4,6 +4,8 @@
   /* Height of a host bottom bar the sticky field actions must clear; the private shell sets it. */
   --ids-bottom-offset: 0px;
   --ids-page-gutter: var(--space-4);
+  --ids-page-max-width: 100rem;
+  --ids-page-reading-width: 60rem;
 }
 
 .ids-layout {
@@ -13,15 +15,23 @@
   align-content: start;
 }
 
-/* The shell sets one gutter for every opted-in page. Reading pages share the list's left edge. */
+/* One centered frame for page headings, shell groups and content, with a mobile gutter. */
 .ids-page-width {
   width: calc(100% - 2 * var(--ids-page-gutter, var(--space-4)));
   min-width: 0;
-  margin-inline: var(--ids-page-gutter, var(--space-4));
+  max-width: var(--ids-page-max-width);
+  margin-inline: auto;
 }
 
-.ids-page-width--reading {
-  max-width: 60rem;
+/* A route may own its PageWidth inside the account frame, including streamed states. */
+.ids-page-width > .ids-page-width {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* Keep the outer frame; readable content starts at its left edge instead of centering again. */
+.ids-page-width--reading > * {
+  max-width: var(--ids-page-reading-width);
 }
 
 /* ---------------------------------------------------------------- Page header */

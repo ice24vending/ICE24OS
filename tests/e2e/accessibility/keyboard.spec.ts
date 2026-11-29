@@ -44,13 +44,65 @@ test.describe("Shell", () => {
 
   test("the whole menu is reachable with Tab and every stop shows its focus", async ({ page }) => {
     await open(page, "/notifications");
+    const menu = page
+      .locator("#shell-sidebar")
+      .getByRole("navigation", { name: "Navegación principal", exact: true });
+    const links = await menu
+      .getByRole("link")
+      .filter({ visible: true })
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          href: node.getAttribute("href"),
+          name: node.textContent?.trim() ?? "",
+        })),
+      );
+    expect(links.length, "El menú lateral tiene enlaces visibles").toBeGreaterThan(0);
+    const files = menu.getByRole("link", { name: "Archivos privados", exact: true });
+    const accountLink = menu
+      .getByRole("list", { name: "Mi cuenta", exact: true })
+      .getByRole("link")
+      .first();
+    const filesIndex = links.findIndex((link) => link.name === "Archivos privados");
+    expect(filesIndex).toBeGreaterThanOrEqual(0);
+    expect(
+      links[filesIndex + 1]?.href,
+      "Archivos privados precede al primer enlace de Mi cuenta",
+    ).toBe(await accountLink.getAttribute("href"));
+    expect(
+      await files.evaluate((link) =>
+        link
+          .closest(".shell-menu__section")
+          ?.nextElementSibling?.querySelector(".shell-menu__group")
+          ?.textContent?.trim(),
+      ),
+      "El grupo que sigue a Archivos privados es Mi cuenta",
+    ).toBe("Mi cuenta");
     const stops: string[] = [];
-    for (let i = 0; i < 14; i++) {
+    const visited = new Set<string>();
+    const limit = links.length + 10;
+    let enteredMenu = false;
+    for (let i = 0; i < limit && visited.size < links.length; i++) {
       await page.keyboard.press("Tab");
       const stop = await focused(page);
       expect(stop.outline, `Foco visible en «${stop.name}»`).not.toBe("none");
       stops.push(stop.name);
+      const href = await menu.evaluate((nav) =>
+        nav.contains(document.activeElement) ? document.activeElement?.getAttribute("href") : null,
+      );
+      if (href) {
+        enteredMenu = true;
+        visited.add(href);
+      } else if (enteredMenu) {
+        break;
+      }
     }
+    expect(
+      [...visited],
+      `El foco debe recorrer todos los enlaces antes de salir del menú o alcanzar ${limit} pulsaciones. Faltan: ${links
+        .filter((link) => !visited.has(link.href ?? ""))
+        .map((link) => link.name)
+        .join(", ")}`,
+    ).toEqual(links.map((link) => link.href));
     for (const destination of ["Máquinas", "Avisos", "Archivos privados"])
       expect(stops.some((stop) => stop.includes(destination))).toBe(true);
   });

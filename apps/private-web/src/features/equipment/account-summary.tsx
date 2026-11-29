@@ -235,6 +235,7 @@ function AccountForm({
   return (
     <form
       ref={formRef}
+      className="ids-page-width--reading"
       aria-label="Editar datos de la cuenta"
       onSubmit={submit}
       onChange={() => setDirty(true)}

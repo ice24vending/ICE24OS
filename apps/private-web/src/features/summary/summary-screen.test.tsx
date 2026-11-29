@@ -55,3 +55,37 @@ it("does not invent priority when an activity lacks criticality", async () => {
   render(<SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" />);
   expect(screen.getAllByText("Sin prioridad").length).toBeGreaterThan(0);
 });
+
+it.each([0, 1, 7])(
+  "shows %i tickets with a shared daily denominator and equivalent table",
+  async (total) => {
+    const result = await data();
+    result.tickets.data = result.tickets.data!.slice(0, total);
+    if (total === 0) result.orders.data = [];
+    render(<SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" />);
+    const tickets = screen.getByRole("region", { name: "Tickets de hoy por estado y prioridad" });
+    const table = within(tickets).getByRole("table");
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(8);
+    for (const row of rows) {
+      const cells = within(row).getAllByRole("cell");
+      expect(cells[1]?.textContent).toBe(String(total));
+    }
+    if (total === 0) {
+      expect(within(tickets).getByText("Sin tickets reportados hoy")).toBeTruthy();
+      expect(tickets.querySelector("svg")).toBeNull();
+      const orders = screen.getByRole("region", { name: "Órdenes por responsable" });
+      expect(within(orders).getByText("Sin órdenes activas")).toBeTruthy();
+      expect(orders.querySelector("svg")).toBeNull();
+    } else {
+      expect(within(tickets).getByRole("heading", { name: "Por estado" })).toBeTruthy();
+      expect(within(tickets).getByRole("heading", { name: "Por prioridad" })).toBeTruthy();
+      const marks = tickets.querySelectorAll(".ids-operational-chart__mark");
+      expect(tickets.querySelectorAll(".ids-operational-chart__track")).toHaveLength(8);
+      rows.forEach((row, index) => {
+        const quantity = Number(within(row).getAllByRole("cell")[0]?.textContent);
+        expect(Number(marks[index]?.getAttribute("width"))).toBeCloseTo((quantity / total) * 600);
+      });
+    }
+  },
+);

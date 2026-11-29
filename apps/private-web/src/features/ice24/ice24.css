@@ -3,12 +3,6 @@
   padding: 0;
   overflow-wrap: anywhere;
 }
-.ice24-screen.ids-page-width--full {
-  max-width: none;
-}
-.ice24-screen.ids-page-width--reading {
-  max-width: 60rem;
-}
 .ice24-screen .ids-table {
   position: relative;
 }

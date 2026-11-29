@@ -1,4 +1,4 @@
-import { ButtonLink, SystemState } from "@ice24/ui";
+import { ButtonLink, PageWidth, SystemState } from "@ice24/ui";
 import { redirect } from "next/navigation";
 import {
   workOrderDetailSchema,
@@ -21,7 +21,12 @@ export async function ExecutionPage({
   if (!session?.contextId) redirect("/?error=expired");
   if (!ticketIdSchema.safeParse(id).success || (await authorizeWorkOrderBff(session, "read")))
     return (
-      <main id="main-content" className="private-shell">
+      <PageWidth
+        as="main"
+        id="main-content"
+        variant="reading"
+        style={{ paddingBlock: "clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem)" }}
+      >
         <h1>Orden no disponible</h1>
         <SystemState
           kind="forbidden"
@@ -32,7 +37,7 @@ export async function ExecutionPage({
             </ButtonLink>
           }
         />
-      </main>
+      </PageWidth>
     );
   const responses = await Promise.all(
     [`work-orders/${id}`, `work-orders/${id}/execution`].map((path) =>
@@ -46,7 +51,12 @@ export async function ExecutionPage({
   const execution = workOrderExecutionDetailSchema.safeParse(values[1]);
   if (!order.success || !execution.success)
     return (
-      <main id="main-content" className="private-shell">
+      <PageWidth
+        as="main"
+        id="main-content"
+        variant="reading"
+        style={{ paddingBlock: "clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem)" }}
+      >
         <h1>Consulta de la ejecución</h1>
         <SystemState
           kind={responses.some((response) => response?.status === 403) ? "forbidden" : "error"}
@@ -56,7 +66,7 @@ export async function ExecutionPage({
             </ButtonLink>
           }
         />
-      </main>
+      </PageWidth>
     );
   return (
     <ExecutionScreen

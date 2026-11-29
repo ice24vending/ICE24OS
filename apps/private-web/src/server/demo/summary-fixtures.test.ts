@@ -1,14 +1,22 @@
 import { expect, it } from "vitest";
 import {
   maintenancePageSchema,
+  machineOverviewSchema,
   notificationPageSchema,
+  ticketDetailSchema,
   ticketPageSchema,
+  workOrderDetailSchema,
   workOrderPageSchema,
 } from "@ice24/contracts";
 import { DemoRequest, demoApiResponse } from "./api";
 import { defaultDemoState, normalizeDemoState, DEMO_MAINTENANCE_LABELS } from "./state";
 import { DEMO_PERSONAS, ROLE_PERMISSIONS } from "./personas";
-import { operationActivities, operationOrders, operationTickets } from "./summary-fixtures";
+import {
+  isOperationScenario,
+  operationActivities,
+  operationOrders,
+  operationTickets,
+} from "./summary-fixtures";
 import {
   loadOperationalSummary,
   operationalCounts,
@@ -35,6 +43,123 @@ it("offers the named scenario through the existing Demo panel options", () => {
     "operation",
   );
 });
+it.each([
+  ["operation-single", "Operación con un registro", 1],
+  ["operation-small", "Operación con pocos registros", 3],
+] as const)(
+  "%s is selectable and has matching scoped operational fixtures",
+  (maintenance, label, count) => {
+    const state = normalizeDemoState({ maintenance }, defaultDemoState());
+    expect(state.maintenance).toBe(maintenance);
+    expect(DEMO_MAINTENANCE_LABELS[maintenance]).toBe(label);
+    expect(isOperationScenario(state)).toBe(true);
+    const request = new DemoRequest(state, now);
+    expect(request.machines).toHaveLength(count);
+    const tickets = operationTickets(request);
+    const activities = operationActivities(request);
+    const orders = operationOrders(request);
+    expect(tickets).toHaveLength(count);
+    expect(activities).toHaveLength(count);
+    expect(orders).toHaveLength(count);
+    const counts = operationalCounts([], tickets, activities, orders, now);
+    expect(counts.today).toHaveLength(count);
+    expect(counts.activeOrders).toBe(count);
+    for (const order of orders) {
+      expect(request.machines.some((machine) => machine.id === order.machineId)).toBe(true);
+      if (order.ticketId) expect(tickets.some((ticket) => ticket.id === order.ticketId)).toBe(true);
+      if (order.activityId)
+        expect(activities.some((activity) => activity.id === order.activityId)).toBe(true);
+    }
+  },
+);
+
+it("keeps the established activity dataset and default demo unchanged after selecting small datasets", () => {
+  const base = defaultDemoState();
+  expect(base.maintenance).toBeUndefined();
+  expect(isOperationScenario(base)).toBe(false);
+  const request = new DemoRequest({ ...base, maintenance: "operation" }, now);
+  const before = {
+    machines: request.machines,
+    tickets: operationTickets(request),
+    activities: operationActivities(request),
+    orders: operationOrders(request),
+  };
+  expect(before.machines).toHaveLength(8);
+  expect(before.tickets).toHaveLength(10);
+  expect(before.activities).toHaveLength(14);
+  expect(before.orders).toHaveLength(12);
+  for (const maintenance of ["operation-single", "operation-small"] as const) {
+    const small = new DemoRequest({ ...base, maintenance }, now);
+    operationTickets(small);
+    operationActivities(small);
+    operationOrders(small);
+  }
+  expect({
+    machines: request.machines,
+    tickets: operationTickets(request),
+    activities: operationActivities(request),
+    orders: operationOrders(request),
+  }).toEqual(before);
+  expect(new DemoRequest(base, now).machines).toEqual(before.machines);
+});
+
+it.each([
+  ["operation-single", 1, "polar"],
+  ["operation-small", 3, "polar"],
+  ["operation-single", 1, "bajio"],
+  ["operation-small", 3, "bajio"],
+] as const)(
+  "%s in %s/%s serves identical records in the dashboard, lists and details",
+  async (maintenance, count, account) => {
+    const state = { ...defaultDemoState(), maintenance, account };
+    const call = (path: string) => demoApiResponse(path, {}, state, now);
+    const read = async (path: string) => {
+      const response = await call(path);
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+    const data = await loadOperationalSummary(call, { permissions: ROLE_PERMISSIONS.OW });
+    const tickets = ticketPageSchema.parse(await read("tickets?limit=100"));
+    const activities = maintenancePageSchema.parse(await read("maintenance/activities?limit=100"));
+    const orders = workOrderPageSchema.parse(await read("work-orders?limit=100"));
+    const machines = machineOverviewSchema.array().parse(await read("machines/overview"));
+    expect(data.machines).toHaveLength(count);
+    expect(tickets.items).toHaveLength(count);
+    expect(activities.items).toHaveLength(count);
+    expect(orders.items).toHaveLength(count);
+    expect(data.tickets.data).toEqual(tickets.items);
+    expect(data.activities.data).toEqual(activities.items);
+    expect(data.orders.data).toEqual(orders.items);
+    const counts = operationalCounts(
+      data.machines,
+      data.tickets.data,
+      data.activities.data,
+      data.orders.data,
+      now,
+    );
+    expect(counts.today).toHaveLength(count);
+    expect(counts.activeOrders).toBe(count);
+    for (const ticket of tickets.items) {
+      expect(ticketDetailSchema.parse(await read(`tickets/${ticket.id}`)).ticket).toEqual(ticket);
+      if (ticket.workOrderId)
+        expect(ticket.workOrderFolio).toBe(
+          orders.items.find((order) => order.id === ticket.workOrderId)?.folio,
+        );
+    }
+    for (const order of orders.items)
+      expect(workOrderDetailSchema.parse(await read(`work-orders/${order.id}`)).order).toEqual(
+        order,
+      );
+    for (const machine of machines)
+      expect(machine.openTickets).toBe(
+        tickets.items.filter(
+          (ticket) =>
+            ticket.machineId === machine.id &&
+            ["pending_assignment", "in_progress"].includes(ticket.state),
+        ).length,
+      );
+  },
+);
 it.each(["owner", "technician", "readonly", "admin"] as const)(
   "%s sees identical scoped records in lists and dashboard",
   async (persona) => {

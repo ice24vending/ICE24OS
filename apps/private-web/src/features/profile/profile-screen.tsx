@@ -181,6 +181,7 @@ export function ProfileScreen({
   return (
     <PageWidth
       as="main"
+      variant="reading"
       id="main-content"
       aria-label="Perfil"
       className="profile-screen"
