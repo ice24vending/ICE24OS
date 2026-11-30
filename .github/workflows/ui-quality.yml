@@ -18,11 +18,11 @@ concurrency:
 
 jobs:
   ui-tests:
-    name: UI tests (${{ matrix.shard }}/3)
+    name: UI tests (${{ matrix.shard }}/4)
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     # The same image renders the baselines locally (`pnpm test:ui:update`), so pixels match.
     container:
@@ -45,8 +45,8 @@ jobs:
       # Workspace packages that the private web and Storybook import from dist.
       - run: pnpm --filter "./packages/**" run build
       - run: pnpm storybook:build
-      - run: pnpm test:ui -- --shard=${{ matrix.shard }}/3
-        # The accessibility shard needs ~45 minutes; allow the report and servers to close.
+      - run: pnpm test:ui -- --shard=${{ matrix.shard }}/4
+        # With 3 shards the first one passed 50 minutes; 4 keep each well under the step limit.
         # Keep 10 minutes within the job budget for setup and evidence upload.
         timeout-minutes: 50
       - uses: actions/upload-artifact@v4
