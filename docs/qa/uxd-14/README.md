@@ -2,6 +2,7 @@
 
 Rama: `codex/uxd-14-ajustes-visuales`, creada desde `main` (`2eb2cf0`).
 Revisión final: 28 de noviembre de 2026.
+Integración con UXD-09: 29 de noviembre de 2026, sobre `main` (`282081b`).
 
 Este cambio comparte un marco centrado de 100rem entre páginas y texto de grupo.
 La variante de lectura limita sus hijos a 60rem desde el mismo borde izquierdo.
@@ -97,17 +98,31 @@ pnpm test:ui -- --project=accessibility uxd-visual-adjustments --workers=3
 pnpm test:ui -- --update-snapshots=all --grep-invert 'Configuración de cuenta · Usuarios|UXD-14|sparse demo scenarios' --workers=6
 ```
 
-La última ejecución cubre la suite general y evita repetir el bloque focalizado.
-Las capturas de Usuarios se excluyen por la separación explícita con UXD-09;
-no se actualizan archivos ni baselines de Usuarios o invitaciones.
+La última ejecución de esa ronda cubrió la suite general y evitó repetir el bloque
+focalizado. Las capturas de Usuarios se excluyeron hasta la fusión de UXD-09.
 
 ## Dependencia de UXD-09
 
-La integración de UXD-14 espera el aviso de que #92 se fusionó. Hasta entonces
-no se hace rebase ni se regeneran capturas de Configuración · Usuarios. Después
-se actualizarán solo las capturas que fallen en el contenedor de Playwright.
-El cambio de `workspace.tsx` se limita al marco PageWidth; `demo/api.ts` solo selecciona la
-cantidad de máquinas para los escenarios nuevos. No se modifica lógica de Usuarios.
+Tras el aviso de la fusión de #92 se hizo `git fetch origin` y `git rebase origin/main`
+sin conflictos, sobre `282081b`. `demo/api.ts` conserva `operationRecordLimit` para
+`operation-single` / `operation-small`, `demoAdministrationResponse` y `canDelegateRole`.
+El workflow coincide con main y mantiene los cuatro grupos incorporados por #94.
+
+Se compararon 36 casos en el contenedor oficial de Playwright antes de actualizar
+referencias. Solo se regeneraron los fallidos con `--last-failed --update-snapshots=changed`:
+
+- 21 PNG de Configuración · Usuarios: normal, lectura, vacío, solo lectura, carga,
+  error y sin conexión, en 375/1280/1440.
+- 2 PNG de Cola local sin conexión: 375 y 1440.
+
+La verificación posterior con `--update-snapshots=none` terminó con 35 casos correctos
+y uno intermitente que pasó al reintentar: Máquinas · Cargando a 375. Su PNG no cambió.
+Sucursales · Cargando a 375 también pasó y conservó su referencia, al igual que
+Usuarios a 768 y Cola local sin conexión a 768/1280.
+
+Pasaron 103 pruebas unitarias de `api.test.ts`, `administration.test.ts` y
+`summary-fixtures.test.ts`, además de lint, formato y `typecheck:review`.
+Los resultados de la suite completa se consultan en los checks del PR #93.
 
 `.storybook/preview.ts` únicamente agrega los viewports de 1600 y 1920 para
 inspección manual; conserva los viewports previos y la configuración de axe.
