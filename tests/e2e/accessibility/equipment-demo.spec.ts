@@ -146,11 +146,12 @@ for (const width of [375, 1440])
       await expect(page.getByRole("checkbox")).toHaveCount(0);
       await accessible(page);
       await page.getByRole("button", { name: "Usuarios", exact: true }).click();
-      await page.getByRole("button", { name: "Ver / editar" }).first().click();
-      await expect(page.getByText(/^Usuario:/)).toContainText(/@demo\.invalid.*Roles:/);
-      await expect(page.getByRole("main")).not.toContainText("undefined");
-      await expect(page.getByRole("main")).toContainText("Operaciones ICE24");
-      await expect(page.getByRole("main")).toContainText("Administración ICE24");
+      // UXD-09: the tab is a table of people; each row opens their own page.
+      const users = page.getByRole("table", { name: "Usuarios de la cuenta" });
+      await expect(users).toContainText(/@demo\.invalid/);
+      await expect(users).not.toContainText("undefined");
+      await expect(users).toContainText("Operaciones ICE24");
+      await expect(users).toContainText("Administración ICE24");
       await accessible(page);
       await page.getByRole("button", { name: "Transferencias", exact: true }).click();
       const transfers = page.getByRole("table", { name: "Transferencias enviadas" });
