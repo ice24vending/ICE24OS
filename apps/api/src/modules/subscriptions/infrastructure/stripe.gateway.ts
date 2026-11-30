@@ -169,25 +169,33 @@ export class StripeSubscriptionGateway extends SubscriptionGateway {
             const options = { timeout: 3000, maxNetworkRetries: 0 };
             await this.customer(input.providerCustomerId, input.accountId, options);
             const invoices = await stripe.invoices.list(
-              { customer: input.providerCustomerId, limit: 12 },
+              { customer: input.providerCustomerId, limit: 13 },
               options,
             );
+            // Shortcut: fetch one extra for the upcoming draft. More than one draft (or null
+            // status) can leave fewer than 12 payments; paginate if that occurs.
             return subscriptionPaymentsSchema.parse({
-              items: invoices.data.map((invoice) => {
-                const customer =
-                  typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
-                if (customer !== input.providerCustomerId)
-                  throw new SubscriptionGatewayError("STATE_TRANSITION_INVALID", false);
-                // Explicit allowlist: never forward the invoice, card, address, or hosted URLs.
-                return {
-                  id: invoice.id,
-                  number: invoice.number,
-                  createdAt: new Date(invoice.created * 1000).toISOString(),
-                  amountMinor: invoice.status === "paid" ? invoice.amount_paid : invoice.amount_due,
-                  currency: invoice.currency.toUpperCase(),
-                  status: invoice.status ?? "draft",
-                };
-              }),
+              items: invoices.data
+                .filter((invoice) => {
+                  const customer =
+                    typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+                  if (customer !== input.providerCustomerId)
+                    throw new SubscriptionGatewayError("STATE_TRANSITION_INVALID", false);
+                  return invoice.status !== "draft" && invoice.status !== null;
+                })
+                .slice(0, 12)
+                .map((invoice) => {
+                  // Explicit allowlist: never forward the invoice, card, address, or hosted URLs.
+                  return {
+                    id: invoice.id,
+                    number: invoice.number,
+                    createdAt: new Date(invoice.created * 1000).toISOString(),
+                    amountMinor:
+                      invoice.status === "paid" ? invoice.amount_paid : invoice.amount_due,
+                    currency: invoice.currency.toUpperCase(),
+                    status: invoice.status,
+                  };
+                }),
             });
           })(),
           new Promise<never>((_, reject) => {
