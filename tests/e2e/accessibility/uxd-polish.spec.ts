@@ -135,13 +135,23 @@ test.describe("UXD-12 · Pulido", () => {
     await expect(page.getByRole("heading", { name: "Plan y acceso" })).toBeVisible();
     await expect(history.getByRole("button", { name: "Reintentar" })).toBeVisible();
   });
-  test("keeps payment history beside the plan within the UXD-00 width", async ({ page }) => {
+  test("keeps payment history beside the plan within the shared Resumen width", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "resumen");
+    const summary = await page.locator("#main-content").boundingBox();
+    expect(summary).not.toBeNull();
+    expect(summary!.width).toBeGreaterThan(960);
     await open(page, "suscripcion");
     const main = await page.locator("main").boundingBox();
     const plan = await page.locator(".subscription-card").boundingBox();
     const history = await page.locator(".subscription-history").boundingBox();
-    expect(main!.width).toBeLessThanOrEqual(960);
+    expect(main).not.toBeNull();
+    expect(plan).not.toBeNull();
+    expect(history).not.toBeNull();
+    expect(Math.abs(main!.x - summary!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(main!.width - summary!.width)).toBeLessThanOrEqual(1);
     expect(history!.x).toBeGreaterThanOrEqual(plan!.x + plan!.width);
     expect(Math.abs(history!.y - plan!.y)).toBeLessThanOrEqual(1);
   });

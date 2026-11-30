@@ -67,12 +67,17 @@ que use la tarjeta completa.
 - Ocho pares de capturas del PR generados correctamente (16 PNG).
 - Build final: 14 tareas correctas. Typecheck: 23 tareas correctas y
   `typecheck:review` sin errores.
-- Suite general de UI: 4245 casos correctos, 2 intermitentes que pasaron al
-  reintentar y 3 fallidos. La ejecución había cargado la versión antigua de la
+- Suite general de UI de la ronda inicial: 4245 casos correctos, 2 intermitentes
+  que pasaron al reintentar y 3 fallidos. La ejecución había cargado la versión antigua de la
   prueba de teclado; su versión autorizada pasó por separado. Los otros dos
-  fallos son expectativas de Suscripción que aún exigen 960px: su modificación
-  está pendiente de autorización en `uxd-base-common.spec.ts` y
-  `uxd-polish.spec.ts`. No se declara la suite general completamente verde.
+  fallos eran expectativas de Suscripción que exigían 960px. Ya se corrigieron
+  con autorización en `uxd-base-common.spec.ts` y `uxd-polish.spec.ts`: comparan
+  margen y ancho con Resumen y conservan plan e historial lado a lado.
+- Ronda aprobada del 29 de noviembre: 60/60 casos correctos en el contenedor
+  oficial de Playwright, sin reintentos ni actualizar capturas. Se ejecutaron
+  completos `uxd-base-common.spec.ts`, `uxd-polish.spec.ts` y `keyboard.spec.ts`.
+  Lint, formato y `typecheck:review` correctos. No se volvió a ejecutar la suite
+  general ni se declara completamente verde.
 - Las dos pruebas intermitentes observan dos elementos `main` durante una
   transición. Centro de trabajos pasó de nuevo por separado. La de retorno a
   una fila de la plantilla de Máquinas volvió a fallar al ejecutarse en paralelo
@@ -98,9 +103,10 @@ no se actualizan archivos ni baselines de Usuarios o invitaciones.
 
 ## Dependencia de UXD-09
 
-El PR #92 sigue abierto al preparar esta evidencia. UXD-14 debe fusionarse después
-de #92, con rebase sobre main y regeneración de capturas. El cambio de
-`workspace.tsx` se limita al marco PageWidth; `demo/api.ts` solo selecciona la
+La integración de UXD-14 espera el aviso de que #92 se fusionó. Hasta entonces
+no se hace rebase ni se regeneran capturas de Configuración · Usuarios. Después
+se actualizarán solo las capturas que fallen en el contenedor de Playwright.
+El cambio de `workspace.tsx` se limita al marco PageWidth; `demo/api.ts` solo selecciona la
 cantidad de máquinas para los escenarios nuevos. No se modifica lógica de Usuarios.
 
 `.storybook/preview.ts` únicamente agrega los viewports de 1600 y 1920 para
