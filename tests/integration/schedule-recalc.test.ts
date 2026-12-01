@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Pool } from "pg";
 import type { OutboxMessage } from "@ice24/contracts";
+import { shiftLocalFrequency } from "@ice24/domain";
 import { createScheduleObserver, type LogRecordInput } from "@ice24/observability";
 import { IdentityStore } from "../../apps/api/src/modules/identity/identity.store.js";
 import { MaintenanceStore } from "../../apps/api/src/modules/maintenance/scheduling/scheduling.store.js";
@@ -393,14 +394,11 @@ describe("TASK-F4-21 calendar recalculation", () => {
     await pump();
     const uv = await one(m1.id, "UV-LAMP", ids.UV);
     const activeSince = new Date(added.validFrom);
-    // Calendar months clamp to the month's last day (31 Oct + 6 months = 30 Apr), not overflow.
-    const expected = new Date(activeSince);
-    expected.setUTCDate(1);
-    expected.setUTCMonth(expected.getUTCMonth() + 6);
-    const lastDay = new Date(
-      Date.UTC(expected.getUTCFullYear(), expected.getUTCMonth() + 1, 0),
-    ).getUTCDate();
-    expected.setUTCDate(Math.min(activeSince.getUTCDate(), lastDay));
+    const expected = shiftLocalFrequency(
+      activeSince,
+      { value: 6, unit: "months" },
+      "America/Mexico_City",
+    );
     expect(uv.due_at).toEqual(expected);
     expect(uv.definition.schedule).toMatchObject({
       source: "TEMPLATE",
@@ -770,4 +768,50 @@ describe("TASK-F4-21 calendar recalculation", () => {
       errorCode: "SCHEDULE_GENERATION_FAILED",
     });
   });
+
+  it.each([
+    { now: "2026-12-01T05:03:00.000Z", due: "2027-05-31T05:03:00.000Z" },
+    { now: "2026-11-15T18:00:00.000Z", due: "2027-05-15T18:00:00.000Z" },
+    { now: "2026-10-31T18:00:00.000Z", due: "2027-04-30T18:00:00.000Z" },
+  ])(
+    "schedules a client component in the account timezone at $now (RA-01-D3)",
+    async ({ now, due }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+      try {
+        const machine = await activate(`RA-01-D3-${now}`);
+        const activeSince = new Date();
+        // PostgreSQL's clock is independent of vi.setSystemTime; seed both calendar anchors.
+        await pool.query("update equipment.machines set installed_at=$2 where id=$1", [
+          machine.id,
+          activeSince,
+        ]);
+        await pool.query(
+          `insert into equipment.machine_component_configs
+            (machine_id,component_catalog_id,origin,status,valid_from,actor_id,reason)
+          values($1,$2,'ACCOUNT_CUSTOM','active',$3,$4,$5)`,
+          [machine.id, ids.UV, activeSince, actors.get("ownerA")!.user, reason.reason],
+        );
+        const otherMachineRows = (await pending(m2.id)).map((row) => row.id);
+        await pump();
+        const uv = await one(machine.id, "UV-LAMP", ids.UV);
+        const expected = shiftLocalFrequency(
+          activeSince,
+          { value: 6, unit: "months" },
+          "America/Mexico_City",
+        );
+        expect(expected.toISOString()).toBe(due);
+        expect(uv.due_at).toEqual(expected);
+        expect(uv.definition.schedule).toMatchObject({
+          anchor: now,
+          timezone: "America/Mexico_City",
+          source: "TEMPLATE",
+          factory: { value: 6, unit: "months" },
+        });
+        expect((await pending(m2.id)).map((row) => row.id)).toEqual(otherMachineRows);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 });
