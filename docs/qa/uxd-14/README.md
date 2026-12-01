@@ -115,10 +115,23 @@ referencias. Solo se regeneraron los fallidos con `--last-failed --update-snapsh
   error y sin conexión, en 375/1280/1440.
 - 2 PNG de Cola local sin conexión: 375 y 1440.
 
-La verificación posterior con `--update-snapshots=none` terminó con 35 casos correctos
+La primera verificación con `--update-snapshots=none` terminó con 35 casos correctos
 y uno intermitente que pasó al reintentar: Máquinas · Cargando a 375. Su PNG no cambió.
 Sucursales · Cargando a 375 también pasó y conservó su referencia, al igual que
 Usuarios a 768 y Cola local sin conexión a 768/1280.
+
+La ejecución completa de CI `46357022994` confirmó correctos los grupos 1/4 y 2/4,
+la evidencia UX y el CI de código. Los grupos 3/4 y 4/4 fallaron únicamente en 32
+capturas: 30 de invitación y fichas de Usuarios a 1280/1440, y los dos estados de
+carga de Máquinas/Sucursales a 375. No falló `uxd-summary.spec.ts:104`.
+
+El 30 de noviembre se regeneraron exclusivamente esos 32 PNG en el contenedor,
+para un total de 55 actualizados después del rebase. Las diferencias de Usuarios
+corresponden al menú lateral. En los dos estados de carga, `review-page.ts` espera
+que el botón móvil de filtros se habilite; en Máquinas espera también el contador
+de alertas, mientras la petición de datos sigue pendiente. No cambia el producto.
+La verificación final pasó 44/44 casos y cinco repeticiones de cada estado de carga
+(10/10), con `--update-snapshots=none --retries=0`; lint y tipos correctos.
 
 Pasaron 103 pruebas unitarias de `api.test.ts`, `administration.test.ts` y
 `summary-fixtures.test.ts`, además de lint, formato y `typecheck:review`.
