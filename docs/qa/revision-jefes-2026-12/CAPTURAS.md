@@ -1,0 +1,57 @@
+# Índice de capturas
+
+Capturas nuevas del demo Dueño sobre `f536e97`. Anchos en CSS px; la matriz general contiene 28 variantes y 140 PNG. Las pruebas dirigidas aparecen al final. El informe explica altura, reloj, límites y artefactos de barras fijas.
+
+| Pantalla / variante          | 390                                                   | 768                                                   | 1280                                                   | 1440                                                   | 1920                                                   |
+| ---------------------------- | ----------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ |
+| archivos                     | [PNG](capturas/archivos--390.png)                     | [PNG](capturas/archivos--768.png)                     | [PNG](capturas/archivos--1280.png)                     | [PNG](capturas/archivos--1440.png)                     | [PNG](capturas/archivos--1920.png)                     |
+| auditoria                    | [PNG](capturas/auditoria--390.png)                    | [PNG](capturas/auditoria--768.png)                    | [PNG](capturas/auditoria--1280.png)                    | [PNG](capturas/auditoria--1440.png)                    | [PNG](capturas/auditoria--1920.png)                    |
+| avisos                       | [PNG](capturas/avisos--390.png)                       | [PNG](capturas/avisos--768.png)                       | [PNG](capturas/avisos--1280.png)                       | [PNG](capturas/avisos--1440.png)                       | [PNG](capturas/avisos--1920.png)                       |
+| avisos-panel                 | [PNG](capturas/avisos-panel--390.png)                 | [PNG](capturas/avisos-panel--768.png)                 | [PNG](capturas/avisos-panel--1280.png)                 | [PNG](capturas/avisos-panel--1440.png)                 | [PNG](capturas/avisos-panel--1920.png)                 |
+| configuracion-componentes    | [PNG](capturas/configuracion-componentes--390.png)    | [PNG](capturas/configuracion-componentes--768.png)    | [PNG](capturas/configuracion-componentes--1280.png)    | [PNG](capturas/configuracion-componentes--1440.png)    | [PNG](capturas/configuracion-componentes--1920.png)    |
+| configuracion-datos          | [PNG](capturas/configuracion-datos--390.png)          | [PNG](capturas/configuracion-datos--768.png)          | [PNG](capturas/configuracion-datos--1280.png)          | [PNG](capturas/configuracion-datos--1440.png)          | [PNG](capturas/configuracion-datos--1920.png)          |
+| configuracion-transferencias | [PNG](capturas/configuracion-transferencias--390.png) | [PNG](capturas/configuracion-transferencias--768.png) | [PNG](capturas/configuracion-transferencias--1280.png) | [PNG](capturas/configuracion-transferencias--1440.png) | [PNG](capturas/configuracion-transferencias--1920.png) |
+| configuracion-usuarios       | [PNG](capturas/configuracion-usuarios--390.png)       | [PNG](capturas/configuracion-usuarios--768.png)       | [PNG](capturas/configuracion-usuarios--1280.png)       | [PNG](capturas/configuracion-usuarios--1440.png)       | [PNG](capturas/configuracion-usuarios--1920.png)       |
+| mantenimiento-calendario     | [PNG](capturas/mantenimiento-calendario--390.png)     | [PNG](capturas/mantenimiento-calendario--768.png)     | [PNG](capturas/mantenimiento-calendario--1280.png)     | [PNG](capturas/mantenimiento-calendario--1440.png)     | [PNG](capturas/mantenimiento-calendario--1920.png)     |
+| mantenimiento-lista          | [PNG](capturas/mantenimiento-lista--390.png)          | [PNG](capturas/mantenimiento-lista--768.png)          | [PNG](capturas/mantenimiento-lista--1280.png)          | [PNG](capturas/mantenimiento-lista--1440.png)          | [PNG](capturas/mantenimiento-lista--1920.png)          |
+| maquina-calendario           | [PNG](capturas/maquina-calendario--390.png)           | [PNG](capturas/maquina-calendario--768.png)           | [PNG](capturas/maquina-calendario--1280.png)           | [PNG](capturas/maquina-calendario--1440.png)           | [PNG](capturas/maquina-calendario--1920.png)           |
+| maquina-componentes          | [PNG](capturas/maquina-componentes--390.png)          | [PNG](capturas/maquina-componentes--768.png)          | [PNG](capturas/maquina-componentes--1280.png)          | [PNG](capturas/maquina-componentes--1440.png)          | [PNG](capturas/maquina-componentes--1920.png)          |
+| maquina-ficha                | [PNG](capturas/maquina-ficha--390.png)                | [PNG](capturas/maquina-ficha--768.png)                | [PNG](capturas/maquina-ficha--1280.png)                | [PNG](capturas/maquina-ficha--1440.png)                | [PNG](capturas/maquina-ficha--1920.png)                |
+| maquina-frecuencias          | [PNG](capturas/maquina-frecuencias--390.png)          | [PNG](capturas/maquina-frecuencias--768.png)          | [PNG](capturas/maquina-frecuencias--1280.png)          | [PNG](capturas/maquina-frecuencias--1440.png)          | [PNG](capturas/maquina-frecuencias--1920.png)          |
+| maquina-historial            | [PNG](capturas/maquina-historial--390.png)            | [PNG](capturas/maquina-historial--768.png)            | [PNG](capturas/maquina-historial--1280.png)            | [PNG](capturas/maquina-historial--1440.png)            | [PNG](capturas/maquina-historial--1920.png)            |
+| maquinas                     | [PNG](capturas/maquinas--390.png)                     | [PNG](capturas/maquinas--768.png)                     | [PNG](capturas/maquinas--1280.png)                     | [PNG](capturas/maquinas--1440.png)                     | [PNG](capturas/maquinas--1920.png)                     |
+| orden-detalle                | [PNG](capturas/orden-detalle--390.png)                | [PNG](capturas/orden-detalle--768.png)                | [PNG](capturas/orden-detalle--1280.png)                | [PNG](capturas/orden-detalle--1440.png)                | [PNG](capturas/orden-detalle--1920.png)                |
+| ordenes-lista                | [PNG](capturas/ordenes-lista--390.png)                | [PNG](capturas/ordenes-lista--768.png)                | [PNG](capturas/ordenes-lista--1280.png)                | [PNG](capturas/ordenes-lista--1440.png)                | [PNG](capturas/ordenes-lista--1920.png)                |
+| ordenes-tablero              | [PNG](capturas/ordenes-tablero--390.png)              | [PNG](capturas/ordenes-tablero--768.png)              | [PNG](capturas/ordenes-tablero--1280.png)              | [PNG](capturas/ordenes-tablero--1440.png)              | [PNG](capturas/ordenes-tablero--1920.png)              |
+| perfil                       | [PNG](capturas/perfil--390.png)                       | [PNG](capturas/perfil--768.png)                       | [PNG](capturas/perfil--1280.png)                       | [PNG](capturas/perfil--1440.png)                       | [PNG](capturas/perfil--1920.png)                       |
+| resumen                      | [PNG](capturas/resumen--390.png)                      | [PNG](capturas/resumen--768.png)                      | [PNG](capturas/resumen--1280.png)                      | [PNG](capturas/resumen--1440.png)                      | [PNG](capturas/resumen--1920.png)                      |
+| solicitudes                  | [PNG](capturas/solicitudes--390.png)                  | [PNG](capturas/solicitudes--768.png)                  | [PNG](capturas/solicitudes--1280.png)                  | [PNG](capturas/solicitudes--1440.png)                  | [PNG](capturas/solicitudes--1920.png)                  |
+| sucursal-detalle             | [PNG](capturas/sucursal-detalle--390.png)             | [PNG](capturas/sucursal-detalle--768.png)             | [PNG](capturas/sucursal-detalle--1280.png)             | [PNG](capturas/sucursal-detalle--1440.png)             | [PNG](capturas/sucursal-detalle--1920.png)             |
+| sucursales                   | [PNG](capturas/sucursales--390.png)                   | [PNG](capturas/sucursales--768.png)                   | [PNG](capturas/sucursales--1280.png)                   | [PNG](capturas/sucursales--1440.png)                   | [PNG](capturas/sucursales--1920.png)                   |
+| suscripcion                  | [PNG](capturas/suscripcion--390.png)                  | [PNG](capturas/suscripcion--768.png)                  | [PNG](capturas/suscripcion--1280.png)                  | [PNG](capturas/suscripcion--1440.png)                  | [PNG](capturas/suscripcion--1920.png)                  |
+| ticket-detalle               | [PNG](capturas/ticket-detalle--390.png)               | [PNG](capturas/ticket-detalle--768.png)               | [PNG](capturas/ticket-detalle--1280.png)               | [PNG](capturas/ticket-detalle--1440.png)               | [PNG](capturas/ticket-detalle--1920.png)               |
+| tickets-bloques              | [PNG](capturas/tickets-bloques--390.png)              | [PNG](capturas/tickets-bloques--768.png)              | [PNG](capturas/tickets-bloques--1280.png)              | [PNG](capturas/tickets-bloques--1440.png)              | [PNG](capturas/tickets-bloques--1920.png)              |
+| tickets-lista                | [PNG](capturas/tickets-lista--390.png)                | [PNG](capturas/tickets-lista--768.png)                | [PNG](capturas/tickets-lista--1280.png)                | [PNG](capturas/tickets-lista--1440.png)                | [PNG](capturas/tickets-lista--1920.png)                |
+
+## Pruebas dirigidas
+
+- [archivos-detalles--390.png](capturas/archivos-detalles--390.png)
+- [avisos-seleccion--1280.png](capturas/avisos-seleccion--1280.png)
+- [mantenimiento-calendario-teclado--390.png](capturas/mantenimiento-calendario-teclado--390.png)
+- [mantenimiento-calendario-teclado--768.png](capturas/mantenimiento-calendario-teclado--768.png)
+- [mantenimiento-filtro-activo--390.png](capturas/mantenimiento-filtro-activo--390.png)
+- [mantenimiento-lista-desplazada--1280.png](capturas/mantenimiento-lista-desplazada--1280.png)
+- [mantenimiento-lista-foco-recortado--1280.png](capturas/mantenimiento-lista-foco-recortado--1280.png)
+- [mantenimiento-periodo--1280.png](capturas/mantenimiento-periodo--1280.png)
+- [mantenimiento-saltar-contenido--390.png](capturas/mantenimiento-saltar-contenido--390.png)
+- [mantenimiento-saltar-contenido--768.png](capturas/mantenimiento-saltar-contenido--768.png)
+- [maquina-calendario-teclado--390.png](capturas/maquina-calendario-teclado--390.png)
+- [maquina-calendario-teclado--768.png](capturas/maquina-calendario-teclado--768.png)
+- [maquina-edicion-bordes--1280.png](capturas/maquina-edicion-bordes--1280.png)
+- [maquina-edicion-bordes--390.png](capturas/maquina-edicion-bordes--390.png)
+- [maquina-frecuencias-fila--390.png](capturas/maquina-frecuencias-fila--390.png)
+- [maquina-frecuencias-fila--768.png](capturas/maquina-frecuencias-fila--768.png)
+- [sucursal-cancelar-foco--1280.png](capturas/sucursal-cancelar-foco--1280.png)
+- [sucursal-cancelar-foco--390.png](capturas/sucursal-cancelar-foco--390.png)
+- [sucursal-edicion-foco--1280.png](capturas/sucursal-edicion-foco--1280.png)
+- [sucursal-edicion-foco--390.png](capturas/sucursal-edicion-foco--390.png)

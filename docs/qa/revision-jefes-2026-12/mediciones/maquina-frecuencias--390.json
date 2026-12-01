@@ -1,0 +1,2420 @@
+{
+  "id": "maquina-frecuencias",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Ficha de máquina · ICE24 OS",
+  "url": "http://localhost:3200/machines/c0000000-0000-4000-8000-000000000001",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MáquinasDespachadora JuárezVolver a MáquinasICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: DisponibleReportar una fallaVer ticketsCondiciónOperación: Disponible17 oct 2026Condición técnica: Óptimo13 oct 2026Condición sanitaria: Al día18 oct 2026Publicación: Publicada6 oct 2026ResumenComponentesFrecuencias y alertasCalendarioHistorialFrecuencias y alertasOrden de prioridad: valor de esta máquina → valor de la cuenta → valor de fábrica ICE24. Cambiar una frecuencia solo recalcula actividades futuras; el historial no cambia.Actividades de la plantilla ICE24Frecuencias de la máquinaActividadFrecuencia de fábricaFrecuencia ajustadaPróxima fechaAlertas configuradasAccionesSanitizar depósito de aguaSanitización7 díasFábrica ICE245 díasConfiguración de la cuentaSin programar1 díaDistinto del valor de fábrica: puede afectar la garantía.Cambiar frecuencia de Sanitizar depósito de aguaCambiar frecuencia de Sanitizar depósito de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar antes del vencimiento.CadaUnidadDíasSemanasMesesMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar frecuenciaRestablecer valor de fábrica de Sanitizar depósito de aguaRestablecer valor de fábrica de Sanitizar depósito de aguaNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer valor de fábricaRevisar filtro de aguaMantenimiento30 díasFábrica ICE242 semanasEsta máquina21 oct 20262 díasDistinto del valor de fábrica: puede afectar la garantía. Advertencia aceptada el 6 oct 2026.Cambiar frecuencia de Revisar filtro de aguaCambiar frecuencia de Revisar filtro de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar antes del vencimiento.CadaUnidadDíasSemanasMesesMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar frecuenciaRestablecer valor de fábrica de Revisar filtro de aguaRestablecer valor de fábrica de Revisar filtro de aguaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer valor de fábricaLimpiar condensadorMantenimiento60 díasFábrica ICE24Sin cambios27 oct 20263 díasCambiar frecuencia de Limpiar condensadorCambiar frecuencia de Limpiar condensadorNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar antes del vencimiento.CadaUnidadDíasSemanasMesesMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar frecuenciaRestablecer valor de fábrica de Limpiar condensadorRestablecer valor de fábrica de Limpiar condensadorNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer valor de fábricaComponente propio: Lámpara ultravioleta de 40 WFrecuencias de Lámpara ultravioleta de 40 WActividadFrecuencia de fábricaFrecuencia ajustadaPróxima fechaAlertas configuradasAccionesRevisar intensidad de lámpara ultravioletaMantenimiento4 semanasValor por defecto (propio)Sin cambios7 nov 2026Sin aviso anticipadoCambiar frecuencia de Revisar intensidad de lámpara ultravioletaCambiar frecuencia de Revisar intensidad de lámpara ultravioletaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar antes del vencimiento.CadaUnidadDíasSemanasMesesMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar frecuenciaRestablecer valor de fábrica de Revisar intensidad de lámpara ultravioletaRestablecer valor de fábrica de Revisar intensidad de lámpara ultravioletaNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer valor de fábricaRestablecer valores de fábrica del componente Lámpara ultravioleta de 40 WRestablecer valores de fábrica del componente Lámpara ultravioleta de 40 WNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer componenteRestablecer valores de fábrica de toda la máquinaRestablecer valores de fábrica de toda la máquinaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer máquinaLos valores definidos para toda la cuenta se restablecen en «Componentes y frecuencias» de la cuenta.",
+  "overflows": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": -231,
+        "y": 935.796875,
+        "width": 81.65625,
+        "height": 44,
+        "top": 935.796875,
+        "right": -149.34375,
+        "bottom": 979.796875,
+        "left": -231
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Componentes",
+      "rect": {
+        "x": -125.34375,
+        "y": 935.796875,
+        "width": 116.953125,
+        "height": 44,
+        "top": 935.796875,
+        "right": -8.390625,
+        "bottom": 979.796875,
+        "left": -125.34375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 325.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 397.390625,
+        "bottom": 979.796875,
+        "left": 325.40625
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2290.703125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 2290.703125,
+        "right": 454.9375,
+        "bottom": 2334.703125,
+        "left": 170.59375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2961.328125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 2961.328125,
+        "right": 454.9375,
+        "bottom": 3005.328125,
+        "left": 170.59375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 3669.703125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 3669.703125,
+        "right": 454.9375,
+        "bottom": 3713.703125,
+        "left": 170.59375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 4432.421875,
+        "width": 284.34375,
+        "height": 44,
+        "top": 4432.421875,
+        "right": 454.9375,
+        "bottom": 4476.421875,
+        "left": 170.59375
+      }
+    }
+  ],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 24,
+        "y": 390.5,
+        "width": 1,
+        "height": 1,
+        "top": 390.5,
+        "right": 25,
+        "bottom": 391.5,
+        "left": 24
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-tabs__list",
+      "label": "Secciones de la máquina",
+      "text": "ResumenComponentesFrecuencias y alertasCalendarioHistorial",
+      "rect": {
+        "x": 16,
+        "y": 935.796875,
+        "width": 358,
+        "height": 45,
+        "top": 935.796875,
+        "right": 374,
+        "bottom": 980.796875,
+        "left": 16
+      },
+      "sw": 628,
+      "cw": 358,
+      "overflowX": "auto"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Frecuencias de la máquina",
+      "rect": {
+        "x": 15,
+        "y": 1210.328125,
+        "width": 1,
+        "height": 12,
+        "top": 1210.328125,
+        "right": 16,
+        "bottom": 1222.328125,
+        "left": 15
+      },
+      "sw": 249,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Sanitizar depósito de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no av",
+      "rect": {
+        "x": 170.59375,
+        "y": 1786.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 1786.328125,
+        "right": 357,
+        "bottom": 2569.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Sanitizar depósito de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no av",
+      "rect": {
+        "x": 170.59375,
+        "y": 1786.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 1786.328125,
+        "right": 357,
+        "bottom": 2569.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Sanitizar depósito de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 1794.328125,
+        "width": 4,
+        "height": 1,
+        "top": 1794.328125,
+        "right": 174.59375,
+        "bottom": 1795.328125,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Sanitizar depósito de aguaNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del",
+      "rect": {
+        "x": 170.59375,
+        "y": 1917.328125,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 1917.328125,
+        "right": 357,
+        "bottom": 2342.703125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Sanitizar depósito de aguaNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del",
+      "rect": {
+        "x": 170.59375,
+        "y": 1917.328125,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 1917.328125,
+        "right": 357,
+        "bottom": 2342.703125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Sanitizar depósito de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 1925.328125,
+        "width": 4,
+        "height": 1,
+        "top": 1925.328125,
+        "right": 174.59375,
+        "bottom": 1926.328125,
+        "left": 170.59375
+      },
+      "sw": 15,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar filtro de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar",
+      "rect": {
+        "x": 170.59375,
+        "y": 2575.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 2575.328125,
+        "right": 357,
+        "bottom": 3358.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar filtro de aguaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar",
+      "rect": {
+        "x": 170.59375,
+        "y": 2575.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 2575.328125,
+        "right": 357,
+        "bottom": 3358.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar filtro de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 2583.328125,
+        "width": 4,
+        "height": 1,
+        "top": 2583.328125,
+        "right": 174.59375,
+        "bottom": 2584.328125,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar filtro de aguaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2706.328125,
+        "width": 186.40625,
+        "height": 307,
+        "top": 2706.328125,
+        "right": 357,
+        "bottom": 3013.328125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar filtro de aguaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2706.328125,
+        "width": 186.40625,
+        "height": 307,
+        "top": 2706.328125,
+        "right": 357,
+        "bottom": 3013.328125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar filtro de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 2714.328125,
+        "width": 4,
+        "height": 1,
+        "top": 2714.328125,
+        "right": 174.59375,
+        "bottom": 2715.328125,
+        "left": 170.59375
+      },
+      "sw": 15,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Limpiar condensadorNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar an",
+      "rect": {
+        "x": 170.59375,
+        "y": 3165.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 3165.328125,
+        "right": 357,
+        "bottom": 3948.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Limpiar condensadorNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo vacío para no avisar an",
+      "rect": {
+        "x": 170.59375,
+        "y": 3165.328125,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 3165.328125,
+        "right": 357,
+        "bottom": 3948.703125,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Limpiar condensador",
+      "rect": {
+        "x": 170.59375,
+        "y": 3173.328125,
+        "width": 4,
+        "height": 1,
+        "top": 3173.328125,
+        "right": 174.59375,
+        "bottom": 3174.328125,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Limpiar condensadorNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio",
+      "rect": {
+        "x": 170.59375,
+        "y": 3296.328125,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 3296.328125,
+        "right": 357,
+        "bottom": 3721.703125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Limpiar condensadorNo hay valores del cliente que restablecer: ya rige el valor de fábrica.Motivo del cambio",
+      "rect": {
+        "x": 170.59375,
+        "y": 3296.328125,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 3296.328125,
+        "right": 357,
+        "bottom": 3721.703125,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Limpiar condensador",
+      "rect": {
+        "x": 170.59375,
+        "y": 3304.328125,
+        "width": 4,
+        "height": 1,
+        "top": 3304.328125,
+        "right": 174.59375,
+        "bottom": 3305.328125,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Frecuencias de Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 15,
+        "y": 3441.046875,
+        "width": 1,
+        "height": 12,
+        "top": 3441.046875,
+        "right": 16,
+        "bottom": 3453.046875,
+        "left": 15
+      },
+      "sw": 420,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar intensidad de lámpara ultravioletaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo ",
+      "rect": {
+        "x": 170.59375,
+        "y": 3906.046875,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 3906.046875,
+        "right": 357,
+        "bottom": 4689.421875,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar intensidad de lámpara ultravioletaNueva frecuenciaCadaUnidadDíasSemanasMesesAviso anticipado (opcional)Déjalo ",
+      "rect": {
+        "x": 170.59375,
+        "y": 3906.046875,
+        "width": 186.40625,
+        "height": 783.375,
+        "top": 3906.046875,
+        "right": 357,
+        "bottom": 4689.421875,
+        "left": 170.59375
+      },
+      "sw": 219,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar intensidad de lámpara ultravioleta",
+      "rect": {
+        "x": 170.59375,
+        "y": 3914.046875,
+        "width": 4,
+        "height": 1,
+        "top": 3914.046875,
+        "right": 174.59375,
+        "bottom": 3915.046875,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar intensidad de lámpara ultravioletaNo hay valores del cliente que restablecer: ya rige el valor de fá",
+      "rect": {
+        "x": 170.59375,
+        "y": 4059.046875,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 4059.046875,
+        "right": 357,
+        "bottom": 4484.421875,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar intensidad de lámpara ultravioletaNo hay valores del cliente que restablecer: ya rige el valor de fá",
+      "rect": {
+        "x": 170.59375,
+        "y": 4059.046875,
+        "width": 186.40625,
+        "height": 425.375,
+        "top": 4059.046875,
+        "right": 357,
+        "bottom": 4484.421875,
+        "left": 170.59375
+      },
+      "sw": 284,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar intensidad de lámpara ultravioleta",
+      "rect": {
+        "x": 170.59375,
+        "y": 4067.046875,
+        "width": 4,
+        "height": 1,
+        "top": 4067.046875,
+        "right": 174.59375,
+        "bottom": 4068.046875,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica del componente Lámpara ultravioleta de 40 WNo hay valores del cliente que restablecer: ya rige el valor de fá",
+      "rect": {
+        "x": 16,
+        "y": 4207.046875,
+        "width": 358,
+        "height": 318.375,
+        "top": 4207.046875,
+        "right": 374,
+        "bottom": 4525.421875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica del componente Lámpara ultravioleta de 40 WNo hay valores del cliente que restablecer: ya rige el valor de fá",
+      "rect": {
+        "x": 16,
+        "y": 4207.046875,
+        "width": 358,
+        "height": 318.375,
+        "top": 4207.046875,
+        "right": 374,
+        "bottom": 4525.421875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica del componente Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 16,
+        "y": 4215.046875,
+        "width": 4,
+        "height": 1,
+        "top": 4215.046875,
+        "right": 20,
+        "bottom": 4216.046875,
+        "left": 16
+      },
+      "sw": 22,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de toda la máquinaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar est",
+      "rect": {
+        "x": 16,
+        "y": 4310.046875,
+        "width": 358,
+        "height": 250,
+        "top": 4310.046875,
+        "right": 374,
+        "bottom": 4560.046875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de toda la máquinaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar est",
+      "rect": {
+        "x": 16,
+        "y": 4310.046875,
+        "width": 358,
+        "height": 250,
+        "top": 4310.046875,
+        "right": 374,
+        "bottom": 4560.046875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de toda la máquina",
+      "rect": {
+        "x": 16,
+        "y": 4318.046875,
+        "width": 4,
+        "height": 1,
+        "top": 4318.046875,
+        "right": 20,
+        "bottom": 4319.046875,
+        "left": 16
+      },
+      "sw": 21,
+      "cw": 4,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 93.78125,
+        "height": 44,
+        "top": 177,
+        "right": 109.78125,
+        "bottom": 221,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 237,
+        "width": 176.1875,
+        "height": 44,
+        "top": 237,
+        "right": 192.1875,
+        "bottom": 281,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Reportar una falla",
+      "rect": {
+        "x": 16,
+        "y": 419,
+        "width": 358,
+        "height": 44,
+        "top": 419,
+        "right": 374,
+        "bottom": 463,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(3, 59, 151)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver tickets",
+      "rect": {
+        "x": 16,
+        "y": 475,
+        "width": 358,
+        "height": 44,
+        "top": 475,
+        "right": 374,
+        "bottom": 519,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": -231,
+        "y": 935.796875,
+        "width": 81.65625,
+        "height": 44,
+        "top": 935.796875,
+        "right": -149.34375,
+        "bottom": 979.796875,
+        "left": -231
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Componentes",
+      "rect": {
+        "x": -125.34375,
+        "y": 935.796875,
+        "width": 116.953125,
+        "height": 44,
+        "top": 935.796875,
+        "right": -8.390625,
+        "bottom": 979.796875,
+        "left": -125.34375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 15.609375,
+        "y": 935.796875,
+        "width": 170.390625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 186,
+        "bottom": 979.796875,
+        "left": 15.609375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 210,
+        "y": 935.796875,
+        "width": 91.40625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 301.40625,
+        "bottom": 979.796875,
+        "left": 210
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 325.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 397.390625,
+        "bottom": 979.796875,
+        "left": 325.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Sanitizar depósito de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 1704.328125,
+        "width": 186.40625,
+        "height": 82,
+        "top": 1704.328125,
+        "right": 357,
+        "bottom": 1786.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1846.328125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 1846.328125,
+        "right": 357,
+        "bottom": 1896.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 1918.328125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 1918.328125,
+        "right": 357,
+        "bottom": 1965.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2143.703125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 2143.703125,
+        "right": 357,
+        "bottom": 2193.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 2215.703125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 2215.703125,
+        "right": 357,
+        "bottom": 2262.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2314.703125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2314.703125,
+        "right": 357,
+        "bottom": 2388.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2397.703125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2397.703125,
+        "right": 361,
+        "bottom": 2445.703125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar frecuencia",
+      "rect": {
+        "x": 170.59375,
+        "y": 2517.703125,
+        "width": 218.546875,
+        "height": 44,
+        "top": 2517.703125,
+        "right": 389.140625,
+        "bottom": 2561.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Sanitizar depósito de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 1835.328125,
+        "width": 186.40625,
+        "height": 82,
+        "top": 1835.328125,
+        "right": 357,
+        "bottom": 1917.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2087.703125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2087.703125,
+        "right": 357,
+        "bottom": 2161.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2170.703125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2170.703125,
+        "right": 361,
+        "bottom": 2218.703125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2290.703125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 2290.703125,
+        "right": 454.9375,
+        "bottom": 2334.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar filtro de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 2515.328125,
+        "width": 186.40625,
+        "height": 60,
+        "top": 2515.328125,
+        "right": 357,
+        "bottom": 2575.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2635.328125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 2635.328125,
+        "right": 357,
+        "bottom": 2685.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 2707.328125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 2707.328125,
+        "right": 357,
+        "bottom": 2754.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2932.703125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 2932.703125,
+        "right": 357,
+        "bottom": 2982.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 3004.703125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 3004.703125,
+        "right": 357,
+        "bottom": 3051.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3103.703125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 3103.703125,
+        "right": 357,
+        "bottom": 3177.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 3186.703125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 3186.703125,
+        "right": 361,
+        "bottom": 3234.703125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar frecuencia",
+      "rect": {
+        "x": 170.59375,
+        "y": 3306.703125,
+        "width": 218.546875,
+        "height": 44,
+        "top": 3306.703125,
+        "right": 389.140625,
+        "bottom": 3350.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar filtro de agua",
+      "rect": {
+        "x": 170.59375,
+        "y": 2624.328125,
+        "width": 186.40625,
+        "height": 82,
+        "top": 2624.328125,
+        "right": 357,
+        "bottom": 2706.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2758.328125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2758.328125,
+        "right": 357,
+        "bottom": 2832.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2841.328125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2841.328125,
+        "right": 361,
+        "bottom": 2889.328125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 2961.328125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 2961.328125,
+        "right": 454.9375,
+        "bottom": 3005.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Limpiar condensador",
+      "rect": {
+        "x": 170.59375,
+        "y": 3105.328125,
+        "width": 186.40625,
+        "height": 60,
+        "top": 3105.328125,
+        "right": 357,
+        "bottom": 3165.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3225.328125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 3225.328125,
+        "right": 357,
+        "bottom": 3275.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 3297.328125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 3297.328125,
+        "right": 357,
+        "bottom": 3344.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3522.703125,
+        "width": 186.40625,
+        "height": 50,
+        "top": 3522.703125,
+        "right": 357,
+        "bottom": 3572.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 3594.703125,
+        "width": 186.40625,
+        "height": 47,
+        "top": 3594.703125,
+        "right": 357,
+        "bottom": 3641.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3693.703125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 3693.703125,
+        "right": 357,
+        "bottom": 3767.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 3776.703125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 3776.703125,
+        "right": 361,
+        "bottom": 3824.703125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar frecuencia",
+      "rect": {
+        "x": 170.59375,
+        "y": 3896.703125,
+        "width": 218.546875,
+        "height": 44,
+        "top": 3896.703125,
+        "right": 389.140625,
+        "bottom": 3940.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Limpiar condensador",
+      "rect": {
+        "x": 170.59375,
+        "y": 3214.328125,
+        "width": 186.40625,
+        "height": 82,
+        "top": 3214.328125,
+        "right": 357,
+        "bottom": 3296.328125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3466.703125,
+        "width": 186.40625,
+        "height": 74,
+        "top": 3466.703125,
+        "right": 357,
+        "bottom": 3540.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 3549.703125,
+        "width": 186.40625,
+        "height": 48,
+        "top": 3549.703125,
+        "right": 361,
+        "bottom": 3597.703125,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 3669.703125,
+        "width": 284.34375,
+        "height": 44,
+        "top": 3669.703125,
+        "right": 454.9375,
+        "bottom": 3713.703125,
+        "left": 170.59375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Cambiar frecuencia de Revisar intensidad de lámpara ultravioleta",
+      "rect": {
+        "x": 170.59375,
+        "y": 3824.046875,
+        "width": 186.40625,
+        "height": 82,
+        "top": 3824.046875,
+        "right": 357,
+        "bottom": 3906.046875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 3966.046875,
+        "width": 186.40625,
+        "height": 50,
+        "top": 3966.046875,
+        "right": 357,
+        "bottom": 4016.046875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 4038.046875,
+        "width": 186.40625,
+        "height": 47,
+        "top": 4038.046875,
+        "right": 357,
+        "bottom": 4085.046875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 4263.421875,
+        "width": 186.40625,
+        "height": 50,
+        "top": 4263.421875,
+        "right": 357,
+        "bottom": 4313.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 170.59375,
+        "y": 4335.421875,
+        "width": 186.40625,
+        "height": 47,
+        "top": 4335.421875,
+        "right": 357,
+        "bottom": 4382.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 4434.421875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 4434.421875,
+        "right": 357,
+        "bottom": 4508.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 4517.421875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 4517.421875,
+        "right": 361,
+        "bottom": 4565.421875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar frecuencia",
+      "rect": {
+        "x": 170.59375,
+        "y": 4637.421875,
+        "width": 218.546875,
+        "height": 44,
+        "top": 4637.421875,
+        "right": 389.140625,
+        "bottom": 4681.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valor de fábrica de Revisar intensidad de lámpara ultravioleta",
+      "rect": {
+        "x": 170.59375,
+        "y": 3955.046875,
+        "width": 186.40625,
+        "height": 104,
+        "top": 3955.046875,
+        "right": 357,
+        "bottom": 4059.046875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 4229.421875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 4229.421875,
+        "right": 357,
+        "bottom": 4303.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 4312.421875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 4312.421875,
+        "right": 361,
+        "bottom": 4360.421875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer valor de fábrica",
+      "rect": {
+        "x": 170.59375,
+        "y": 4432.421875,
+        "width": 284.34375,
+        "height": 44,
+        "top": 4432.421875,
+        "right": 454.9375,
+        "bottom": 4476.421875,
+        "left": 170.59375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica del componente Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 16,
+        "y": 4153.046875,
+        "width": 358,
+        "height": 54,
+        "top": 4153.046875,
+        "right": 374,
+        "bottom": 4207.046875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 4302.421875,
+        "width": 358,
+        "height": 74,
+        "top": 4302.421875,
+        "right": 374,
+        "bottom": 4376.421875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 4383.421875,
+        "width": 358,
+        "height": 48,
+        "top": 4383.421875,
+        "right": 378,
+        "bottom": 4431.421875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer componente",
+      "rect": {
+        "x": 16,
+        "y": 4473.421875,
+        "width": 264.890625,
+        "height": 44,
+        "top": 4473.421875,
+        "right": 280.890625,
+        "bottom": 4517.421875,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de toda la máquina",
+      "rect": {
+        "x": 16,
+        "y": 4256.046875,
+        "width": 358,
+        "height": 54,
+        "top": 4256.046875,
+        "right": 374,
+        "bottom": 4310.046875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 4337.046875,
+        "width": 358,
+        "height": 74,
+        "top": 4337.046875,
+        "right": 374,
+        "bottom": 4411.046875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 4418.046875,
+        "width": 358,
+        "height": 48,
+        "top": 4418.046875,
+        "right": 378,
+        "bottom": 4466.046875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer máquina",
+      "rect": {
+        "x": 16,
+        "y": 4508.046875,
+        "width": 234.671875,
+        "height": 44,
+        "top": 4508.046875,
+        "right": 250.671875,
+        "bottom": 4552.046875,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Despachadora Juárez",
+      "rect": {
+        "x": 16,
+        "y": 307,
+        "width": 270.453125,
+        "height": 32,
+        "top": 307,
+        "right": 286.453125,
+        "bottom": 339,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Condición",
+      "rect": {
+        "x": 33,
+        "y": 560,
+        "width": 324,
+        "height": 26,
+        "top": 560,
+        "right": 357,
+        "bottom": 586,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 16,
+        "y": 1024.703125,
+        "width": 358,
+        "height": 29,
+        "top": 1024.703125,
+        "right": 374,
+        "bottom": 1053.703125,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Actividades de la plantilla ICE24",
+      "rect": {
+        "x": 16,
+        "y": 1169.609375,
+        "width": 358,
+        "height": 23,
+        "top": 1169.609375,
+        "right": 374,
+        "bottom": 1192.609375,
+        "left": 16
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Componente propio: Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 16,
+        "y": 3377.328125,
+        "width": 358,
+        "height": 46,
+        "top": 3377.328125,
+        "right": 374,
+        "bottom": 3423.328125,
+        "left": 16
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "frequencyUnit",
+      "id": "_r_c_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "alertUnit",
+      "id": "_r_d_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "frequencyUnit",
+      "id": "_r_i_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "alertUnit",
+      "id": "_r_j_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "frequencyUnit",
+      "id": "_r_o_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "alertUnit",
+      "id": "_r_p_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "frequencyUnit",
+      "id": "_r_v_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    },
+    {
+      "name": "alertUnit",
+      "id": "_r_10_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["#_r_1_-tab-historial"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

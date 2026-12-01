@@ -1,0 +1,1402 @@
+[
+  {
+    "screen": "mantenimiento-lista",
+    "width": 390,
+    "initial": {
+      "region": {
+        "width": 358,
+        "scrollWidth": 358,
+        "scrollLeft": 0,
+        "overflowX": "visible",
+        "rect": {
+          "x": 16,
+          "y": 629,
+          "width": 358,
+          "height": 13827,
+          "top": 629,
+          "right": 374,
+          "bottom": 14456,
+          "left": 16
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 166.515625,
+          "y": 914.0625,
+          "width": 190.484375,
+          "height": 44,
+          "top": 914.0625,
+          "right": 357,
+          "bottom": 958.0625,
+          "left": 166.515625
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "Ir al contenidoICE24 OSCuentaHielo Polar del Norte·RolPropietario de cuentaSucur",
+        "focusVisible": false,
+        "outline": "rgb(23, 33, 43) none 3px"
+      },
+      "pageScrollWidth": 390
+    },
+    "afterTab": {
+      "region": {
+        "width": 358,
+        "scrollWidth": 358,
+        "scrollLeft": 0,
+        "overflowX": "visible",
+        "rect": {
+          "x": 16,
+          "y": 0,
+          "width": 358,
+          "height": 13827,
+          "top": 0,
+          "right": 374,
+          "bottom": 13827,
+          "left": 16
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 166.515625,
+          "y": 285.0625,
+          "width": 190.484375,
+          "height": 44,
+          "top": 285.0625,
+          "right": 357,
+          "bottom": 329.0625,
+          "left": 166.515625
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "A",
+        "text": "Asignar técnico",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px"
+      },
+      "pageScrollWidth": 390
+    }
+  },
+  {
+    "screen": "tickets-lista",
+    "width": 390,
+    "documentHeight": 4140,
+    "tableBottom": 4003.875,
+    "afterTable": 136.125,
+    "lastRowBottom": 4003.875,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 16,
+      "y": 1241,
+      "width": 358,
+      "height": 2762.875,
+      "top": 1241,
+      "right": 374,
+      "bottom": 4003.875,
+      "left": 16
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "tickets-bloques",
+    "width": 390,
+    "documentHeight": 4140,
+    "tableBottom": 4003.875,
+    "afterTable": 136.125,
+    "lastRowBottom": 4003.875,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 16,
+      "y": 1241,
+      "width": 358,
+      "height": 2762.875,
+      "top": 1241,
+      "right": 374,
+      "bottom": 4003.875,
+      "left": 16
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "ordenes-tablero",
+    "width": 390,
+    "columns": [
+      {
+        "heading": "Críticas · 1 orden",
+        "rect": {
+          "x": 16,
+          "y": 1387.875,
+          "width": 358,
+          "height": 248,
+          "top": 1387.875,
+          "right": 374,
+          "bottom": 1635.875,
+          "left": 16
+        }
+      },
+      {
+        "heading": "Vencidas · 0 órdenes",
+        "rect": {
+          "x": 16,
+          "y": 1647.875,
+          "width": 358,
+          "height": 94,
+          "top": 1647.875,
+          "right": 374,
+          "bottom": 1741.875,
+          "left": 16
+        }
+      },
+      {
+        "heading": "Próximas · 1 orden",
+        "rect": {
+          "x": 16,
+          "y": 1753.875,
+          "width": 358,
+          "height": 248,
+          "top": 1753.875,
+          "right": 374,
+          "bottom": 2001.875,
+          "left": 16
+        }
+      },
+      {
+        "heading": "Programadas · 2 órdenes",
+        "rect": {
+          "x": 16,
+          "y": 2013.875,
+          "width": 358,
+          "height": 432,
+          "top": 2013.875,
+          "right": 374,
+          "bottom": 2445.875,
+          "left": 16
+        }
+      },
+      {
+        "heading": "En atención · 0 órdenes",
+        "rect": {
+          "x": 16,
+          "y": 2457.875,
+          "width": 358,
+          "height": 94,
+          "top": 2457.875,
+          "right": 374,
+          "bottom": 2551.875,
+          "left": 16
+        }
+      },
+      {
+        "heading": "En revisión y cerradas · 0 órdenes",
+        "rect": {
+          "x": 16,
+          "y": 2563.875,
+          "width": 358,
+          "height": 78,
+          "top": 2563.875,
+          "right": 374,
+          "bottom": 2641.875,
+          "left": 16
+        }
+      }
+    ],
+    "gridTemplateColumns": "358px",
+    "boardRect": {
+      "x": 16,
+      "y": 1387.875,
+      "width": 358,
+      "height": 1254,
+      "top": 1387.875,
+      "right": 374,
+      "bottom": 2641.875,
+      "left": 16
+    },
+    "closedExpanded": "false",
+    "switcherRect": {
+      "x": 16,
+      "y": 1271.875,
+      "width": 358,
+      "height": 100,
+      "top": 1271.875,
+      "right": 374,
+      "bottom": 1371.875,
+      "left": 16
+    },
+    "switcherOptionsRect": {
+      "x": 16,
+      "y": 1297.875,
+      "width": 358,
+      "height": 74,
+      "top": 1297.875,
+      "right": 374,
+      "bottom": 1371.875,
+      "left": 16
+    },
+    "radioLabels": [
+      {
+        "rect": {
+          "x": 21,
+          "y": 1314.875,
+          "width": 60.234375,
+          "height": 44,
+          "top": 1314.875,
+          "right": 81.234375,
+          "bottom": 1358.875,
+          "left": 21
+        },
+        "text": "Lista"
+      },
+      {
+        "rect": {
+          "x": 81.234375,
+          "y": 1314.875,
+          "width": 81.5,
+          "height": 44,
+          "top": 1314.875,
+          "right": 162.734375,
+          "bottom": 1358.875,
+          "left": 81.234375
+        },
+        "text": "Tablero"
+      }
+    ]
+  },
+  {
+    "screen": "maquinas",
+    "width": 390,
+    "containerWidth": 358,
+    "tableClasses": "ids-table ids-table--responsive ids-table--blocks ids-table--view",
+    "selected": [""],
+    "tableDisplay": "block"
+  },
+  {
+    "screen": "mantenimiento-lista",
+    "width": 768,
+    "initial": {
+      "region": {
+        "width": 734,
+        "scrollWidth": 1083,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 17,
+          "y": 705.1875,
+          "width": 734,
+          "height": 5777,
+          "top": 705.1875,
+          "right": 751,
+          "bottom": 6482.1875,
+          "left": 17
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 889.53125,
+          "y": 845.1875,
+          "width": 190.484375,
+          "height": 44,
+          "top": 845.1875,
+          "right": 1080.015625,
+          "bottom": 889.1875,
+          "left": 889.53125
+        },
+        "fullyWithinRegion": false,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "Ir al contenidoICE24 OSCuentaHielo Polar del Norte·RolPropietario de cuentaSucur",
+        "focusVisible": false,
+        "outline": "rgb(23, 33, 43) none 3px"
+      },
+      "pageScrollWidth": 768
+    },
+    "afterTab": {
+      "region": {
+        "width": 734,
+        "scrollWidth": 1083,
+        "scrollLeft": 349,
+        "overflowX": "auto",
+        "rect": {
+          "x": 17,
+          "y": 0.1875,
+          "width": 734,
+          "height": 5777,
+          "top": 0.1875,
+          "right": 751,
+          "bottom": 5777.1875,
+          "left": 17
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 540.53125,
+          "y": 140.1875,
+          "width": 190.484375,
+          "height": 44,
+          "top": 140.1875,
+          "right": 731.015625,
+          "bottom": 184.1875,
+          "left": 540.53125
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "A",
+        "text": "Asignar técnico",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px"
+      },
+      "pageScrollWidth": 768
+    }
+  },
+  {
+    "screen": "tickets-lista",
+    "width": 768,
+    "documentHeight": 2330,
+    "tableBottom": 2330.375,
+    "afterTable": -0.375,
+    "lastRowBottom": 2330.375,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 16,
+      "y": 920,
+      "width": 736,
+      "height": 1410.375,
+      "top": 920,
+      "right": 752,
+      "bottom": 2330.375,
+      "left": 16
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "tickets-bloques",
+    "width": 768,
+    "documentHeight": 2330,
+    "tableBottom": 2330.375,
+    "afterTable": -0.375,
+    "lastRowBottom": 2330.375,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 16,
+      "y": 920,
+      "width": 736,
+      "height": 1410.375,
+      "top": 920,
+      "right": 752,
+      "bottom": 2330.375,
+      "left": 16
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "ordenes-tablero",
+    "width": 768,
+    "columns": [
+      {
+        "heading": "Críticas · 1 orden",
+        "rect": {
+          "x": 16,
+          "y": 995.0625,
+          "width": 237.328125,
+          "height": 270,
+          "top": 995.0625,
+          "right": 253.328125,
+          "bottom": 1265.0625,
+          "left": 16
+        }
+      },
+      {
+        "heading": "Vencidas · 0 órdenes",
+        "rect": {
+          "x": 265.328125,
+          "y": 995.0625,
+          "width": 237.328125,
+          "height": 94,
+          "top": 995.0625,
+          "right": 502.65625,
+          "bottom": 1089.0625,
+          "left": 265.328125
+        }
+      },
+      {
+        "heading": "Próximas · 1 orden",
+        "rect": {
+          "x": 514.65625,
+          "y": 995.0625,
+          "width": 237.328125,
+          "height": 270,
+          "top": 995.0625,
+          "right": 751.984375,
+          "bottom": 1265.0625,
+          "left": 514.65625
+        }
+      },
+      {
+        "heading": "Programadas · 2 órdenes",
+        "rect": {
+          "x": 16,
+          "y": 1277.0625,
+          "width": 237.328125,
+          "height": 576,
+          "top": 1277.0625,
+          "right": 253.328125,
+          "bottom": 1853.0625,
+          "left": 16
+        }
+      },
+      {
+        "heading": "En atención · 0 órdenes",
+        "rect": {
+          "x": 265.328125,
+          "y": 1277.0625,
+          "width": 237.328125,
+          "height": 94,
+          "top": 1277.0625,
+          "right": 502.65625,
+          "bottom": 1371.0625,
+          "left": 265.328125
+        }
+      },
+      {
+        "heading": "En revisión y cerradas · 0 órdenes",
+        "rect": {
+          "x": 514.65625,
+          "y": 1277.0625,
+          "width": 237.328125,
+          "height": 78,
+          "top": 1277.0625,
+          "right": 751.984375,
+          "bottom": 1355.0625,
+          "left": 514.65625
+        }
+      }
+    ],
+    "gridTemplateColumns": "237.328px 237.328px 237.328px",
+    "boardRect": {
+      "x": 16,
+      "y": 995.0625,
+      "width": 736,
+      "height": 858,
+      "top": 995.0625,
+      "right": 752,
+      "bottom": 1853.0625,
+      "left": 16
+    },
+    "closedExpanded": "false",
+    "switcherRect": {
+      "x": 16,
+      "y": 879.0625,
+      "width": 736,
+      "height": 100,
+      "top": 879.0625,
+      "right": 752,
+      "bottom": 979.0625,
+      "left": 16
+    },
+    "switcherOptionsRect": {
+      "x": 16,
+      "y": 905.0625,
+      "width": 736,
+      "height": 74,
+      "top": 905.0625,
+      "right": 752,
+      "bottom": 979.0625,
+      "left": 16
+    },
+    "radioLabels": [
+      {
+        "rect": {
+          "x": 21,
+          "y": 922.0625,
+          "width": 60.234375,
+          "height": 44,
+          "top": 922.0625,
+          "right": 81.234375,
+          "bottom": 966.0625,
+          "left": 21
+        },
+        "text": "Lista"
+      },
+      {
+        "rect": {
+          "x": 81.234375,
+          "y": 922.0625,
+          "width": 81.5,
+          "height": 44,
+          "top": 922.0625,
+          "right": 162.734375,
+          "bottom": 966.0625,
+          "left": 81.234375
+        },
+        "text": "Tablero"
+      }
+    ]
+  },
+  {
+    "screen": "maquinas",
+    "width": 768,
+    "containerWidth": 736,
+    "tableClasses": "ids-table ids-table--responsive ids-table--blocks ids-table--view",
+    "selected": [""],
+    "tableDisplay": "block"
+  },
+  {
+    "screen": "mantenimiento-lista",
+    "width": 1280,
+    "initial": {
+      "region": {
+        "width": 990,
+        "scrollWidth": 1083,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 273,
+          "y": 696,
+          "width": 990,
+          "height": 5777,
+          "top": 696,
+          "right": 1263,
+          "bottom": 6473,
+          "left": 273
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1145.53125,
+          "y": 836,
+          "width": 190.484375,
+          "height": 44,
+          "top": 836,
+          "right": 1336.015625,
+          "bottom": 880,
+          "left": 1145.53125
+        },
+        "fullyWithinRegion": false,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "Ir al contenidoICE24 OSCuentaHielo Polar del Norte·RolPropietario de cuentaSucur",
+        "focusVisible": false,
+        "outline": "rgb(23, 33, 43) none 3px"
+      },
+      "pageScrollWidth": 1280
+    },
+    "afterTab": {
+      "region": {
+        "width": 990,
+        "scrollWidth": 1083,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 273,
+          "y": 0,
+          "width": 990,
+          "height": 5777,
+          "top": 0,
+          "right": 1263,
+          "bottom": 5777,
+          "left": 273
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1145.53125,
+          "y": 140,
+          "width": 190.484375,
+          "height": 44,
+          "top": 140,
+          "right": 1336.015625,
+          "bottom": 184,
+          "left": 1145.53125
+        },
+        "fullyWithinRegion": false,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "A",
+        "text": "Asignar técnico",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px"
+      },
+      "pageScrollWidth": 1280
+    }
+  },
+  {
+    "screen": "tickets-lista",
+    "width": 1280,
+    "documentHeight": 1629,
+    "tableBottom": 1629,
+    "afterTable": 0,
+    "lastRowBottom": 1628,
+    "border": "1px solid rgb(194, 202, 210)",
+    "borderColor": "rgb(194, 202, 210)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 272,
+      "y": 860,
+      "width": 992,
+      "height": 769,
+      "top": 860,
+      "right": 1264,
+      "bottom": 1629,
+      "left": 272
+    },
+    "lastRowBorder": "0px none rgb(23, 33, 43)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "tickets-bloques",
+    "width": 1280,
+    "documentHeight": 1914,
+    "tableBottom": 1914.3125,
+    "afterTable": -0.3125,
+    "lastRowBottom": 1914.3125,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 272,
+      "y": 860,
+      "width": 992,
+      "height": 1054.3125,
+      "top": 860,
+      "right": 1264,
+      "bottom": 1914.3125,
+      "left": 272
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "ordenes-tablero",
+    "width": 1280,
+    "columns": [
+      {
+        "heading": "Críticas · 1 orden",
+        "rect": {
+          "x": 272,
+          "y": 951.875,
+          "width": 188.796875,
+          "height": 364,
+          "top": 951.875,
+          "right": 460.796875,
+          "bottom": 1315.875,
+          "left": 272
+        }
+      },
+      {
+        "heading": "Vencidas · 0 órdenes",
+        "rect": {
+          "x": 472.796875,
+          "y": 951.875,
+          "width": 188.796875,
+          "height": 94,
+          "top": 951.875,
+          "right": 661.59375,
+          "bottom": 1045.875,
+          "left": 472.796875
+        }
+      },
+      {
+        "heading": "Próximas · 1 orden",
+        "rect": {
+          "x": 673.59375,
+          "y": 951.875,
+          "width": 188.796875,
+          "height": 364,
+          "top": 951.875,
+          "right": 862.390625,
+          "bottom": 1315.875,
+          "left": 673.59375
+        }
+      },
+      {
+        "heading": "Programadas · 2 órdenes",
+        "rect": {
+          "x": 874.390625,
+          "y": 951.875,
+          "width": 188.796875,
+          "height": 686,
+          "top": 951.875,
+          "right": 1063.1875,
+          "bottom": 1637.875,
+          "left": 874.390625
+        }
+      },
+      {
+        "heading": "En atención · 0 órdenes",
+        "rect": {
+          "x": 1075.1875,
+          "y": 951.875,
+          "width": 188.8125,
+          "height": 116,
+          "top": 951.875,
+          "right": 1264,
+          "bottom": 1067.875,
+          "left": 1075.1875
+        }
+      },
+      {
+        "heading": "En revisión y cerradas · 0 órdenes",
+        "rect": {
+          "x": 272,
+          "y": 1649.875,
+          "width": 188.796875,
+          "height": 100,
+          "top": 1649.875,
+          "right": 460.796875,
+          "bottom": 1749.875,
+          "left": 272
+        }
+      }
+    ],
+    "gridTemplateColumns": "188.797px 188.797px 188.797px 188.797px 188.812px",
+    "boardRect": {
+      "x": 272,
+      "y": 951.875,
+      "width": 992,
+      "height": 798,
+      "top": 951.875,
+      "right": 1264,
+      "bottom": 1749.875,
+      "left": 272
+    },
+    "closedExpanded": "false",
+    "switcherRect": {
+      "x": 272,
+      "y": 835.875,
+      "width": 992,
+      "height": 100,
+      "top": 835.875,
+      "right": 1264,
+      "bottom": 935.875,
+      "left": 272
+    },
+    "switcherOptionsRect": {
+      "x": 272,
+      "y": 861.875,
+      "width": 992,
+      "height": 74,
+      "top": 861.875,
+      "right": 1264,
+      "bottom": 935.875,
+      "left": 272
+    },
+    "radioLabels": [
+      {
+        "rect": {
+          "x": 277,
+          "y": 878.875,
+          "width": 60.234375,
+          "height": 44,
+          "top": 878.875,
+          "right": 337.234375,
+          "bottom": 922.875,
+          "left": 277
+        },
+        "text": "Lista"
+      },
+      {
+        "rect": {
+          "x": 337.234375,
+          "y": 878.875,
+          "width": 81.5,
+          "height": 44,
+          "top": 878.875,
+          "right": 418.734375,
+          "bottom": 922.875,
+          "left": 337.234375
+        },
+        "text": "Tablero"
+      }
+    ]
+  },
+  {
+    "screen": "maquinas",
+    "width": 1280,
+    "containerWidth": 992,
+    "tableClasses": "ids-table ids-table--responsive ids-table--blocks ids-table--view",
+    "selected": [""],
+    "tableDisplay": "block"
+  },
+  {
+    "screen": "mantenimiento-lista",
+    "width": 1440,
+    "initial": {
+      "region": {
+        "width": 1150,
+        "scrollWidth": 1150,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 273,
+          "y": 610,
+          "width": 1150,
+          "height": 4589,
+          "top": 610,
+          "right": 1423,
+          "bottom": 5199,
+          "left": 273
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1212.5,
+          "y": 739,
+          "width": 190.484375,
+          "height": 44,
+          "top": 739,
+          "right": 1402.984375,
+          "bottom": 783,
+          "left": 1212.5
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "Ir al contenidoICE24 OSCuentaHielo Polar del Norte·RolPropietario de cuentaSucur",
+        "focusVisible": false,
+        "outline": "rgb(23, 33, 43) none 3px"
+      },
+      "pageScrollWidth": 1440
+    },
+    "afterTab": {
+      "region": {
+        "width": 1150,
+        "scrollWidth": 1150,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 273,
+          "y": 0,
+          "width": 1150,
+          "height": 4589,
+          "top": 0,
+          "right": 1423,
+          "bottom": 4589,
+          "left": 273
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1212.5,
+          "y": 129,
+          "width": 190.484375,
+          "height": 44,
+          "top": 129,
+          "right": 1402.984375,
+          "bottom": 173,
+          "left": 1212.5
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "A",
+        "text": "Asignar técnico",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px"
+      },
+      "pageScrollWidth": 1440
+    }
+  },
+  {
+    "screen": "tickets-lista",
+    "width": 1440,
+    "documentHeight": 1557,
+    "tableBottom": 1557,
+    "afterTable": 0,
+    "lastRowBottom": 1556,
+    "border": "1px solid rgb(194, 202, 210)",
+    "borderColor": "rgb(194, 202, 210)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 272,
+      "y": 838,
+      "width": 1152,
+      "height": 719,
+      "top": 838,
+      "right": 1424,
+      "bottom": 1557,
+      "left": 272
+    },
+    "lastRowBorder": "0px none rgb(23, 33, 43)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "tickets-bloques",
+    "width": 1440,
+    "documentHeight": 1892,
+    "tableBottom": 1892.3125,
+    "afterTable": -0.3125,
+    "lastRowBottom": 1892.3125,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 272,
+      "y": 838,
+      "width": 1152,
+      "height": 1054.3125,
+      "top": 838,
+      "right": 1424,
+      "bottom": 1892.3125,
+      "left": 272
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "ordenes-tablero",
+    "width": 1440,
+    "columns": [
+      {
+        "heading": "Críticas · 1 orden",
+        "rect": {
+          "x": 272,
+          "y": 913.875,
+          "width": 182,
+          "height": 364,
+          "top": 913.875,
+          "right": 454,
+          "bottom": 1277.875,
+          "left": 272
+        }
+      },
+      {
+        "heading": "Vencidas · 0 órdenes",
+        "rect": {
+          "x": 466,
+          "y": 913.875,
+          "width": 182,
+          "height": 116,
+          "top": 913.875,
+          "right": 648,
+          "bottom": 1029.875,
+          "left": 466
+        }
+      },
+      {
+        "heading": "Próximas · 1 orden",
+        "rect": {
+          "x": 660,
+          "y": 913.875,
+          "width": 182,
+          "height": 364,
+          "top": 913.875,
+          "right": 842,
+          "bottom": 1277.875,
+          "left": 660
+        }
+      },
+      {
+        "heading": "Programadas · 2 órdenes",
+        "rect": {
+          "x": 854,
+          "y": 913.875,
+          "width": 182,
+          "height": 686,
+          "top": 913.875,
+          "right": 1036,
+          "bottom": 1599.875,
+          "left": 854
+        }
+      },
+      {
+        "heading": "En atención · 0 órdenes",
+        "rect": {
+          "x": 1048,
+          "y": 913.875,
+          "width": 182,
+          "height": 116,
+          "top": 913.875,
+          "right": 1230,
+          "bottom": 1029.875,
+          "left": 1048
+        }
+      },
+      {
+        "heading": "En revisión y cerradas · 0 órdenes",
+        "rect": {
+          "x": 1242,
+          "y": 913.875,
+          "width": 182,
+          "height": 100,
+          "top": 913.875,
+          "right": 1424,
+          "bottom": 1013.875,
+          "left": 1242
+        }
+      }
+    ],
+    "gridTemplateColumns": "182px 182px 182px 182px 182px 182px",
+    "boardRect": {
+      "x": 272,
+      "y": 913.875,
+      "width": 1152,
+      "height": 686,
+      "top": 913.875,
+      "right": 1424,
+      "bottom": 1599.875,
+      "left": 272
+    },
+    "closedExpanded": "false",
+    "switcherRect": {
+      "x": 272,
+      "y": 797.875,
+      "width": 1152,
+      "height": 100,
+      "top": 797.875,
+      "right": 1424,
+      "bottom": 897.875,
+      "left": 272
+    },
+    "switcherOptionsRect": {
+      "x": 272,
+      "y": 823.875,
+      "width": 1152,
+      "height": 74,
+      "top": 823.875,
+      "right": 1424,
+      "bottom": 897.875,
+      "left": 272
+    },
+    "radioLabels": [
+      {
+        "rect": {
+          "x": 277,
+          "y": 840.875,
+          "width": 60.234375,
+          "height": 44,
+          "top": 840.875,
+          "right": 337.234375,
+          "bottom": 884.875,
+          "left": 277
+        },
+        "text": "Lista"
+      },
+      {
+        "rect": {
+          "x": 337.234375,
+          "y": 840.875,
+          "width": 81.5,
+          "height": 44,
+          "top": 840.875,
+          "right": 418.734375,
+          "bottom": 884.875,
+          "left": 337.234375
+        },
+        "text": "Tablero"
+      }
+    ]
+  },
+  {
+    "screen": "maquinas",
+    "width": 1440,
+    "containerWidth": 1152,
+    "tableClasses": "ids-table ids-table--responsive ids-table--view",
+    "selected": [""],
+    "tableDisplay": "table"
+  },
+  {
+    "screen": "mantenimiento-lista",
+    "width": 1920,
+    "initial": {
+      "region": {
+        "width": 1598,
+        "scrollWidth": 1598,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 289,
+          "y": 540,
+          "width": 1598,
+          "height": 3797,
+          "top": 540,
+          "right": 1887,
+          "bottom": 4337,
+          "left": 289
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1649.78125,
+          "y": 658,
+          "width": 190.484375,
+          "height": 44,
+          "top": 658,
+          "right": 1840.265625,
+          "bottom": 702,
+          "left": 1649.78125
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "Ir al contenidoICE24 OSCuentaHielo Polar del Norte·RolPropietario de cuentaSucur",
+        "focusVisible": false,
+        "outline": "rgb(23, 33, 43) none 3px"
+      },
+      "pageScrollWidth": 1920
+    },
+    "afterTab": {
+      "region": {
+        "width": 1598,
+        "scrollWidth": 1598,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "rect": {
+          "x": 289,
+          "y": 0,
+          "width": 1598,
+          "height": 3797,
+          "top": 0,
+          "right": 1887,
+          "bottom": 3797,
+          "left": 289
+        }
+      },
+      "firstAssign": {
+        "rect": {
+          "x": 1649.78125,
+          "y": 118,
+          "width": 190.484375,
+          "height": 44,
+          "top": 118,
+          "right": 1840.265625,
+          "bottom": 162,
+          "left": 1649.78125
+        },
+        "fullyWithinRegion": true,
+        "text": "Asignar técnico"
+      },
+      "active": {
+        "tag": "A",
+        "text": "Asignar técnico",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px"
+      },
+      "pageScrollWidth": 1920
+    }
+  },
+  {
+    "screen": "tickets-lista",
+    "width": 1920,
+    "documentHeight": 1467,
+    "tableBottom": 1467,
+    "afterTable": 0,
+    "lastRowBottom": 1466,
+    "border": "1px solid rgb(194, 202, 210)",
+    "borderColor": "rgb(194, 202, 210)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 288,
+      "y": 748,
+      "width": 1600,
+      "height": 719,
+      "top": 748,
+      "right": 1888,
+      "bottom": 1467,
+      "left": 288
+    },
+    "lastRowBorder": "0px none rgb(23, 33, 43)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "tickets-bloques",
+    "width": 1920,
+    "documentHeight": 1446,
+    "tableBottom": 1446.25,
+    "afterTable": -0.25,
+    "lastRowBottom": 1446.25,
+    "border": "0px none rgb(23, 33, 43)",
+    "borderColor": "rgb(23, 33, 43)",
+    "mainPaddingBottom": "0px",
+    "tableRect": {
+      "x": 288,
+      "y": 748,
+      "width": 1600,
+      "height": 698.25,
+      "top": 748,
+      "right": 1888,
+      "bottom": 1446.25,
+      "left": 288
+    },
+    "lastRowBorder": "1px solid rgb(194, 202, 210)",
+    "bodyPadding": "0px"
+  },
+  {
+    "screen": "ordenes-tablero",
+    "width": 1920,
+    "columns": [
+      {
+        "heading": "Críticas · 1 orden",
+        "rect": {
+          "x": 288,
+          "y": 857.875,
+          "width": 256.65625,
+          "height": 270,
+          "top": 857.875,
+          "right": 544.65625,
+          "bottom": 1127.875,
+          "left": 288
+        }
+      },
+      {
+        "heading": "Vencidas · 0 órdenes",
+        "rect": {
+          "x": 556.65625,
+          "y": 857.875,
+          "width": 256.671875,
+          "height": 94,
+          "top": 857.875,
+          "right": 813.328125,
+          "bottom": 951.875,
+          "left": 556.65625
+        }
+      },
+      {
+        "heading": "Próximas · 1 orden",
+        "rect": {
+          "x": 825.328125,
+          "y": 857.875,
+          "width": 256.65625,
+          "height": 270,
+          "top": 857.875,
+          "right": 1081.984375,
+          "bottom": 1127.875,
+          "left": 825.328125
+        }
+      },
+      {
+        "heading": "Programadas · 2 órdenes",
+        "rect": {
+          "x": 1093.984375,
+          "y": 857.875,
+          "width": 256.671875,
+          "height": 498,
+          "top": 857.875,
+          "right": 1350.65625,
+          "bottom": 1355.875,
+          "left": 1093.984375
+        }
+      },
+      {
+        "heading": "En atención · 0 órdenes",
+        "rect": {
+          "x": 1362.65625,
+          "y": 857.875,
+          "width": 256.671875,
+          "height": 94,
+          "top": 857.875,
+          "right": 1619.328125,
+          "bottom": 951.875,
+          "left": 1362.65625
+        }
+      },
+      {
+        "heading": "En revisión y cerradas · 0 órdenes",
+        "rect": {
+          "x": 1631.328125,
+          "y": 857.875,
+          "width": 256.65625,
+          "height": 78,
+          "top": 857.875,
+          "right": 1887.984375,
+          "bottom": 935.875,
+          "left": 1631.328125
+        }
+      }
+    ],
+    "gridTemplateColumns": "256.656px 256.672px 256.656px 256.672px 256.672px 256.656px 0px 0px",
+    "boardRect": {
+      "x": 288,
+      "y": 857.875,
+      "width": 1600,
+      "height": 498,
+      "top": 857.875,
+      "right": 1888,
+      "bottom": 1355.875,
+      "left": 288
+    },
+    "closedExpanded": "false",
+    "switcherRect": {
+      "x": 288,
+      "y": 741.875,
+      "width": 1600,
+      "height": 100,
+      "top": 741.875,
+      "right": 1888,
+      "bottom": 841.875,
+      "left": 288
+    },
+    "switcherOptionsRect": {
+      "x": 288,
+      "y": 767.875,
+      "width": 1600,
+      "height": 74,
+      "top": 767.875,
+      "right": 1888,
+      "bottom": 841.875,
+      "left": 288
+    },
+    "radioLabels": [
+      {
+        "rect": {
+          "x": 293,
+          "y": 784.875,
+          "width": 60.234375,
+          "height": 44,
+          "top": 784.875,
+          "right": 353.234375,
+          "bottom": 828.875,
+          "left": 293
+        },
+        "text": "Lista"
+      },
+      {
+        "rect": {
+          "x": 353.234375,
+          "y": 784.875,
+          "width": 81.5,
+          "height": 44,
+          "top": 784.875,
+          "right": 434.734375,
+          "bottom": 828.875,
+          "left": 353.234375
+        },
+        "text": "Tablero"
+      }
+    ]
+  },
+  {
+    "screen": "maquinas",
+    "width": 1920,
+    "containerWidth": 1600,
+    "tableClasses": "ids-table ids-table--responsive ids-table--view",
+    "selected": [""],
+    "tableDisplay": "table"
+  }
+]

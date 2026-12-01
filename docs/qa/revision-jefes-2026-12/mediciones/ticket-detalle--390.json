@@ -1,0 +1,595 @@
+{
+  "id": "ticket-detalle",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Detalle del ticket · ICE24 OS",
+  "url": "http://localhost:3200/maintenance/tickets/70000000-0000-4000-8000-000000000384",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MantenimientoTicketsTKT-000001Volver a ticketsTKT-000001Detalle del ticketPendiente de asignaciónPrioridad altaAsignar técnicoCalendarioListaTicketsÓrdenesDescripción de la fallaLa producción de hielo bajó durante el turno de apertura. El compresor vibra al arrancar y el gabinete se siente más caliente de lo habitual.DiagnósticoRevisar la ventilación y medir la temperatura del condensador antes de volver a operar.Fotos del reporteLas fotos requieren permiso de consulta y verificación del archivo.Foto 1Evidencia privada del reporte.Ver foto 1Consultar archivo 1Foto 2Evidencia privada del reporte.Ver foto 2Consultar archivo 2Registrar diagnósticoActualización con historialDiagnósticoRevisar la ventilación y medir la temperatura del condensador antes de volver a operar.Motivo de la actualización*Guardar diagnósticoSeguimiento cronológicoTicket reportado19 oct 2026, 8:00 a.m.Laura MéndezReporte inicialDiagnóstico actualizado19 oct 2026, 8:30 a.m.Ana TorresInspección inicialRevisar la ventilación y medir la temperatura del condensador antes de volver a operar.Datos del reporteMáquinaICE24-MTY-0001SucursalCentro MonterreySistemaRefrigeraciónComponenteCompresorReportado porLaura MéndezFecha del reporte19 oct 2026, 8:00 a.m.Orden de trabajoSin técnico asignado.Este ticket todavía no tiene una orden de trabajo.",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 72.109375,
+        "height": 44,
+        "top": 177,
+        "right": 88.109375,
+        "bottom": 221,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a tickets",
+      "rect": {
+        "x": 16,
+        "y": 237,
+        "width": 155.859375,
+        "height": 44,
+        "top": 237,
+        "right": 171.859375,
+        "bottom": 281,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 16,
+        "y": 391,
+        "width": 358,
+        "height": 44,
+        "top": 391,
+        "right": 374,
+        "bottom": 435,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 21,
+        "y": 456,
+        "width": 143.40625,
+        "height": 44,
+        "top": 456,
+        "right": 164.40625,
+        "bottom": 500,
+        "left": 21
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 168.40625,
+        "y": 456,
+        "width": 96.234375,
+        "height": 44,
+        "top": 456,
+        "right": 264.640625,
+        "bottom": 500,
+        "left": 168.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 21,
+        "y": 504,
+        "width": 114.609375,
+        "height": 44,
+        "top": 504,
+        "right": 135.609375,
+        "bottom": 548,
+        "left": 21
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 139.609375,
+        "y": 504,
+        "width": 125.765625,
+        "height": 44,
+        "top": 504,
+        "right": 265.375,
+        "bottom": 548,
+        "left": 139.609375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver foto 1",
+      "rect": {
+        "x": 50,
+        "y": 1231,
+        "width": 140.609375,
+        "height": 44,
+        "top": 1231,
+        "right": 190.609375,
+        "bottom": 1275,
+        "left": 50
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Consultar archivo 1",
+      "rect": {
+        "x": 50,
+        "y": 1275,
+        "width": 186.796875,
+        "height": 44,
+        "top": 1275,
+        "right": 236.796875,
+        "bottom": 1319,
+        "left": 50
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver foto 2",
+      "rect": {
+        "x": 50,
+        "y": 1463,
+        "width": 143.625,
+        "height": 44,
+        "top": 1463,
+        "right": 193.625,
+        "bottom": 1507,
+        "left": 50
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Consultar archivo 2",
+      "rect": {
+        "x": 50,
+        "y": 1507,
+        "width": 189.8125,
+        "height": 44,
+        "top": 1507,
+        "right": 239.8125,
+        "bottom": 1551,
+        "left": 50
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "Revisar la ventilación y medir la temperatura del condensador antes de volver a operar.",
+      "rect": {
+        "x": 35,
+        "y": 1728,
+        "width": 320,
+        "height": 132,
+        "top": 1728,
+        "right": 355,
+        "bottom": 1860,
+        "left": 35
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 35,
+        "y": 1902,
+        "width": 320,
+        "height": 44,
+        "top": 1902,
+        "right": 355,
+        "bottom": 1946,
+        "left": 35
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Guardar diagnóstico",
+      "rect": {
+        "x": 35,
+        "y": 1958,
+        "width": 320,
+        "height": 44,
+        "top": 1958,
+        "right": 355,
+        "bottom": 2002,
+        "left": 35
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "ICE24-MTY-0001",
+      "rect": {
+        "x": 33,
+        "y": 2704,
+        "width": 166.609375,
+        "height": 44,
+        "top": 2704,
+        "right": 199.609375,
+        "bottom": 2748,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Detalle del ticket",
+      "rect": {
+        "x": 16,
+        "y": 307,
+        "width": 340.359375,
+        "height": 32,
+        "top": 307,
+        "right": 356.359375,
+        "bottom": 339,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Descripción de la falla",
+      "rect": {
+        "x": 33,
+        "y": 594,
+        "width": 324,
+        "height": 26,
+        "top": 594,
+        "right": 357,
+        "bottom": 620,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Diagnóstico",
+      "rect": {
+        "x": 33,
+        "y": 822,
+        "width": 324,
+        "height": 26,
+        "top": 822,
+        "right": 357,
+        "bottom": 848,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Fotos del reporte",
+      "rect": {
+        "x": 33,
+        "y": 1026,
+        "width": 324,
+        "height": 26,
+        "top": 1026,
+        "right": 357,
+        "bottom": 1052,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Foto 1",
+      "rect": {
+        "x": 50,
+        "y": 1133,
+        "width": 290,
+        "height": 26,
+        "top": 1133,
+        "right": 340,
+        "bottom": 1159,
+        "left": 50
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Foto 2",
+      "rect": {
+        "x": 50,
+        "y": 1365,
+        "width": 290,
+        "height": 26,
+        "top": 1365,
+        "right": 340,
+        "bottom": 1391,
+        "left": 50
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Registrar diagnóstico",
+      "rect": {
+        "x": 33,
+        "y": 1626,
+        "width": 324,
+        "height": 26,
+        "top": 1626,
+        "right": 357,
+        "bottom": 1652,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Seguimiento cronológico",
+      "rect": {
+        "x": 33,
+        "y": 2060,
+        "width": 324,
+        "height": 26,
+        "top": 2060,
+        "right": 357,
+        "bottom": 2086,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Ticket reportado",
+      "rect": {
+        "x": 61,
+        "y": 2118,
+        "width": 296,
+        "height": 26,
+        "top": 2118,
+        "right": 357,
+        "bottom": 2144,
+        "left": 61
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Diagnóstico actualizado",
+      "rect": {
+        "x": 61,
+        "y": 2288,
+        "width": 296,
+        "height": 26,
+        "top": 2288,
+        "right": 357,
+        "bottom": 2314,
+        "left": 61
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos del reporte",
+      "rect": {
+        "x": 33,
+        "y": 2624,
+        "width": 324,
+        "height": 26,
+        "top": 2624,
+        "right": 357,
+        "bottom": 2650,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Orden de trabajo",
+      "rect": {
+        "x": 33,
+        "y": 3132,
+        "width": 324,
+        "height": 26,
+        "top": 3132,
+        "right": 357,
+        "bottom": 3158,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-nav-item--bottom.ids-nav-item[href$=\"files\"] > .ids-nav-item__label"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

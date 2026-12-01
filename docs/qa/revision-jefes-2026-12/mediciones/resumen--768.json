@@ -1,0 +1,999 @@
+{
+  "id": "resumen",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Resumen · ICE24 OS",
+  "url": "http://localhost:3200/summary",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "ResumenEl estado de tu operación, en un solo lugar.Máquinas disponibles5Ahora · de 8 en tu contextoAlertas sin enterado2Ahora · Alta y CríticaTickets abiertos hoy4Hoy · Pendientes y en atenciónMantenimientos2 vencidos9 próximosPróximos 7 díasAlertas críticas sin enteradoPrioridad: CríticaEstado: LeídaFijadahace un momentoRevisar temperatura de salidaLa temperatura requiere revisión del técnico asignado.Fijada hasta que marques «Enterado». Leerla no la quita de esta lista.Ver detalleMarcar enteradoAtenderVer ticketsEstado operativo de máquinas3 de 8 máquinas necesitan atenciónDisponible5En mantenimiento2Fuera de servicio1Estado operativo de máquinas: datosCategoríaCantidadDisponible5En mantenimiento2Fuera de servicio1Tickets de hoy por estado y prioridad4 abiertos de 7 reportados hoyPor estadoPendiente de asignación2 de 7En atención2 de 7Resuelto2 de 7Cancelado1 de 7Por prioridadBaja1 de 7Normal2 de 7Alta2 de 7Crítica2 de 7Tickets de hoy por estado y prioridad: datosCategoríaCantidadTotalPor estado: Pendiente de asignación27Por estado: En atención27Por estado: Resuelto27Por estado: Cancelado17Por prioridad: Baja17Por prioridad: Normal27Por prioridad: Alta27Por prioridad: Crítica27Mantenimientos de los próximos 7 días9 próximos y 2 vencidos por atenderVencidos220 oct121 oct122 oct223 oct124 oct125 oct126 oct127 oct1Mantenimientos de los próximos 7 días: datosCategoríaCantidadVencidos220 oct121 oct122 oct223 oct124 oct125 oct126 oct127 oct1Órdenes por responsable8 órdenes activas; hasta 5 responsables con más pendientesAna Torres2Luis García2Marisol Pérez2Diego Hernández1Roberto Luna1Órdenes por responsable: datosCategoríaCantidadAna Torres2Luis García2Marisol Pérez2Diego Hernández1Roberto Luna1Tareas por atenderTareas por atenderActividadMáquinaSucursalPrioridadFechaOT-000001 · Revisar filtro de agua, ICE24-MTY-0001ICE24-MTY-0001Centro MonterreyCrítica17 oct 2026OT-000010 · Revisar sello de la puerta, ICE24-MTY-0002ICE24-MTY-0002Centro MonterreyAlta18 oct 2026OT-000009 · Limpiar condensador, ICE24-MTY-0001ICE24-MTY-0001Centro MonterreyCrítica19 oct 2026OT-000003 · Revisar sello de la puerta, ICE24-MTY-0003ICE24-MTY-0003CumbresMedia20 oct 2026OT-000004 · Ajustar sensor de nivel, ICE24-MTY-0004ICE24-MTY-0004CumbresBaja21 oct 2026Ver todas las tareasVista rápida de máquinasVer todasVista rápida de máquinasFolioMáquinaSucursalEstadoICE24-MTY-0001Despachadora JuárezCentro MonterreyDisponibleICE24-MTY-0002Fábrica CentroCentro MonterreyEn mantenimientoICE24-MTY-0003Despachadora LeonesCumbresDisponibleICE24-MTY-0004Purificadora CumbresCumbresFuera de servicioICE24-MTY-0005Despachadora AlamedaCentro MonterreyDisponibleMostrando 5 de 8 · 2 sucursales",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "H2",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Alertas críticas sin enterado",
+      "rect": {
+        "x": 15,
+        "y": 438,
+        "width": 1,
+        "height": 1,
+        "top": 438,
+        "right": 16,
+        "bottom": 439,
+        "left": 15
+      },
+      "sw": 269,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Prioridad:",
+      "rect": {
+        "x": 48,
+        "y": 467.5,
+        "width": 1,
+        "height": 1,
+        "top": 467.5,
+        "right": 49,
+        "bottom": 468.5,
+        "left": 48
+      },
+      "sw": 65,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado:",
+      "rect": {
+        "x": 141.203125,
+        "y": 467.5,
+        "width": 1,
+        "height": 1,
+        "top": 467.5,
+        "right": 142.203125,
+        "bottom": 468.5,
+        "left": 141.203125
+      },
+      "sw": 49,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo de máquinas: datosCategoríaCantidadDisponible5En mantenimiento2Fuera de servicio1",
+      "rect": {
+        "x": 40,
+        "y": 809,
+        "width": 1,
+        "height": 1,
+        "top": 809,
+        "right": 41,
+        "bottom": 810,
+        "left": 40
+      },
+      "sw": 295,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Tickets de hoy por estado y prioridad: datosCategoríaCantidadTotalPor estado: Pendiente de asignación27Por estado: En atención27Por estado: ",
+      "rect": {
+        "x": 40,
+        "y": 1149,
+        "width": 1,
+        "height": 1,
+        "top": 1149,
+        "right": 41,
+        "bottom": 1150,
+        "left": 40
+      },
+      "sw": 438,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Mantenimientos de los próximos 7 días: datosCategoríaCantidadVencidos220 oct121 oct122 oct223 oct124 oct125 oct126 oct127 oct1",
+      "rect": {
+        "x": 40,
+        "y": 1497,
+        "width": 1,
+        "height": 1,
+        "top": 1497,
+        "right": 41,
+        "bottom": 1498,
+        "left": 40
+      },
+      "sw": 364,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Órdenes por responsable: datosCategoríaCantidadAna Torres2Luis García2Marisol Pérez2Diego Hernández1Roberto Luna1",
+      "rect": {
+        "x": 40,
+        "y": 1849,
+        "width": 1,
+        "height": 1,
+        "top": 1849,
+        "right": 41,
+        "bottom": 1850,
+        "left": 40
+      },
+      "sw": 253,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Tareas por atender",
+      "rect": {
+        "x": 41,
+        "y": 2012,
+        "width": 40,
+        "height": 32,
+        "top": 2012,
+        "right": 81,
+        "bottom": 2044,
+        "left": 41
+      },
+      "sw": 214,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ", ICE24-MTY-0001",
+      "rect": {
+        "x": 61,
+        "y": 2042.5,
+        "width": 1,
+        "height": 1,
+        "top": 2042.5,
+        "right": 62,
+        "bottom": 2043.5,
+        "left": 61
+      },
+      "sw": 139,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ", ICE24-MTY-0002",
+      "rect": {
+        "x": 61,
+        "y": 2103.5,
+        "width": 1,
+        "height": 1,
+        "top": 2103.5,
+        "right": 62,
+        "bottom": 2104.5,
+        "left": 61
+      },
+      "sw": 139,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ", ICE24-MTY-0001",
+      "rect": {
+        "x": 61,
+        "y": 2164.5,
+        "width": 1,
+        "height": 1,
+        "top": 2164.5,
+        "right": 62,
+        "bottom": 2165.5,
+        "left": 61
+      },
+      "sw": 139,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ", ICE24-MTY-0003",
+      "rect": {
+        "x": 61,
+        "y": 2225.5,
+        "width": 1,
+        "height": 1,
+        "top": 2225.5,
+        "right": 62,
+        "bottom": 2226.5,
+        "left": 61
+      },
+      "sw": 139,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ", ICE24-MTY-0004",
+      "rect": {
+        "x": 61,
+        "y": 2286.5,
+        "width": 1,
+        "height": 1,
+        "top": 2286.5,
+        "right": 62,
+        "bottom": 2287.5,
+        "left": 61
+      },
+      "sw": 139,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Vista rápida de máquinas",
+      "rect": {
+        "x": 17,
+        "y": 2525,
+        "width": 40,
+        "height": 32,
+        "top": 2525,
+        "right": 57,
+        "bottom": 2557,
+        "left": 17
+      },
+      "sw": 275,
+      "cw": 40,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Máquinas disponibles5Ahora · de 8 en tu contexto",
+      "rect": {
+        "x": 16,
+        "y": 205,
+        "width": 172,
+        "height": 190,
+        "top": 205,
+        "right": 188,
+        "bottom": 395,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Alertas sin enterado2Ahora · Alta y Crítica",
+      "rect": {
+        "x": 204,
+        "y": 205,
+        "width": 172,
+        "height": 190,
+        "top": 205,
+        "right": 376,
+        "bottom": 395,
+        "left": 204
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Tickets abiertos hoy4Hoy · Pendientes y en atención",
+      "rect": {
+        "x": 392,
+        "y": 205,
+        "width": 172,
+        "height": 190,
+        "top": 205,
+        "right": 564,
+        "bottom": 395,
+        "left": 392
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Mantenimientos2 vencidos9 próximosPróximos 7 días",
+      "rect": {
+        "x": 580,
+        "y": 205,
+        "width": 172,
+        "height": 190,
+        "top": 205,
+        "right": 752,
+        "bottom": 395,
+        "left": 580
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Ver detalle",
+      "rect": {
+        "x": 40,
+        "y": 598,
+        "width": 124.703125,
+        "height": 44,
+        "top": 598,
+        "right": 164.703125,
+        "bottom": 642,
+        "left": 40
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Marcar enterado",
+      "rect": {
+        "x": 176.703125,
+        "y": 598,
+        "width": 169.640625,
+        "height": 44,
+        "top": 598,
+        "right": 346.34375,
+        "bottom": 642,
+        "left": 176.703125
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Atender",
+      "rect": {
+        "x": 358.34375,
+        "y": 598,
+        "width": 104.828125,
+        "height": 44,
+        "top": 598,
+        "right": 463.171875,
+        "bottom": 642,
+        "left": 358.34375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver tickets",
+      "rect": {
+        "x": 475.171875,
+        "y": 598,
+        "width": 81.828125,
+        "height": 44,
+        "top": 598,
+        "right": 557,
+        "bottom": 642,
+        "left": 475.171875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "OT-000001 · Revisar filtro de agua, ICE24-MTY-0001",
+      "rect": {
+        "x": 62,
+        "y": 2021,
+        "width": 159.515625,
+        "height": 44,
+        "top": 2021,
+        "right": 221.515625,
+        "bottom": 2065,
+        "left": 62
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "OT-000010 · Revisar sello de la puerta, ICE24-MTY-0002",
+      "rect": {
+        "x": 62,
+        "y": 2082,
+        "width": 159.515625,
+        "height": 44,
+        "top": 2082,
+        "right": 221.515625,
+        "bottom": 2126,
+        "left": 62
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "OT-000009 · Limpiar condensador, ICE24-MTY-0001",
+      "rect": {
+        "x": 62,
+        "y": 2143,
+        "width": 159.515625,
+        "height": 44,
+        "top": 2143,
+        "right": 221.515625,
+        "bottom": 2187,
+        "left": 62
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "OT-000003 · Revisar sello de la puerta, ICE24-MTY-0003",
+      "rect": {
+        "x": 62,
+        "y": 2204,
+        "width": 159.515625,
+        "height": 44,
+        "top": 2204,
+        "right": 221.515625,
+        "bottom": 2248,
+        "left": 62
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "OT-000004 · Ajustar sensor de nivel, ICE24-MTY-0004",
+      "rect": {
+        "x": 62,
+        "y": 2265,
+        "width": 159.515625,
+        "height": 44,
+        "top": 2265,
+        "right": 221.515625,
+        "bottom": 2309,
+        "left": 62
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Ver todas las tareas",
+      "rect": {
+        "x": 41,
+        "y": 2318,
+        "width": 219.5,
+        "height": 44,
+        "top": 2318,
+        "right": 260.5,
+        "bottom": 2362,
+        "left": 41
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm",
+      "label": null,
+      "text": "Ver todas",
+      "rect": {
+        "x": 609.90625,
+        "y": 2424,
+        "width": 117.09375,
+        "height": 36,
+        "top": 2424,
+        "right": 727,
+        "bottom": 2460,
+        "left": 609.90625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": 16,
+        "y": 125,
+        "width": 342.78125,
+        "height": 32,
+        "top": 125,
+        "right": 358.78125,
+        "bottom": 157,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Máquinas disponibles",
+      "rect": {
+        "x": 33,
+        "y": 222,
+        "width": 94,
+        "height": 44,
+        "top": 222,
+        "right": 127,
+        "bottom": 266,
+        "left": 33
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Alertas sin enterado",
+      "rect": {
+        "x": 221,
+        "y": 222,
+        "width": 94,
+        "height": 44,
+        "top": 222,
+        "right": 315,
+        "bottom": 266,
+        "left": 221
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Tickets abiertos hoy",
+      "rect": {
+        "x": 409,
+        "y": 222,
+        "width": 94,
+        "height": 66,
+        "top": 222,
+        "right": 503,
+        "bottom": 288,
+        "left": 409
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Mantenimientos",
+      "rect": {
+        "x": 597,
+        "y": 222,
+        "width": 94,
+        "height": 44,
+        "top": 222,
+        "right": 691,
+        "bottom": 266,
+        "left": 597
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Alertas críticas sin enterado",
+      "rect": {
+        "x": 15,
+        "y": 438,
+        "width": 1,
+        "height": 1,
+        "top": 438,
+        "right": 16,
+        "bottom": 439,
+        "left": 15
+      },
+      "font": "18.4px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-alert__title",
+      "label": null,
+      "text": "Revisar temperatura de salida",
+      "rect": {
+        "x": 40,
+        "y": 492,
+        "width": 691,
+        "height": 26,
+        "top": 492,
+        "right": 731,
+        "bottom": 518,
+        "left": 40
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(16, 24, 32)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Estado operativo de máquinas",
+      "rect": {
+        "x": 41,
+        "y": 700,
+        "width": 686,
+        "height": 26,
+        "top": 700,
+        "right": 727,
+        "bottom": 726,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Tickets de hoy por estado y prioridad",
+      "rect": {
+        "x": 41,
+        "y": 876,
+        "width": 686,
+        "height": 26,
+        "top": 876,
+        "right": 727,
+        "bottom": 902,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-operational-chart__subtitle",
+      "label": null,
+      "text": "Por estado",
+      "rect": {
+        "x": 41,
+        "y": 944,
+        "width": 333,
+        "height": 22,
+        "top": 944,
+        "right": 374,
+        "bottom": 966,
+        "left": 41
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-operational-chart__subtitle",
+      "label": null,
+      "text": "Por prioridad",
+      "rect": {
+        "x": 394,
+        "y": 944,
+        "width": 333,
+        "height": 22,
+        "top": 944,
+        "right": 727,
+        "bottom": 966,
+        "left": 394
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Mantenimientos de los próximos 7 días",
+      "rect": {
+        "x": 41,
+        "y": 1216,
+        "width": 686,
+        "height": 26,
+        "top": 1216,
+        "right": 727,
+        "bottom": 1242,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Órdenes por responsable",
+      "rect": {
+        "x": 41,
+        "y": 1564,
+        "width": 686,
+        "height": 26,
+        "top": 1564,
+        "right": 727,
+        "bottom": 1590,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Tareas por atender",
+      "rect": {
+        "x": 93,
+        "y": 1916,
+        "width": 634,
+        "height": 26,
+        "top": 1916,
+        "right": 727,
+        "bottom": 1942,
+        "left": 93
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Vista rápida de máquinas",
+      "rect": {
+        "x": 93,
+        "y": 2424,
+        "width": 500.90625,
+        "height": 26,
+        "top": 2424,
+        "right": 593.90625,
+        "bottom": 2450,
+        "left": 93
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-table__row[role=\"row\"]:nth-child(1) > .ids-table__cell--title[role=\"cell\"] > .ids-table__value > a"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row[role=\"row\"]:nth-child(2) > .ids-table__cell--title[role=\"cell\"] > .ids-table__value > a"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row[role=\"row\"]:nth-child(3) > .ids-table__cell--title[role=\"cell\"] > .ids-table__value > a"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row[role=\"row\"]:nth-child(4) > .ids-table__cell--title[role=\"cell\"] > .ids-table__value > a"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row[role=\"row\"]:nth-child(5) > .ids-table__cell--title[role=\"cell\"] > .ids-table__value > a"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

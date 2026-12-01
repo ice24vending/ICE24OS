@@ -1,0 +1,803 @@
+{
+  "id": "tickets-lista",
+  "width": 1280,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Tickets de mantenimiento · ICE24 OS",
+  "url": "http://localhost:3200/maintenance/tickets",
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "text": "Tickets de mantenimientoConsulta las fallas, su prioridad y quién las está atendiendo.Reportar una fallaActualizarCalendarioListaTicketsÓrdenesAbiertos5Ver ticketsSin asignar2Ver ticketsAlta prioridad3Ver ticketsResueltos hoy2Ver ticketsTotales de todos los tickets a los que tienes acceso. Alta prioridad incluye alta y crítica abiertas. Hoy se calcula en la zona horaria de la cuenta.FiltrosEstadoTodos los estadosPendiente de asignaciónEn atenciónResueltoCanceladoPrioridadTodas las prioridadesBajaNormalAltaCríticaSucursalTodas las sucursalesCentro MonterreyCumbresMáquinaTodas las máquinasICE24-MTY-0001ICE24-MTY-0002ICE24-MTY-0003ICE24-MTY-0004ICE24-MTY-0005ICE24-MTY-0006ICE24-MTY-0007ICE24-MTY-0008Reportado desdeReportado hasta8 tickets encontrados · 8 en esta páginaVista de ticketsListaBloquesTicketsFolioMáquinaSucursalSistemaPrioridadEstadoReportado porAntigüedadAsignado aTKT-000003ICE24-MTY-0003CumbresDespachoBajaPendiente de asignaciónLaura Méndez6 horasSin asignarTKT-000007ICE24-MTY-0007CumbresSensoresNormalEn atenciónLaura Méndez15 horasAna TorresTKT-000001ICE24-MTY-0001Centro MonterreyRefrigeraciónAltaPendiente de asignaciónLaura Méndez1 díaSin asignarTKT-000006ICE24-MTY-0006Centro MonterreyRefrigeraciónAltaOrden asignadaJorge Salinas1 díaAna TorresTKT-000002ICE24-MTY-0002Centro MonterreyEléctricoCríticaEn atenciónJorge Salinas2 díasAna TorresTKT-000004ICE24-MTY-0004CumbresAguaNormalResueltoJorge Salinas3 díasAna TorresTKT-000008ICE24-MTY-0008CumbresDespachoCríticaResueltoJorge Salinas4 díasAna TorresTKT-000005ICE24-MTY-0005Centro MonterreyCobroNormalCanceladoLaura Méndez5 díasSin asignar",
+  "overflows": [],
+  "smallTargets": [
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1059.765625,
+        "y": 787,
+        "width": 20,
+        "height": 48,
+        "top": 787,
+        "right": 1079.765625,
+        "bottom": 835,
+        "left": 1059.765625
+      }
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1152,
+        "y": 787,
+        "width": 20,
+        "height": 48,
+        "top": 787,
+        "right": 1172,
+        "bottom": 835,
+        "left": 1152
+      }
+    }
+  ],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Reportar una falla",
+      "rect": {
+        "x": 895.859375,
+        "y": 179,
+        "width": 208.40625,
+        "height": 44,
+        "top": 179,
+        "right": 1104.265625,
+        "bottom": 223,
+        "left": 895.859375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar",
+      "rect": {
+        "x": 1116.265625,
+        "y": 179,
+        "width": 147.734375,
+        "height": 44,
+        "top": 179,
+        "right": 1264,
+        "bottom": 223,
+        "left": 1116.265625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 277,
+        "y": 248,
+        "width": 143.40625,
+        "height": 44,
+        "top": 248,
+        "right": 420.40625,
+        "bottom": 292,
+        "left": 277
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 424.40625,
+        "y": 248,
+        "width": 96.234375,
+        "height": 44,
+        "top": 248,
+        "right": 520.640625,
+        "bottom": 292,
+        "left": 424.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 524.640625,
+        "y": 248,
+        "width": 114.609375,
+        "height": 44,
+        "top": 248,
+        "right": 639.25,
+        "bottom": 292,
+        "left": 524.640625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 643.25,
+        "y": 248,
+        "width": 125.765625,
+        "height": 44,
+        "top": 248,
+        "right": 769.015625,
+        "bottom": 292,
+        "left": 643.25
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "uxd-tickets__metric",
+      "label": null,
+      "text": "Abiertos5Ver tickets",
+      "rect": {
+        "x": 289,
+        "y": 330,
+        "width": 205,
+        "height": 102,
+        "top": 330,
+        "right": 494,
+        "bottom": 432,
+        "left": 289
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "uxd-tickets__metric",
+      "label": null,
+      "text": "Sin asignar2Ver tickets",
+      "rect": {
+        "x": 540,
+        "y": 330,
+        "width": 205,
+        "height": 102,
+        "top": 330,
+        "right": 745,
+        "bottom": 432,
+        "left": 540
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "uxd-tickets__metric",
+      "label": null,
+      "text": "Alta prioridad3Ver tickets",
+      "rect": {
+        "x": 791,
+        "y": 330,
+        "width": 205,
+        "height": 102,
+        "top": 330,
+        "right": 996,
+        "bottom": 432,
+        "left": 791
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "uxd-tickets__metric",
+      "label": null,
+      "text": "Resueltos hoy2Ver tickets",
+      "rect": {
+        "x": 1042,
+        "y": 330,
+        "width": 205,
+        "height": 102,
+        "top": 330,
+        "right": 1247,
+        "bottom": 432,
+        "left": 1042
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todos los estadosPendiente de asignaciónEn atenciónResueltoCancelado",
+      "rect": {
+        "x": 272,
+        "y": 574,
+        "width": 236,
+        "height": 44,
+        "top": 574,
+        "right": 508,
+        "bottom": 618,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las prioridadesBajaNormalAltaCrítica",
+      "rect": {
+        "x": 524,
+        "y": 574,
+        "width": 236,
+        "height": 44,
+        "top": 574,
+        "right": 760,
+        "bottom": 618,
+        "left": 524
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las sucursalesCentro MonterreyCumbres",
+      "rect": {
+        "x": 776,
+        "y": 574,
+        "width": 236,
+        "height": 44,
+        "top": 574,
+        "right": 1012,
+        "bottom": 618,
+        "left": 776
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las máquinasICE24-MTY-0001ICE24-MTY-0002ICE24-MTY-0003ICE24-MTY-0004ICE24-MTY-0005ICE24-MTY-0006ICE24-MTY-0007ICE24-MTY-0008",
+      "rect": {
+        "x": 1028,
+        "y": 574,
+        "width": 236,
+        "height": 44,
+        "top": 574,
+        "right": 1264,
+        "bottom": 618,
+        "left": 1028
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 664,
+        "width": 320,
+        "height": 44,
+        "top": 664,
+        "right": 592,
+        "bottom": 708,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 608,
+        "y": 664,
+        "width": 320,
+        "height": 44,
+        "top": 664,
+        "right": 928,
+        "bottom": 708,
+        "left": 608
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1059.765625,
+        "y": 787,
+        "width": 20,
+        "height": 48,
+        "top": 787,
+        "right": 1079.765625,
+        "bottom": 835,
+        "left": 1059.765625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1152,
+        "y": 787,
+        "width": 20,
+        "height": 48,
+        "top": 787,
+        "right": 1172,
+        "bottom": 835,
+        "left": 1152
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000003",
+      "rect": {
+        "x": 281,
+        "y": 1005,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1005,
+        "right": 363.03125,
+        "bottom": 1049,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000007",
+      "rect": {
+        "x": 281,
+        "y": 1090,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1090,
+        "right": 363.03125,
+        "bottom": 1134,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000001",
+      "rect": {
+        "x": 281,
+        "y": 1175,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1175,
+        "right": 363.03125,
+        "bottom": 1219,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000006",
+      "rect": {
+        "x": 281,
+        "y": 1260,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1260,
+        "right": 363.03125,
+        "bottom": 1304,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000002",
+      "rect": {
+        "x": 281,
+        "y": 1337,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1337,
+        "right": 363.03125,
+        "bottom": 1381,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000004",
+      "rect": {
+        "x": 281,
+        "y": 1414,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1414,
+        "right": 363.03125,
+        "bottom": 1458,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000008",
+      "rect": {
+        "x": 281,
+        "y": 1491,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1491,
+        "right": 363.03125,
+        "bottom": 1535,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "TKT-000005",
+      "rect": {
+        "x": 281,
+        "y": 1568,
+        "width": 82.03125,
+        "height": 44,
+        "top": 1568,
+        "right": 363.03125,
+        "bottom": 1612,
+        "left": 281
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Tickets de mantenimiento",
+      "rect": {
+        "x": 272,
+        "y": 163,
+        "width": 470.65625,
+        "height": 32,
+        "top": 163,
+        "right": 742.65625,
+        "bottom": 195,
+        "left": 272
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": null,
+      "id": "_R_6finebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "pending_assignment",
+          "text": "Pendiente de asignación"
+        },
+        {
+          "value": "in_progress",
+          "text": "En atención"
+        },
+        {
+          "value": "completed",
+          "text": "Resuelto"
+        },
+        {
+          "value": "cancelled",
+          "text": "Cancelado"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "id": "_R_afinebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las prioridades"
+        },
+        {
+          "value": "low",
+          "text": "Baja"
+        },
+        {
+          "value": "normal",
+          "text": "Normal"
+        },
+        {
+          "value": "high",
+          "text": "Alta"
+        },
+        {
+          "value": "critical",
+          "text": "Crítica"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "id": "_R_efinebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las sucursales"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "id": "_R_ifinebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las máquinas"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000001",
+          "text": "ICE24-MTY-0001"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000002",
+          "text": "ICE24-MTY-0002"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000003",
+          "text": "ICE24-MTY-0003"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000004",
+          "text": "ICE24-MTY-0004"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000007",
+          "text": "ICE24-MTY-0005"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000008",
+          "text": "ICE24-MTY-0006"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000009",
+          "text": "ICE24-MTY-0007"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-00000000000a",
+          "text": "ICE24-MTY-0008"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-table__row.ids-table__row--linked:nth-child(1) > td[data-label=\"Estado\"] > .ids-table__value > .ids-tag--warning.ids-tag[data-tone=\"warning\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row.ids-table__row--linked:nth-child(3) > td[data-label=\"Estado\"] > .ids-table__value > .ids-tag--warning.ids-tag[data-tone=\"warning\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row.ids-table__row--linked:nth-child(4) > td[data-label=\"Estado\"] > .ids-table__value > .ids-tag--info.ids-tag[data-tone=\"info\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

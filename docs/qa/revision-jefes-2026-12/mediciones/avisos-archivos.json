@@ -1,0 +1,132 @@
+{
+  "capturedAt": "2026-12-01",
+  "demoNow": "2026-10-20T16:00:00.000Z",
+  "records": [
+    {
+      "spec": {
+        "route": "avisos-panel",
+        "width": 1280,
+        "height": 900,
+        "file": "avisos-seleccion--1280"
+      },
+      "opened": {
+        "status": 200,
+        "problems": []
+      },
+      "measurements": {
+        "url": "http://localhost:3200/notifications",
+        "width": 1280,
+        "scrollWidth": 1280,
+        "mainText": "Avisos y alertasCentro de alertas«Enterado» confirma que viste la alerta y la desfija, pero no la resuelve. «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada. Fechas en UTC.Resumen de avisosCríticas sin enterado0Ahora · Ver en la listaEn atención0Ahora · Ver en la listaResueltas1Ahora · Ver en la listaAlertas Todas Críticas No enteradas En atención ResueltasPrioridad: AltaEstado: No leídahace un momentoPurificadora Cumbres está fuera de servicioEl técnico reportó una falla en el compresor. Revisa la orden abierta.Marcar enteradoAtenderVer detalleVer máquinaPrioridad: AdvertenciaEstado: Leídahace 24 hMantenimiento próximo: Despachadora JuárezLa limpieza del condensador vence en 3 días.Marcar enteradoAtenderVer detallePrioridad: InformativaEstado: Resueltahace 2 díasEvidencia revisadaLa foto de la sanitización pasó la revisión antimalware.Ver detalleDetalle del avisoPrioridad: AltaEstado: No leídahace un momentoPurificadora Cumbres está fuera de servicioEl técnico reportó una falla en el compresor. Revisa la orden abierta.Marcar enteradoAtenderVer máquinaTipomachine.out_of_serviceOcurrió20/10/26, 16:00 UTCLeída—Enterado—En atención—Resuelta—CanalesCentro de avisosCondición vinculadaAbierta",
+        "notificationCards": [
+          {
+            "title": "Purificadora Cumbres está fuera de servicio",
+            "class": "ids-alert ids-alert--high alert-card",
+            "attributes": [
+              ["class", "ids-alert ids-alert--high alert-card"],
+              ["aria-labelledby", "_R_1iepbn5rq99eqlb_-title"],
+              ["data-status", "unread"]
+            ],
+            "selectedDescendants": [],
+            "actions": [
+              {
+                "text": "Marcar enterado",
+                "class": "ids-button ids-button--primary ids-button--md"
+              },
+              {
+                "text": "Atender",
+                "class": "ids-button ids-button--secondary ids-button--md"
+              },
+              {
+                "text": "Ver detalle",
+                "class": "ids-alert__link"
+              },
+              {
+                "text": "Ver máquina",
+                "class": "ids-alert__link"
+              }
+            ]
+          },
+          {
+            "title": "Mantenimiento próximo: Despachadora Juárez",
+            "class": "ids-alert ids-alert--warning alert-card",
+            "attributes": [
+              ["class", "ids-alert ids-alert--warning alert-card"],
+              ["aria-labelledby", "_R_2iepbn5rq99eqlb_-title"],
+              ["data-status", "read"]
+            ],
+            "selectedDescendants": [],
+            "actions": [
+              {
+                "text": "Marcar enterado",
+                "class": "ids-button ids-button--primary ids-button--md"
+              },
+              {
+                "text": "Atender",
+                "class": "ids-button ids-button--secondary ids-button--md"
+              },
+              {
+                "text": "Ver detalle",
+                "class": "ids-alert__link"
+              }
+            ]
+          },
+          {
+            "title": "Evidencia revisada",
+            "class": "ids-alert ids-alert--info alert-card",
+            "attributes": [
+              ["class", "ids-alert ids-alert--info alert-card"],
+              ["aria-labelledby", "_R_3iepbn5rq99eqlb_-title"],
+              ["data-status", "resolved"]
+            ],
+            "selectedDescendants": [],
+            "actions": [
+              {
+                "text": "Ver detalle",
+                "class": "ids-alert__link"
+              }
+            ]
+          }
+        ],
+        "panelText": "Detalle del avisoPrioridad: AltaEstado: No leídahace un momentoPurificadora Cumbres está fuera de servicioEl técnico reportó una falla en el compresor. Revisa la orden abierta.Marcar enteradoAtenderVer máquinaTipomachine.out_of_serviceOcurrió20/10/26, 16:00 UTCLeída—Enterado—En atención—Resuelta—CanalesCentro de avisosCondición vinculadaAbierta",
+        "panelColumns": "387.188px 580.812px",
+        "files": [],
+        "openFileDetails": []
+      }
+    },
+    {
+      "spec": {
+        "route": "archivos",
+        "width": 390,
+        "height": 844,
+        "file": "archivos-detalles--390"
+      },
+      "opened": {
+        "status": 200,
+        "problems": []
+      },
+      "measurements": {
+        "url": "http://localhost:3200/files",
+        "width": 390,
+        "scrollWidth": 390,
+        "mainText": "Evidencias y documentosArchivos privadosConsulta los archivos de tu cuenta disponibles para tu rol y sucursal. Las descargas son privadas.Vincular aSucursal Centro MonterreySucursal CumbresPropósitoEvidencia operativaAnálisis de laboratorio (original)Documento controlado (original)Archivo a subirSeleccionar archivoNingún archivo seleccionadoFormatos: JPEG, PNG, PDF · Máximo 10.0 MB. El archivo se sube directo al almacenamiento privado y queda en cuarentena hasta su verificación.Subir archivoArchivos de la cuentaDocumentos y evidencias de la cuentaArchivoVinculado aEstadoVerificaciónAccionesActa de entrega.pdfDetalles de Acta de entrega.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño145 KBCargado20/10/26, 15:00 UTCVersiones de «Acta de entrega.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Cuenta a0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Acta de entrega.pdfDescargar Acta de entrega.pdfAnálisis de agua.pdfDetalles de Análisis de agua.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño373 KBCargado19/10/26, 15:00 UTCVersiones de «Análisis de agua.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Sucursal b0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Análisis de agua.pdfDescargar Análisis de agua.pdfCondensador después de limpieza · ICE24-MTY-0003.jpgDetalles de Condensador después de limpieza · ICE24-MTY-0003.jpgEl archivo espera la verificación antimalware. No se puede descargar hasta que se apruebe.Tamaño2.3 MBCargado18/10/26, 15:00 UTCVersiones de «Condensador después de limpieza · ICE24-MTY-0003.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000En verificación (cuarentena)Verificación antimalware: En cuarentenaConsultar estado de Condensador después de limpieza · ICE24-MTY-0003.jpgDescargar Condensador después de limpieza · ICE24-MTY-0003.jpgFiltro de agua · ICE24-MTY-0004.jpgDetalles de Filtro de agua · ICE24-MTY-0004.jpgPasó la verificación de integridad y antimalware; se puede descargar.Tamaño855 KBCargado17/10/26, 15:00 UTCVersiones de «Filtro de agua · ICE24-MTY-0004.jpg»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Filtro de agua · ICE24-MTY-0004.jpgDescargar Filtro de agua · ICE24-MTY-0004.jpgDiagrama eléctrico · ICE24-MTY-0005.pdfDetalles de Diagrama eléctrico · ICE24-MTY-0005.pdfLa verificación no pudo completarse y el archivo sigue aislado. Soporte puede reprocesarlo desde el Centro de trabajos.Tamaño124 KBCargado16/10/26, 15:00 UTCVersiones de «Diagrama eléctrico · ICE24-MTY-0005.pdf»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000En cuarentenaVerificación antimalware: En cuarentenaConsultar estado de Diagrama eléctrico · ICE24-MTY-0005.pdfDescargar Diagrama eléctrico · ICE24-MTY-0005.pdfEvidencia de fuga · ICE24-MTY-0006.jpgDetalles de Evidencia de fuga · ICE24-MTY-0006.jpgNo pasó la verificación (malware, integridad o tipo real distinto) y sus bytes se eliminaron. Sube una copia limpia.Tamaño3.3 MBCargado15/10/26, 15:00 UTCVersiones de «Evidencia de fuga · ICE24-MTY-0006.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000RechazadoVerificación antimalware: RechazadoConsultar estado de Evidencia de fuga · ICE24-MTY-0006.jpgDescargar Evidencia de fuga · ICE24-MTY-0006.jpgGarantía del compresor · ICE24-MTY-0007.pdfDetalles de Garantía del compresor · ICE24-MTY-0007.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño209 KBCargado14/10/26, 15:00 UTCVersiones de «Garantía del compresor · ICE24-MTY-0007.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Garantía del compresor · ICE24-MTY-0007.pdfDescargar Garantía del compresor · ICE24-MTY-0007.pdfRevisión de conexiones · ICE24-MTY-0008.jpgDetalles de Revisión de conexiones · ICE24-MTY-0008.jpgLa carga se autorizó pero aún no se confirma.Tamaño940 KBCargado13/10/26, 15:00 UTCVersiones de «Revisión de conexiones · ICE24-MTY-0008.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000Pendiente de cargaVerificación antimalware: PendienteConsultar estado de Revisión de conexiones · ICE24-MTY-0008.jpgDescargar Revisión de conexiones · ICE24-MTY-0008.jpg",
+        "notificationCards": [],
+        "panelColumns": null,
+        "files": [
+          "ArchivoVinculado aEstadoVerificaciónAcciones",
+          "Acta de entrega.pdfDetalles de Acta de entrega.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño145 KBCargado20/10/26, 15:00 UTCVersiones de «Acta de entrega.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Cuenta a0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Acta de entrega.pdfDescargar Acta de entrega.pdf",
+          "Análisis de agua.pdfDetalles de Análisis de agua.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño373 KBCargado19/10/26, 15:00 UTCVersiones de «Análisis de agua.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Sucursal b0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Análisis de agua.pdfDescargar Análisis de agua.pdf",
+          "Condensador después de limpieza · ICE24-MTY-0003.jpgDetalles de Condensador después de limpieza · ICE24-MTY-0003.jpgEl archivo espera la verificación antimalware. No se puede descargar hasta que se apruebe.Tamaño2.3 MBCargado18/10/26, 15:00 UTCVersiones de «Condensador después de limpieza · ICE24-MTY-0003.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000En verificación (cuarentena)Verificación antimalware: En cuarentenaConsultar estado de Condensador después de limpieza · ICE24-MTY-0003.jpgDescargar Condensador después de limpieza · ICE24-MTY-0003.jpg",
+          "Filtro de agua · ICE24-MTY-0004.jpgDetalles de Filtro de agua · ICE24-MTY-0004.jpgPasó la verificación de integridad y antimalware; se puede descargar.Tamaño855 KBCargado17/10/26, 15:00 UTCVersiones de «Filtro de agua · ICE24-MTY-0004.jpg»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Filtro de agua · ICE24-MTY-0004.jpgDescargar Filtro de agua · ICE24-MTY-0004.jpg",
+          "Diagrama eléctrico · ICE24-MTY-0005.pdfDetalles de Diagrama eléctrico · ICE24-MTY-0005.pdfLa verificación no pudo completarse y el archivo sigue aislado. Soporte puede reprocesarlo desde el Centro de trabajos.Tamaño124 KBCargado16/10/26, 15:00 UTCVersiones de «Diagrama eléctrico · ICE24-MTY-0005.pdf»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000En cuarentenaVerificación antimalware: En cuarentenaConsultar estado de Diagrama eléctrico · ICE24-MTY-0005.pdfDescargar Diagrama eléctrico · ICE24-MTY-0005.pdf",
+          "Evidencia de fuga · ICE24-MTY-0006.jpgDetalles de Evidencia de fuga · ICE24-MTY-0006.jpgNo pasó la verificación (malware, integridad o tipo real distinto) y sus bytes se eliminaron. Sube una copia limpia.Tamaño3.3 MBCargado15/10/26, 15:00 UTCVersiones de «Evidencia de fuga · ICE24-MTY-0006.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000RechazadoVerificación antimalware: RechazadoConsultar estado de Evidencia de fuga · ICE24-MTY-0006.jpgDescargar Evidencia de fuga · ICE24-MTY-0006.jpg",
+          "Garantía del compresor · ICE24-MTY-0007.pdfDetalles de Garantía del compresor · ICE24-MTY-0007.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño209 KBCargado14/10/26, 15:00 UTCVersiones de «Garantía del compresor · ICE24-MTY-0007.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000DisponibleVerificación antimalware: AprobadoConsultar estado de Garantía del compresor · ICE24-MTY-0007.pdfDescargar Garantía del compresor · ICE24-MTY-0007.pdf",
+          "Revisión de conexiones · ICE24-MTY-0008.jpgDetalles de Revisión de conexiones · ICE24-MTY-0008.jpgLa carga se autorizó pero aún no se confirma.Tamaño940 KBCargado13/10/26, 15:00 UTCVersiones de «Revisión de conexiones · ICE24-MTY-0008.jpg»Original privadoNo disponibleDisponible cuando la verificación lo apruebe.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública.Máquina c0000000Pendiente de cargaVerificación antimalware: PendienteConsultar estado de Revisión de conexiones · ICE24-MTY-0008.jpgDescargar Revisión de conexiones · ICE24-MTY-0008.jpg"
+        ],
+        "openFileDetails": [
+          "Detalles de Acta de entrega.pdfPasó la verificación de integridad y antimalware; se puede descargar.Tamaño145 KBCargado20/10/26, 15:00 UTCVersiones de «Acta de entrega.pdf»Original privadoDisponibleDescarga con enlace temporal de pocos minutos; cada descarga queda auditada.Versión optimizadaNo disponibleNo generada para este archivo.Versión públicaNo disponibleNo publicada: los archivos privados no tienen versión pública."
+        ]
+      }
+    }
+  ]
+}

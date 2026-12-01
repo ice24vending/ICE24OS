@@ -1,0 +1,1419 @@
+{
+  "id": "mantenimiento-calendario",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Mantenimiento · ICE24 OS",
+  "url": "http://localhost:3200/maintenance?view=calendar",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MantenimientoCalendario de mantenimientoConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.CalendarioListaTicketsÓrdenesFiltrosEstadoTodos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCanceladaMáquinaTodas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora CumbresICE24-MTY-0005 · Despachadora AlamedaICE24-MTY-0006 · Fábrica MitrasICE24-MTY-0007 · Despachadora FundidoraICE24-MTY-0008 · Purificadora San JerónimoSucursalTodas las sucursalesCentro MonterreyCumbresResponsableTodosSin asignarPeriodoTodas las fechasPróximos 7 díasAplicar filtrosLimpiar filtros48 actividades en esta página · 16 requieren atención. Los atrasos se conservan al cambiar de periodo.Octubre de 2026HoyMesSemanaDíaCríticaVencida / PróximaProgramada / En atenciónCompletadaFechas locales de cada sucursal. Selecciona un día para consultar sus actividades.LunMarMiéJueVieSábDom2829301234567891011128ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaICE24-MTY-0002 · Fábrica CentroRevisar filtro de agua+6 más1314151617188ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más198ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más208ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más21228ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaICE24-MTY-0002 · Fábrica CentroRevisar filtro de agua+6 más23242526272829303112345678Martes, 20 de octubre · 8 actividadesActividades del día seleccionadoActividadMáquinaSucursalEstadoAccionesLimpiar condensadorICE24-MTY-0001 · Despachadora JuárezCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0002 · Fábrica CentroCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0003 · Despachadora LeonesCumbresEn atenciónLimpiar condensadorICE24-MTY-0004 · Purificadora CumbresCumbresEn atenciónLimpiar condensadorICE24-MTY-0005 · Despachadora AlamedaCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0006 · Fábrica MitrasCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0007 · Despachadora FundidoraCumbresEn atenciónLimpiar condensadorICE24-MTY-0008 · Purificadora San JerónimoCumbresEn atención",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Actividades del día seleccionado",
+      "rect": {
+        "x": 24,
+        "y": 1496.71875,
+        "width": 1,
+        "height": 12,
+        "top": 1496.71875,
+        "right": 25,
+        "bottom": 1508.71875,
+        "left": 24
+      },
+      "sw": 302,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 21,
+        "y": 376,
+        "width": 172,
+        "height": 44,
+        "top": 376,
+        "right": 193,
+        "bottom": 420,
+        "left": 21
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 197,
+        "y": 376,
+        "width": 172,
+        "height": 44,
+        "top": 376,
+        "right": 369,
+        "bottom": 420,
+        "left": 197
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 21,
+        "y": 424,
+        "width": 172,
+        "height": 44,
+        "top": 424,
+        "right": 193,
+        "bottom": 468,
+        "left": 21
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 197,
+        "y": 424,
+        "width": 172,
+        "height": 44,
+        "top": 424,
+        "right": 369,
+        "bottom": 468,
+        "left": 197
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md ids-list-layout__filters-toggle",
+      "label": null,
+      "text": "Filtros",
+      "rect": {
+        "x": 16,
+        "y": 489,
+        "width": 118.140625,
+        "height": 44,
+        "top": 489,
+        "right": 134.140625,
+        "bottom": 533,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md ids-button--icon-only",
+      "label": "Periodo anterior",
+      "text": "",
+      "rect": {
+        "x": 25,
+        "y": 670,
+        "width": 44,
+        "height": 44,
+        "top": 670,
+        "right": 69,
+        "bottom": 714,
+        "left": 25
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md ids-button--icon-only",
+      "label": "Periodo siguiente",
+      "text": "",
+      "rect": {
+        "x": 213.65625,
+        "y": 670,
+        "width": 44,
+        "height": 44,
+        "top": 670,
+        "right": 257.65625,
+        "bottom": 714,
+        "left": 213.65625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Hoy",
+      "rect": {
+        "x": 25,
+        "y": 722,
+        "width": 100.28125,
+        "height": 44,
+        "top": 722,
+        "right": 125.28125,
+        "bottom": 766,
+        "left": 25
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Mes",
+      "rect": {
+        "x": 29,
+        "y": 782,
+        "width": 103.46875,
+        "height": 44,
+        "top": 782,
+        "right": 132.46875,
+        "bottom": 826,
+        "left": 29
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Semana",
+      "rect": {
+        "x": 140.46875,
+        "y": 782,
+        "width": 109.046875,
+        "height": 44,
+        "top": 782,
+        "right": 249.515625,
+        "bottom": 826,
+        "left": 140.46875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Día",
+      "rect": {
+        "x": 257.515625,
+        "y": 782,
+        "width": 103.484375,
+        "height": 44,
+        "top": 782,
+        "right": 361,
+        "bottom": 826,
+        "left": 257.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 28 de septiembre de 2026, 0 actividades",
+      "text": "28",
+      "rect": {
+        "x": 26,
+        "y": 1049,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1049,
+        "right": 73.421875,
+        "bottom": 1093,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 29 de septiembre de 2026, 0 actividades",
+      "text": "29",
+      "rect": {
+        "x": 74.421875,
+        "y": 1049,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1049,
+        "right": 121.84375,
+        "bottom": 1093,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 30 de septiembre de 2026, 0 actividades",
+      "text": "30",
+      "rect": {
+        "x": 122.84375,
+        "y": 1049,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1049,
+        "right": 170.28125,
+        "bottom": 1093,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+      "text": "1",
+      "rect": {
+        "x": 171.28125,
+        "y": 1049,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1049,
+        "right": 218.703125,
+        "bottom": 1093,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 2 de octubre de 2026, 0 actividades",
+      "text": "2",
+      "rect": {
+        "x": 219.703125,
+        "y": 1049,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1049,
+        "right": 267.140625,
+        "bottom": 1093,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 3 de octubre de 2026, 0 actividades",
+      "text": "3",
+      "rect": {
+        "x": 268.140625,
+        "y": 1049,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1049,
+        "right": 315.5625,
+        "bottom": 1093,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 4 de octubre de 2026, 0 actividades",
+      "text": "4",
+      "rect": {
+        "x": 316.5625,
+        "y": 1049,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1049,
+        "right": 363.984375,
+        "bottom": 1093,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 5 de octubre de 2026, 0 actividades",
+      "text": "5",
+      "rect": {
+        "x": 26,
+        "y": 1114,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1114,
+        "right": 73.421875,
+        "bottom": 1158,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 6 de octubre de 2026, 0 actividades",
+      "text": "6",
+      "rect": {
+        "x": 74.421875,
+        "y": 1114,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1114,
+        "right": 121.84375,
+        "bottom": 1158,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 7 de octubre de 2026, 0 actividades",
+      "text": "7",
+      "rect": {
+        "x": 122.84375,
+        "y": 1114,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1114,
+        "right": 170.28125,
+        "bottom": 1158,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 8 de octubre de 2026, 0 actividades",
+      "text": "8",
+      "rect": {
+        "x": 171.28125,
+        "y": 1114,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1114,
+        "right": 218.703125,
+        "bottom": 1158,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 9 de octubre de 2026, 0 actividades",
+      "text": "9",
+      "rect": {
+        "x": 219.703125,
+        "y": 1114,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1114,
+        "right": 267.140625,
+        "bottom": 1158,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 10 de octubre de 2026, 0 actividades",
+      "text": "10",
+      "rect": {
+        "x": 268.140625,
+        "y": 1114,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1114,
+        "right": 315.5625,
+        "bottom": 1158,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 11 de octubre de 2026, 0 actividades",
+      "text": "11",
+      "rect": {
+        "x": 316.5625,
+        "y": 1114,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1114,
+        "right": 363.984375,
+        "bottom": 1158,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 12 de octubre de 2026, 8 actividades, incluye críticas",
+      "text": "128",
+      "rect": {
+        "x": 26,
+        "y": 1179,
+        "width": 47.421875,
+        "height": 52,
+        "top": 1179,
+        "right": 73.421875,
+        "bottom": 1231,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 13 de octubre de 2026, 0 actividades",
+      "text": "13",
+      "rect": {
+        "x": 74.421875,
+        "y": 1179,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1179,
+        "right": 121.84375,
+        "bottom": 1223,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 14 de octubre de 2026, 0 actividades",
+      "text": "14",
+      "rect": {
+        "x": 122.84375,
+        "y": 1179,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1179,
+        "right": 170.28125,
+        "bottom": 1223,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 15 de octubre de 2026, 0 actividades",
+      "text": "15",
+      "rect": {
+        "x": 171.28125,
+        "y": 1179,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1179,
+        "right": 218.703125,
+        "bottom": 1223,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 16 de octubre de 2026, 0 actividades",
+      "text": "16",
+      "rect": {
+        "x": 219.703125,
+        "y": 1179,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1179,
+        "right": 267.140625,
+        "bottom": 1223,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 17 de octubre de 2026, 0 actividades",
+      "text": "17",
+      "rect": {
+        "x": 268.140625,
+        "y": 1179,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1179,
+        "right": 315.5625,
+        "bottom": 1223,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 18 de octubre de 2026, 8 actividades",
+      "text": "188",
+      "rect": {
+        "x": 316.5625,
+        "y": 1179,
+        "width": 47.421875,
+        "height": 52,
+        "top": 1179,
+        "right": 363.984375,
+        "bottom": 1231,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 19 de octubre de 2026, 8 actividades",
+      "text": "198",
+      "rect": {
+        "x": 26,
+        "y": 1244,
+        "width": 47.421875,
+        "height": 52,
+        "top": 1244,
+        "right": 73.421875,
+        "bottom": 1296,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 20 de octubre de 2026, 8 actividades",
+      "text": "208",
+      "rect": {
+        "x": 74.421875,
+        "y": 1244,
+        "width": 47.421875,
+        "height": 52,
+        "top": 1244,
+        "right": 121.84375,
+        "bottom": 1296,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+      "text": "21",
+      "rect": {
+        "x": 122.84375,
+        "y": 1244,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1244,
+        "right": 170.28125,
+        "bottom": 1288,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 22 de octubre de 2026, 8 actividades",
+      "text": "228",
+      "rect": {
+        "x": 171.28125,
+        "y": 1244,
+        "width": 47.421875,
+        "height": 52,
+        "top": 1244,
+        "right": 218.703125,
+        "bottom": 1296,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 23 de octubre de 2026, 0 actividades",
+      "text": "23",
+      "rect": {
+        "x": 219.703125,
+        "y": 1244,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1244,
+        "right": 267.140625,
+        "bottom": 1288,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 24 de octubre de 2026, 0 actividades",
+      "text": "24",
+      "rect": {
+        "x": 268.140625,
+        "y": 1244,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1244,
+        "right": 315.5625,
+        "bottom": 1288,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+      "text": "25",
+      "rect": {
+        "x": 316.5625,
+        "y": 1244,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1244,
+        "right": 363.984375,
+        "bottom": 1288,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 26 de octubre de 2026, 0 actividades",
+      "text": "26",
+      "rect": {
+        "x": 26,
+        "y": 1309,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1309,
+        "right": 73.421875,
+        "bottom": 1353,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 27 de octubre de 2026, 0 actividades",
+      "text": "27",
+      "rect": {
+        "x": 74.421875,
+        "y": 1309,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1309,
+        "right": 121.84375,
+        "bottom": 1353,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+      "text": "28",
+      "rect": {
+        "x": 122.84375,
+        "y": 1309,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1309,
+        "right": 170.28125,
+        "bottom": 1353,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 29 de octubre de 2026, 0 actividades",
+      "text": "29",
+      "rect": {
+        "x": 171.28125,
+        "y": 1309,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1309,
+        "right": 218.703125,
+        "bottom": 1353,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 30 de octubre de 2026, 0 actividades",
+      "text": "30",
+      "rect": {
+        "x": 219.703125,
+        "y": 1309,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1309,
+        "right": 267.140625,
+        "bottom": 1353,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 31 de octubre de 2026, 0 actividades",
+      "text": "31",
+      "rect": {
+        "x": 268.140625,
+        "y": 1309,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1309,
+        "right": 315.5625,
+        "bottom": 1353,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+      "text": "1",
+      "rect": {
+        "x": 316.5625,
+        "y": 1309,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1309,
+        "right": 363.984375,
+        "bottom": 1353,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 2 de noviembre de 2026, 0 actividades",
+      "text": "2",
+      "rect": {
+        "x": 26,
+        "y": 1374,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1374,
+        "right": 73.421875,
+        "bottom": 1418,
+        "left": 26
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 3 de noviembre de 2026, 0 actividades",
+      "text": "3",
+      "rect": {
+        "x": 74.421875,
+        "y": 1374,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1374,
+        "right": 121.84375,
+        "bottom": 1418,
+        "left": 74.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 4 de noviembre de 2026, 0 actividades",
+      "text": "4",
+      "rect": {
+        "x": 122.84375,
+        "y": 1374,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1374,
+        "right": 170.28125,
+        "bottom": 1418,
+        "left": 122.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 5 de noviembre de 2026, 0 actividades",
+      "text": "5",
+      "rect": {
+        "x": 171.28125,
+        "y": 1374,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1374,
+        "right": 218.703125,
+        "bottom": 1418,
+        "left": 171.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 6 de noviembre de 2026, 0 actividades",
+      "text": "6",
+      "rect": {
+        "x": 219.703125,
+        "y": 1374,
+        "width": 47.4375,
+        "height": 44,
+        "top": 1374,
+        "right": 267.140625,
+        "bottom": 1418,
+        "left": 219.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 7 de noviembre de 2026, 0 actividades",
+      "text": "7",
+      "rect": {
+        "x": 268.140625,
+        "y": 1374,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1374,
+        "right": 315.5625,
+        "bottom": 1418,
+        "left": 268.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 8 de noviembre de 2026, 0 actividades",
+      "text": "8",
+      "rect": {
+        "x": 316.5625,
+        "y": 1374,
+        "width": 47.421875,
+        "height": 44,
+        "top": 1374,
+        "right": 363.984375,
+        "bottom": 1418,
+        "left": 316.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 172.390625,
+        "y": 1544.71875,
+        "width": 175.609375,
+        "height": 44,
+        "top": 1544.71875,
+        "right": 348,
+        "bottom": 1588.71875,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 172.390625,
+        "y": 1751.78125,
+        "width": 175.609375,
+        "height": 44,
+        "top": 1751.78125,
+        "right": 348,
+        "bottom": 1795.78125,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 172.390625,
+        "y": 1958.84375,
+        "width": 175.609375,
+        "height": 44,
+        "top": 1958.84375,
+        "right": 348,
+        "bottom": 2002.84375,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 172.390625,
+        "y": 2165.90625,
+        "width": 175.609375,
+        "height": 44,
+        "top": 2165.90625,
+        "right": 348,
+        "bottom": 2209.90625,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 172.390625,
+        "y": 2372.96875,
+        "width": 175.609375,
+        "height": 66,
+        "top": 2372.96875,
+        "right": 348,
+        "bottom": 2438.96875,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 172.390625,
+        "y": 2602.03125,
+        "width": 175.609375,
+        "height": 44,
+        "top": 2602.03125,
+        "right": 348,
+        "bottom": 2646.03125,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 172.390625,
+        "y": 2809.09375,
+        "width": 175.609375,
+        "height": 66,
+        "top": 2809.09375,
+        "right": 348,
+        "bottom": 2875.09375,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 172.390625,
+        "y": 3038.15625,
+        "width": 175.609375,
+        "height": 66,
+        "top": 3038.15625,
+        "right": 348,
+        "bottom": 3104.15625,
+        "left": 172.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Calendario de mantenimiento",
+      "rect": {
+        "x": 16,
+        "y": 215,
+        "width": 358,
+        "height": 64,
+        "top": 215,
+        "right": 374,
+        "bottom": 279,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Octubre de 2026",
+      "rect": {
+        "x": 77,
+        "y": 681,
+        "width": 128.65625,
+        "height": 22,
+        "top": 681,
+        "right": 205.65625,
+        "bottom": 703,
+        "left": 77
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Martes, 20 de octubre · 8 actividades",
+      "rect": {
+        "x": 25,
+        "y": 1455,
+        "width": 340,
+        "height": 24,
+        "top": 1455,
+        "right": 365,
+        "bottom": 1479,
+        "left": 25
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": [
+          {
+            "target": [".maintenance-calendar__legend"],
+            "any": []
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-nav-item--bottom.ids-nav-item[href$=\"files\"] > .ids-nav-item__label"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

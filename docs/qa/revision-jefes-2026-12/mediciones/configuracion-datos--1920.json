@@ -1,0 +1,224 @@
+{
+  "id": "configuracion-datos",
+  "width": 1920,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Configuración de cuenta · ICE24 OS",
+  "url": "http://localhost:3200/account",
+  "viewport": 1920,
+  "scrollWidth": 1920,
+  "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasMi cuentaDatos de la cuentaEditarEstadoActivaRazón socialHielo Polar del Norte, S.A. de C.V.Nombre comercialHielo Polar del NorteRFCHPN240115AB1Correo de contactocontacto@polar.demo.invalidTeléfono de contacto+52 81 5550 1200Domicilio fiscalAv. Juárez 1200, Centro, C.P. 64000, Monterrey, Nuevo León, MéxicoZona horariaAmerica/Mexico_CityFecha de alta26 de agosto de 2025PlanMensual · $399.00 MXNMódulos contratadosICE24 activa o desactiva cada módulo según tu contrato. Para cambiarlos, contacta a ICE24.EquiposSucursales, máquinas, expedientes, componentes y transferencias.ActivoArchivosArchivos privados y evidencias adjuntas a máquinas y órdenes.ActivoMantenimientoCalendarios, tickets, órdenes de trabajo y sus avisos.Activo",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 1693.21875,
+        "y": 157,
+        "width": 194.78125,
+        "height": 44,
+        "top": 157,
+        "right": 1888,
+        "bottom": 201,
+        "left": 1693.21875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 292,
+        "y": 259,
+        "width": 119.796875,
+        "height": 44,
+        "top": 259,
+        "right": 411.796875,
+        "bottom": 303,
+        "left": 292
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 421.390625,
+        "y": 259,
+        "width": 114.609375,
+        "height": 44,
+        "top": 259,
+        "right": 536,
+        "bottom": 303,
+        "left": 421.390625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 545.59375,
+        "y": 259,
+        "width": 149.671875,
+        "height": 44,
+        "top": 259,
+        "right": 695.265625,
+        "bottom": 303,
+        "left": 545.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 704.859375,
+        "y": 259,
+        "width": 227.234375,
+        "height": 44,
+        "top": 259,
+        "right": 932.09375,
+        "bottom": 303,
+        "left": 704.859375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Editar",
+      "rect": {
+        "x": 938.90625,
+        "y": 417.90625,
+        "width": 116.09375,
+        "height": 44,
+        "top": 417.90625,
+        "right": 1055,
+        "bottom": 461.90625,
+        "left": 938.90625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Configuración de cuenta",
+      "rect": {
+        "x": 288,
+        "y": 172.890625,
+        "width": 412.796875,
+        "height": 39,
+        "top": 172.890625,
+        "right": 700.796875,
+        "bottom": 211.890625,
+        "left": 288
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 309,
+        "y": 344,
+        "width": 1558,
+        "height": 29,
+        "top": 344,
+        "right": 1867,
+        "bottom": 373,
+        "left": 309
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos de la cuenta",
+      "rect": {
+        "x": 334,
+        "y": 417.90625,
+        "width": 588.90625,
+        "height": 26,
+        "top": 417.90625,
+        "right": 922.90625,
+        "bottom": 443.90625,
+        "left": 334
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Módulos contratados",
+      "rect": {
+        "x": 1121,
+        "y": 417.90625,
+        "width": 721,
+        "height": 26,
+        "top": 417.90625,
+        "right": 1842,
+        "bottom": 443.90625,
+        "left": 1121
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": null
+}

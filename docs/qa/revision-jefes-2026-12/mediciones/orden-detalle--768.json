@@ -1,0 +1,502 @@
+{
+  "id": "orden-detalle",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Orden de trabajo · ICE24 OS",
+  "url": "http://localhost:3200/maintenance/work-orders/10000000-0000-4000-8000-0000000007d0",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "Detalle de la ordenCalendarioListaTicketsÓrdenesCentro de sincronizaciónOT-000001ProgramadoICE24-MTY-0001 · Revisar filtro de aguaResponsable: Ana TorresPlantilla v1 · Versión de orden 1Ticket origen · TKT-000001Ver reporte originalProcedimiento y requisitosAislar el equipo, verificar ausencia de energía y revisar el filtro siguiendo el procedimiento técnico de esta versión.ChecklistDesconectar la alimentación · ObligatorioInspeccionar el filtro y registrar su condición · ObligatorioEvidencia de cierreMínimo 2 archivos requeridos.Piezas previstasFiltro de agua: 1 piezaAcciones disponiblesModo consulta. No tienes permiso para esta acción. Solo el técnico asignado puede iniciar esta orden. Puedes consultar la ejecución y sus requisitos.Ejecución y seguimientoEl cierre requiere completar la ejecución y sus evidencias.Consultar ejecuciónAdministración del estadoMarcar próximoLa orden no está en su ventana de aviso.Marcar vencidoLa fecha límite aún no se supera.Cambiar técnico antes de iniciarTécnico responsable*Selecciona un técnicoAna TorresMotivo *Cambiar responsableSeguimientoProgramadoAsignación de demostración — sin cambios reales03/11/26, 10:00 a.m.",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 21,
+        "y": 269.0625,
+        "width": 143.40625,
+        "height": 44,
+        "top": 269.0625,
+        "right": 164.40625,
+        "bottom": 313.0625,
+        "left": 21
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 176.40625,
+        "y": 269.0625,
+        "width": 96.234375,
+        "height": 44,
+        "top": 269.0625,
+        "right": 272.640625,
+        "bottom": 313.0625,
+        "left": 176.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 284.640625,
+        "y": 269.0625,
+        "width": 114.609375,
+        "height": 44,
+        "top": 269.0625,
+        "right": 399.25,
+        "bottom": 313.0625,
+        "left": 284.640625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 411.25,
+        "y": 269.0625,
+        "width": 125.765625,
+        "height": 44,
+        "top": 269.0625,
+        "right": 537.015625,
+        "bottom": 313.0625,
+        "left": 411.25
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md work-orders-sync-link",
+      "label": null,
+      "text": "Centro de sincronización",
+      "rect": {
+        "x": 16,
+        "y": 342.0625,
+        "width": 261.703125,
+        "height": 44,
+        "top": 342.0625,
+        "right": 277.703125,
+        "bottom": 386.0625,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver reporte original",
+      "rect": {
+        "x": 267.6875,
+        "y": 645.859375,
+        "width": 220.109375,
+        "height": 44,
+        "top": 645.859375,
+        "right": 487.796875,
+        "bottom": 689.859375,
+        "left": 267.6875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Consultar ejecución",
+      "rect": {
+        "x": 41,
+        "y": 1488.171875,
+        "width": 223.171875,
+        "height": 44,
+        "top": 1488.171875,
+        "right": 264.171875,
+        "bottom": 1532.171875,
+        "left": 41
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Marcar próximo",
+      "rect": {
+        "x": 54,
+        "y": 1618.171875,
+        "width": 192.15625,
+        "height": 44,
+        "top": 1618.171875,
+        "right": 246.15625,
+        "bottom": 1662.171875,
+        "left": 54
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Marcar vencido",
+      "rect": {
+        "x": 405,
+        "y": 1618.171875,
+        "width": 188.859375,
+        "height": 44,
+        "top": 1618.171875,
+        "right": 593.859375,
+        "bottom": 1662.171875,
+        "left": 405
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Selecciona un técnicoAna Torres",
+      "rect": {
+        "x": 43,
+        "y": 1887.171875,
+        "width": 682,
+        "height": 44,
+        "top": 1887.171875,
+        "right": 725,
+        "bottom": 1931.171875,
+        "left": 43
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 43,
+        "y": 1975.171875,
+        "width": 682,
+        "height": 128,
+        "top": 1975.171875,
+        "right": 725,
+        "bottom": 2103.171875,
+        "left": 43
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Cambiar responsable",
+      "rect": {
+        "x": 43,
+        "y": 2110.171875,
+        "width": 234,
+        "height": 44,
+        "top": 2110.171875,
+        "right": 277,
+        "bottom": 2154.171875,
+        "left": 43
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Detalle de la orden",
+      "rect": {
+        "x": 16,
+        "y": 203.625,
+        "width": 736,
+        "height": 39,
+        "top": 203.625,
+        "right": 752,
+        "bottom": 242.625,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "OT-000001",
+      "rect": {
+        "x": 41,
+        "y": 427.0625,
+        "width": 686,
+        "height": 26,
+        "top": 427.0625,
+        "right": 727,
+        "bottom": 453.0625,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Procedimiento y requisitos",
+      "rect": {
+        "x": 41,
+        "y": 771.859375,
+        "width": 686,
+        "height": 26,
+        "top": 771.859375,
+        "right": 727,
+        "bottom": 797.859375,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Checklist",
+      "rect": {
+        "x": 41,
+        "y": 912.578125,
+        "width": 686,
+        "height": 24,
+        "top": 912.578125,
+        "right": 727,
+        "bottom": 936.578125,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Evidencia de cierre",
+      "rect": {
+        "x": 41,
+        "y": 1022.015625,
+        "width": 686,
+        "height": 24,
+        "top": 1022.015625,
+        "right": 727,
+        "bottom": 1046.015625,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Piezas previstas",
+      "rect": {
+        "x": 41,
+        "y": 1107.453125,
+        "width": 686,
+        "height": 24,
+        "top": 1107.453125,
+        "right": 727,
+        "bottom": 1131.453125,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Acciones disponibles",
+      "rect": {
+        "x": 41,
+        "y": 1256.171875,
+        "width": 686,
+        "height": 26,
+        "top": 1256.171875,
+        "right": 727,
+        "bottom": 1282.171875,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Ejecución y seguimiento",
+      "rect": {
+        "x": 41,
+        "y": 1410.171875,
+        "width": 686,
+        "height": 24,
+        "top": 1410.171875,
+        "right": 727,
+        "bottom": 1434.171875,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Administración del estado",
+      "rect": {
+        "x": 41,
+        "y": 1565.171875,
+        "width": 686,
+        "height": 24,
+        "top": 1565.171875,
+        "right": 727,
+        "bottom": 1589.171875,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Cambiar técnico antes de iniciar",
+      "rect": {
+        "x": 41,
+        "y": 1779.171875,
+        "width": 686,
+        "height": 26,
+        "top": 1779.171875,
+        "right": 727,
+        "bottom": 1805.171875,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Seguimiento",
+      "rect": {
+        "x": 41,
+        "y": 2220.171875,
+        "width": 686,
+        "height": 26,
+        "top": 2220.171875,
+        "right": 727,
+        "bottom": 2246.171875,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "assigneeId",
+      "id": "_R_quclrknebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Selecciona un técnico"
+        },
+        {
+          "value": "e0000000-0000-4000-8000-000000000003",
+          "text": "Ana Torres"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

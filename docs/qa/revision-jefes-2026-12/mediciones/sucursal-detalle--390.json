@@ -1,0 +1,185 @@
+{
+  "id": "sucursal-detalle",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Detalle de sucursal · ICE24 OS",
+  "url": "http://localhost:3200/branches/b0000000-0000-4000-8000-000000000001",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "SucursalesCentro MonterreyVolver a SucursalesCENTROCentro MonterreySucursal: ActivaEditarDatos de la sucursalNombreCentro MonterreyCódigoCENTRODirecciónAv. Juárez 1200, CentroCiudadMonterreyEntidad federativaNuevo LeónZona horariaAmerica/Mexico_CityResponsableJorge SalinasTeléfono público81 5550 1200Horario de atenciónLunes a sábado, 08:00 a 18:00Coordenadas25.6866, -100.3161Temperatura de referencia-8 °CPublicación del teléfono del propietarioNo autorizadaNotasAcceso de servicio por la calle lateral. Avisar antes de llegar.Máquinas de la sucursalMáquinas de la sucursalCódigoNombreEstado operativoICE24-MTY-0001Despachadora JuárezDisponibleICE24-MTY-0002Fábrica CentroEn mantenimientoICE24-MTY-0005Despachadora AlamedaDisponibleICE24-MTY-0006Fábrica MitrasDisponiblePróximos mantenimientosActividades previstas para los próximos siete días.Próximos mantenimientos de la sucursalActividadMáquinaFecha previstaRevisar filtro de aguaICE24-MTY-000122 oct 2026Revisar filtro de aguaICE24-MTY-000222 oct 2026Revisar filtro de aguaICE24-MTY-000522 oct 2026Revisar filtro de aguaICE24-MTY-000622 oct 2026",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Sucursal:",
+      "rect": {
+        "x": 24,
+        "y": 362.5,
+        "width": 1,
+        "height": 1,
+        "top": 362.5,
+        "right": 25,
+        "bottom": 363.5,
+        "left": 24
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Sucursales",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 100.40625,
+        "height": 44,
+        "top": 177,
+        "right": 116.40625,
+        "bottom": 221,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a Sucursales",
+      "rect": {
+        "x": 16,
+        "y": 237,
+        "width": 182.875,
+        "height": 44,
+        "top": 237,
+        "right": 198.875,
+        "bottom": 281,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Editar",
+      "rect": {
+        "x": 16,
+        "y": 391,
+        "width": 358,
+        "height": 44,
+        "top": 391,
+        "right": 374,
+        "bottom": 435,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Centro Monterrey",
+      "rect": {
+        "x": 16,
+        "y": 307,
+        "width": 222.046875,
+        "height": 32,
+        "top": 307,
+        "right": 238.046875,
+        "bottom": 339,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos de la sucursal",
+      "rect": {
+        "x": 33,
+        "y": 492,
+        "width": 324,
+        "height": 26,
+        "top": 492,
+        "right": 357,
+        "bottom": 518,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Máquinas de la sucursal",
+      "rect": {
+        "x": 33,
+        "y": 1406,
+        "width": 324,
+        "height": 26,
+        "top": 1406,
+        "right": 357,
+        "bottom": 1432,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Próximos mantenimientos",
+      "rect": {
+        "x": 33,
+        "y": 2086.25,
+        "width": 324,
+        "height": 26,
+        "top": 2086.25,
+        "right": 357,
+        "bottom": 2112.25,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

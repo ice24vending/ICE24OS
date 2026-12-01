@@ -1,0 +1,42 @@
+{
+  "width": 1280,
+  "before": {
+    "left": 0,
+    "clientWidth": 990,
+    "scrollWidth": 1083,
+    "role": "region",
+    "tabindex": "0"
+  },
+  "action": "Foco región, 10 ArrowRight, Tab máquina, Tab Asignar",
+  "after": {
+    "left": 93,
+    "clientWidth": 990,
+    "scrollWidth": 1083,
+    "focused": true
+  },
+  "afterTab": {
+    "text": "Asignar técnico",
+    "link": {
+      "x": 1052.53125,
+      "y": 140,
+      "width": 190.484375,
+      "height": 44,
+      "top": 140,
+      "right": 1243.015625,
+      "bottom": 184,
+      "left": 1052.53125
+    },
+    "region": {
+      "x": 273,
+      "y": 0,
+      "width": 990,
+      "height": 5777,
+      "top": 0,
+      "right": 1263,
+      "bottom": 5777,
+      "left": 273
+    },
+    "fullyWithin": true,
+    "scrollLeft": 93
+  }
+}

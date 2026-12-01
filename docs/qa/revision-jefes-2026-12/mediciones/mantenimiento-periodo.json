@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-01",
+  "sourceCommit": "f536e97",
+  "demoNow": "2026-10-20T16:00:00.000Z",
+  "observations": [
+    {
+      "label": "vencidas-sin-periodo",
+      "url": "http://localhost:3200/maintenance?view=list&state=overdue",
+      "problems": [],
+      "mainText": "MANTENIMIENTO\n\nActividades programadas\n\nConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.\n\nCalendario\nLista\nTickets\nÓrdenes\nEstado\nTodos los estados\nProgramada\nPróxima\nVencida\nCrítica\nEn atención\nCompletada\nCancelada\nMáquina\nTodas las máquinas\nICE24-MTY-0001 · Despachadora Juárez\nICE24-MTY-0002 · Fábrica Centro\nICE24-MTY-0003 · Despachadora Leones\nICE24-MTY-0004 · Purificadora Cumbres\nICE24-MTY-0005 · Despachadora Alameda\nICE24-MTY-0006 · Fábrica Mitras\nICE24-MTY-0007 · Despachadora Fundidora\nICE24-MTY-0008 · Purificadora San Jerónimo\nSucursal\nTodas las sucursales\nCentro Monterrey\nCumbres\nResponsable\nTodos\nSin asignar\nPeriodo\nTodas las fechas\nPróximos 7 días\nAplicar filtros\nLimpiar filtros\n\n8 actividades en esta página · 8 requieren atención. Los atrasos se conservan al cambiar de periodo.\n\nActividades de mantenimiento del contexto activo\nMáquina\tActividad\tSucursal\tVencimiento local\tEstado\tResponsable\tOrden\nICE24-MTY-0001 · Despachadora Juárez\tLimpiar condensador\tCentro Monterrey\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0002 · Fábrica Centro\tLimpiar condensador\tCentro Monterrey\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0003 · Despachadora Leones\tLimpiar condensador\tCumbres\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0004 · Purificadora Cumbres\tLimpiar condensador\tCumbres\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0005 · Despachadora Alameda\tLimpiar condensador\tCentro Monterrey\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0006 · Fábrica Mitras\tLimpiar condensador\tCentro Monterrey\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0007 · Despachadora Fundidora\tLimpiar condensador\tCumbres\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico\nICE24-MTY-0008 · Purificadora San Jerónimo\tLimpiar condensador\tCumbres\t18 oct 2026\t\nVencida\tSin asignar\t\nAsignar técnico",
+      "rows": 8,
+      "period": "",
+      "state": "overdue"
+    },
+    {
+      "label": "vencidas-proximos-7-dias",
+      "url": "http://localhost:3200/maintenance?view=list&state=overdue&period=next7days",
+      "problems": [],
+      "mainText": "MANTENIMIENTO\n\nActividades programadas\n\nConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.\n\nCalendario\nLista\nTickets\nÓrdenes\nEstado\nTodos los estados\nProgramada\nPróxima\nVencida\nCrítica\nEn atención\nCompletada\nCancelada\nMáquina\nTodas las máquinas\nICE24-MTY-0001 · Despachadora Juárez\nICE24-MTY-0002 · Fábrica Centro\nICE24-MTY-0003 · Despachadora Leones\nICE24-MTY-0004 · Purificadora Cumbres\nICE24-MTY-0005 · Despachadora Alameda\nICE24-MTY-0006 · Fábrica Mitras\nICE24-MTY-0007 · Despachadora Fundidora\nICE24-MTY-0008 · Purificadora San Jerónimo\nSucursal\nTodas las sucursales\nCentro Monterrey\nCumbres\nResponsable\nTodos\nSin asignar\nPeriodo\nTodas las fechas\nPróximos 7 días\nAplicar filtros\nLimpiar filtros\n\n0 actividades en esta página · 0 requieren atención. Los atrasos se conservan al cambiar de periodo.\n\nSin resultados\nNo hay actividades con estos filtros en tu contexto.",
+      "rows": 0,
+      "period": "next7days",
+      "state": "overdue"
+    },
+    {
+      "label": "filtro-activo-movil",
+      "url": "http://localhost:3200/maintenance?view=list&state=overdue",
+      "problems": [],
+      "toggleText": "Filtros",
+      "expanded": "false",
+      "hiddenFields": true,
+      "selectedState": "overdue",
+      "rows": 8
+    }
+  ]
+}

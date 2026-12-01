@@ -1,0 +1,234 @@
+{
+  "id": "avisos-panel",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Purificadora Cumbres está fuera de servicio · ICE24 OS",
+  "url": "http://localhost:3200/notifications/30000000-0000-4000-8000-000000000002",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "AvisosPurificadora Cumbres está fuera de servicioVolver a avisosAvisoPurificadora Cumbres está fuera de servicioPrioridad: AltaEstado: No leídahace un momentoPurificadora Cumbres está fuera de servicioEl técnico reportó una falla en el compresor. Revisa la orden abierta.Marcar enteradoAtenderVer máquinaTipomachine.out_of_serviceOcurrió20/10/26, 16:00 UTCLeída—Enterado—En atención—Resuelta—CanalesCentro de avisosCondición vinculadaAbierta",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Prioridad:",
+      "rect": {
+        "x": 44,
+        "y": 513.5,
+        "width": 1,
+        "height": 1,
+        "top": 513.5,
+        "right": 45,
+        "bottom": 514.5,
+        "left": 44
+      },
+      "sw": 65,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado:",
+      "rect": {
+        "x": 120.65625,
+        "y": 513.5,
+        "width": 1,
+        "height": 1,
+        "top": 513.5,
+        "right": 121.65625,
+        "bottom": 514.5,
+        "left": 120.65625
+      },
+      "sw": 49,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Avisos",
+      "rect": {
+        "x": 16,
+        "y": 193,
+        "width": 66.578125,
+        "height": 44,
+        "top": 193,
+        "right": 82.578125,
+        "bottom": 237,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a avisos",
+      "rect": {
+        "x": 16,
+        "y": 279,
+        "width": 151.65625,
+        "height": 44,
+        "top": 279,
+        "right": 167.65625,
+        "bottom": 323,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Marcar enterado",
+      "rect": {
+        "x": 36,
+        "y": 684,
+        "width": 186.90625,
+        "height": 44,
+        "top": 684,
+        "right": 222.90625,
+        "bottom": 728,
+        "left": 36
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Atender",
+      "rect": {
+        "x": 234.90625,
+        "y": 684,
+        "width": 122.09375,
+        "height": 44,
+        "top": 684,
+        "right": 357,
+        "bottom": 728,
+        "left": 234.90625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver máquina",
+      "rect": {
+        "x": 36,
+        "y": 736,
+        "width": 321,
+        "height": 44,
+        "top": 736,
+        "right": 357,
+        "bottom": 780,
+        "left": 36
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Purificadora Cumbres está fuera de servicio",
+      "rect": {
+        "x": 16,
+        "y": 381,
+        "width": 358,
+        "height": 64,
+        "top": 381,
+        "right": 374,
+        "bottom": 445,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-alert__title",
+      "label": null,
+      "text": "Purificadora Cumbres está fuera de servicio",
+      "rect": {
+        "x": 36,
+        "y": 564,
+        "width": 321,
+        "height": 52,
+        "top": 564,
+        "right": 357,
+        "bottom": 616,
+        "left": 36
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(16, 24, 32)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-nav-item--bottom.ids-nav-item[href$=\"files\"] > .ids-nav-item__label"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,667 @@
+{
+  "id": "avisos",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Avisos · ICE24 OS",
+  "url": "http://localhost:3200/notifications",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "Avisos y alertasCentro de alertas«Enterado» confirma que viste la alerta y la desfija, pero no la resuelve. «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada. Fechas en UTC.Resumen de avisosCríticas sin enterado0Ahora · Ver en la listaEn atención0Ahora · Ver en la listaResueltas1Ahora · Ver en la listaAlertas Todas Críticas No enteradas En atención ResueltasPrioridad: AltaEstado: No leídahace un momentoPurificadora Cumbres está fuera de servicioEl técnico reportó una falla en el compresor. Revisa la orden abierta.Marcar enteradoAtenderVer detalleVer máquinaPrioridad: AdvertenciaEstado: Leídahace 24 hMantenimiento próximo: Despachadora JuárezLa limpieza del condensador vence en 3 días.Marcar enteradoAtenderVer detallePrioridad: InformativaEstado: Resueltahace 2 díasEvidencia revisadaLa foto de la sanitización pasó la revisión antimalware.Ver detalle",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "H2",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Resumen de avisos",
+      "rect": {
+        "x": 15,
+        "y": 333.0625,
+        "width": 1,
+        "height": 1,
+        "top": 333.0625,
+        "right": 16,
+        "bottom": 334.0625,
+        "left": 15
+      },
+      "sw": 242,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Prioridad:",
+      "rect": {
+        "x": 48,
+        "y": 636.828125,
+        "width": 1,
+        "height": 1,
+        "top": 636.828125,
+        "right": 49,
+        "bottom": 637.828125,
+        "left": 48
+      },
+      "sw": 65,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado:",
+      "rect": {
+        "x": 124.65625,
+        "y": 636.828125,
+        "width": 1,
+        "height": 1,
+        "top": 636.828125,
+        "right": 125.65625,
+        "bottom": 637.828125,
+        "left": 124.65625
+      },
+      "sw": 49,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Prioridad:",
+      "rect": {
+        "x": 48,
+        "y": 838.828125,
+        "width": 1,
+        "height": 1,
+        "top": 838.828125,
+        "right": 49,
+        "bottom": 839.828125,
+        "left": 48
+      },
+      "sw": 65,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado:",
+      "rect": {
+        "x": 179.09375,
+        "y": 838.828125,
+        "width": 1,
+        "height": 1,
+        "top": 838.828125,
+        "right": 180.09375,
+        "bottom": 839.828125,
+        "left": 179.09375
+      },
+      "sw": 49,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Prioridad:",
+      "rect": {
+        "x": 48,
+        "y": 1040.828125,
+        "width": 1,
+        "height": 1,
+        "top": 1040.828125,
+        "right": 49,
+        "bottom": 1041.828125,
+        "left": 48
+      },
+      "sw": 65,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado:",
+      "rect": {
+        "x": 175.5,
+        "y": 1040.828125,
+        "width": 1,
+        "height": 1,
+        "top": 1040.828125,
+        "right": 176.5,
+        "bottom": 1041.828125,
+        "left": 175.5
+      },
+      "sw": 49,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Críticas sin enterado0Ahora · Ver en la lista",
+      "rect": {
+        "x": 16,
+        "y": 334.0625,
+        "width": 234.65625,
+        "height": 152,
+        "top": 334.0625,
+        "right": 250.65625,
+        "bottom": 486.0625,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "En atención0Ahora · Ver en la lista",
+      "rect": {
+        "x": 266.65625,
+        "y": 334.0625,
+        "width": 234.671875,
+        "height": 152,
+        "top": 334.0625,
+        "right": 501.328125,
+        "bottom": 486.0625,
+        "left": 266.65625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-kpi-link",
+      "label": null,
+      "text": "Resueltas1Ahora · Ver en la lista",
+      "rect": {
+        "x": 517.328125,
+        "y": 334.0625,
+        "width": 234.671875,
+        "height": 152,
+        "top": 334.0625,
+        "right": 752,
+        "bottom": 486.0625,
+        "left": 517.328125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Todas",
+      "rect": {
+        "x": 16,
+        "y": 548.328125,
+        "width": 106.8125,
+        "height": 44,
+        "top": 548.328125,
+        "right": 122.8125,
+        "bottom": 592.328125,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Críticas",
+      "rect": {
+        "x": 132.40625,
+        "y": 548.328125,
+        "width": 120.1875,
+        "height": 44,
+        "top": 548.328125,
+        "right": 252.59375,
+        "bottom": 592.328125,
+        "left": 132.40625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "No enteradas",
+      "rect": {
+        "x": 262.1875,
+        "y": 548.328125,
+        "width": 168.5625,
+        "height": 44,
+        "top": 548.328125,
+        "right": 430.75,
+        "bottom": 592.328125,
+        "left": 262.1875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "En atención",
+      "rect": {
+        "x": 440.34375,
+        "y": 548.328125,
+        "width": 157.140625,
+        "height": 44,
+        "top": 548.328125,
+        "right": 597.484375,
+        "bottom": 592.328125,
+        "left": 440.34375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Resueltas",
+      "rect": {
+        "x": 607.078125,
+        "y": 548.328125,
+        "width": 138.578125,
+        "height": 44,
+        "top": 548.328125,
+        "right": 745.65625,
+        "bottom": 592.328125,
+        "left": 607.078125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Marcar enterado",
+      "rect": {
+        "x": 40,
+        "y": 733.328125,
+        "width": 169.640625,
+        "height": 44,
+        "top": 733.328125,
+        "right": 209.640625,
+        "bottom": 777.328125,
+        "left": 40
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Atender",
+      "rect": {
+        "x": 221.640625,
+        "y": 733.328125,
+        "width": 104.828125,
+        "height": 44,
+        "top": 733.328125,
+        "right": 326.46875,
+        "bottom": 777.328125,
+        "left": 221.640625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver detalle",
+      "rect": {
+        "x": 338.46875,
+        "y": 733.328125,
+        "width": 82.703125,
+        "height": 44,
+        "top": 733.328125,
+        "right": 421.171875,
+        "bottom": 777.328125,
+        "left": 338.46875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver máquina",
+      "rect": {
+        "x": 433.171875,
+        "y": 733.328125,
+        "width": 99.03125,
+        "height": 44,
+        "top": 733.328125,
+        "right": 532.203125,
+        "bottom": 777.328125,
+        "left": 433.171875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Marcar enterado",
+      "rect": {
+        "x": 40,
+        "y": 935.328125,
+        "width": 169.640625,
+        "height": 44,
+        "top": 935.328125,
+        "right": 209.640625,
+        "bottom": 979.328125,
+        "left": 40
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Atender",
+      "rect": {
+        "x": 221.640625,
+        "y": 935.328125,
+        "width": 104.828125,
+        "height": 44,
+        "top": 935.328125,
+        "right": 326.46875,
+        "bottom": 979.328125,
+        "left": 221.640625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver detalle",
+      "rect": {
+        "x": 338.46875,
+        "y": 935.328125,
+        "width": 82.703125,
+        "height": 44,
+        "top": 935.328125,
+        "right": 421.171875,
+        "bottom": 979.328125,
+        "left": 338.46875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-alert__link",
+      "label": null,
+      "text": "Ver detalle",
+      "rect": {
+        "x": 40,
+        "y": 1137.328125,
+        "width": 82.703125,
+        "height": 44,
+        "top": 1137.328125,
+        "right": 122.703125,
+        "bottom": 1181.328125,
+        "left": 40
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Centro de alertas",
+      "rect": {
+        "x": 16,
+        "y": 213.625,
+        "width": 736,
+        "height": 39,
+        "top": 213.625,
+        "right": 752,
+        "bottom": 252.625,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Resumen de avisos",
+      "rect": {
+        "x": 15,
+        "y": 333.0625,
+        "width": 1,
+        "height": 1,
+        "top": 333.0625,
+        "right": 16,
+        "bottom": 334.0625,
+        "left": 15
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Críticas sin enterado",
+      "rect": {
+        "x": 33,
+        "y": 351.0625,
+        "width": 156.65625,
+        "height": 44,
+        "top": 351.0625,
+        "right": 189.65625,
+        "bottom": 395.0625,
+        "left": 33
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "En atención",
+      "rect": {
+        "x": 283.65625,
+        "y": 351.0625,
+        "width": 92.21875,
+        "height": 22,
+        "top": 351.0625,
+        "right": 375.875,
+        "bottom": 373.0625,
+        "left": 283.65625
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-kpi__label",
+      "label": null,
+      "text": "Resueltas",
+      "rect": {
+        "x": 534.328125,
+        "y": 351.0625,
+        "width": 74.8125,
+        "height": 22,
+        "top": 351.0625,
+        "right": 609.140625,
+        "bottom": 373.0625,
+        "left": 534.328125
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(85, 98, 112)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Alertas",
+      "rect": {
+        "x": 16,
+        "y": 510.0625,
+        "width": 736,
+        "height": 23,
+        "top": 510.0625,
+        "right": 752,
+        "bottom": 533.0625,
+        "left": 16
+      },
+      "font": "18.4px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-alert__title",
+      "label": null,
+      "text": "Purificadora Cumbres está fuera de servicio",
+      "rect": {
+        "x": 40,
+        "y": 661.328125,
+        "width": 691,
+        "height": 26,
+        "top": 661.328125,
+        "right": 731,
+        "bottom": 687.328125,
+        "left": 40
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(16, 24, 32)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-alert__title",
+      "label": null,
+      "text": "Mantenimiento próximo: Despachadora Juárez",
+      "rect": {
+        "x": 40,
+        "y": 863.328125,
+        "width": 691,
+        "height": 26,
+        "top": 863.328125,
+        "right": 731,
+        "bottom": 889.328125,
+        "left": 40
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(16, 24, 32)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-alert__title",
+      "label": null,
+      "text": "Evidencia revisada",
+      "rect": {
+        "x": 40,
+        "y": 1065.328125,
+        "width": 691,
+        "height": 26,
+        "top": 1065.328125,
+        "right": 731,
+        "bottom": 1091.328125,
+        "left": 40
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(16, 24, 32)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

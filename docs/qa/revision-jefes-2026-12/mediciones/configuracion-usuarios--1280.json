@@ -1,0 +1,525 @@
+{
+  "id": "configuracion-usuarios",
+  "width": 1280,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Configuración de cuenta · ICE24 OS",
+  "url": "http://localhost:3200/account",
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasUsuariosInvitar usuarioUsuarios de la cuentaNombreCorreoRolAlcanceEstadoÚltimo accesoAdministración ICE24admin.ice24@demo.invalidAdministrador de ICE24Cuenta completaActivo13 oct 2026, 10:00 a.m.Ana Torresana.torres@demo.invalidTécnicoMáquinas: Despachadora Juárez · ICE24-MTY-0001, Fábrica Centro · ICE24-MTY-0002 y 2 másActivo19 oct 2026, 8:00 a.m.Carlos Ibarracarlos.ibarra@demo.invalidSolo lecturaCuenta completaActivo10 oct 2026, 10:00 a.m.Héctor Lunahector.luna@demo.invalidTécnicoMáquinas: Despachadora Juárez · ICE24-MTY-0001, Fábrica Centro · ICE24-MTY-0002 y 2 másSuspendido30 sep 2026, 10:00 a.m.Jorge Salinasjorge.salinas@demo.invalidAdministrador de sucursalSucursales: Centro MonterreyActivo20 oct 2026, 5:00 a.m.Laura Méndezlaura.mendez@demo.invalidDueñoCuenta completaActivo20 oct 2026, 9:00 a.m.Mariana Ríosmariana.rios@demo.invalidResponsable sanitarioSucursales: Centro MonterreyInvitadoNuncaOperaciones ICE24operaciones.ice24@demo.invalidOperador de ICE24Cuenta completaActivo17 oct 2026, 10:00 a.m.",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Usuarios de la cuenta",
+      "rect": {
+        "x": 293,
+        "y": 522.90625,
+        "width": 40,
+        "height": 32,
+        "top": 522.90625,
+        "right": 333,
+        "bottom": 554.90625,
+        "left": 293
+      },
+      "sw": 239,
+      "cw": 40,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 1069.21875,
+        "y": 157,
+        "width": 194.78125,
+        "height": 44,
+        "top": 157,
+        "right": 1264,
+        "bottom": 201,
+        "left": 1069.21875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 276,
+        "y": 259,
+        "width": 119.796875,
+        "height": 44,
+        "top": 259,
+        "right": 395.796875,
+        "bottom": 303,
+        "left": 276
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 405.390625,
+        "y": 259,
+        "width": 114.609375,
+        "height": 44,
+        "top": 259,
+        "right": 520,
+        "bottom": 303,
+        "left": 405.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(244, 251, 254)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 529.59375,
+        "y": 259,
+        "width": 149.671875,
+        "height": 44,
+        "top": 259,
+        "right": 679.265625,
+        "bottom": 303,
+        "left": 529.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 688.859375,
+        "y": 259,
+        "width": 227.234375,
+        "height": 44,
+        "top": 259,
+        "right": 916.09375,
+        "bottom": 303,
+        "left": 688.859375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Invitar usuario",
+      "rect": {
+        "x": 1061.96875,
+        "y": 392.90625,
+        "width": 181.03125,
+        "height": 44,
+        "top": 392.90625,
+        "right": 1243,
+        "bottom": 436.90625,
+        "left": 1061.96875
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Nombre",
+      "rect": {
+        "x": 314,
+        "y": 466.90625,
+        "width": 108.9375,
+        "height": 44,
+        "top": 466.90625,
+        "right": 422.9375,
+        "bottom": 510.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Correo",
+      "rect": {
+        "x": 468.65625,
+        "y": 466.90625,
+        "width": 98.65625,
+        "height": 44,
+        "top": 466.90625,
+        "right": 567.3125,
+        "bottom": 510.90625,
+        "left": 468.65625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Rol",
+      "rect": {
+        "x": 622.734375,
+        "y": 466.90625,
+        "width": 75.65625,
+        "height": 44,
+        "top": 466.90625,
+        "right": 698.390625,
+        "bottom": 510.90625,
+        "left": 622.734375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 911.6875,
+        "y": 466.90625,
+        "width": 99.828125,
+        "height": 44,
+        "top": 466.90625,
+        "right": 1011.515625,
+        "bottom": 510.90625,
+        "left": 911.6875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Último acceso",
+      "rect": {
+        "x": 1069.34375,
+        "y": 466.90625,
+        "width": 148.953125,
+        "height": 44,
+        "top": 466.90625,
+        "right": 1218.296875,
+        "bottom": 510.90625,
+        "left": 1069.34375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Administración ICE24",
+      "rect": {
+        "x": 314,
+        "y": 550.90625,
+        "width": 114.65625,
+        "height": 44,
+        "top": 550.90625,
+        "right": 428.65625,
+        "bottom": 594.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ana Torres",
+      "rect": {
+        "x": 314,
+        "y": 693.90625,
+        "width": 78.96875,
+        "height": 44,
+        "top": 693.90625,
+        "right": 392.96875,
+        "bottom": 737.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Carlos Ibarra",
+      "rect": {
+        "x": 314,
+        "y": 825.90625,
+        "width": 93.625,
+        "height": 44,
+        "top": 825.90625,
+        "right": 407.625,
+        "bottom": 869.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Héctor Luna",
+      "rect": {
+        "x": 314,
+        "y": 957.90625,
+        "width": 92.75,
+        "height": 44,
+        "top": 957.90625,
+        "right": 406.75,
+        "bottom": 1001.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Jorge Salinas",
+      "rect": {
+        "x": 314,
+        "y": 1100.90625,
+        "width": 98.46875,
+        "height": 44,
+        "top": 1100.90625,
+        "right": 412.46875,
+        "bottom": 1144.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Laura Méndez",
+      "rect": {
+        "x": 314,
+        "y": 1188.90625,
+        "width": 106.296875,
+        "height": 44,
+        "top": 1188.90625,
+        "right": 420.296875,
+        "bottom": 1232.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Mariana Ríos",
+      "rect": {
+        "x": 314,
+        "y": 1276.90625,
+        "width": 96.484375,
+        "height": 44,
+        "top": 1276.90625,
+        "right": 410.484375,
+        "bottom": 1320.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Operaciones ICE24",
+      "rect": {
+        "x": 314,
+        "y": 1375.90625,
+        "width": 114.65625,
+        "height": 44,
+        "top": 1375.90625,
+        "right": 428.65625,
+        "bottom": 1419.90625,
+        "left": 314
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Configuración de cuenta",
+      "rect": {
+        "x": 272,
+        "y": 172.890625,
+        "width": 412.796875,
+        "height": 39,
+        "top": 172.890625,
+        "right": 684.796875,
+        "bottom": 211.890625,
+        "left": 272
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 293,
+        "y": 344,
+        "width": 950,
+        "height": 29,
+        "top": 344,
+        "right": 1243,
+        "bottom": 373,
+        "left": 293
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["#fila-d0000000-0000-4000-8000-000000000006"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": ["#fila-d0000000-0000-4000-8000-000000000005"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

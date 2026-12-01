@@ -1,0 +1,506 @@
+{
+  "id": "sucursales",
+  "width": 1920,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Sucursales · ICE24 OS",
+  "url": "http://localhost:3200/branches",
+  "viewport": 1920,
+  "scrollWidth": 1920,
+  "text": "SucursalesConsulta las ubicaciones y el estado de sus máquinas.Actualizar datosNueva sucursalFiltrosBuscar sucursalesEstado de la sucursalTodasActivasArchivadas4 sucursales · Actualizado a las 10:00 a.m.Vista de sucursalesListaBloquesSucursalesNombreCódigoDirección / ciudadMáquinasResponsableEstadoBodega anteriorBODEGA-01Calle Reforma 48, Guadalupe, Nuevo León0 en total · 0 fuera de servicioSin responsable asignadoSucursal: ArchivadaCentro MonterreyCENTROAv. Juárez 1200, Centro, Monterrey, Nuevo León4 en total · 0 fuera de servicioJorge SalinasSucursal: ActivaCumbresCUMBRESPaseo de los Leones 455, Cumbres, Monterrey, Nuevo León4 en total · 1 fuera de servicioMariana RíosSucursal: ActivaPunto San NicolásPUNTO-03Av. Universidad 820, local 3, San Nicolás de los Garza, Nuevo León0 en total · 0 fuera de servicioSin responsable asignadoSucursal: Activa",
+  "overflows": [],
+  "smallTargets": [
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1683.765625,
+        "y": 342,
+        "width": 20,
+        "height": 48,
+        "top": 342,
+        "right": 1703.765625,
+        "bottom": 390,
+        "left": 1683.765625
+      }
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1776,
+        "y": 342,
+        "width": 20,
+        "height": 48,
+        "top": 342,
+        "right": 1796,
+        "bottom": 390,
+        "left": 1776
+      }
+    }
+  ],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Sucursal:",
+      "rect": {
+        "x": 1755.859375,
+        "y": 565.53125,
+        "width": 1,
+        "height": 1,
+        "top": 565.53125,
+        "right": 1756.859375,
+        "bottom": 566.53125,
+        "left": 1755.859375
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Sucursal:",
+      "rect": {
+        "x": 1755.859375,
+        "y": 642.53125,
+        "width": 1,
+        "height": 1,
+        "top": 642.53125,
+        "right": 1756.859375,
+        "bottom": 643.53125,
+        "left": 1755.859375
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Sucursal:",
+      "rect": {
+        "x": 1755.859375,
+        "y": 719.53125,
+        "width": 1,
+        "height": 1,
+        "top": 719.53125,
+        "right": 1756.859375,
+        "bottom": 720.53125,
+        "left": 1755.859375
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Sucursal:",
+      "rect": {
+        "x": 1755.859375,
+        "y": 796.53125,
+        "width": 1,
+        "height": 1,
+        "top": 796.53125,
+        "right": 1756.859375,
+        "bottom": 797.53125,
+        "left": 1755.859375
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 1493.75,
+        "y": 141,
+        "width": 194.78125,
+        "height": 44,
+        "top": 141,
+        "right": 1688.53125,
+        "bottom": 185,
+        "left": 1493.75
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Nueva sucursal",
+      "rect": {
+        "x": 1700.53125,
+        "y": 141,
+        "width": 187.46875,
+        "height": 44,
+        "top": 141,
+        "right": 1888,
+        "bottom": 185,
+        "left": 1700.53125
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 288,
+        "y": 235,
+        "width": 320,
+        "height": 44,
+        "top": 235,
+        "right": 608,
+        "bottom": 279,
+        "left": 288
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodasActivasArchivadas",
+      "rect": {
+        "x": 624,
+        "y": 235,
+        "width": 320,
+        "height": 44,
+        "top": 235,
+        "right": 944,
+        "bottom": 279,
+        "left": 624
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1683.765625,
+        "y": 342,
+        "width": 20,
+        "height": 48,
+        "top": 342,
+        "right": 1703.765625,
+        "bottom": 390,
+        "left": 1683.765625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1776,
+        "y": 342,
+        "width": 20,
+        "height": 48,
+        "top": 342,
+        "right": 1796,
+        "bottom": 390,
+        "left": 1776
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Nombre",
+      "rect": {
+        "x": 309,
+        "y": 471,
+        "width": 74.9375,
+        "height": 44,
+        "top": 471,
+        "right": 383.9375,
+        "bottom": 515,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Código",
+      "rect": {
+        "x": 502.34375,
+        "y": 471,
+        "width": 67.5625,
+        "height": 44,
+        "top": 471,
+        "right": 569.90625,
+        "bottom": 515,
+        "left": 502.34375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Dirección / ciudad",
+      "rect": {
+        "x": 627.078125,
+        "y": 471,
+        "width": 141.765625,
+        "height": 44,
+        "top": 471,
+        "right": 768.84375,
+        "bottom": 515,
+        "left": 627.078125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 1209.4375,
+        "y": 471,
+        "width": 85.34375,
+        "height": 44,
+        "top": 471,
+        "right": 1294.78125,
+        "bottom": 515,
+        "left": 1209.4375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 1493.984375,
+        "y": 471,
+        "width": 105.84375,
+        "height": 44,
+        "top": 471,
+        "right": 1599.828125,
+        "bottom": 515,
+        "left": 1493.984375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 1747.859375,
+        "y": 471,
+        "width": 65.828125,
+        "height": 44,
+        "top": 471,
+        "right": 1813.6875,
+        "bottom": 515,
+        "left": 1747.859375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Bodega anterior",
+      "rect": {
+        "x": 309,
+        "y": 544,
+        "width": 122.21875,
+        "height": 44,
+        "top": 544,
+        "right": 431.21875,
+        "bottom": 588,
+        "left": 309
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Centro Monterrey",
+      "rect": {
+        "x": 309,
+        "y": 621,
+        "width": 132.296875,
+        "height": 44,
+        "top": 621,
+        "right": 441.296875,
+        "bottom": 665,
+        "left": 309
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 698,
+        "width": 68.75,
+        "height": 44,
+        "top": 698,
+        "right": 377.75,
+        "bottom": 742,
+        "left": 309
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Punto San Nicolás",
+      "rect": {
+        "x": 309,
+        "y": 775,
+        "width": 136.4375,
+        "height": 44,
+        "top": 775,
+        "right": 445.4375,
+        "bottom": 819,
+        "left": 309
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Sucursales",
+      "rect": {
+        "x": 288,
+        "y": 125,
+        "width": 428.390625,
+        "height": 32,
+        "top": 125,
+        "right": 716.390625,
+        "bottom": 157,
+        "left": 288
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": null,
+      "id": "_R_57pbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas"
+        },
+        {
+          "value": "active",
+          "text": "Activas"
+        },
+        {
+          "value": "archived",
+          "text": "Archivadas"
+        }
+      ]
+    }
+  ],
+  "axe": null
+}

@@ -1,0 +1,1903 @@
+{
+  "id": "ordenes-lista",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Órdenes de trabajo · ICE24 OS",
+  "url": "http://localhost:3200/maintenance/work-orders",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "Órdenes de trabajoCalendarioListaTicketsÓrdenesCentro de sincronización Filtros de órdenesVistaAsignadasPendientes de iniciarDescargadasEstadoTodosProgramadoPróximoVencidoEn atenciónCompletadoCon observacionesNo conformeCorregidoAnuladoMáquinaTodasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora CumbresICE24-MTY-0005 · Despachadora AlamedaICE24-MTY-0006 · Fábrica MitrasICE24-MTY-0007 · Despachadora FundidoraICE24-MTY-0008 · Purificadora San JerónimoResponsableTodosAna TorresLuis GarcíaRoberto LunaAplicar filtrosLimpiar filtros4 órdenes en esta página. Selecciona los filtros y pulsa Aplicar filtros.Mostrando 4 de 4 órdenesVista de órdenesListaTableroCríticas · 1 ordenCríticas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000001ICE24-MTY-0001Revisar filtro de aguaVencido17 oct 2026Ana TorresCríticaPróximas · 1 ordenPróximas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000002ICE24-MTY-0002Limpiar condensadorPróximo22 oct 2026Luis GarcíaAltaProgramadas · 2 órdenesProgramadas: 2 órdenesFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000008ICE24-MTY-0008Revisar filtro de aguaProgramado24 oct 2026Luis GarcíaBajaOT-000012ICE24-MTY-0004Revisar ventilaciónProgramado25 oct 2026Roberto LunaBaja",
+  "overflows": [
+    {
+      "tag": "TABLE",
+      "cls": "ids-table__table",
+      "label": null,
+      "text": "Críticas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000001ICE24-MTY-0001Revisar filtro de aguaVencido17 o",
+      "rect": {
+        "x": 17,
+        "y": 1058.0625,
+        "width": 795.21875,
+        "height": 160,
+        "top": 1058.0625,
+        "right": 812.21875,
+        "bottom": 1218.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "THEAD",
+      "cls": "ids-table__head",
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1058.5625,
+        "width": 795.21875,
+        "height": 61,
+        "top": 1058.5625,
+        "right": 812.21875,
+        "bottom": 1119.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": null,
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1058.5625,
+        "width": 795.21875,
+        "height": 61,
+        "top": 1058.5625,
+        "right": 812.21875,
+        "bottom": 1119.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 626.375,
+        "y": 1058.5625,
+        "width": 145.84375,
+        "height": 61,
+        "top": 1058.5625,
+        "right": 772.21875,
+        "bottom": 1119.5625,
+        "left": 626.375
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 772.21875,
+        "y": 1058.5625,
+        "width": 40,
+        "height": 61,
+        "top": 1058.5625,
+        "right": 812.21875,
+        "bottom": 1119.5625,
+        "left": 772.21875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 791.21875,
+        "y": 1088.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1088.0625,
+        "right": 792.21875,
+        "bottom": 1089.0625,
+        "left": 791.21875
+      }
+    },
+    {
+      "tag": "TBODY",
+      "cls": null,
+      "label": null,
+      "text": "OT-000001ICE24-MTY-0001Revisar filtro de aguaVencido17 oct 2026Ana TorresCrítica",
+      "rect": {
+        "x": 17,
+        "y": 1120.0625,
+        "width": 795.21875,
+        "height": 98,
+        "top": 1120.0625,
+        "right": 812.21875,
+        "bottom": 1218.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row ids-table__row--linked",
+      "label": null,
+      "text": "OT-000001ICE24-MTY-0001Revisar filtro de aguaVencido17 oct 2026Ana TorresCrítica",
+      "rect": {
+        "x": 17,
+        "y": 1120.0625,
+        "width": 795.21875,
+        "height": 98,
+        "top": 1120.0625,
+        "right": 812.21875,
+        "bottom": 1218.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Ana Torres",
+      "rect": {
+        "x": 626.375,
+        "y": 1120.0625,
+        "width": 145.84375,
+        "height": 98,
+        "top": 1120.0625,
+        "right": 772.21875,
+        "bottom": 1218.0625,
+        "left": 626.375
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 772.21875,
+        "y": 1120.0625,
+        "width": 40,
+        "height": 98,
+        "top": 1120.0625,
+        "right": 812.21875,
+        "bottom": 1218.0625,
+        "left": 772.21875
+      }
+    },
+    {
+      "tag": "TABLE",
+      "cls": "ids-table__table",
+      "label": null,
+      "text": "Próximas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000002ICE24-MTY-0002Limpiar condensadorPróximo22 oct ",
+      "rect": {
+        "x": 17,
+        "y": 1298.0625,
+        "width": 812.296875,
+        "height": 160,
+        "top": 1298.0625,
+        "right": 829.296875,
+        "bottom": 1458.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "THEAD",
+      "cls": "ids-table__head",
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1298.5625,
+        "width": 812.296875,
+        "height": 61,
+        "top": 1298.5625,
+        "right": 829.296875,
+        "bottom": 1359.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": null,
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1298.5625,
+        "width": 812.296875,
+        "height": 61,
+        "top": 1298.5625,
+        "right": 829.296875,
+        "bottom": 1359.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 643.453125,
+        "y": 1298.5625,
+        "width": 145.84375,
+        "height": 61,
+        "top": 1298.5625,
+        "right": 789.296875,
+        "bottom": 1359.5625,
+        "left": 643.453125
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 663.453125,
+        "y": 1311.0625,
+        "width": 105.84375,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 769.296875,
+        "bottom": 1347.0625,
+        "left": 663.453125
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 753.296875,
+        "y": 1321.0625,
+        "width": 16,
+        "height": 16,
+        "top": 1321.0625,
+        "right": 769.296875,
+        "bottom": 1337.0625,
+        "left": 753.296875
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 789.296875,
+        "y": 1298.5625,
+        "width": 40,
+        "height": 61,
+        "top": 1298.5625,
+        "right": 829.296875,
+        "bottom": 1359.5625,
+        "left": 789.296875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 808.296875,
+        "y": 1328.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1328.0625,
+        "right": 809.296875,
+        "bottom": 1329.0625,
+        "left": 808.296875
+      }
+    },
+    {
+      "tag": "TBODY",
+      "cls": null,
+      "label": null,
+      "text": "OT-000002ICE24-MTY-0002Limpiar condensadorPróximo22 oct 2026Luis GarcíaAlta",
+      "rect": {
+        "x": 17,
+        "y": 1360.0625,
+        "width": 812.296875,
+        "height": 98,
+        "top": 1360.0625,
+        "right": 829.296875,
+        "bottom": 1458.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row ids-table__row--linked",
+      "label": null,
+      "text": "OT-000002ICE24-MTY-0002Limpiar condensadorPróximo22 oct 2026Luis GarcíaAlta",
+      "rect": {
+        "x": 17,
+        "y": 1360.0625,
+        "width": 812.296875,
+        "height": 98,
+        "top": 1360.0625,
+        "right": 829.296875,
+        "bottom": 1458.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Luis García",
+      "rect": {
+        "x": 643.453125,
+        "y": 1360.0625,
+        "width": 145.84375,
+        "height": 98,
+        "top": 1360.0625,
+        "right": 789.296875,
+        "bottom": 1458.0625,
+        "left": 643.453125
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 789.296875,
+        "y": 1360.0625,
+        "width": 40,
+        "height": 98,
+        "top": 1360.0625,
+        "right": 829.296875,
+        "bottom": 1458.0625,
+        "left": 789.296875
+      }
+    },
+    {
+      "tag": "TABLE",
+      "cls": "ids-table__table",
+      "label": null,
+      "text": "Programadas: 2 órdenesFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000008ICE24-MTY-0008Revisar filtro de aguaProgra",
+      "rect": {
+        "x": 17,
+        "y": 1538.0625,
+        "width": 824.578125,
+        "height": 259,
+        "top": 1538.0625,
+        "right": 841.578125,
+        "bottom": 1797.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "THEAD",
+      "cls": "ids-table__head",
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1538.5625,
+        "width": 824.578125,
+        "height": 61,
+        "top": 1538.5625,
+        "right": 841.578125,
+        "bottom": 1599.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": null,
+      "label": null,
+      "text": "FolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAcciones",
+      "rect": {
+        "x": 17,
+        "y": 1538.5625,
+        "width": 824.578125,
+        "height": 61,
+        "top": 1538.5625,
+        "right": 841.578125,
+        "bottom": 1599.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 655.734375,
+        "y": 1538.5625,
+        "width": 145.84375,
+        "height": 61,
+        "top": 1538.5625,
+        "right": 801.578125,
+        "bottom": 1599.5625,
+        "left": 655.734375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 675.734375,
+        "y": 1551.0625,
+        "width": 105.84375,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 781.578125,
+        "bottom": 1587.0625,
+        "left": 675.734375
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 765.578125,
+        "y": 1561.0625,
+        "width": 16,
+        "height": 16,
+        "top": 1561.0625,
+        "right": 781.578125,
+        "bottom": 1577.0625,
+        "left": 765.578125
+      }
+    },
+    {
+      "tag": "path",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 770.9114379882812,
+        "y": 1564.3958740234375,
+        "width": 5.3333740234375,
+        "height": 9.333251953125,
+        "top": 1564.3958740234375,
+        "right": 776.2448120117188,
+        "bottom": 1573.7291259765625,
+        "left": 770.9114379882812
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 801.578125,
+        "y": 1538.5625,
+        "width": 40,
+        "height": 61,
+        "top": 1538.5625,
+        "right": 841.578125,
+        "bottom": 1599.5625,
+        "left": 801.578125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 820.578125,
+        "y": 1568.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1568.0625,
+        "right": 821.578125,
+        "bottom": 1569.0625,
+        "left": 820.578125
+      }
+    },
+    {
+      "tag": "TBODY",
+      "cls": null,
+      "label": null,
+      "text": "OT-000008ICE24-MTY-0008Revisar filtro de aguaProgramado24 oct 2026Luis GarcíaBajaOT-000012ICE24-MTY-0004Revisar ventilaciónProgramado25 oct ",
+      "rect": {
+        "x": 17,
+        "y": 1600.0625,
+        "width": 824.578125,
+        "height": 197,
+        "top": 1600.0625,
+        "right": 841.578125,
+        "bottom": 1797.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row ids-table__row--linked",
+      "label": null,
+      "text": "OT-000008ICE24-MTY-0008Revisar filtro de aguaProgramado24 oct 2026Luis GarcíaBaja",
+      "rect": {
+        "x": 17,
+        "y": 1600.0625,
+        "width": 824.578125,
+        "height": 98.5,
+        "top": 1600.0625,
+        "right": 841.578125,
+        "bottom": 1698.5625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Luis García",
+      "rect": {
+        "x": 655.734375,
+        "y": 1600.0625,
+        "width": 145.84375,
+        "height": 98.5,
+        "top": 1600.0625,
+        "right": 801.578125,
+        "bottom": 1698.5625,
+        "left": 655.734375
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 801.578125,
+        "y": 1600.0625,
+        "width": 40,
+        "height": 98.5,
+        "top": 1600.0625,
+        "right": 841.578125,
+        "bottom": 1698.5625,
+        "left": 801.578125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row ids-table__row--linked",
+      "label": null,
+      "text": "OT-000012ICE24-MTY-0004Revisar ventilaciónProgramado25 oct 2026Roberto LunaBaja",
+      "rect": {
+        "x": 17,
+        "y": 1698.5625,
+        "width": 824.578125,
+        "height": 98.5,
+        "top": 1698.5625,
+        "right": 841.578125,
+        "bottom": 1797.0625,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Roberto Luna",
+      "rect": {
+        "x": 655.734375,
+        "y": 1698.5625,
+        "width": 145.84375,
+        "height": 98.5,
+        "top": 1698.5625,
+        "right": 801.578125,
+        "bottom": 1797.0625,
+        "left": 655.734375
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Roberto Luna",
+      "rect": {
+        "x": 675.734375,
+        "y": 1738.0625,
+        "width": 102.65625,
+        "height": 19,
+        "top": 1738.0625,
+        "right": 778.390625,
+        "bottom": 1757.0625,
+        "left": 675.734375
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "ids-table__actions",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 801.578125,
+        "y": 1698.5625,
+        "width": 40,
+        "height": 98.5,
+        "top": 1698.5625,
+        "right": 841.578125,
+        "bottom": 1797.0625,
+        "left": 801.578125
+      }
+    }
+  ],
+  "smallTargets": [
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 924.0625,
+        "width": 20,
+        "height": 44,
+        "top": 924.0625,
+        "right": 53,
+        "bottom": 968.0625,
+        "left": 33
+      }
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 93.234375,
+        "y": 924.0625,
+        "width": 20,
+        "height": 44,
+        "top": 924.0625,
+        "right": 113.234375,
+        "bottom": 968.0625,
+        "left": 93.234375
+      }
+    }
+  ],
+  "scrollContainers": [
+    {
+      "tag": "DIV",
+      "cls": "ids-table__scroll",
+      "label": "Críticas: 1 orden",
+      "text": "Críticas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000001ICE24-MTY-0001Revisar filtro de aguaVencido17 o",
+      "rect": {
+        "x": 17,
+        "y": 1058.0625,
+        "width": 734,
+        "height": 160,
+        "top": 1058.0625,
+        "right": 751,
+        "bottom": 1218.0625,
+        "left": 17
+      },
+      "sw": 795,
+      "cw": 734,
+      "overflowX": "auto"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Críticas: 1 orden",
+      "rect": {
+        "x": 16,
+        "y": 1119.0625,
+        "width": 40,
+        "height": 32,
+        "top": 1119.0625,
+        "right": 56,
+        "bottom": 1151.0625,
+        "left": 16
+      },
+      "sw": 185,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 791.21875,
+        "y": 1088.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1088.0625,
+        "right": 792.21875,
+        "bottom": 1089.0625,
+        "left": 791.21875
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-table__scroll",
+      "label": "Próximas: 1 orden",
+      "text": "Próximas: 1 ordenFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000002ICE24-MTY-0002Limpiar condensadorPróximo22 oct ",
+      "rect": {
+        "x": 17,
+        "y": 1298.0625,
+        "width": 734,
+        "height": 160,
+        "top": 1298.0625,
+        "right": 751,
+        "bottom": 1458.0625,
+        "left": 17
+      },
+      "sw": 812,
+      "cw": 734,
+      "overflowX": "auto"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Próximas: 1 orden",
+      "rect": {
+        "x": 16,
+        "y": 1359.0625,
+        "width": 40,
+        "height": 32,
+        "top": 1359.0625,
+        "right": 56,
+        "bottom": 1391.0625,
+        "left": 16
+      },
+      "sw": 202,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 808.296875,
+        "y": 1328.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1328.0625,
+        "right": 809.296875,
+        "bottom": 1329.0625,
+        "left": 808.296875
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-table__scroll",
+      "label": "Programadas: 2 órdenes",
+      "text": "Programadas: 2 órdenesFolioMáquinaActividadEstadoFecha límiteResponsablePrioridadAccionesOT-000008ICE24-MTY-0008Revisar filtro de aguaProgra",
+      "rect": {
+        "x": 17,
+        "y": 1538.0625,
+        "width": 734,
+        "height": 259,
+        "top": 1538.0625,
+        "right": 751,
+        "bottom": 1797.0625,
+        "left": 17
+      },
+      "sw": 825,
+      "cw": 734,
+      "overflowX": "auto"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Programadas: 2 órdenes",
+      "rect": {
+        "x": 16,
+        "y": 1599.0625,
+        "width": 40,
+        "height": 32,
+        "top": 1599.0625,
+        "right": 56,
+        "bottom": 1631.0625,
+        "left": 16
+      },
+      "sw": 265,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 820.578125,
+        "y": 1568.0625,
+        "width": 1,
+        "height": 1,
+        "top": 1568.0625,
+        "right": 821.578125,
+        "bottom": 1569.0625,
+        "left": 820.578125
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 21,
+        "y": 269.0625,
+        "width": 143.40625,
+        "height": 44,
+        "top": 269.0625,
+        "right": 164.40625,
+        "bottom": 313.0625,
+        "left": 21
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 176.40625,
+        "y": 269.0625,
+        "width": 96.234375,
+        "height": 44,
+        "top": 269.0625,
+        "right": 272.640625,
+        "bottom": 313.0625,
+        "left": 176.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 284.640625,
+        "y": 269.0625,
+        "width": 114.609375,
+        "height": 44,
+        "top": 269.0625,
+        "right": 399.25,
+        "bottom": 313.0625,
+        "left": 284.640625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 411.25,
+        "y": 269.0625,
+        "width": 125.765625,
+        "height": 44,
+        "top": 269.0625,
+        "right": 537.015625,
+        "bottom": 313.0625,
+        "left": 411.25
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md work-orders-sync-link",
+      "label": null,
+      "text": "Centro de sincronización",
+      "rect": {
+        "x": 16,
+        "y": 342.0625,
+        "width": 261.703125,
+        "height": 44,
+        "top": 342.0625,
+        "right": 277.703125,
+        "bottom": 386.0625,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Filtros de órdenes",
+      "rect": {
+        "x": 33,
+        "y": 419.0625,
+        "width": 702,
+        "height": 44,
+        "top": 419.0625,
+        "right": 735,
+        "bottom": 463.0625,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "AsignadasPendientes de iniciarDescargadas",
+      "rect": {
+        "x": 50,
+        "y": 530.0625,
+        "width": 328,
+        "height": 44,
+        "top": 530.0625,
+        "right": 378,
+        "bottom": 574.0625,
+        "left": 50
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodosProgramadoPróximoVencidoEn atenciónCompletadoCon observacionesNo conformeCorregidoAnulado",
+      "rect": {
+        "x": 390,
+        "y": 530.0625,
+        "width": 328,
+        "height": 44,
+        "top": 530.0625,
+        "right": 718,
+        "bottom": 574.0625,
+        "left": 390
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora Cu",
+      "rect": {
+        "x": 50,
+        "y": 624.0625,
+        "width": 235.6875,
+        "height": 44,
+        "top": 624.0625,
+        "right": 285.6875,
+        "bottom": 668.0625,
+        "left": 50
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodosAna TorresLuis GarcíaRoberto Luna",
+      "rect": {
+        "x": 297.6875,
+        "y": 624.0625,
+        "width": 235.703125,
+        "height": 44,
+        "top": 624.0625,
+        "right": 533.390625,
+        "bottom": 668.0625,
+        "left": 297.6875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Aplicar filtros",
+      "rect": {
+        "x": 545.390625,
+        "y": 624.0625,
+        "width": 172.609375,
+        "height": 44,
+        "top": 624.0625,
+        "right": 718,
+        "bottom": 668.0625,
+        "left": 545.390625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Limpiar filtros",
+      "rect": {
+        "x": 50,
+        "y": 680.0625,
+        "width": 177.4375,
+        "height": 44,
+        "top": 680.0625,
+        "right": 227.4375,
+        "bottom": 724.0625,
+        "left": 50
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 924.0625,
+        "width": 20,
+        "height": 44,
+        "top": 924.0625,
+        "right": 53,
+        "bottom": 968.0625,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 93.234375,
+        "y": 924.0625,
+        "width": 20,
+        "height": 44,
+        "top": 924.0625,
+        "right": 113.234375,
+        "bottom": 968.0625,
+        "left": 93.234375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 37,
+        "y": 1071.0625,
+        "width": 52.375,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 89.375,
+        "bottom": 1107.0625,
+        "left": 37
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Máquina",
+      "rect": {
+        "x": 129.375,
+        "y": 1071.0625,
+        "width": 78.65625,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 208.03125,
+        "bottom": 1107.0625,
+        "left": 129.375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Actividad",
+      "rect": {
+        "x": 248.03125,
+        "y": 1071.0625,
+        "width": 83.640625,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 331.671875,
+        "bottom": 1107.0625,
+        "left": 248.03125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 371.671875,
+        "y": 1071.0625,
+        "width": 65.828125,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 437.5,
+        "bottom": 1107.0625,
+        "left": 371.671875
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Fecha límite",
+      "rect": {
+        "x": 504,
+        "y": 1071.0625,
+        "width": 102.375,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 606.375,
+        "bottom": 1107.0625,
+        "left": 504
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 646.375,
+        "y": 1071.0625,
+        "width": 105.84375,
+        "height": 36,
+        "top": 1071.0625,
+        "right": 752.21875,
+        "bottom": 1107.0625,
+        "left": 646.375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "OT-000001",
+      "rect": {
+        "x": 37,
+        "y": 1147.0625,
+        "width": 52.375,
+        "height": 44,
+        "top": 1147.0625,
+        "right": 89.375,
+        "bottom": 1191.0625,
+        "left": 37
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 37,
+        "y": 1311.0625,
+        "width": 52.375,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 89.375,
+        "bottom": 1347.0625,
+        "left": 37
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Máquina",
+      "rect": {
+        "x": 129.375,
+        "y": 1311.0625,
+        "width": 78.65625,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 208.03125,
+        "bottom": 1347.0625,
+        "left": 129.375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Actividad",
+      "rect": {
+        "x": 248.03125,
+        "y": 1311.0625,
+        "width": 83.640625,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 331.671875,
+        "bottom": 1347.0625,
+        "left": 248.03125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 387.015625,
+        "y": 1311.0625,
+        "width": 65.828125,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 452.84375,
+        "bottom": 1347.0625,
+        "left": 387.015625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Fecha límite",
+      "rect": {
+        "x": 521.078125,
+        "y": 1311.0625,
+        "width": 102.375,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 623.453125,
+        "bottom": 1347.0625,
+        "left": 521.078125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 663.453125,
+        "y": 1311.0625,
+        "width": 105.84375,
+        "height": 36,
+        "top": 1311.0625,
+        "right": 769.296875,
+        "bottom": 1347.0625,
+        "left": 663.453125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "OT-000002",
+      "rect": {
+        "x": 37,
+        "y": 1387.0625,
+        "width": 52.375,
+        "height": 44,
+        "top": 1387.0625,
+        "right": 89.375,
+        "bottom": 1431.0625,
+        "left": 37
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 37,
+        "y": 1551.0625,
+        "width": 52.375,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 89.375,
+        "bottom": 1587.0625,
+        "left": 37
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Máquina",
+      "rect": {
+        "x": 129.375,
+        "y": 1551.0625,
+        "width": 78.65625,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 208.03125,
+        "bottom": 1587.0625,
+        "left": 129.375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Actividad",
+      "rect": {
+        "x": 248.03125,
+        "y": 1551.0625,
+        "width": 83.640625,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 331.671875,
+        "bottom": 1587.0625,
+        "left": 248.03125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 371.671875,
+        "y": 1551.0625,
+        "width": 65.828125,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 437.5,
+        "bottom": 1587.0625,
+        "left": 371.671875
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Fecha límite",
+      "rect": {
+        "x": 533.359375,
+        "y": 1551.0625,
+        "width": 102.375,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 635.734375,
+        "bottom": 1587.0625,
+        "left": 533.359375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 675.734375,
+        "y": 1551.0625,
+        "width": 105.84375,
+        "height": 36,
+        "top": 1551.0625,
+        "right": 781.578125,
+        "bottom": 1587.0625,
+        "left": 675.734375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "OT-000008",
+      "rect": {
+        "x": 37,
+        "y": 1627.0625,
+        "width": 52.375,
+        "height": 44,
+        "top": 1627.0625,
+        "right": 89.375,
+        "bottom": 1671.0625,
+        "left": 37
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "OT-000012",
+      "rect": {
+        "x": 37,
+        "y": 1726.0625,
+        "width": 52.375,
+        "height": 44,
+        "top": 1726.0625,
+        "right": 89.375,
+        "bottom": 1770.0625,
+        "left": 37
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes de trabajo",
+      "rect": {
+        "x": 16,
+        "y": 203.625,
+        "width": 736,
+        "height": 39,
+        "top": 203.625,
+        "right": 752,
+        "bottom": 242.625,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Críticas · 1 orden",
+      "rect": {
+        "x": 16,
+        "y": 1011.0625,
+        "width": 736,
+        "height": 22,
+        "top": 1011.0625,
+        "right": 752,
+        "bottom": 1033.0625,
+        "left": 16
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Próximas · 1 orden",
+      "rect": {
+        "x": 16,
+        "y": 1251.0625,
+        "width": 736,
+        "height": 22,
+        "top": 1251.0625,
+        "right": 752,
+        "bottom": 1273.0625,
+        "left": 16
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Programadas · 2 órdenes",
+      "rect": {
+        "x": 16,
+        "y": 1491.0625,
+        "width": 736,
+        "height": 22,
+        "top": 1491.0625,
+        "right": 752,
+        "bottom": 1513.0625,
+        "left": 16
+      },
+      "font": "15px",
+      "weight": "600",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "view",
+      "id": "_R_p9inebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "assigned",
+          "text": "Asignadas"
+        },
+        {
+          "value": "pending",
+          "text": "Pendientes de iniciar"
+        },
+        {
+          "value": "downloaded",
+          "text": "Descargadas"
+        }
+      ]
+    },
+    {
+      "name": "state",
+      "id": "_R_199inebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos"
+        },
+        {
+          "value": "scheduled",
+          "text": "Programado"
+        },
+        {
+          "value": "upcoming",
+          "text": "Próximo"
+        },
+        {
+          "value": "overdue",
+          "text": "Vencido"
+        },
+        {
+          "value": "in_progress",
+          "text": "En atención"
+        },
+        {
+          "value": "completed",
+          "text": "Completado"
+        },
+        {
+          "value": "with_observations",
+          "text": "Con observaciones"
+        },
+        {
+          "value": "nonconforming",
+          "text": "No conforme"
+        },
+        {
+          "value": "corrected",
+          "text": "Corregido"
+        },
+        {
+          "value": "cancelled",
+          "text": "Anulado"
+        }
+      ]
+    },
+    {
+      "name": "machineId",
+      "id": "_R_1p9inebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000001",
+          "text": "ICE24-MTY-0001 · Despachadora Juárez"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000002",
+          "text": "ICE24-MTY-0002 · Fábrica Centro"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000003",
+          "text": "ICE24-MTY-0003 · Despachadora Leones"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000004",
+          "text": "ICE24-MTY-0004 · Purificadora Cumbres"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000007",
+          "text": "ICE24-MTY-0005 · Despachadora Alameda"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000008",
+          "text": "ICE24-MTY-0006 · Fábrica Mitras"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000009",
+          "text": "ICE24-MTY-0007 · Despachadora Fundidora"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-00000000000a",
+          "text": "ICE24-MTY-0008 · Purificadora San Jerónimo"
+        }
+      ]
+    },
+    {
+      "name": "assigneeId",
+      "id": "_R_299inebn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos"
+        },
+        {
+          "value": "e0000000-0000-4000-8000-000000000003",
+          "text": "Ana Torres"
+        },
+        {
+          "value": "e0000000-0000-4000-8000-000000000064",
+          "text": "Luis García"
+        },
+        {
+          "value": "e0000000-0000-4000-8000-000000000068",
+          "text": "Roberto Luna"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "div[aria-label=\"Críticas: 1 orden\"] > table > tbody > .ids-table__row.ids-table__row--linked > .ids-table__cell--mono.ids-table__cell--title > .ids-table__value > .ids-table__row-link[data-row-link=\"true\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              "div[aria-label=\"Próximas: 1 orden\"] > table > tbody > .ids-table__row.ids-table__row--linked > .ids-table__cell--mono.ids-table__cell--title > .ids-table__value > .ids-table__row-link[data-row-link=\"true\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              "div[aria-label=\"Programadas: 2 órdenes\"] > table > tbody > .ids-table__row.ids-table__row--linked:nth-child(1) > .ids-table__cell--mono.ids-table__cell--title > .ids-table__value > .ids-table__row-link[data-row-link=\"true\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row.ids-table__row--linked:nth-child(2) > .ids-table__cell--mono.ids-table__cell--title > .ids-table__value > .ids-table__row-link[data-row-link=\"true\"]"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

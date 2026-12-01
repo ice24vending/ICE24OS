@@ -1,0 +1,400 @@
+{
+  "id": "perfil",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Perfil · ICE24 OS",
+  "url": "http://localhost:3200/profile",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad de MéxicoIdiomaEspañol (México)Correolaura.mendez@demo.invalidUsuariolaura.mendezEl correo y el usuario son de solo lectura. Para cambiarlos, solicita ayuda al administrador de tu cuenta o al soporte de ICE24.Rol y alcanceHielo Polar del NorteDueñoTu alcance actualToda la cuentaLo que puedes hacer (27)Asignar órdenes de trabajoRevisar órdenes de trabajoCrear reportes de servicioActualizar reportes de servicioConsultar órdenes de trabajoConsultar reportes de servicioConsultar el mantenimiento programadoConsultar tu perfil y tu actividadEditar tus datos personalesCambiar entre tus cuentas disponiblesCerrar tus sesionesAdministrar integrantes de la cuentaConsultar sucursales y máquinas dentro de tu alcanceAdministrar sucursales y máquinasAdministrar el catálogo de la cuentaAdministrar componentes de las máquinasConfigurar frecuencias de mantenimiento de la cuentaConfigurar frecuencias de las máquinasConsultar la suscripciónConsultar la auditoría de la cuentaConsultar trabajos en segundo planoSubir archivos y evidenciasConsultar y descargar archivosConsultar avisosAtender tus avisosRecibir avisos de facturaciónRecibir avisos de seguridadVerificación en dos pasosAgrega una segunda comprobación para proteger tu acceso.ActivadaTu identidad ya se verificó en esta sesión.Configurar autenticadorTus sesionesDispositivos con los que accediste a tus cuentas.Cerrar las demás sesionesSesiones de tu accesoDispositivoÚltimo usoEstadoAccionesChrome · Windows 11Hielo Polar del Norte20 oct 2026, 10:00 a.m.Esta sesiónCerrar esta sesión: Chrome · Windows 11Safari · iPhone 15Hielo Polar del Norte20 oct 2026, 9:36 a.m.ActivaCerrar esta sesión: Safari · iPhone 15Firefox · MacBook AirHielo Polar del Norte19 oct 2026, 3:00 p.m.CerradaMi actividad recienteTus últimos 10 eventos personales.Actualizaste tus datos de perfil20 oct 2026, 9:54 a.m.CompletadoAccediste a la cuenta20 oct 2026, 9:00 a.m.CompletadoCerraste una sesión20 oct 2026, 8:00 a.m.CompletadoDescargaste un archivo20 oct 2026, 7:00 a.m.CompletadoIntentaste abrir una sección sin permiso20 oct 2026, 5:00 a.m.Sin permisoCambiaste tu selección de trabajo20 oct 2026, 2:00 a.m.CompletadoConfiguraste la verificación en dos pasos19 oct 2026, 10:00 p.m.CompletadoAccediste a la cuenta19 oct 2026, 10:00 a.m.CompletadoDescargaste un archivo19 oct 2026, 4:00 a.m.CompletadoActualizaste tus datos de perfil18 oct 2026, 10:00 a.m.Completado",
+  "overflows": [],
+  "smallTargets": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": 16,
+        "y": 125,
+        "width": 72.421875,
+        "height": 22,
+        "top": 125,
+        "right": 88.421875,
+        "bottom": 147,
+        "left": 16
+      }
+    }
+  ],
+  "scrollContainers": [
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Sesiones de tu acceso",
+      "rect": {
+        "x": 41,
+        "y": 1540.234375,
+        "width": 40,
+        "height": 32,
+        "top": 1540.234375,
+        "right": 81,
+        "bottom": 1572.234375,
+        "left": 41
+      },
+      "sw": 243,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 526.328125,
+        "y": 1518.234375,
+        "width": 1,
+        "height": 1,
+        "top": 1518.234375,
+        "right": 527.328125,
+        "bottom": 1519.234375,
+        "left": 526.328125
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ": Chrome · Windows 11",
+      "rect": {
+        "x": 616.171875,
+        "y": 1615.734375,
+        "width": 1,
+        "height": 1,
+        "top": 1615.734375,
+        "right": 617.171875,
+        "bottom": 1616.734375,
+        "left": 616.171875
+      },
+      "sw": 171,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": ": Safari · iPhone 15",
+      "rect": {
+        "x": 616.171875,
+        "y": 1766.734375,
+        "width": 1,
+        "height": 1,
+        "top": 1766.734375,
+        "right": 617.171875,
+        "bottom": 1767.734375,
+        "left": 616.171875
+      },
+      "sw": 137,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": 16,
+        "y": 125,
+        "width": 72.421875,
+        "height": 22,
+        "top": 125,
+        "right": 88.421875,
+        "bottom": 147,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Editar",
+      "rect": {
+        "x": 638.90625,
+        "y": 272,
+        "width": 88.09375,
+        "height": 44,
+        "top": 272,
+        "right": 727,
+        "bottom": 316,
+        "left": 638.90625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Lo que puedes hacer (27)",
+      "rect": {
+        "x": 41,
+        "y": 1024.234375,
+        "width": 686,
+        "height": 48,
+        "top": 1024.234375,
+        "right": 727,
+        "bottom": 1072.234375,
+        "left": 41
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Configurar autenticador",
+      "rect": {
+        "x": 41,
+        "y": 1318.234375,
+        "width": 227.984375,
+        "height": 44,
+        "top": 1318.234375,
+        "right": 268.984375,
+        "bottom": 1362.234375,
+        "left": 41
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Cerrar las demás sesiones",
+      "rect": {
+        "x": 485.9375,
+        "y": 1428.234375,
+        "width": 241.0625,
+        "height": 44,
+        "top": 1428.234375,
+        "right": 727,
+        "bottom": 1472.234375,
+        "left": 485.9375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Cerrar esta sesión: Chrome · Windows 11",
+      "rect": {
+        "x": 527.34375,
+        "y": 1594.234375,
+        "width": 178.65625,
+        "height": 44,
+        "top": 1594.234375,
+        "right": 706,
+        "bottom": 1638.234375,
+        "left": 527.34375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Cerrar esta sesión: Safari · iPhone 15",
+      "rect": {
+        "x": 527.34375,
+        "y": 1745.234375,
+        "width": 178.65625,
+        "height": 44,
+        "top": 1745.234375,
+        "right": 706,
+        "bottom": 1789.234375,
+        "left": 527.34375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Perfil",
+      "rect": {
+        "x": 16,
+        "y": 167,
+        "width": 418.65625,
+        "height": 32,
+        "top": 167,
+        "right": 434.65625,
+        "bottom": 199,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos de perfil",
+      "rect": {
+        "x": 41,
+        "y": 272,
+        "width": 581.90625,
+        "height": 26,
+        "top": 272,
+        "right": 622.90625,
+        "bottom": 298,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Rol y alcance",
+      "rect": {
+        "x": 41,
+        "y": 814,
+        "width": 686,
+        "height": 26,
+        "top": 814,
+        "right": 727,
+        "bottom": 840,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Tu alcance actual",
+      "rect": {
+        "x": 41,
+        "y": 941.515625,
+        "width": 686,
+        "height": 24,
+        "top": 941.515625,
+        "right": 727,
+        "bottom": 965.515625,
+        "left": 41
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Verificación en dos pasos",
+      "rect": {
+        "x": 41,
+        "y": 1138.234375,
+        "width": 686,
+        "height": 26,
+        "top": 1138.234375,
+        "right": 727,
+        "bottom": 1164.234375,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Tus sesiones",
+      "rect": {
+        "x": 41,
+        "y": 1428.234375,
+        "width": 428.9375,
+        "height": 26,
+        "top": 1428.234375,
+        "right": 469.9375,
+        "bottom": 1454.234375,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Mi actividad reciente",
+      "rect": {
+        "x": 41,
+        "y": 2060.234375,
+        "width": 686,
+        "height": 26,
+        "top": 2060.234375,
+        "right": 727,
+        "bottom": 2086.234375,
+        "left": 41
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

@@ -1,0 +1,2079 @@
+{
+  "id": "mantenimiento-lista",
+  "width": 1920,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Mantenimiento · ICE24 OS",
+  "url": "http://localhost:3200/maintenance?view=list",
+  "viewport": 1920,
+  "scrollWidth": 1920,
+  "text": "MantenimientoActividades programadasConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.CalendarioListaTicketsÓrdenesFiltrosEstadoTodos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCanceladaMáquinaTodas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora CumbresICE24-MTY-0005 · Despachadora AlamedaICE24-MTY-0006 · Fábrica MitrasICE24-MTY-0007 · Despachadora FundidoraICE24-MTY-0008 · Purificadora San JerónimoSucursalTodas las sucursalesCentro MonterreyCumbresResponsableTodosSin asignarPeriodoTodas las fechasPróximos 7 díasAplicar filtrosLimpiar filtros48 actividades en esta página · 16 requieren atención. Los atrasos se conservan al cambiar de periodo.Actividades de mantenimiento del contexto activoMáquinaActividadSucursalVencimiento localEstadoResponsableOrdenICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientes",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 1390.984375,
+        "y": 214,
+        "width": 143.40625,
+        "height": 44,
+        "top": 214,
+        "right": 1534.390625,
+        "bottom": 258,
+        "left": 1390.984375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 1538.390625,
+        "y": 214,
+        "width": 96.234375,
+        "height": 44,
+        "top": 214,
+        "right": 1634.625,
+        "bottom": 258,
+        "left": 1538.390625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 1638.625,
+        "y": 214,
+        "width": 114.609375,
+        "height": 44,
+        "top": 214,
+        "right": 1753.234375,
+        "bottom": 258,
+        "left": 1638.625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 1757.234375,
+        "y": 214,
+        "width": 125.765625,
+        "height": 44,
+        "top": 214,
+        "right": 1883,
+        "bottom": 258,
+        "left": 1757.234375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCancelada",
+      "rect": {
+        "x": 305,
+        "y": 330,
+        "width": 213.421875,
+        "height": 44,
+        "top": 330,
+        "right": 518.421875,
+        "bottom": 374,
+        "left": 305
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Pu",
+      "rect": {
+        "x": 530.421875,
+        "y": 330,
+        "width": 213.421875,
+        "height": 44,
+        "top": 330,
+        "right": 743.84375,
+        "bottom": 374,
+        "left": 530.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las sucursalesCentro MonterreyCumbres",
+      "rect": {
+        "x": 755.84375,
+        "y": 330,
+        "width": 213.4375,
+        "height": 44,
+        "top": 330,
+        "right": 969.28125,
+        "bottom": 374,
+        "left": 755.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodosSin asignar",
+      "rect": {
+        "x": 981.28125,
+        "y": 330,
+        "width": 213.421875,
+        "height": 44,
+        "top": 330,
+        "right": 1194.703125,
+        "bottom": 374,
+        "left": 981.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las fechasPróximos 7 días",
+      "rect": {
+        "x": 1206.703125,
+        "y": 330,
+        "width": 213.4375,
+        "height": 44,
+        "top": 330,
+        "right": 1420.140625,
+        "bottom": 374,
+        "left": 1206.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Aplicar filtros",
+      "rect": {
+        "x": 305,
+        "y": 386,
+        "width": 172.609375,
+        "height": 44,
+        "top": 386,
+        "right": 477.609375,
+        "bottom": 430,
+        "left": 305
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Limpiar filtros",
+      "rect": {
+        "x": 485.609375,
+        "y": 386,
+        "width": 177.4375,
+        "height": 44,
+        "top": 386,
+        "right": 663.046875,
+        "bottom": 430,
+        "left": 485.609375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 658,
+        "width": 304.96875,
+        "height": 44,
+        "top": 658,
+        "right": 613.96875,
+        "bottom": 702,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 658,
+        "width": 190.484375,
+        "height": 44,
+        "top": 658,
+        "right": 1840.265625,
+        "bottom": 702,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 735,
+        "width": 304.96875,
+        "height": 44,
+        "top": 735,
+        "right": 613.96875,
+        "bottom": 779,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 735,
+        "width": 190.484375,
+        "height": 44,
+        "top": 735,
+        "right": 1840.265625,
+        "bottom": 779,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 812,
+        "width": 304.96875,
+        "height": 44,
+        "top": 812,
+        "right": 613.96875,
+        "bottom": 856,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 812,
+        "width": 190.484375,
+        "height": 44,
+        "top": 812,
+        "right": 1840.265625,
+        "bottom": 856,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 889,
+        "width": 304.96875,
+        "height": 44,
+        "top": 889,
+        "right": 613.96875,
+        "bottom": 933,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 966,
+        "width": 304.96875,
+        "height": 44,
+        "top": 966,
+        "right": 613.96875,
+        "bottom": 1010,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 966,
+        "width": 190.484375,
+        "height": 44,
+        "top": 966,
+        "right": 1840.265625,
+        "bottom": 1010,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 309,
+        "y": 1043,
+        "width": 304.96875,
+        "height": 44,
+        "top": 1043,
+        "right": 613.96875,
+        "bottom": 1087,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1120,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1120,
+        "right": 562.390625,
+        "bottom": 1164,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1120,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1120,
+        "right": 1840.265625,
+        "bottom": 1164,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1197,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1197,
+        "right": 562.390625,
+        "bottom": 1241,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1197,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1197,
+        "right": 1840.265625,
+        "bottom": 1241,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1274,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1274,
+        "right": 562.390625,
+        "bottom": 1318,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1274,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1274,
+        "right": 1840.265625,
+        "bottom": 1318,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1351,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1351,
+        "right": 562.390625,
+        "bottom": 1395,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1428,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1428,
+        "right": 562.390625,
+        "bottom": 1472,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1428,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1428,
+        "right": 1840.265625,
+        "bottom": 1472,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 309,
+        "y": 1505,
+        "width": 253.390625,
+        "height": 44,
+        "top": 1505,
+        "right": 562.390625,
+        "bottom": 1549,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1582,
+        "width": 309.75,
+        "height": 44,
+        "top": 1582,
+        "right": 618.75,
+        "bottom": 1626,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1582,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1582,
+        "right": 1840.265625,
+        "bottom": 1626,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1659,
+        "width": 309.75,
+        "height": 44,
+        "top": 1659,
+        "right": 618.75,
+        "bottom": 1703,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1659,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1659,
+        "right": 1840.265625,
+        "bottom": 1703,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1736,
+        "width": 309.75,
+        "height": 44,
+        "top": 1736,
+        "right": 618.75,
+        "bottom": 1780,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1736,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1736,
+        "right": 1840.265625,
+        "bottom": 1780,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1813,
+        "width": 309.75,
+        "height": 44,
+        "top": 1813,
+        "right": 618.75,
+        "bottom": 1857,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1890,
+        "width": 309.75,
+        "height": 44,
+        "top": 1890,
+        "right": 618.75,
+        "bottom": 1934,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 1890,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1890,
+        "right": 1840.265625,
+        "bottom": 1934,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 309,
+        "y": 1967,
+        "width": 309.75,
+        "height": 44,
+        "top": 1967,
+        "right": 618.75,
+        "bottom": 2011,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2044,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2044,
+        "right": 615.8125,
+        "bottom": 2088,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2044,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2044,
+        "right": 1840.265625,
+        "bottom": 2088,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2121,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2121,
+        "right": 615.8125,
+        "bottom": 2165,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2121,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2121,
+        "right": 1840.265625,
+        "bottom": 2165,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2198,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2198,
+        "right": 615.8125,
+        "bottom": 2242,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2198,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2198,
+        "right": 1840.265625,
+        "bottom": 2242,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2275,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2275,
+        "right": 615.8125,
+        "bottom": 2319,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2352,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2352,
+        "right": 615.8125,
+        "bottom": 2396,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2352,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2352,
+        "right": 1840.265625,
+        "bottom": 2396,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 309,
+        "y": 2429,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2429,
+        "right": 615.8125,
+        "bottom": 2473,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2506,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2506,
+        "right": 632.671875,
+        "bottom": 2550,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2506,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2506,
+        "right": 1840.265625,
+        "bottom": 2550,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2583,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2583,
+        "right": 632.671875,
+        "bottom": 2627,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2583,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2583,
+        "right": 1840.265625,
+        "bottom": 2627,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2660,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2660,
+        "right": 632.671875,
+        "bottom": 2704,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2660,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2660,
+        "right": 1840.265625,
+        "bottom": 2704,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2737,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2737,
+        "right": 632.671875,
+        "bottom": 2781,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2814,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2814,
+        "right": 632.671875,
+        "bottom": 2858,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2814,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2814,
+        "right": 1840.265625,
+        "bottom": 2858,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 309,
+        "y": 2891,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2891,
+        "right": 632.671875,
+        "bottom": 2935,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 2968,
+        "width": 248.484375,
+        "height": 44,
+        "top": 2968,
+        "right": 557.484375,
+        "bottom": 3012,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 2968,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2968,
+        "right": 1840.265625,
+        "bottom": 3012,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 3045,
+        "width": 248.484375,
+        "height": 44,
+        "top": 3045,
+        "right": 557.484375,
+        "bottom": 3089,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3045,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3045,
+        "right": 1840.265625,
+        "bottom": 3089,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 3122,
+        "width": 248.484375,
+        "height": 44,
+        "top": 3122,
+        "right": 557.484375,
+        "bottom": 3166,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3122,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3122,
+        "right": 1840.265625,
+        "bottom": 3166,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 3199,
+        "width": 248.484375,
+        "height": 44,
+        "top": 3199,
+        "right": 557.484375,
+        "bottom": 3243,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 3276,
+        "width": 248.484375,
+        "height": 44,
+        "top": 3276,
+        "right": 557.484375,
+        "bottom": 3320,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3276,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3276,
+        "right": 1840.265625,
+        "bottom": 3320,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 309,
+        "y": 3353,
+        "width": 248.484375,
+        "height": 44,
+        "top": 3353,
+        "right": 557.484375,
+        "bottom": 3397,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3430,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3430,
+        "right": 642.53125,
+        "bottom": 3474,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3430,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3430,
+        "right": 1840.265625,
+        "bottom": 3474,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3507,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3507,
+        "right": 642.53125,
+        "bottom": 3551,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3507,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3507,
+        "right": 1840.265625,
+        "bottom": 3551,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3584,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3584,
+        "right": 642.53125,
+        "bottom": 3628,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3584,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3584,
+        "right": 1840.265625,
+        "bottom": 3628,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3661,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3661,
+        "right": 642.53125,
+        "bottom": 3705,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3738,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3738,
+        "right": 642.53125,
+        "bottom": 3782,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3738,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3738,
+        "right": 1840.265625,
+        "bottom": 3782,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 309,
+        "y": 3815,
+        "width": 333.53125,
+        "height": 44,
+        "top": 3815,
+        "right": 642.53125,
+        "bottom": 3859,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 3892,
+        "width": 341.515625,
+        "height": 44,
+        "top": 3892,
+        "right": 650.515625,
+        "bottom": 3936,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3892,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3892,
+        "right": 1840.265625,
+        "bottom": 3936,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 3969,
+        "width": 341.515625,
+        "height": 44,
+        "top": 3969,
+        "right": 650.515625,
+        "bottom": 4013,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 3969,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3969,
+        "right": 1840.265625,
+        "bottom": 4013,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 4046,
+        "width": 341.515625,
+        "height": 44,
+        "top": 4046,
+        "right": 650.515625,
+        "bottom": 4090,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 4046,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4046,
+        "right": 1840.265625,
+        "bottom": 4090,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 4123,
+        "width": 341.515625,
+        "height": 44,
+        "top": 4123,
+        "right": 650.515625,
+        "bottom": 4167,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 4200,
+        "width": 341.515625,
+        "height": 44,
+        "top": 4200,
+        "right": 650.515625,
+        "bottom": 4244,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 1649.78125,
+        "y": 4200,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4200,
+        "right": 1840.265625,
+        "bottom": 4244,
+        "left": 1649.78125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 309,
+        "y": 4277,
+        "width": 341.515625,
+        "height": 44,
+        "top": 4277,
+        "right": 650.515625,
+        "bottom": 4321,
+        "left": 309
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Actividades programadas",
+      "rect": {
+        "x": 288,
+        "y": 179,
+        "width": 768,
+        "height": 32,
+        "top": 179,
+        "right": 1056,
+        "bottom": 211,
+        "left": 288
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "state",
+      "id": "_R_2jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "scheduled",
+          "text": "Programada"
+        },
+        {
+          "value": "upcoming",
+          "text": "Próxima"
+        },
+        {
+          "value": "overdue",
+          "text": "Vencida"
+        },
+        {
+          "value": "critical",
+          "text": "Crítica"
+        },
+        {
+          "value": "in_progress",
+          "text": "En atención"
+        },
+        {
+          "value": "completed",
+          "text": "Completada"
+        },
+        {
+          "value": "cancelled",
+          "text": "Cancelada"
+        }
+      ]
+    },
+    {
+      "name": "machineId",
+      "id": "_R_3jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las máquinas"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000001",
+          "text": "ICE24-MTY-0001 · Despachadora Juárez"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000002",
+          "text": "ICE24-MTY-0002 · Fábrica Centro"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000003",
+          "text": "ICE24-MTY-0003 · Despachadora Leones"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000004",
+          "text": "ICE24-MTY-0004 · Purificadora Cumbres"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000007",
+          "text": "ICE24-MTY-0005 · Despachadora Alameda"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000008",
+          "text": "ICE24-MTY-0006 · Fábrica Mitras"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000009",
+          "text": "ICE24-MTY-0007 · Despachadora Fundidora"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-00000000000a",
+          "text": "ICE24-MTY-0008 · Purificadora San Jerónimo"
+        }
+      ]
+    },
+    {
+      "name": "branchId",
+      "id": "_R_4jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las sucursales"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": "assigneeId",
+      "id": "_R_5jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos"
+        },
+        {
+          "value": "unassigned",
+          "text": "Sin asignar"
+        }
+      ]
+    },
+    {
+      "name": "period",
+      "id": "_R_6jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las fechas"
+        },
+        {
+          "value": "next7days",
+          "text": "Próximos 7 días"
+        }
+      ]
+    }
+  ],
+  "axe": null
+}

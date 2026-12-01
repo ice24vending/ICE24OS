@@ -1,0 +1,1587 @@
+[
+  {
+    "rid": "perfil",
+    "width": 390,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 16,
+          "y": 177,
+          "width": 358,
+          "height": 3942.421875,
+          "top": 177,
+          "right": 374,
+          "bottom": 4119.421875,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": {
+        "tag": "DIV",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 16,
+          "y": 177,
+          "width": 358,
+          "height": 3942.421875,
+          "top": 177,
+          "right": 374,
+          "bottom": 4119.421875,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "960px",
+        "columns": "358px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "overview": {
+        "tag": "DIV",
+        "text": "Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad ",
+        "rect": {
+          "x": 16,
+          "y": 337,
+          "width": 358,
+          "height": 1086.234375,
+          "top": 337,
+          "right": 374,
+          "bottom": 1423.234375,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "358px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "model": null,
+      "headings": [],
+      "facts": [],
+      "checkboxes": []
+    }
+  },
+  {
+    "rid": "perfil",
+    "width": 768,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 16,
+          "y": 125,
+          "width": 736,
+          "height": 2877.234375,
+          "top": 125,
+          "right": 752,
+          "bottom": 3002.234375,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": {
+        "tag": "DIV",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 16,
+          "y": 125,
+          "width": 736,
+          "height": 2877.234375,
+          "top": 125,
+          "right": 752,
+          "bottom": 3002.234375,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "960px",
+        "columns": "736px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "overview": {
+        "tag": "DIV",
+        "text": "Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad ",
+        "rect": {
+          "x": 16,
+          "y": 247,
+          "width": 736,
+          "height": 850.234375,
+          "top": 247,
+          "right": 752,
+          "bottom": 1097.234375,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "736px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "model": null,
+      "headings": [],
+      "facts": [],
+      "checkboxes": []
+    }
+  },
+  {
+    "rid": "perfil",
+    "width": 1280,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 272,
+          "y": 125,
+          "width": 992,
+          "height": 2421,
+          "top": 125,
+          "right": 1264,
+          "bottom": 2546,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": {
+        "tag": "DIV",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 272,
+          "y": 125,
+          "width": 960,
+          "height": 2421,
+          "top": 125,
+          "right": 1232,
+          "bottom": 2546,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "960px",
+        "columns": "960px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "overview": {
+        "tag": "DIV",
+        "text": "Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad ",
+        "rect": {
+          "x": 272,
+          "y": 247,
+          "width": 960,
+          "height": 526,
+          "top": 247,
+          "right": 1232,
+          "bottom": 773,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "629.328px 314.656px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "model": null,
+      "headings": [],
+      "facts": [],
+      "checkboxes": []
+    }
+  },
+  {
+    "rid": "perfil",
+    "width": 1440,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 272,
+          "y": 125,
+          "width": 1152,
+          "height": 2421,
+          "top": 125,
+          "right": 1424,
+          "bottom": 2546,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": {
+        "tag": "DIV",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 272,
+          "y": 125,
+          "width": 960,
+          "height": 2421,
+          "top": 125,
+          "right": 1232,
+          "bottom": 2546,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "960px",
+        "columns": "960px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "overview": {
+        "tag": "DIV",
+        "text": "Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad ",
+        "rect": {
+          "x": 272,
+          "y": 247,
+          "width": 960,
+          "height": 526,
+          "top": 247,
+          "right": 1232,
+          "bottom": 773,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "629.328px 314.656px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "model": null,
+      "headings": [],
+      "facts": [],
+      "checkboxes": []
+    }
+  },
+  {
+    "rid": "perfil",
+    "width": 1920,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 288,
+          "y": 125,
+          "width": 1600,
+          "height": 2421,
+          "top": 125,
+          "right": 1888,
+          "bottom": 2546,
+          "left": 288
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": {
+        "tag": "DIV",
+        "text": "ResumenPerfilPerfilTu información personal y la seguridad de tu acceso.Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTe",
+        "rect": {
+          "x": 288,
+          "y": 125,
+          "width": 960,
+          "height": 2421,
+          "top": 125,
+          "right": 1248,
+          "bottom": 2546,
+          "left": 288
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "960px",
+        "columns": "960px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "overview": {
+        "tag": "DIV",
+        "text": "Datos de perfilEditarLMLaura MéndezDirectora de operacionesNombreLaura MéndezTeléfono+52 81 5550 2418PuestoDirectora de operacionesZona horariaCiudad ",
+        "rect": {
+          "x": 288,
+          "y": 247,
+          "width": 960,
+          "height": 526,
+          "top": 247,
+          "right": 1248,
+          "bottom": 773,
+          "left": 288
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "629.328px 314.656px",
+        "visible": true,
+        "closedDetails": false
+      },
+      "model": null,
+      "headings": [],
+      "facts": [],
+      "checkboxes": []
+    }
+  },
+  {
+    "rid": "configuracion-cuenta-componentes",
+    "width": 390,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasComponentes y frecuenci",
+        "rect": {
+          "x": 16,
+          "y": 177,
+          "width": 358,
+          "height": 1701.921875,
+          "top": 177,
+          "right": 374,
+          "bottom": 1878.921875,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": null,
+      "overview": null,
+      "model": {
+        "tag": "SELECT",
+        "text": "Selecciona un modeloDespachadora de hielo IC-500Fábrica de hielo IC-900Purificadora de agua AP-200",
+        "rect": {
+          "x": 33,
+          "y": 720.609375,
+          "width": 324,
+          "height": 44,
+          "top": 720.609375,
+          "right": 357,
+          "bottom": 764.609375,
+          "left": 33
+        },
+        "font": "13.3333px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "headings": [
+        {
+          "tag": "H3",
+          "text": "Frecuencias por modelo",
+          "rect": {
+            "x": 33,
+            "y": 659.890625,
+            "width": 324,
+            "height": 23,
+            "top": 659.890625,
+            "right": 357,
+            "bottom": 682.890625,
+            "left": 33
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Valores definidos para toda la cuenta",
+          "rect": {
+            "x": 33,
+            "y": 783.328125,
+            "width": 324,
+            "height": 46,
+            "top": 783.328125,
+            "right": 357,
+            "bottom": 829.328125,
+            "left": 33
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Sanitizar depósito de agua · Sanitización",
+          "rect": {
+            "x": 50,
+            "y": 865.046875,
+            "width": 290,
+            "height": 38,
+            "top": 865.046875,
+            "right": 340,
+            "bottom": 903.046875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Catálogo de componentes ICE24",
+          "rect": {
+            "x": 33,
+            "y": 1143.765625,
+            "width": 324,
+            "height": 23,
+            "top": 1143.765625,
+            "right": 357,
+            "bottom": 1166.765625,
+            "left": 33
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Componentes propios de la cuenta",
+          "rect": {
+            "x": 33,
+            "y": 1307.203125,
+            "width": 324,
+            "height": 46,
+            "top": 1307.203125,
+            "right": 357,
+            "bottom": 1353.203125,
+            "left": 33
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Dureza del agua de entrada · DUREZA_AGUA",
+          "rect": {
+            "x": 50,
+            "y": 1388.921875,
+            "width": 290,
+            "height": 38,
+            "top": 1388.921875,
+            "right": 340,
+            "bottom": 1426.921875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Prefiltro de sedimentos de 20 pulgadas · PREFILTRO_20",
+          "rect": {
+            "x": 50,
+            "y": 1527.921875,
+            "width": 290,
+            "height": 38,
+            "top": 1527.921875,
+            "right": 340,
+            "bottom": 1565.921875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Lámpara ultravioleta de 40 W · UV_40W",
+          "rect": {
+            "x": 50,
+            "y": 1685.921875,
+            "width": 290,
+            "height": 38,
+            "top": 1685.921875,
+            "right": 340,
+            "bottom": 1723.921875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "facts": [
+        {
+          "tag": "DT",
+          "text": "Valor de fábrica ICE24",
+          "rect": {
+            "x": 50,
+            "y": 911.046875,
+            "width": 137,
+            "height": 32,
+            "top": 911.046875,
+            "right": 187,
+            "bottom": 943.046875,
+            "left": 50
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "7 días",
+          "rect": {
+            "x": 50,
+            "y": 943.046875,
+            "width": 137,
+            "height": 19,
+            "top": 943.046875,
+            "right": 187,
+            "bottom": 962.046875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Valor de la cuenta",
+          "rect": {
+            "x": 203,
+            "y": 911.046875,
+            "width": 137,
+            "height": 16,
+            "top": 911.046875,
+            "right": 340,
+            "bottom": 927.046875,
+            "left": 203
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "5 días",
+          "rect": {
+            "x": 203,
+            "y": 927.046875,
+            "width": 137,
+            "height": 19,
+            "top": 927.046875,
+            "right": 340,
+            "bottom": 946.046875,
+            "left": 203
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Vigente desde",
+          "rect": {
+            "x": 50,
+            "y": 970.046875,
+            "width": 137,
+            "height": 16,
+            "top": 970.046875,
+            "right": 187,
+            "bottom": 986.046875,
+            "left": 50
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "20 sep 2026",
+          "rect": {
+            "x": 50,
+            "y": 986.046875,
+            "width": 137,
+            "height": 19,
+            "top": 986.046875,
+            "right": 187,
+            "bottom": 1005.046875,
+            "left": 50
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "checkboxes": [
+        {
+          "input": {
+            "tag": "INPUT",
+            "text": "",
+            "rect": {
+              "x": 37,
+              "y": 1238.015625,
+              "width": 15.21875,
+              "height": 48,
+              "top": 1238.015625,
+              "right": 52.21875,
+              "bottom": 1286.015625,
+              "left": 37
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "label": {
+            "tag": "LABEL",
+            "text": "Confirmo que revisé los datos y deseo aplicar este cambio",
+            "rect": {
+              "x": 33,
+              "y": 1235.015625,
+              "width": 324,
+              "height": 54,
+              "top": 1235.015625,
+              "right": 357,
+              "bottom": 1289.015625,
+              "left": 33
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "html": "<input required=\"\" type=\"checkbox\" name=\"confirmation\">",
+          "details": "<details class=\"equipment-editor\"><summary>Restablecer valores de fábrica de la cuenta</summary><form><fieldset><legend>Restablecer valores de fábrica de la cuenta</legend><label for=\"_r_5_-reason\">Motivo del cambio (al menos 10 caracteres)</label><textarea id=\"_r_5_-reason\" name=\"reason\" required=\"\" minlength=\"10\" maxlength=\"2000\"></textarea><label class=\"config-check\"><input required=\"\" type=\"ch"
+        }
+      ]
+    }
+  },
+  {
+    "rid": "configuracion-cuenta-componentes",
+    "width": 768,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasComponentes y frecuenci",
+        "rect": {
+          "x": 16,
+          "y": 125,
+          "width": 736,
+          "height": 1240.515625,
+          "top": 125,
+          "right": 752,
+          "bottom": 1365.515625,
+          "left": 16
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": null,
+      "overview": null,
+      "model": {
+        "tag": "SELECT",
+        "text": "Selecciona un modeloDespachadora de hielo IC-500Fábrica de hielo IC-900Purificadora de agua AP-200",
+        "rect": {
+          "x": 37,
+          "y": 440.8125,
+          "width": 694,
+          "height": 44,
+          "top": 440.8125,
+          "right": 731,
+          "bottom": 484.8125,
+          "left": 37
+        },
+        "font": "13.3333px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "headings": [
+        {
+          "tag": "H3",
+          "text": "Frecuencias por modelo",
+          "rect": {
+            "x": 37,
+            "y": 380.09375,
+            "width": 694,
+            "height": 23,
+            "top": 380.09375,
+            "right": 731,
+            "bottom": 403.09375,
+            "left": 37
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Valores definidos para toda la cuenta",
+          "rect": {
+            "x": 37,
+            "y": 503.53125,
+            "width": 694,
+            "height": 23,
+            "top": 503.53125,
+            "right": 731,
+            "bottom": 526.53125,
+            "left": 37
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Sanitizar depósito de agua · Sanitización",
+          "rect": {
+            "x": 54,
+            "y": 562.25,
+            "width": 305,
+            "height": 38,
+            "top": 562.25,
+            "right": 359,
+            "bottom": 600.25,
+            "left": 54
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Catálogo de componentes ICE24",
+          "rect": {
+            "x": 37,
+            "y": 821.96875,
+            "width": 694,
+            "height": 23,
+            "top": 821.96875,
+            "right": 731,
+            "bottom": 844.96875,
+            "left": 37
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Componentes propios de la cuenta",
+          "rect": {
+            "x": 37,
+            "y": 948.40625,
+            "width": 694,
+            "height": 23,
+            "top": 948.40625,
+            "right": 731,
+            "bottom": 971.40625,
+            "left": 37
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Dureza del agua de entrada · DUREZA_AGUA",
+          "rect": {
+            "x": 54,
+            "y": 1007.125,
+            "width": 305,
+            "height": 38,
+            "top": 1007.125,
+            "right": 359,
+            "bottom": 1045.125,
+            "left": 54
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Prefiltro de sedimentos de 20 pulgadas · PREFILTRO_20",
+          "rect": {
+            "x": 409,
+            "y": 1007.125,
+            "width": 305,
+            "height": 38,
+            "top": 1007.125,
+            "right": 714,
+            "bottom": 1045.125,
+            "left": 409
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Lámpara ultravioleta de 40 W · UV_40W",
+          "rect": {
+            "x": 54,
+            "y": 1165.125,
+            "width": 305,
+            "height": 38,
+            "top": 1165.125,
+            "right": 359,
+            "bottom": 1203.125,
+            "left": 54
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "facts": [
+        {
+          "tag": "DT",
+          "text": "Valor de fábrica ICE24",
+          "rect": {
+            "x": 54,
+            "y": 608.25,
+            "width": 144.5,
+            "height": 32,
+            "top": 608.25,
+            "right": 198.5,
+            "bottom": 640.25,
+            "left": 54
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "7 días",
+          "rect": {
+            "x": 54,
+            "y": 640.25,
+            "width": 144.5,
+            "height": 19,
+            "top": 640.25,
+            "right": 198.5,
+            "bottom": 659.25,
+            "left": 54
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Valor de la cuenta",
+          "rect": {
+            "x": 214.5,
+            "y": 608.25,
+            "width": 144.5,
+            "height": 16,
+            "top": 608.25,
+            "right": 359,
+            "bottom": 624.25,
+            "left": 214.5
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "5 días",
+          "rect": {
+            "x": 214.5,
+            "y": 624.25,
+            "width": 144.5,
+            "height": 19,
+            "top": 624.25,
+            "right": 359,
+            "bottom": 643.25,
+            "left": 214.5
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Vigente desde",
+          "rect": {
+            "x": 54,
+            "y": 667.25,
+            "width": 144.5,
+            "height": 16,
+            "top": 667.25,
+            "right": 198.5,
+            "bottom": 683.25,
+            "left": 54
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "20 sep 2026",
+          "rect": {
+            "x": 54,
+            "y": 683.25,
+            "width": 144.5,
+            "height": 19,
+            "top": 683.25,
+            "right": 198.5,
+            "bottom": 702.25,
+            "left": 54
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "checkboxes": [
+        {
+          "input": {
+            "tag": "INPUT",
+            "text": "",
+            "rect": {
+              "x": 41,
+              "y": 897.21875,
+              "width": 24,
+              "height": 48,
+              "top": 897.21875,
+              "right": 65,
+              "bottom": 945.21875,
+              "left": 41
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "label": {
+            "tag": "LABEL",
+            "text": "Confirmo que revisé los datos y deseo aplicar este cambio",
+            "rect": {
+              "x": 37,
+              "y": 894.21875,
+              "width": 694,
+              "height": 54,
+              "top": 894.21875,
+              "right": 731,
+              "bottom": 948.21875,
+              "left": 37
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "html": "<input required=\"\" type=\"checkbox\" name=\"confirmation\">",
+          "details": "<details class=\"equipment-editor\"><summary>Restablecer valores de fábrica de la cuenta</summary><form><fieldset><legend>Restablecer valores de fábrica de la cuenta</legend><label for=\"_r_5_-reason\">Motivo del cambio (al menos 10 caracteres)</label><textarea id=\"_r_5_-reason\" name=\"reason\" required=\"\" minlength=\"10\" maxlength=\"2000\"></textarea><label class=\"config-check\"><input required=\"\" type=\"ch"
+        }
+      ]
+    }
+  },
+  {
+    "rid": "configuracion-cuenta-componentes",
+    "width": 1280,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "measures": {
+      "main": {
+        "tag": "MAIN",
+        "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasComponentes y frecuenci",
+        "rect": {
+          "x": 272,
+          "y": 125,
+          "width": 992,
+          "height": 1141.9375,
+          "top": 125,
+          "right": 1264,
+          "bottom": 1266.9375,
+          "left": 272
+        },
+        "font": "16px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "1600px",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "layout": null,
+      "overview": null,
+      "model": {
+        "tag": "SELECT",
+        "text": "Selecciona un modeloDespachadora de hielo IC-500Fábrica de hielo IC-900Purificadora de agua AP-200",
+        "rect": {
+          "x": 293,
+          "y": 453.625,
+          "width": 950,
+          "height": 44,
+          "top": 453.625,
+          "right": 1243,
+          "bottom": 497.625,
+          "left": 293
+        },
+        "font": "13.3333px",
+        "weight": "400",
+        "color": "rgb(23, 33, 43)",
+        "maxWidth": "none",
+        "columns": "none",
+        "visible": true,
+        "closedDetails": false
+      },
+      "headings": [
+        {
+          "tag": "H3",
+          "text": "Frecuencias por modelo",
+          "rect": {
+            "x": 293,
+            "y": 392.90625,
+            "width": 950,
+            "height": 23,
+            "top": 392.90625,
+            "right": 1243,
+            "bottom": 415.90625,
+            "left": 293
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Valores definidos para toda la cuenta",
+          "rect": {
+            "x": 293,
+            "y": 516.34375,
+            "width": 950,
+            "height": 23,
+            "top": 516.34375,
+            "right": 1243,
+            "bottom": 539.34375,
+            "left": 293
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Sanitizar depósito de agua · Sanitización",
+          "rect": {
+            "x": 310,
+            "y": 575.0625,
+            "width": 433,
+            "height": 19,
+            "top": 575.0625,
+            "right": 743,
+            "bottom": 594.0625,
+            "left": 310
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Catálogo de componentes ICE24",
+          "rect": {
+            "x": 293,
+            "y": 772.78125,
+            "width": 950,
+            "height": 23,
+            "top": 772.78125,
+            "right": 1243,
+            "bottom": 795.78125,
+            "left": 293
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H3",
+          "text": "Componentes propios de la cuenta",
+          "rect": {
+            "x": 293,
+            "y": 862.21875,
+            "width": 950,
+            "height": 23,
+            "top": 862.21875,
+            "right": 1243,
+            "bottom": 885.21875,
+            "left": 293
+          },
+          "font": "18.72px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Dureza del agua de entrada · DUREZA_AGUA",
+          "rect": {
+            "x": 310,
+            "y": 920.9375,
+            "width": 433,
+            "height": 19,
+            "top": 920.9375,
+            "right": 743,
+            "bottom": 939.9375,
+            "left": 310
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Prefiltro de sedimentos de 20 pulgadas · PREFILTRO_20",
+          "rect": {
+            "x": 793,
+            "y": 920.9375,
+            "width": 433,
+            "height": 38,
+            "top": 920.9375,
+            "right": 1226,
+            "bottom": 958.9375,
+            "left": 793
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "H4",
+          "text": "Lámpara ultravioleta de 40 W · UV_40W",
+          "rect": {
+            "x": 310,
+            "y": 1059.9375,
+            "width": 433,
+            "height": 19,
+            "top": 1059.9375,
+            "right": 743,
+            "bottom": 1078.9375,
+            "left": 310
+          },
+          "font": "16px",
+          "weight": "700",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "facts": [
+        {
+          "tag": "DT",
+          "text": "Valor de fábrica ICE24",
+          "rect": {
+            "x": 310,
+            "y": 602.0625,
+            "width": 133.65625,
+            "height": 32,
+            "top": 602.0625,
+            "right": 443.65625,
+            "bottom": 634.0625,
+            "left": 310
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "7 días",
+          "rect": {
+            "x": 310,
+            "y": 634.0625,
+            "width": 133.65625,
+            "height": 19,
+            "top": 634.0625,
+            "right": 443.65625,
+            "bottom": 653.0625,
+            "left": 310
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Valor de la cuenta",
+          "rect": {
+            "x": 459.65625,
+            "y": 602.0625,
+            "width": 133.671875,
+            "height": 16,
+            "top": 602.0625,
+            "right": 593.328125,
+            "bottom": 618.0625,
+            "left": 459.65625
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "5 días",
+          "rect": {
+            "x": 459.65625,
+            "y": 618.0625,
+            "width": 133.671875,
+            "height": 19,
+            "top": 618.0625,
+            "right": 593.328125,
+            "bottom": 637.0625,
+            "left": 459.65625
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DT",
+          "text": "Vigente desde",
+          "rect": {
+            "x": 609.328125,
+            "y": 602.0625,
+            "width": 133.671875,
+            "height": 16,
+            "top": 602.0625,
+            "right": 743,
+            "bottom": 618.0625,
+            "left": 609.328125
+          },
+          "font": "13.6px",
+          "weight": "400",
+          "color": "rgb(85, 98, 112)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        },
+        {
+          "tag": "DD",
+          "text": "20 sep 2026",
+          "rect": {
+            "x": 609.328125,
+            "y": 618.0625,
+            "width": 133.671875,
+            "height": 19,
+            "top": 618.0625,
+            "right": 743,
+            "bottom": 637.0625,
+            "left": 609.328125
+          },
+          "font": "16px",
+          "weight": "600",
+          "color": "rgb(23, 33, 43)",
+          "maxWidth": "none",
+          "columns": "none",
+          "visible": true,
+          "closedDetails": false
+        }
+      ],
+      "checkboxes": [
+        {
+          "input": {
+            "tag": "INPUT",
+            "text": "",
+            "rect": {
+              "x": 297,
+              "y": 848.03125,
+              "width": 24,
+              "height": 48,
+              "top": 848.03125,
+              "right": 321,
+              "bottom": 896.03125,
+              "left": 297
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "label": {
+            "tag": "LABEL",
+            "text": "Confirmo que revisé los datos y deseo aplicar este cambio",
+            "rect": {
+              "x": 293,
+              "y": 845.03125,
+              "width": 950,
+              "height": 54,
+              "top": 845.03125,
+              "right": 1243,
+              "bottom": 899.03125,
+              "left": 293
+            },
+            "font": "16px",
+            "weight": "400",
+            "color": "rgb(23, 33, 43)",
+            "maxWidth": "none",
+            "columns": "none",
+            "visible": false,
+            "closedDetails": true
+          },
+          "html": "<input required=\"\" type=\"checkbox\" name=\"confirmation\">",
+          "details": "<details class=\"equipment-editor\"><summary>Restablecer valores de fábrica de la cuenta</summary><form><fieldset><legend>Restablecer valores de fábrica de la cuenta</legend><label for=\"_r_5_-reason\">Motivo del cambio (al menos 10 caracteres)</label><textarea id=\"_r_5_-reason\" name=\"reason\" required=\"\" minlength=\"10\" maxlength=\"2000\"></textarea><label class=\"config-check\"><input required=\"\" type=\"ch"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,654 @@
+{
+  "id": "maquina-ficha",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Ficha de máquina · ICE24 OS",
+  "url": "http://localhost:3200/machines/c0000000-0000-4000-8000-000000000001",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MáquinasDespachadora JuárezVolver a MáquinasICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: DisponibleReportar una fallaVer ticketsCondiciónOperación: Disponible17 oct 2026Condición técnica: Óptimo13 oct 2026Condición sanitaria: Al día18 oct 2026Publicación: Publicada6 oct 2026ResumenComponentesFrecuencias y alertasCalendarioHistorialDatos generalesNombreDespachadora JuárezMarcaHielo Polar del NorteModeloDespachadora de hielo IC-500Número de serieDEMO-0001Instalación14 abr 2026AdministraciónNombre y marcaDespachadora Juárez · Hielo Polar del NorteEditarEstado operativoDisponible · Revisión terminada; equipo disponibleEditarSucursalCentro MonterreyEditarRetiro definitivoSin retiro definitivoEditarTransferencia a otra cuentaTRF-PN-0001 · PendienteEditar",
+  "overflows": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 262.609375,
+        "y": 935.796875,
+        "width": 170.390625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 433,
+        "bottom": 979.796875,
+        "left": 262.609375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 457,
+        "y": 935.796875,
+        "width": 91.40625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 548.40625,
+        "bottom": 979.796875,
+        "left": 457
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 572.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 644.390625,
+        "bottom": 979.796875,
+        "left": 572.40625
+      }
+    }
+  ],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 24,
+        "y": 390.5,
+        "width": 1,
+        "height": 1,
+        "top": 390.5,
+        "right": 25,
+        "bottom": 391.5,
+        "left": 24
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-tabs__list",
+      "label": "Secciones de la máquina",
+      "text": "ResumenComponentesFrecuencias y alertasCalendarioHistorial",
+      "rect": {
+        "x": 16,
+        "y": 935.796875,
+        "width": 358,
+        "height": 45,
+        "top": 935.796875,
+        "right": 374,
+        "bottom": 980.796875,
+        "left": 16
+      },
+      "sw": 628,
+      "cw": 358,
+      "overflowX": "auto"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 93.78125,
+        "height": 44,
+        "top": 177,
+        "right": 109.78125,
+        "bottom": 221,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 237,
+        "width": 176.1875,
+        "height": 44,
+        "top": 237,
+        "right": 192.1875,
+        "bottom": 281,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Reportar una falla",
+      "rect": {
+        "x": 16,
+        "y": 419,
+        "width": 358,
+        "height": 44,
+        "top": 419,
+        "right": 374,
+        "bottom": 463,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver tickets",
+      "rect": {
+        "x": 16,
+        "y": 475,
+        "width": 358,
+        "height": 44,
+        "top": 475,
+        "right": 374,
+        "bottom": 519,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": 16,
+        "y": 935.796875,
+        "width": 81.65625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 97.65625,
+        "bottom": 979.796875,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Componentes",
+      "rect": {
+        "x": 121.65625,
+        "y": 935.796875,
+        "width": 116.953125,
+        "height": 44,
+        "top": 935.796875,
+        "right": 238.609375,
+        "bottom": 979.796875,
+        "left": 121.65625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 262.609375,
+        "y": 935.796875,
+        "width": 170.390625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 433,
+        "bottom": 979.796875,
+        "left": 262.609375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 457,
+        "y": 935.796875,
+        "width": 91.40625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 548.40625,
+        "bottom": 979.796875,
+        "left": 457
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 572.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 644.390625,
+        "bottom": 979.796875,
+        "left": 572.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Editar nombre y marca",
+      "text": "Editar",
+      "rect": {
+        "x": 33,
+        "y": 1613.796875,
+        "width": 116.09375,
+        "height": 44,
+        "top": 1613.796875,
+        "right": 149.09375,
+        "bottom": 1657.796875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Editar estado operativo",
+      "text": "Editar",
+      "rect": {
+        "x": 33,
+        "y": 1798.796875,
+        "width": 116.09375,
+        "height": 44,
+        "top": 1798.796875,
+        "right": 149.09375,
+        "bottom": 1842.796875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Editar sucursal",
+      "text": "Editar",
+      "rect": {
+        "x": 33,
+        "y": 1959.796875,
+        "width": 116.09375,
+        "height": 44,
+        "top": 1959.796875,
+        "right": 149.09375,
+        "bottom": 2003.796875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Editar retiro definitivo",
+      "text": "Editar",
+      "rect": {
+        "x": 33,
+        "y": 2120.796875,
+        "width": 116.09375,
+        "height": 44,
+        "top": 2120.796875,
+        "right": 149.09375,
+        "bottom": 2164.796875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Editar transferencia a otra cuenta",
+      "text": "Editar",
+      "rect": {
+        "x": 33,
+        "y": 2281.796875,
+        "width": 116.09375,
+        "height": 44,
+        "top": 2281.796875,
+        "right": 149.09375,
+        "bottom": 2325.796875,
+        "left": 33
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Despachadora Juárez",
+      "rect": {
+        "x": 16,
+        "y": 307,
+        "width": 270.453125,
+        "height": 32,
+        "top": 307,
+        "right": 286.453125,
+        "bottom": 339,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Condición",
+      "rect": {
+        "x": 33,
+        "y": 560,
+        "width": 324,
+        "height": 26,
+        "top": 560,
+        "right": 357,
+        "bottom": 586,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos generales",
+      "rect": {
+        "x": 33,
+        "y": 1029.796875,
+        "width": 324,
+        "height": 26,
+        "top": 1029.796875,
+        "right": 357,
+        "bottom": 1055.796875,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Administración",
+      "rect": {
+        "x": 33,
+        "y": 1447.796875,
+        "width": 324,
+        "height": 26,
+        "top": 1447.796875,
+        "right": 357,
+        "bottom": 1473.796875,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Nombre y marca",
+      "rect": {
+        "x": 33,
+        "y": 1505.796875,
+        "width": 324,
+        "height": 28,
+        "top": 1505.796875,
+        "right": 357,
+        "bottom": 1533.796875,
+        "left": 33
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Estado operativo",
+      "rect": {
+        "x": 33,
+        "y": 1690.796875,
+        "width": 324,
+        "height": 28,
+        "top": 1690.796875,
+        "right": 357,
+        "bottom": 1718.796875,
+        "left": 33
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Sucursal",
+      "rect": {
+        "x": 33,
+        "y": 1875.796875,
+        "width": 324,
+        "height": 28,
+        "top": 1875.796875,
+        "right": 357,
+        "bottom": 1903.796875,
+        "left": 33
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Retiro definitivo",
+      "rect": {
+        "x": 33,
+        "y": 2036.796875,
+        "width": 324,
+        "height": 28,
+        "top": 2036.796875,
+        "right": 357,
+        "bottom": 2064.796875,
+        "left": 33
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Transferencia a otra cuenta",
+      "rect": {
+        "x": 33,
+        "y": 2197.796875,
+        "width": 324,
+        "height": 28,
+        "top": 2197.796875,
+        "right": 357,
+        "bottom": 2225.796875,
+        "left": 33
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["#_r_1_-tab-frequencies"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          },
+          {
+            "target": ["#_r_1_-tab-calendar"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          },
+          {
+            "target": ["#_r_1_-tab-historial"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

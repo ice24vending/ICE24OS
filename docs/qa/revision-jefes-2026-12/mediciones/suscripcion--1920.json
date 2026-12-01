@@ -1,0 +1,219 @@
+{
+  "id": "suscripcion",
+  "width": 1920,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Suscripción · ICE24 OS",
+  "url": "http://localhost:3200/subscription",
+  "viewport": 1920,
+  "scrollWidth": 1920,
+  "text": "SuscripciónPlan y accesoEstado de la suscripción: ActivaAcceso de la cuenta: Acceso completoEl cobro mensual se renueva el 07/11/2026.Plan mensual$399.00 MXN al mes por cuentaCapacidadUsuarios, sucursales y máquinas ilimitadosFin del periodo07/11/2026ComprobantesConsulta el historial y descarga comprobantes en Stripe desde «Gestionar suscripción». ICE24 OS no timbra facturas.Acciones disponiblesGestionar suscripciónCambia el método de pago, consulta comprobantes o programa la cancelación en Stripe.El pago se captura en Stripe. ICE24 OS nunca recibe ni guarda datos de tarjeta.Actualizar estadoHistorial de pagosÚltimos 12 pagos de la cuenta.Pagos de la suscripciónFechaImporteEstado08/10/2026$399.00Pagado08/09/2026$399.00Pagado09/08/2026$399.00Pagado10/07/2026$399.00Anulado10/06/2026$399.00Pagado11/05/2026$199.50PagadoVer todas las facturas",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado de la suscripción:",
+      "rect": {
+        "x": 321,
+        "y": 257.5,
+        "width": 1,
+        "height": 1,
+        "top": 257.5,
+        "right": 322,
+        "bottom": 258.5,
+        "left": 321
+      },
+      "sw": 165,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acceso de la cuenta:",
+      "rect": {
+        "x": 408.703125,
+        "y": 257.5,
+        "width": 1,
+        "height": 1,
+        "top": 257.5,
+        "right": 409.703125,
+        "bottom": 258.5,
+        "left": 408.703125
+      },
+      "sw": 137,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Pagos de la suscripción",
+      "rect": {
+        "x": 1123,
+        "y": 330,
+        "width": 40,
+        "height": 32,
+        "top": 330,
+        "right": 1163,
+        "bottom": 362,
+        "left": 1123
+      },
+      "sw": 258,
+      "cw": 40,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Gestionar suscripción",
+      "rect": {
+        "x": 313,
+        "y": 751,
+        "width": 236.984375,
+        "height": 44,
+        "top": 751,
+        "right": 549.984375,
+        "bottom": 795,
+        "left": 313
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Actualizar estado",
+      "rect": {
+        "x": 313,
+        "y": 895,
+        "width": 138,
+        "height": 44,
+        "top": 895,
+        "right": 451,
+        "bottom": 939,
+        "left": 313
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Ver todas las facturas",
+      "rect": {
+        "x": 1123,
+        "y": 593.375,
+        "width": 234.640625,
+        "height": 44,
+        "top": 593.375,
+        "right": 1357.640625,
+        "bottom": 637.375,
+        "left": 1123
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Suscripción",
+      "rect": {
+        "x": 288,
+        "y": 125,
+        "width": 146.40625,
+        "height": 32,
+        "top": 125,
+        "right": 434.40625,
+        "bottom": 157,
+        "left": 288
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Plan y acceso",
+      "rect": {
+        "x": 313,
+        "y": 202,
+        "width": 740,
+        "height": 28,
+        "top": 202,
+        "right": 1053,
+        "bottom": 230,
+        "left": 313
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Acciones disponibles",
+      "rect": {
+        "x": 313,
+        "y": 699,
+        "width": 740,
+        "height": 28,
+        "top": 699,
+        "right": 1053,
+        "bottom": 727,
+        "left": 313
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Historial de pagos",
+      "rect": {
+        "x": 1123,
+        "y": 202,
+        "width": 740,
+        "height": 28,
+        "top": 202,
+        "right": 1863,
+        "bottom": 230,
+        "left": 1123
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [],
+  "axe": null
+}

@@ -1,0 +1,393 @@
+{
+  "id": "configuracion-componentes",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Configuración de cuenta · ICE24 OS",
+  "url": "http://localhost:3200/account",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasComponentes y frecuenciasFrecuencias por modeloModeloSelecciona un modeloDespachadora de hielo IC-500Fábrica de hielo IC-900Purificadora de agua AP-200Valores definidos para toda la cuentaSanitizar depósito de agua · SanitizaciónValor de fábrica ICE247 díasValor de la cuenta5 díasVigente desde20 sep 2026Restablecer valores de fábrica de la cuentaRestablecer valores de fábrica de la cuentaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioRestablecer cuentaCatálogo de componentes ICE24CompresorCondensadorDepósito de hieloFiltro de aguaLámpara UVComponentes propios de la cuentaDureza del agua de entrada · DUREZA_AGUAActivoPrefiltro de sedimentos de 20 pulgadas · PREFILTRO_20Activo · Cambiar cartucho del prefiltro cada 3 mesesLámpara ultravioleta de 40 W · UV_40WActivo · Revisar intensidad de lámpara ultravioleta cada 4 semanas",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de la cuenta",
+      "rect": {
+        "x": 37,
+        "y": 795.25,
+        "width": 4,
+        "height": 1,
+        "top": 795.25,
+        "right": 41,
+        "bottom": 796.25,
+        "left": 37
+      },
+      "sw": 98,
+      "cw": 4,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 557.21875,
+        "y": 144.1875,
+        "width": 194.78125,
+        "height": 44,
+        "top": 144.1875,
+        "right": 752,
+        "bottom": 188.1875,
+        "left": 557.21875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 20,
+        "y": 246.1875,
+        "width": 119.796875,
+        "height": 44,
+        "top": 246.1875,
+        "right": 139.796875,
+        "bottom": 290.1875,
+        "left": 20
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 149.390625,
+        "y": 246.1875,
+        "width": 114.609375,
+        "height": 44,
+        "top": 246.1875,
+        "right": 264,
+        "bottom": 290.1875,
+        "left": 149.390625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 273.59375,
+        "y": 246.1875,
+        "width": 149.671875,
+        "height": 44,
+        "top": 246.1875,
+        "right": 423.265625,
+        "bottom": 290.1875,
+        "left": 273.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 432.859375,
+        "y": 246.1875,
+        "width": 227.234375,
+        "height": 44,
+        "top": 246.1875,
+        "right": 660.09375,
+        "bottom": 290.1875,
+        "left": 432.859375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(244, 251, 254)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Selecciona un modeloDespachadora de hielo IC-500Fábrica de hielo IC-900Purificadora de agua AP-200",
+      "rect": {
+        "x": 37,
+        "y": 440.8125,
+        "width": 694,
+        "height": 44,
+        "top": 440.8125,
+        "right": 731,
+        "bottom": 484.8125,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Restablecer valores de fábrica de la cuenta",
+      "rect": {
+        "x": 37,
+        "y": 752.25,
+        "width": 694,
+        "height": 35,
+        "top": 752.25,
+        "right": 731,
+        "bottom": 787.25,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 833.4375,
+        "width": 694,
+        "height": 51.1875,
+        "top": 833.4375,
+        "right": 731,
+        "bottom": 884.625,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 41,
+        "y": 897.21875,
+        "width": 24,
+        "height": 48,
+        "top": 897.21875,
+        "right": 65,
+        "bottom": 945.21875,
+        "left": 41
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Restablecer cuenta",
+      "rect": {
+        "x": 37,
+        "y": 957.8125,
+        "width": 219.234375,
+        "height": 44,
+        "top": 957.8125,
+        "right": 256.234375,
+        "bottom": 1001.8125,
+        "left": 37
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Configuración de cuenta",
+      "rect": {
+        "x": 16,
+        "y": 160.078125,
+        "width": 412.796875,
+        "height": 39,
+        "top": 160.078125,
+        "right": 428.796875,
+        "bottom": 199.078125,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 37,
+        "y": 331.1875,
+        "width": 694,
+        "height": 29,
+        "top": 331.1875,
+        "right": 731,
+        "bottom": 360.1875,
+        "left": 37
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Frecuencias por modelo",
+      "rect": {
+        "x": 37,
+        "y": 380.09375,
+        "width": 694,
+        "height": 23,
+        "top": 380.09375,
+        "right": 731,
+        "bottom": 403.09375,
+        "left": 37
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Valores definidos para toda la cuenta",
+      "rect": {
+        "x": 37,
+        "y": 503.53125,
+        "width": 694,
+        "height": 23,
+        "top": 503.53125,
+        "right": 731,
+        "bottom": 526.53125,
+        "left": 37
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Catálogo de componentes ICE24",
+      "rect": {
+        "x": 37,
+        "y": 821.96875,
+        "width": 694,
+        "height": 23,
+        "top": 821.96875,
+        "right": 731,
+        "bottom": 844.96875,
+        "left": 37
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Componentes propios de la cuenta",
+      "rect": {
+        "x": 37,
+        "y": 948.40625,
+        "width": 694,
+        "height": 23,
+        "top": 948.40625,
+        "right": 731,
+        "bottom": 971.40625,
+        "left": 37
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": null,
+      "id": "",
+      "options": [
+        {
+          "value": "",
+          "text": "Selecciona un modelo"
+        },
+        {
+          "value": "50000000-0000-4000-8000-000000000001",
+          "text": "Despachadora de hielo IC-500"
+        },
+        {
+          "value": "50000000-0000-4000-8000-000000000002",
+          "text": "Fábrica de hielo IC-900"
+        },
+        {
+          "value": "50000000-0000-4000-8000-000000000003",
+          "text": "Purificadora de agua AP-200"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

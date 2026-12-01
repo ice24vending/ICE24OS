@@ -1,0 +1,414 @@
+{
+  "id": "maquina-historial",
+  "width": 1440,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Ficha de máquina · ICE24 OS",
+  "url": "http://localhost:3200/machines/c0000000-0000-4000-8000-000000000001",
+  "viewport": 1440,
+  "scrollWidth": 1440,
+  "text": "MáquinasDespachadora JuárezVolver a MáquinasICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: DisponibleReportar una fallaVer ticketsCondiciónOperación: Disponible17 oct 2026Condición técnica: Óptimo13 oct 2026Condición sanitaria: Al día18 oct 2026Publicación: Publicada6 oct 2026ResumenComponentesFrecuencias y alertasCalendarioHistorialHistorialMovimientosUbicaciónPropiedadMantenimientosTicketsAuditoríaRegistros de la máquinaRegistroFechaEstado operativo actualizado · 17 oct 2026 · Revisión terminada; equipo disponible17 oct 2026Componente agregado · 8 oct 2026 · Sustitución del filtro de sedimentos8 oct 2026Máquina aprobada · 14 abr 2026 · Instalación y pruebas de funcionamiento14 abr 2026",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 280,
+        "y": 346.5,
+        "width": 1,
+        "height": 1,
+        "top": 346.5,
+        "right": 281,
+        "bottom": 347.5,
+        "left": 280
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 272,
+        "y": 125,
+        "width": 73.78125,
+        "height": 44,
+        "top": 125,
+        "right": 345.78125,
+        "bottom": 169,
+        "left": 272
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a Máquinas",
+      "rect": {
+        "x": 272,
+        "y": 189,
+        "width": 176.1875,
+        "height": 44,
+        "top": 189,
+        "right": 448.1875,
+        "bottom": 233,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Reportar una falla",
+      "rect": {
+        "x": 859.765625,
+        "y": 315,
+        "width": 208.40625,
+        "height": 44,
+        "top": 315,
+        "right": 1068.171875,
+        "bottom": 359,
+        "left": 859.765625
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver tickets",
+      "rect": {
+        "x": 1080.171875,
+        "y": 315,
+        "width": 151.828125,
+        "height": 44,
+        "top": 315,
+        "right": 1232,
+        "bottom": 359,
+        "left": 1080.171875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": 272,
+        "y": 561,
+        "width": 81.65625,
+        "height": 44,
+        "top": 561,
+        "right": 353.65625,
+        "bottom": 605,
+        "left": 272
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Componentes",
+      "rect": {
+        "x": 377.65625,
+        "y": 561,
+        "width": 116.953125,
+        "height": 44,
+        "top": 561,
+        "right": 494.609375,
+        "bottom": 605,
+        "left": 377.65625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 518.609375,
+        "y": 561,
+        "width": 170.390625,
+        "height": 44,
+        "top": 561,
+        "right": 689,
+        "bottom": 605,
+        "left": 518.609375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 713,
+        "y": 561,
+        "width": 91.40625,
+        "height": 44,
+        "top": 561,
+        "right": 804.40625,
+        "bottom": 605,
+        "left": 713
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 828.40625,
+        "y": 561,
+        "width": 71.984375,
+        "height": 44,
+        "top": 561,
+        "right": 900.390625,
+        "bottom": 605,
+        "left": 828.40625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Movimientos",
+      "rect": {
+        "x": 384.59375,
+        "y": 713,
+        "width": 142.015625,
+        "height": 44,
+        "top": 713,
+        "right": 526.609375,
+        "bottom": 757,
+        "left": 384.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(244, 251, 254)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ubicación",
+      "rect": {
+        "x": 538.609375,
+        "y": 713,
+        "width": 119.234375,
+        "height": 44,
+        "top": 713,
+        "right": 657.84375,
+        "bottom": 757,
+        "left": 538.609375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Propiedad",
+      "rect": {
+        "x": 669.84375,
+        "y": 713,
+        "width": 122.1875,
+        "height": 44,
+        "top": 713,
+        "right": 792.03125,
+        "bottom": 757,
+        "left": 669.84375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Mantenimientos",
+      "rect": {
+        "x": 804.03125,
+        "y": 713,
+        "width": 168.984375,
+        "height": 44,
+        "top": 713,
+        "right": 973.015625,
+        "bottom": 757,
+        "left": 804.03125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 985.015625,
+        "y": 713,
+        "width": 96.609375,
+        "height": 44,
+        "top": 713,
+        "right": 1081.625,
+        "bottom": 757,
+        "left": 985.015625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Auditoría",
+      "rect": {
+        "x": 1093.625,
+        "y": 713,
+        "width": 113.375,
+        "height": 44,
+        "top": 713,
+        "right": 1207,
+        "bottom": 757,
+        "left": 1093.625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Despachadora Juárez",
+      "rect": {
+        "x": 272,
+        "y": 263,
+        "width": 270.453125,
+        "height": 32,
+        "top": 263,
+        "right": 542.453125,
+        "bottom": 295,
+        "left": 272
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Condición",
+      "rect": {
+        "x": 297,
+        "y": 404,
+        "width": 910,
+        "height": 26,
+        "top": 404,
+        "right": 1207,
+        "bottom": 430,
+        "left": 297
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 297,
+        "y": 655,
+        "width": 910,
+        "height": 26,
+        "top": 655,
+        "right": 1207,
+        "bottom": 681,
+        "left": 297
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": null
+}

@@ -1,0 +1,288 @@
+{
+  "id": "configuracion-transferencias",
+  "width": 1920,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Configuración de cuenta · ICE24 OS",
+  "url": "http://localhost:3200/account",
+  "viewport": 1920,
+  "scrollWidth": 1920,
+  "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasTransferenciasTransferencias enviadasFolioMáquinaEstadoSolicitadaMotivoAccionesTRF-PN-0001Despachadora Juárez · ICE24-MTY-0001Pendiente18 oct 2026Reubicación propuesta por ajuste de capacidadCancelarTRF-PN-0002Fábrica Centro · ICE24-MTY-0002Aprobada11 oct 2026Transferencia aprobada para ampliar el servicioTRF-PN-0003Ya no pertenece a la cuentaEjecutada5 sep 2026Venta de equipo a la cuenta destinoTRF-PN-0004Despachadora Leones · ICE24-MTY-0003Rechazada21 ago 2026Documentación de propiedad incompletaTRF-PN-0005Purificadora Cumbres · ICE24-MTY-0004Cancelada6 ago 2026El cliente decidió conservar la máquina",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Transferencias enviadas",
+      "rect": {
+        "x": 309,
+        "y": 462.90625,
+        "width": 40,
+        "height": 32,
+        "top": 462.90625,
+        "right": 349,
+        "bottom": 494.90625,
+        "left": 309
+      },
+      "sw": 262,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 1682.5,
+        "y": 427.90625,
+        "width": 1,
+        "height": 1,
+        "top": 427.90625,
+        "right": 1683.5,
+        "bottom": 428.90625,
+        "left": 1682.5
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 1693.21875,
+        "y": 157,
+        "width": 194.78125,
+        "height": 44,
+        "top": 157,
+        "right": 1888,
+        "bottom": 201,
+        "left": 1693.21875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 292,
+        "y": 259,
+        "width": 119.796875,
+        "height": 44,
+        "top": 259,
+        "right": 411.796875,
+        "bottom": 303,
+        "left": 292
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 421.390625,
+        "y": 259,
+        "width": 114.609375,
+        "height": 44,
+        "top": 259,
+        "right": 536,
+        "bottom": 303,
+        "left": 421.390625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 545.59375,
+        "y": 259,
+        "width": 149.671875,
+        "height": 44,
+        "top": 259,
+        "right": 695.265625,
+        "bottom": 303,
+        "left": 545.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(244, 251, 254)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 704.859375,
+        "y": 259,
+        "width": 227.234375,
+        "height": 44,
+        "top": 259,
+        "right": 932.09375,
+        "bottom": 303,
+        "left": 704.859375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 330,
+        "y": 406.90625,
+        "width": 86.375,
+        "height": 44,
+        "top": 406.90625,
+        "right": 416.375,
+        "bottom": 450.90625,
+        "left": 330
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado",
+      "rect": {
+        "x": 876.671875,
+        "y": 406.90625,
+        "width": 99.828125,
+        "height": 44,
+        "top": 406.90625,
+        "right": 976.5,
+        "bottom": 450.90625,
+        "left": 876.671875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Solicitada",
+      "rect": {
+        "x": 1049.25,
+        "y": 406.90625,
+        "width": 119.3125,
+        "height": 44,
+        "top": 406.90625,
+        "right": 1168.5625,
+        "bottom": 450.90625,
+        "left": 1049.25
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": "Cancelar transferencia TRF-PN-0001",
+      "text": "Cancelar",
+      "rect": {
+        "x": 1708.234375,
+        "y": 479.90625,
+        "width": 137.765625,
+        "height": 44,
+        "top": 479.90625,
+        "right": 1846,
+        "bottom": 523.90625,
+        "left": 1708.234375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Configuración de cuenta",
+      "rect": {
+        "x": 288,
+        "y": 172.890625,
+        "width": 412.796875,
+        "height": 39,
+        "top": 172.890625,
+        "right": 700.796875,
+        "bottom": 211.890625,
+        "left": 288
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 309,
+        "y": 344,
+        "width": 1558,
+        "height": 29,
+        "top": 344,
+        "right": 1867,
+        "bottom": 373,
+        "left": 309
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [],
+  "axe": null
+}

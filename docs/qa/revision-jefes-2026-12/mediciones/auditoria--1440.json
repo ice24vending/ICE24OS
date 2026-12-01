@@ -1,0 +1,1044 @@
+{
+  "id": "auditoria",
+  "width": 1440,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Auditoría · ICE24 OS",
+  "url": "http://localhost:3200/audit",
+  "viewport": 1440,
+  "scrollWidth": 1440,
+  "text": "AuditoríaConsulta quién hizo cada cambio y su resultado. Las fechas de la lista usan la zona horaria del evento.FiltrosDesde (UTC)Hasta (UTC)Tipo de eventoTodos los eventosMáquina dada de altaMáquina editadaEstado de máquina cambiadoSucursal editadaFrecuencia de mantenimiento ajustadaFrecuencia de fábrica restauradaCalendario recalculadoMantenimiento completadoDescarga de archivo autorizadaDescarga de archivo denegadaSubida de archivo autorizadaArchivo subidoSubida de archivo canceladaArchivo rechazadoArchivo rechazado por integridadArchivo con malware detectadoArchivo en cuarentenaArchivo eliminado definitivamenteAnálisis de archivo terminadoFalló un análisis de archivoAnálisis de archivo reprogramadoAlerta de seguridad de archivoArchivo subidoArchivo rechazadoCambio de sucursal o máquinaConfiguración de módulo cambiadaAcceso a pantalla denegadoUsuario invitadoSuscripción renovadaReintento de trabajo solicitadoCorreo solicitadoCorreo en colaCorreo reprogramadoCorreo enviadoCorreo entregadoCorreo rebotadoDestinatario de correo rechazadoFalló un intento de envío de correoCorreo no enviadoAviso creadoAviso leídoAviso enteradoAtención de aviso iniciadaAviso resueltoAviso creadoTipo de entidadTodas las entidadesSucursalMáquinaMantenimientoFrecuencia de mantenimientoActividad programadaVentana programadaOrden de trabajoReporte de fallaArchivoVersión de archivoUsuario de la cuentaSuscripciónTrabajoCorreoAvisoAvisoEstadoTodos los estadosCorrectoDenegadoFallidoFiltros avanzados por identificadorActor (ID)Entidad (ID)CorrelaciónSucursal (ID)Máquina (ID)Aplicar filtrosLimpiar filtros10 eventos · Página 1Eventos de auditoría, más recientes primeroTipo de eventoFecha localEntidadActorEstadoVer detalle de Calendario recalculado20/10/26, 09:00Actividad programadaSistemaCorrectoVer detalle de Frecuencia de mantenimiento ajustada20/10/26, 09:00Frecuencia de mantenimientoLaura MéndezCorrectoVer detalle de Archivo subido20/10/26, 07:00ArchivoAna TorresCorrectoVer detalle de Máquina editada20/10/26, 05:00MáquinaCarlos IbarraDenegadoVer detalle de Suscripción renovada19/10/26, 08:00SuscripciónStripeCorrectoVer detalle de Estado de máquina cambiado19/10/26, 04:00MáquinaJorge SalinasCorrectoVer detalle de Mantenimiento completado18/10/26, 14:00MantenimientoAna TorresCorrectoVer detalle de Sucursal editada18/10/26, 06:00SucursalLaura MéndezCorrectoVer detalle de Aviso creado17/10/26, 22:00AvisoSistemaCorrectoVer detalle de Archivo subido17/10/26, 19:00ArchivoAna TorresCorrectoAnteriorPágina 1Siguiente",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 732.5,
+        "width": 1,
+        "height": 1,
+        "top": 732.5,
+        "right": 293,
+        "bottom": 733.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 809.5,
+        "width": 1,
+        "height": 1,
+        "top": 809.5,
+        "right": 293,
+        "bottom": 810.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 886.5,
+        "width": 1,
+        "height": 1,
+        "top": 886.5,
+        "right": 293,
+        "bottom": 887.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 963.5,
+        "width": 1,
+        "height": 1,
+        "top": 963.5,
+        "right": 293,
+        "bottom": 964.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1040.5,
+        "width": 1,
+        "height": 1,
+        "top": 1040.5,
+        "right": 293,
+        "bottom": 1041.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1117.5,
+        "width": 1,
+        "height": 1,
+        "top": 1117.5,
+        "right": 293,
+        "bottom": 1118.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1194.5,
+        "width": 1,
+        "height": 1,
+        "top": 1194.5,
+        "right": 293,
+        "bottom": 1195.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1271.5,
+        "width": 1,
+        "height": 1,
+        "top": 1271.5,
+        "right": 293,
+        "bottom": 1272.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1348.5,
+        "width": 1,
+        "height": 1,
+        "top": 1348.5,
+        "right": 293,
+        "bottom": 1349.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 292,
+        "y": 1425.5,
+        "width": 1,
+        "height": 1,
+        "top": 1425.5,
+        "right": 293,
+        "bottom": 1426.5,
+        "left": 292
+      },
+      "sw": 103,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 263,
+        "width": 276,
+        "height": 44,
+        "top": 263,
+        "right": 548,
+        "bottom": 307,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 564,
+        "y": 263,
+        "width": 276,
+        "height": 44,
+        "top": 263,
+        "right": 840,
+        "bottom": 307,
+        "left": 564
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Todos los eventosMáquina dada de altaMáquina editadaEstado de máquina cambiadoSucursal editadaFrecuencia de mantenimiento ajustadaFrecuencia",
+      "rect": {
+        "x": 856,
+        "y": 263,
+        "width": 276,
+        "height": 44,
+        "top": 263,
+        "right": 1132,
+        "bottom": 307,
+        "left": 856
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Todas las entidadesSucursalMáquinaMantenimientoFrecuencia de mantenimientoActividad programadaVentana programadaOrden de trabajoReporte de f",
+      "rect": {
+        "x": 1148,
+        "y": 263,
+        "width": 276,
+        "height": 44,
+        "top": 263,
+        "right": 1424,
+        "bottom": 307,
+        "left": 1148
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Todos los estadosCorrectoDenegadoFallido",
+      "rect": {
+        "x": 272,
+        "y": 357,
+        "width": 276,
+        "height": 44,
+        "top": 357,
+        "right": 548,
+        "bottom": 401,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Filtros avanzados por identificador",
+      "rect": {
+        "x": 272,
+        "y": 417,
+        "width": 1152,
+        "height": 44,
+        "top": 417,
+        "right": 1424,
+        "bottom": 461,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 495,
+        "width": 276,
+        "height": 44,
+        "top": 495,
+        "right": 548,
+        "bottom": 539,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 564,
+        "y": 495,
+        "width": 276,
+        "height": 44,
+        "top": 495,
+        "right": 840,
+        "bottom": 539,
+        "left": 564
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 856,
+        "y": 495,
+        "width": 276,
+        "height": 44,
+        "top": 495,
+        "right": 1132,
+        "bottom": 539,
+        "left": 856
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 1148,
+        "y": 495,
+        "width": 276,
+        "height": 44,
+        "top": 495,
+        "right": 1424,
+        "bottom": 539,
+        "left": 1148
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 589,
+        "width": 276,
+        "height": 44,
+        "top": 589,
+        "right": 548,
+        "bottom": 633,
+        "left": 272
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Aplicar filtros",
+      "rect": {
+        "x": 272,
+        "y": 477,
+        "width": 172.609375,
+        "height": 44,
+        "top": 477,
+        "right": 444.609375,
+        "bottom": 521,
+        "left": 272
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Limpiar filtros",
+      "rect": {
+        "x": 456.609375,
+        "y": 477,
+        "width": 177.4375,
+        "height": 44,
+        "top": 477,
+        "right": 634.046875,
+        "bottom": 521,
+        "left": 456.609375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Calendario recalculado",
+      "rect": {
+        "x": 293,
+        "y": 711,
+        "width": 172.09375,
+        "height": 44,
+        "top": 711,
+        "right": 465.09375,
+        "bottom": 755,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Frecuencia de mantenimiento ajustada",
+      "rect": {
+        "x": 293,
+        "y": 788,
+        "width": 296.53125,
+        "height": 44,
+        "top": 788,
+        "right": 589.53125,
+        "bottom": 832,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Archivo subido",
+      "rect": {
+        "x": 293,
+        "y": 865,
+        "width": 111.515625,
+        "height": 44,
+        "top": 865,
+        "right": 404.515625,
+        "bottom": 909,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Máquina editada",
+      "rect": {
+        "x": 293,
+        "y": 942,
+        "width": 127.1875,
+        "height": 44,
+        "top": 942,
+        "right": 420.1875,
+        "bottom": 986,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Suscripción renovada",
+      "rect": {
+        "x": 293,
+        "y": 1019,
+        "width": 160.9375,
+        "height": 44,
+        "top": 1019,
+        "right": 453.9375,
+        "bottom": 1063,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Estado de máquina cambiado",
+      "rect": {
+        "x": 293,
+        "y": 1096,
+        "width": 226.359375,
+        "height": 44,
+        "top": 1096,
+        "right": 519.359375,
+        "bottom": 1140,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Mantenimiento completado",
+      "rect": {
+        "x": 293,
+        "y": 1173,
+        "width": 211.765625,
+        "height": 44,
+        "top": 1173,
+        "right": 504.765625,
+        "bottom": 1217,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Sucursal editada",
+      "rect": {
+        "x": 293,
+        "y": 1250,
+        "width": 124.75,
+        "height": 44,
+        "top": 1250,
+        "right": 417.75,
+        "bottom": 1294,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Aviso creado",
+      "rect": {
+        "x": 293,
+        "y": 1327,
+        "width": 94.71875,
+        "height": 44,
+        "top": 1327,
+        "right": 387.71875,
+        "bottom": 1371,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Archivo subido",
+      "rect": {
+        "x": 293,
+        "y": 1404,
+        "width": 111.515625,
+        "height": 44,
+        "top": 1404,
+        "right": 404.515625,
+        "bottom": 1448,
+        "left": 293
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Anterior",
+      "rect": {
+        "x": 272,
+        "y": 1485,
+        "width": 133.46875,
+        "height": 44,
+        "top": 1485,
+        "right": 405.46875,
+        "bottom": 1529,
+        "left": 272
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Siguiente",
+      "rect": {
+        "x": 495.65625,
+        "y": 1485,
+        "width": 143.765625,
+        "height": 44,
+        "top": 1485,
+        "right": 639.421875,
+        "bottom": 1529,
+        "left": 495.65625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Auditoría",
+      "rect": {
+        "x": 272,
+        "y": 125,
+        "width": 768,
+        "height": 32,
+        "top": 125,
+        "right": 1040,
+        "bottom": 157,
+        "left": 272
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "operation",
+      "id": "audit-operation",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los eventos"
+        },
+        {
+          "value": "MACHINE_CREATED",
+          "text": "Máquina dada de alta"
+        },
+        {
+          "value": "MACHINE_UPDATE",
+          "text": "Máquina editada"
+        },
+        {
+          "value": "MACHINE_STATUS_CHANGED",
+          "text": "Estado de máquina cambiado"
+        },
+        {
+          "value": "BRANCH_UPDATED",
+          "text": "Sucursal editada"
+        },
+        {
+          "value": "FREQUENCY_OVERRIDE_CREATED",
+          "text": "Frecuencia de mantenimiento ajustada"
+        },
+        {
+          "value": "FREQUENCY_OVERRIDE_REMOVED",
+          "text": "Frecuencia de fábrica restaurada"
+        },
+        {
+          "value": "SCHEDULE_RECALCULATED",
+          "text": "Calendario recalculado"
+        },
+        {
+          "value": "ACTIVITY_COMPLETED",
+          "text": "Mantenimiento completado"
+        },
+        {
+          "value": "FileReadAuthorized",
+          "text": "Descarga de archivo autorizada"
+        },
+        {
+          "value": "FileReadDenied",
+          "text": "Descarga de archivo denegada"
+        },
+        {
+          "value": "FileUploadAuthorized",
+          "text": "Subida de archivo autorizada"
+        },
+        {
+          "value": "FileUploadCompleted",
+          "text": "Archivo subido"
+        },
+        {
+          "value": "FileUploadAborted",
+          "text": "Subida de archivo cancelada"
+        },
+        {
+          "value": "FileUploadRejected",
+          "text": "Archivo rechazado"
+        },
+        {
+          "value": "FileIntegrityRejected",
+          "text": "Archivo rechazado por integridad"
+        },
+        {
+          "value": "FileMalwareDetected",
+          "text": "Archivo con malware detectado"
+        },
+        {
+          "value": "FileQuarantined",
+          "text": "Archivo en cuarentena"
+        },
+        {
+          "value": "FileObjectPurged",
+          "text": "Archivo eliminado definitivamente"
+        },
+        {
+          "value": "FileScanCompleted",
+          "text": "Análisis de archivo terminado"
+        },
+        {
+          "value": "FileScanAttemptFailed",
+          "text": "Falló un análisis de archivo"
+        },
+        {
+          "value": "FileScanRequeued",
+          "text": "Análisis de archivo reprogramado"
+        },
+        {
+          "value": "FileSecurityAlertRaised",
+          "text": "Alerta de seguridad de archivo"
+        },
+        {
+          "value": "FILE_UPLOAD_CONFIRMED",
+          "text": "Archivo subido"
+        },
+        {
+          "value": "FILE_UPLOAD_REJECTED",
+          "text": "Archivo rechazado"
+        },
+        {
+          "value": "CONTEXT_FOCUS_CHANGED",
+          "text": "Cambio de sucursal o máquina"
+        },
+        {
+          "value": "MODULE_CONFIGURATION_CHANGED",
+          "text": "Configuración de módulo cambiada"
+        },
+        {
+          "value": "NAVIGATION_DENIED",
+          "text": "Acceso a pantalla denegado"
+        },
+        {
+          "value": "MEMBERSHIP_INVITED",
+          "text": "Usuario invitado"
+        },
+        {
+          "value": "SUBSCRIPTION_RENEWED",
+          "text": "Suscripción renovada"
+        },
+        {
+          "value": "JobRetryRequested",
+          "text": "Reintento de trabajo solicitado"
+        },
+        {
+          "value": "EmailRequested",
+          "text": "Correo solicitado"
+        },
+        {
+          "value": "EmailQueued",
+          "text": "Correo en cola"
+        },
+        {
+          "value": "EmailRequeued",
+          "text": "Correo reprogramado"
+        },
+        {
+          "value": "EmailSent",
+          "text": "Correo enviado"
+        },
+        {
+          "value": "EmailDelivered",
+          "text": "Correo entregado"
+        },
+        {
+          "value": "EmailBounced",
+          "text": "Correo rebotado"
+        },
+        {
+          "value": "EmailRecipientRejected",
+          "text": "Destinatario de correo rechazado"
+        },
+        {
+          "value": "EmailDeliveryAttemptFailed",
+          "text": "Falló un intento de envío de correo"
+        },
+        {
+          "value": "EmailFailed",
+          "text": "Correo no enviado"
+        },
+        {
+          "value": "NotificationCreated",
+          "text": "Aviso creado"
+        },
+        {
+          "value": "NotificationRead",
+          "text": "Aviso leído"
+        },
+        {
+          "value": "NotificationAcknowledged",
+          "text": "Aviso enterado"
+        },
+        {
+          "value": "NotificationAttentionStarted",
+          "text": "Atención de aviso iniciada"
+        },
+        {
+          "value": "NotificationResolved",
+          "text": "Aviso resuelto"
+        },
+        {
+          "value": "NOTIFICATION_CREATED",
+          "text": "Aviso creado"
+        }
+      ]
+    },
+    {
+      "name": "entityType",
+      "id": "audit-entityType",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las entidades"
+        },
+        {
+          "value": "Branch",
+          "text": "Sucursal"
+        },
+        {
+          "value": "Machine",
+          "text": "Máquina"
+        },
+        {
+          "value": "MaintenanceActivity",
+          "text": "Mantenimiento"
+        },
+        {
+          "value": "MaintenanceFrequencyOverride",
+          "text": "Frecuencia de mantenimiento"
+        },
+        {
+          "value": "ScheduledActivity",
+          "text": "Actividad programada"
+        },
+        {
+          "value": "ScheduledWindow",
+          "text": "Ventana programada"
+        },
+        {
+          "value": "WorkOrder",
+          "text": "Orden de trabajo"
+        },
+        {
+          "value": "Ticket",
+          "text": "Reporte de falla"
+        },
+        {
+          "value": "FileObject",
+          "text": "Archivo"
+        },
+        {
+          "value": "FileVersion",
+          "text": "Versión de archivo"
+        },
+        {
+          "value": "Membership",
+          "text": "Usuario de la cuenta"
+        },
+        {
+          "value": "Subscription",
+          "text": "Suscripción"
+        },
+        {
+          "value": "AsyncJob",
+          "text": "Trabajo"
+        },
+        {
+          "value": "EmailMessage",
+          "text": "Correo"
+        },
+        {
+          "value": "Notification",
+          "text": "Aviso"
+        },
+        {
+          "value": "NotificationEvent",
+          "text": "Aviso"
+        }
+      ]
+    },
+    {
+      "name": "result",
+      "id": "audit-result",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "SUCCESS",
+          "text": "Correcto"
+        },
+        {
+          "value": "DENIED",
+          "text": "Denegado"
+        },
+        {
+          "value": "FAILED",
+          "text": "Fallido"
+        }
+      ]
+    }
+  ],
+  "axe": null
+}

@@ -1,0 +1,4030 @@
+{
+  "id": "mantenimiento-lista",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Mantenimiento · ICE24 OS",
+  "url": "http://localhost:3200/maintenance?view=list",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "MantenimientoActividades programadasConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.CalendarioListaTicketsÓrdenesFiltrosEstadoTodos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCanceladaMáquinaTodas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora CumbresICE24-MTY-0005 · Despachadora AlamedaICE24-MTY-0006 · Fábrica MitrasICE24-MTY-0007 · Despachadora FundidoraICE24-MTY-0008 · Purificadora San JerónimoSucursalTodas las sucursalesCentro MonterreyCumbresResponsableTodosSin asignarPeriodoTodas las fechasPróximos 7 díasAplicar filtrosLimpiar filtros48 actividades en esta página · 16 requieren atención. Los atrasos se conservan al cambiar de periodo.Actividades de mantenimiento del contexto activoMáquinaActividadSucursalVencimiento localEstadoResponsableOrdenICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0002 · Fábrica CentroLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0003 · Despachadora LeonesRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0003 · Despachadora LeonesLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0004 · Purificadora CumbresRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0004 · Purificadora CumbresLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0005 · Despachadora AlamedaRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0005 · Despachadora AlamedaLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0006 · Fábrica MitrasRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0006 · Fábrica MitrasLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0007 · Despachadora FundidoraRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0007 · Despachadora FundidoraLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientesICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres18 oct 2026VencidaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres12 oct 2026CríticaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres19 oct 2026CompletadaSin asignarSin acciones pendientesICE24-MTY-0008 · Purificadora San JerónimoRevisar filtro de aguaCumbres9 nov 2026ProgramadaSin asignarAsignar técnicoICE24-MTY-0008 · Purificadora San JerónimoLimpiar condensadorCumbres20 oct 2026En atenciónSin asignarSin acciones pendientes",
+  "overflows": [
+    {
+      "tag": "TABLE",
+      "cls": "ids-table__table",
+      "label": null,
+      "text": "Actividades de mantenimiento del contexto activoMáquinaActividadSucursalVencimiento localEstadoResponsableOrdenICE24-MTY-0001 · Despachadora",
+      "rect": {
+        "x": 17,
+        "y": 705.1875,
+        "width": 1083.015625,
+        "height": 5777,
+        "top": 705.1875,
+        "right": 1100.015625,
+        "bottom": 6482.1875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption",
+      "label": null,
+      "text": "Actividades de mantenimiento del contexto activo",
+      "rect": {
+        "x": 17,
+        "y": 705.1875,
+        "width": 1083.015625,
+        "height": 58,
+        "top": 705.1875,
+        "right": 1100.015625,
+        "bottom": 763.1875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "THEAD",
+      "cls": "ids-table__head",
+      "label": null,
+      "text": "MáquinaActividadSucursalVencimiento localEstadoResponsableOrden",
+      "rect": {
+        "x": 17,
+        "y": 763.6875,
+        "width": 1083.015625,
+        "height": 43,
+        "top": 763.6875,
+        "right": 1100.015625,
+        "bottom": 806.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": null,
+      "label": null,
+      "text": "MáquinaActividadSucursalVencimiento localEstadoResponsableOrden",
+      "rect": {
+        "x": 17,
+        "y": 763.6875,
+        "width": 1083.015625,
+        "height": 43,
+        "top": 763.6875,
+        "right": 1100.015625,
+        "bottom": 806.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "",
+      "label": null,
+      "text": "Responsable",
+      "rect": {
+        "x": 743.6875,
+        "y": 763.6875,
+        "width": 125.84375,
+        "height": 43,
+        "top": 763.6875,
+        "right": 869.53125,
+        "bottom": 806.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "TH",
+      "cls": "",
+      "label": null,
+      "text": "Orden",
+      "rect": {
+        "x": 869.53125,
+        "y": 763.6875,
+        "width": 230.484375,
+        "height": 43,
+        "top": 763.6875,
+        "right": 1100.015625,
+        "bottom": 806.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "TBODY",
+      "cls": null,
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnicoICE24-MTY-0001 · Despa",
+      "rect": {
+        "x": 17,
+        "y": 806.6875,
+        "width": 1083.015625,
+        "height": 5675.5,
+        "top": 806.6875,
+        "right": 1100.015625,
+        "bottom": 6482.1875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnico",
+      "rect": {
+        "x": 17,
+        "y": 806.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 806.6875,
+        "right": 1100.015625,
+        "bottom": 927.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 806.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 806.6875,
+        "right": 869.53125,
+        "bottom": 927.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 857.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 857.1875,
+        "right": 846.515625,
+        "bottom": 876.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 869.53125,
+        "y": 806.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 806.6875,
+        "right": 1100.015625,
+        "bottom": 927.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 862.1875,
+        "width": 190.484375,
+        "height": 19,
+        "top": 862.1875,
+        "right": 1080.015625,
+        "bottom": 881.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 845.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 845.1875,
+        "right": 1080.015625,
+        "bottom": 889.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon ids-button__icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 910.53125,
+        "y": 857.1875,
+        "width": 20,
+        "height": 20,
+        "top": 857.1875,
+        "right": 930.53125,
+        "bottom": 877.1875,
+        "left": 910.53125
+      }
+    },
+    {
+      "tag": "circle",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 915.53125,
+        "y": 860.5208129882812,
+        "width": 5,
+        "height": 5,
+        "top": 860.5208129882812,
+        "right": 920.53125,
+        "bottom": 865.5208129882812,
+        "left": 915.53125
+      }
+    },
+    {
+      "tag": "path",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 913.03125,
+        "y": 863.8541870117188,
+        "width": 15.83331298828125,
+        "height": 10.83331298828125,
+        "top": 863.8541870117188,
+        "right": 928.8645629882812,
+        "bottom": 874.6875,
+        "left": 913.03125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey18 oct 2026VencidaSin asignarAsignar técnico",
+      "rect": {
+        "x": 17,
+        "y": 927.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 927.6875,
+        "right": 1100.015625,
+        "bottom": 1048.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 927.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 927.6875,
+        "right": 869.53125,
+        "bottom": 1048.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 978.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 978.1875,
+        "right": 846.515625,
+        "bottom": 997.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 869.53125,
+        "y": 927.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 927.6875,
+        "right": 1100.015625,
+        "bottom": 1048.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 983.1875,
+        "width": 190.484375,
+        "height": 19,
+        "top": 983.1875,
+        "right": 1080.015625,
+        "bottom": 1002.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 966.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 966.1875,
+        "right": 1080.015625,
+        "bottom": 1010.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon ids-button__icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 910.53125,
+        "y": 978.1875,
+        "width": 20,
+        "height": 20,
+        "top": 978.1875,
+        "right": 930.53125,
+        "bottom": 998.1875,
+        "left": 910.53125
+      }
+    },
+    {
+      "tag": "circle",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 915.53125,
+        "y": 981.5208129882812,
+        "width": 5,
+        "height": 5,
+        "top": 981.5208129882812,
+        "right": 920.53125,
+        "bottom": 986.5208129882812,
+        "left": 915.53125
+      }
+    },
+    {
+      "tag": "path",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 913.03125,
+        "y": 984.8541870117188,
+        "width": 15.83331298828125,
+        "height": 10.83331298828125,
+        "top": 984.8541870117188,
+        "right": 928.8645629882812,
+        "bottom": 995.6875,
+        "left": 913.03125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey12 oct 2026CríticaSin asignarAsignar técnico",
+      "rect": {
+        "x": 17,
+        "y": 1048.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 1048.6875,
+        "right": 1100.015625,
+        "bottom": 1169.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 1048.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 1048.6875,
+        "right": 869.53125,
+        "bottom": 1169.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 1099.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 1099.1875,
+        "right": 846.515625,
+        "bottom": 1118.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 869.53125,
+        "y": 1048.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 1048.6875,
+        "right": 1100.015625,
+        "bottom": 1169.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1104.1875,
+        "width": 190.484375,
+        "height": 19,
+        "top": 1104.1875,
+        "right": 1080.015625,
+        "bottom": 1123.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1087.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1087.1875,
+        "right": 1080.015625,
+        "bottom": 1131.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon ids-button__icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 910.53125,
+        "y": 1099.1875,
+        "width": 20,
+        "height": 20,
+        "top": 1099.1875,
+        "right": 930.53125,
+        "bottom": 1119.1875,
+        "left": 910.53125
+      }
+    },
+    {
+      "tag": "circle",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 915.53125,
+        "y": 1102.5208740234375,
+        "width": 5,
+        "height": 5,
+        "top": 1102.5208740234375,
+        "right": 920.53125,
+        "bottom": 1107.5208740234375,
+        "left": 915.53125
+      }
+    },
+    {
+      "tag": "path",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 913.03125,
+        "y": 1105.8541259765625,
+        "width": 15.83331298828125,
+        "height": 10.8333740234375,
+        "top": 1105.8541259765625,
+        "right": 928.8645629882812,
+        "bottom": 1116.6875,
+        "left": 913.03125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey19 oct 2026CompletadaSin asignarSin acciones pendientes",
+      "rect": {
+        "x": 17,
+        "y": 1169.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 1169.6875,
+        "right": 1100.015625,
+        "bottom": 1290.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 1169.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 1169.6875,
+        "right": 869.53125,
+        "bottom": 1290.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 1220.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 1220.1875,
+        "right": 846.515625,
+        "bottom": 1239.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 869.53125,
+        "y": 1169.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 1169.6875,
+        "right": 1100.015625,
+        "bottom": 1290.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 889.53125,
+        "y": 1220.1875,
+        "width": 181.6875,
+        "height": 19,
+        "top": 1220.1875,
+        "right": 1071.21875,
+        "bottom": 1239.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 889.53125,
+        "y": 1220.1875,
+        "width": 181.6875,
+        "height": 19,
+        "top": 1220.1875,
+        "right": 1071.21875,
+        "bottom": 1239.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaCentro Monterrey9 nov 2026ProgramadaSin asignarAsignar técnico",
+      "rect": {
+        "x": 17,
+        "y": 1290.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 1290.6875,
+        "right": 1100.015625,
+        "bottom": 1411.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 1290.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 1290.6875,
+        "right": 869.53125,
+        "bottom": 1411.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 1341.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 1341.1875,
+        "right": 846.515625,
+        "bottom": 1360.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 869.53125,
+        "y": 1290.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 1290.6875,
+        "right": 1100.015625,
+        "bottom": 1411.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1346.1875,
+        "width": 190.484375,
+        "height": 19,
+        "top": 1346.1875,
+        "right": 1080.015625,
+        "bottom": 1365.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1329.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1329.1875,
+        "right": 1080.015625,
+        "bottom": 1373.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "svg",
+      "cls": "ids-icon ids-button__icon",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 910.53125,
+        "y": 1341.1875,
+        "width": 20,
+        "height": 20,
+        "top": 1341.1875,
+        "right": 930.53125,
+        "bottom": 1361.1875,
+        "left": 910.53125
+      }
+    },
+    {
+      "tag": "circle",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 915.53125,
+        "y": 1344.5208740234375,
+        "width": 5,
+        "height": 5,
+        "top": 1344.5208740234375,
+        "right": 920.53125,
+        "bottom": 1349.5208740234375,
+        "left": 915.53125
+      }
+    },
+    {
+      "tag": "path",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 913.03125,
+        "y": 1347.8541259765625,
+        "width": 15.83331298828125,
+        "height": 10.8333740234375,
+        "top": 1347.8541259765625,
+        "right": 928.8645629882812,
+        "bottom": 1358.6875,
+        "left": 913.03125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorCentro Monterrey20 oct 2026En atenciónSin asignarSin acciones pendientes",
+      "rect": {
+        "x": 17,
+        "y": 1411.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 1411.6875,
+        "right": 1100.015625,
+        "bottom": 1532.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 1411.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 1411.6875,
+        "right": 869.53125,
+        "bottom": 1532.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 1462.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 1462.1875,
+        "right": 846.515625,
+        "bottom": 1481.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 869.53125,
+        "y": 1411.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 1411.6875,
+        "right": 1100.015625,
+        "bottom": 1532.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 889.53125,
+        "y": 1462.1875,
+        "width": 181.6875,
+        "height": 19,
+        "top": 1462.1875,
+        "right": 1071.21875,
+        "bottom": 1481.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Sin acciones pendientes",
+      "rect": {
+        "x": 889.53125,
+        "y": 1462.1875,
+        "width": 181.6875,
+        "height": 19,
+        "top": 1462.1875,
+        "right": 1071.21875,
+        "bottom": 1481.1875,
+        "left": 889.53125
+      }
+    },
+    {
+      "tag": "TR",
+      "cls": "ids-table__row",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica CentroRevisar filtro de aguaCentro Monterrey22 oct 2026PróximaSin asignarAsignar técnico",
+      "rect": {
+        "x": 17,
+        "y": 1532.6875,
+        "width": 1083.015625,
+        "height": 121,
+        "top": 1532.6875,
+        "right": 1100.015625,
+        "bottom": 1653.6875,
+        "left": 17
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 743.6875,
+        "y": 1532.6875,
+        "width": 125.84375,
+        "height": 121,
+        "top": 1532.6875,
+        "right": 869.53125,
+        "bottom": 1653.6875,
+        "left": 743.6875
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Sin asignar",
+      "rect": {
+        "x": 763.6875,
+        "y": 1583.1875,
+        "width": 82.828125,
+        "height": 19,
+        "top": 1583.1875,
+        "right": 846.515625,
+        "bottom": 1602.1875,
+        "left": 763.6875
+      }
+    },
+    {
+      "tag": "TD",
+      "cls": "",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 869.53125,
+        "y": 1532.6875,
+        "width": 230.484375,
+        "height": 121,
+        "top": 1532.6875,
+        "right": 1100.015625,
+        "bottom": 1653.6875,
+        "left": 869.53125
+      }
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-table__value",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1588.1875,
+        "width": 190.484375,
+        "height": 19,
+        "top": 1588.1875,
+        "right": 1080.015625,
+        "bottom": 1607.1875,
+        "left": 889.53125
+      }
+    }
+  ],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "DIV",
+      "cls": "ids-table__scroll",
+      "label": "Actividades de mantenimiento del contexto activo",
+      "text": "Actividades de mantenimiento del contexto activoMáquinaActividadSucursalVencimiento localEstadoResponsableOrdenICE24-MTY-0001 · Despachadora",
+      "rect": {
+        "x": 17,
+        "y": 705.1875,
+        "width": 734,
+        "height": 5777,
+        "top": 705.1875,
+        "right": 751,
+        "bottom": 6482.1875,
+        "left": 17
+      },
+      "sw": 1083,
+      "cw": 734,
+      "overflowX": "auto"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 21,
+        "y": 271.1875,
+        "width": 143.40625,
+        "height": 44,
+        "top": 271.1875,
+        "right": 164.40625,
+        "bottom": 315.1875,
+        "left": 21
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 168.40625,
+        "y": 271.1875,
+        "width": 96.234375,
+        "height": 44,
+        "top": 271.1875,
+        "right": 264.640625,
+        "bottom": 315.1875,
+        "left": 168.40625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 268.640625,
+        "y": 271.1875,
+        "width": 114.609375,
+        "height": 44,
+        "top": 271.1875,
+        "right": 383.25,
+        "bottom": 315.1875,
+        "left": 268.640625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 387.25,
+        "y": 271.1875,
+        "width": 125.765625,
+        "height": 44,
+        "top": 271.1875,
+        "right": 513.015625,
+        "bottom": 315.1875,
+        "left": 387.25
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCancelada",
+      "rect": {
+        "x": 33,
+        "y": 387.1875,
+        "width": 226,
+        "height": 44,
+        "top": 387.1875,
+        "right": 259,
+        "bottom": 431.1875,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Pu",
+      "rect": {
+        "x": 271,
+        "y": 387.1875,
+        "width": 226,
+        "height": 44,
+        "top": 387.1875,
+        "right": 497,
+        "bottom": 431.1875,
+        "left": 271
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las sucursalesCentro MonterreyCumbres",
+      "rect": {
+        "x": 509,
+        "y": 387.1875,
+        "width": 226,
+        "height": 44,
+        "top": 387.1875,
+        "right": 735,
+        "bottom": 431.1875,
+        "left": 509
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodosSin asignar",
+      "rect": {
+        "x": 33,
+        "y": 473.1875,
+        "width": 226,
+        "height": 44,
+        "top": 473.1875,
+        "right": 259,
+        "bottom": 517.1875,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las fechasPróximos 7 días",
+      "rect": {
+        "x": 271,
+        "y": 473.1875,
+        "width": 226,
+        "height": 44,
+        "top": 473.1875,
+        "right": 497,
+        "bottom": 517.1875,
+        "left": 271
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Aplicar filtros",
+      "rect": {
+        "x": 33,
+        "y": 529.1875,
+        "width": 172.609375,
+        "height": 44,
+        "top": 529.1875,
+        "right": 205.609375,
+        "bottom": 573.1875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Limpiar filtros",
+      "rect": {
+        "x": 213.609375,
+        "y": 529.1875,
+        "width": 177.4375,
+        "height": 44,
+        "top": 529.1875,
+        "right": 391.046875,
+        "bottom": 573.1875,
+        "left": 213.609375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 823.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 823.1875,
+        "right": 145.890625,
+        "bottom": 911.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 845.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 845.1875,
+        "right": 1080.015625,
+        "bottom": 889.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 944.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 944.1875,
+        "right": 145.890625,
+        "bottom": 1032.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 966.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 966.1875,
+        "right": 1080.015625,
+        "bottom": 1010.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 1065.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1065.1875,
+        "right": 145.890625,
+        "bottom": 1153.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1087.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1087.1875,
+        "right": 1080.015625,
+        "bottom": 1131.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 1186.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1186.1875,
+        "right": 145.890625,
+        "bottom": 1274.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 1307.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1307.1875,
+        "right": 145.890625,
+        "bottom": 1395.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1329.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1329.1875,
+        "right": 1080.015625,
+        "bottom": 1373.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 37,
+        "y": 1428.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1428.1875,
+        "right": 145.890625,
+        "bottom": 1516.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 1549.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1549.1875,
+        "right": 145.890625,
+        "bottom": 1637.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1571.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1571.1875,
+        "right": 1080.015625,
+        "bottom": 1615.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 1670.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1670.1875,
+        "right": 145.890625,
+        "bottom": 1758.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1692.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1692.1875,
+        "right": 1080.015625,
+        "bottom": 1736.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 1791.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1791.1875,
+        "right": 145.890625,
+        "bottom": 1879.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 1813.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 1813.1875,
+        "right": 1080.015625,
+        "bottom": 1857.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 1912.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 1912.1875,
+        "right": 145.890625,
+        "bottom": 2000.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 2033.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2033.1875,
+        "right": 145.890625,
+        "bottom": 2121.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 2055.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2055.1875,
+        "right": 1080.015625,
+        "bottom": 2099.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 37,
+        "y": 2154.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2154.1875,
+        "right": 145.890625,
+        "bottom": 2242.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2275.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2275.1875,
+        "right": 145.890625,
+        "bottom": 2363.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 2297.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2297.1875,
+        "right": 1080.015625,
+        "bottom": 2341.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2396.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2396.1875,
+        "right": 145.890625,
+        "bottom": 2484.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 2418.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2418.1875,
+        "right": 1080.015625,
+        "bottom": 2462.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2517.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2517.1875,
+        "right": 145.890625,
+        "bottom": 2605.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 2539.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2539.1875,
+        "right": 1080.015625,
+        "bottom": 2583.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2638.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2638.1875,
+        "right": 145.890625,
+        "bottom": 2726.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2759.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2759.1875,
+        "right": 145.890625,
+        "bottom": 2847.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 2781.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 2781.1875,
+        "right": 1080.015625,
+        "bottom": 2825.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 37,
+        "y": 2880.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 2880.1875,
+        "right": 145.890625,
+        "bottom": 2968.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3001.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3001.1875,
+        "right": 145.890625,
+        "bottom": 3089.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3023.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3023.1875,
+        "right": 1080.015625,
+        "bottom": 3067.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3122.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3122.1875,
+        "right": 145.890625,
+        "bottom": 3210.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3144.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3144.1875,
+        "right": 1080.015625,
+        "bottom": 3188.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3243.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3243.1875,
+        "right": 145.890625,
+        "bottom": 3331.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3265.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3265.1875,
+        "right": 1080.015625,
+        "bottom": 3309.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3364.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3364.1875,
+        "right": 145.890625,
+        "bottom": 3452.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3485.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3485.1875,
+        "right": 145.890625,
+        "bottom": 3573.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3507.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3507.1875,
+        "right": 1080.015625,
+        "bottom": 3551.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 37,
+        "y": 3606.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3606.1875,
+        "right": 145.890625,
+        "bottom": 3694.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 3727.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3727.1875,
+        "right": 145.890625,
+        "bottom": 3815.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3749.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3749.1875,
+        "right": 1080.015625,
+        "bottom": 3793.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 3848.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3848.1875,
+        "right": 145.890625,
+        "bottom": 3936.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3870.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3870.1875,
+        "right": 1080.015625,
+        "bottom": 3914.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 3969.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 3969.1875,
+        "right": 145.890625,
+        "bottom": 4057.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 3991.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 3991.1875,
+        "right": 1080.015625,
+        "bottom": 4035.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 4090.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 4090.1875,
+        "right": 145.890625,
+        "bottom": 4178.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 4211.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 4211.1875,
+        "right": 145.890625,
+        "bottom": 4299.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 4233.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4233.1875,
+        "right": 1080.015625,
+        "bottom": 4277.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 37,
+        "y": 4332.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 4332.1875,
+        "right": 145.890625,
+        "bottom": 4420.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4453.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4453.1875,
+        "right": 145.890625,
+        "bottom": 4519.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 4464.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4464.1875,
+        "right": 1080.015625,
+        "bottom": 4508.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4552.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4552.1875,
+        "right": 145.890625,
+        "bottom": 4618.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 4563.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4563.1875,
+        "right": 1080.015625,
+        "bottom": 4607.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4651.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4651.1875,
+        "right": 145.890625,
+        "bottom": 4717.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 4662.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4662.1875,
+        "right": 1080.015625,
+        "bottom": 4706.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4750.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4750.1875,
+        "right": 145.890625,
+        "bottom": 4816.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4849.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4849.1875,
+        "right": 145.890625,
+        "bottom": 4915.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 4860.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 4860.1875,
+        "right": 1080.015625,
+        "bottom": 4904.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 37,
+        "y": 4948.1875,
+        "width": 108.890625,
+        "height": 66,
+        "top": 4948.1875,
+        "right": 145.890625,
+        "bottom": 5014.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5047.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5047.1875,
+        "right": 145.890625,
+        "bottom": 5135.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5069.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5069.1875,
+        "right": 1080.015625,
+        "bottom": 5113.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5168.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5168.1875,
+        "right": 145.890625,
+        "bottom": 5256.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5190.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5190.1875,
+        "right": 1080.015625,
+        "bottom": 5234.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5289.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5289.1875,
+        "right": 145.890625,
+        "bottom": 5377.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5311.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5311.1875,
+        "right": 1080.015625,
+        "bottom": 5355.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5410.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5410.1875,
+        "right": 145.890625,
+        "bottom": 5498.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5531.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5531.1875,
+        "right": 145.890625,
+        "bottom": 5619.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5553.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5553.1875,
+        "right": 1080.015625,
+        "bottom": 5597.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 37,
+        "y": 5652.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5652.1875,
+        "right": 145.890625,
+        "bottom": 5740.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 5773.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5773.1875,
+        "right": 145.890625,
+        "bottom": 5861.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5795.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5795.1875,
+        "right": 1080.015625,
+        "bottom": 5839.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 5894.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 5894.1875,
+        "right": 145.890625,
+        "bottom": 5982.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 5916.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 5916.1875,
+        "right": 1080.015625,
+        "bottom": 5960.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 6015.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 6015.1875,
+        "right": 145.890625,
+        "bottom": 6103.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 6037.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 6037.1875,
+        "right": 1080.015625,
+        "bottom": 6081.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 6136.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 6136.1875,
+        "right": 145.890625,
+        "bottom": 6224.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 6257.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 6257.1875,
+        "right": 145.890625,
+        "bottom": 6345.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Asignar técnico",
+      "rect": {
+        "x": 889.53125,
+        "y": 6279.1875,
+        "width": 190.484375,
+        "height": 44,
+        "top": 6279.1875,
+        "right": 1080.015625,
+        "bottom": 6323.1875,
+        "left": 889.53125
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 37,
+        "y": 6378.1875,
+        "width": 108.890625,
+        "height": 88,
+        "top": 6378.1875,
+        "right": 145.890625,
+        "bottom": 6466.1875,
+        "left": 37
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Actividades programadas",
+      "rect": {
+        "x": 16,
+        "y": 166.1875,
+        "width": 736,
+        "height": 32,
+        "top": 166.1875,
+        "right": 752,
+        "bottom": 198.1875,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "state",
+      "id": "_R_2jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "scheduled",
+          "text": "Programada"
+        },
+        {
+          "value": "upcoming",
+          "text": "Próxima"
+        },
+        {
+          "value": "overdue",
+          "text": "Vencida"
+        },
+        {
+          "value": "critical",
+          "text": "Crítica"
+        },
+        {
+          "value": "in_progress",
+          "text": "En atención"
+        },
+        {
+          "value": "completed",
+          "text": "Completada"
+        },
+        {
+          "value": "cancelled",
+          "text": "Cancelada"
+        }
+      ]
+    },
+    {
+      "name": "machineId",
+      "id": "_R_3jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las máquinas"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000001",
+          "text": "ICE24-MTY-0001 · Despachadora Juárez"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000002",
+          "text": "ICE24-MTY-0002 · Fábrica Centro"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000003",
+          "text": "ICE24-MTY-0003 · Despachadora Leones"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000004",
+          "text": "ICE24-MTY-0004 · Purificadora Cumbres"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000007",
+          "text": "ICE24-MTY-0005 · Despachadora Alameda"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000008",
+          "text": "ICE24-MTY-0006 · Fábrica Mitras"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000009",
+          "text": "ICE24-MTY-0007 · Despachadora Fundidora"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-00000000000a",
+          "text": "ICE24-MTY-0008 · Purificadora San Jerónimo"
+        }
+      ]
+    },
+    {
+      "name": "branchId",
+      "id": "_R_4jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las sucursales"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": "assigneeId",
+      "id": "_R_5jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos"
+        },
+        {
+          "value": "unassigned",
+          "text": "Sin asignar"
+        }
+      ]
+    },
+    {
+      "name": "period",
+      "id": "_R_6jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las fechas"
+        },
+        {
+          "value": "next7days",
+          "text": "Próximos 7 días"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-table__row:nth-child(1) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(2) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(3) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(4) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(5) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(6) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(7) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(8) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(9) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(10) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(11) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(12) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(13) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(14) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(15) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(16) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(17) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(18) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(19) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(20) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(21) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(22) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(23) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(24) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(25) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(26) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(27) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(28) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(29) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(30) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(31) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(32) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(33) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(34) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(35) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(36) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(37) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(38) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(39) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(40) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(41) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(42) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(43) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(44) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(45) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(46) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(47) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          },
+          {
+            "target": [
+              ".ids-table__row:nth-child(48) > .ids-table__cell--title > .ids-table__value > .maintenance-machine-link"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

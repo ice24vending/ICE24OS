@@ -1,0 +1,366 @@
+[
+  {
+    "screen": "sucursales-detalle",
+    "width": 390,
+    "opened": {
+      "status": 200,
+      "problems": []
+    },
+    "beforeEdit": {
+      "tag": "BUTTON",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "Editar",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "afterEdit": {
+      "tag": "BODY",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "(body)",
+      "focusVisible": false,
+      "outline": "rgb(23, 33, 43) none 3px"
+    },
+    "tabAfterEdit": {
+      "tag": "INPUT",
+      "id": "_r_8_",
+      "name": "name",
+      "role": null,
+      "label": null,
+      "text": "",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "afterCancel": {
+      "tag": "BODY",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "(body)",
+      "focusVisible": false,
+      "outline": "rgb(23, 33, 43) none 3px"
+    },
+    "tabAfterCancel": {
+      "tag": "DIV",
+      "id": "",
+      "name": null,
+      "role": "region",
+      "label": "Máquinas de la sucursal",
+      "text": "Máquinas de la sucursalCódigoNombreEstado operativoICE24-MTY-0001Despachadora JuárezDisponibleICE24-MTY-0002Fábrica Cent",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    }
+  },
+  {
+    "screen": "machine-record",
+    "width": 390,
+    "opened": {
+      "status": 200,
+      "problems": []
+    },
+    "machineAfterEdit": {
+      "tag": "INPUT",
+      "id": "",
+      "name": "internalName",
+      "role": null,
+      "label": null,
+      "text": "",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "machineAfterCancel": {
+      "tag": "BUTTON",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": "Editar nombre y marca",
+      "text": "Editar",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "inputs": [
+      {
+        "name": "internalName",
+        "value": "Despachadora Juárez",
+        "border": "rgb(194, 202, 210)",
+        "borderStyle": "solid",
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(23, 33, 43)",
+        "font": "16px / 24px \"Montserrat Variable\", Montserrat, Inter, system-ui, \"Segoe UI\", Roboto, Arial, sans-serif",
+        "ancestors": [
+          {
+            "tag": "LABEL",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FIELDSET",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FORM",
+            "className": "machine-detail__form",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "machine-detail__admin-row",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "machine-detail__administration",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "ids-card__body",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "ids-card ids-card--lg",
+            "background": "rgb(255, 255, 255)"
+          }
+        ]
+      },
+      {
+        "name": "commercialBrand",
+        "value": "Hielo Polar del Norte",
+        "border": "rgb(194, 202, 210)",
+        "borderStyle": "solid",
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(23, 33, 43)",
+        "font": "16px / 24px \"Montserrat Variable\", Montserrat, Inter, system-ui, \"Segoe UI\", Roboto, Arial, sans-serif",
+        "ancestors": [
+          {
+            "tag": "LABEL",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FIELDSET",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FORM",
+            "className": "machine-detail__form",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "machine-detail__admin-row",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "machine-detail__administration",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "ids-card__body",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "ids-card ids-card--lg",
+            "background": "rgb(255, 255, 255)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "sucursales-detalle",
+    "width": 1280,
+    "opened": {
+      "status": 200,
+      "problems": []
+    },
+    "beforeEdit": {
+      "tag": "BUTTON",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "Editar",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "afterEdit": {
+      "tag": "BODY",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "(body)",
+      "focusVisible": false,
+      "outline": "rgb(23, 33, 43) none 3px"
+    },
+    "tabAfterEdit": {
+      "tag": "INPUT",
+      "id": "_r_8_",
+      "name": "name",
+      "role": null,
+      "label": null,
+      "text": "",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "afterCancel": {
+      "tag": "BODY",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": null,
+      "text": "(body)",
+      "focusVisible": false,
+      "outline": "rgb(23, 33, 43) none 3px"
+    },
+    "tabAfterCancel": {
+      "tag": "DIV",
+      "id": "",
+      "name": null,
+      "role": "region",
+      "label": "Máquinas de la sucursal",
+      "text": "Máquinas de la sucursalCódigoNombreEstado operativoICE24-MTY-0001Despachadora JuárezDisponibleICE24-MTY-0002Fábrica Cent",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    }
+  },
+  {
+    "screen": "machine-record",
+    "width": 1280,
+    "opened": {
+      "status": 200,
+      "problems": []
+    },
+    "machineAfterEdit": {
+      "tag": "INPUT",
+      "id": "",
+      "name": "internalName",
+      "role": null,
+      "label": null,
+      "text": "",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "machineAfterCancel": {
+      "tag": "BUTTON",
+      "id": "",
+      "name": null,
+      "role": null,
+      "label": "Editar nombre y marca",
+      "text": "Editar",
+      "focusVisible": true,
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "inputs": [
+      {
+        "name": "internalName",
+        "value": "Despachadora Juárez",
+        "border": "rgb(194, 202, 210)",
+        "borderStyle": "solid",
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(23, 33, 43)",
+        "font": "16px / 24px \"Montserrat Variable\", Montserrat, Inter, system-ui, \"Segoe UI\", Roboto, Arial, sans-serif",
+        "ancestors": [
+          {
+            "tag": "LABEL",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FIELDSET",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FORM",
+            "className": "machine-detail__form",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "machine-detail__admin-row",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "machine-detail__administration",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "ids-card__body",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "ids-card ids-card--lg",
+            "background": "rgb(255, 255, 255)"
+          }
+        ]
+      },
+      {
+        "name": "commercialBrand",
+        "value": "Hielo Polar del Norte",
+        "border": "rgb(194, 202, 210)",
+        "borderStyle": "solid",
+        "borderWidth": "1px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(23, 33, 43)",
+        "font": "16px / 24px \"Montserrat Variable\", Montserrat, Inter, system-ui, \"Segoe UI\", Roboto, Arial, sans-serif",
+        "ancestors": [
+          {
+            "tag": "LABEL",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FIELDSET",
+            "className": "",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "FORM",
+            "className": "machine-detail__form",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "machine-detail__admin-row",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "machine-detail__administration",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "className": "ids-card__body",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "tag": "SECTION",
+            "className": "ids-card ids-card--lg",
+            "background": "rgb(255, 255, 255)"
+          }
+        ]
+      }
+    ]
+  }
+]

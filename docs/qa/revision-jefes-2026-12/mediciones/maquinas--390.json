@@ -1,0 +1,672 @@
+{
+  "id": "maquinas",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Máquinas · ICE24 OS",
+  "url": "http://localhost:3200/machines",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MáquinasConsulta el estado, los mantenimientos y los tickets de cada máquina.Actualizar datosMáquinasSolicitudesFiltrosBuscar máquinasSucursalTodas las sucursalesCentro MonterreyCumbresEstado operativoTodos los estadosDisponibleApagadaEn mantenimientoFuera de servicioSuspendidaRetirada8 máquinas · Actualizado a las 10:00 a.m.Vista de máquinasListaBloquesMáquinasFolioNombreSucursalEstado operativoÚltimo mantenimientoPróximo mantenimientoTickets abiertosICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: Disponible6 oct 202627 oct 20260ICE24-MTY-0002Fábrica CentroCentro MonterreyEstado operativo: En mantenimiento18 sep 202617 oct 20262ICE24-MTY-0003Despachadora LeonesCumbresEstado operativo: Disponible14 oct 202621 oct 20261ICE24-MTY-0004Purificadora CumbresCumbresEstado operativo: Fuera de servicio20 ago 202611 oct 20263ICE24-MTY-0005Despachadora AlamedaCentro MonterreyEstado operativo: DisponibleSin registroSin programar0ICE24-MTY-0006Fábrica MitrasCentro MonterreyEstado operativo: Disponible30 sep 202610 nov 20260ICE24-MTY-0007Despachadora FundidoraCumbresEstado operativo: En mantenimiento18 oct 202620 oct 20262ICE24-MTY-0008Purificadora San JerónimoCumbresEstado operativo: Disponible5 sep 202624 oct 20261",
+  "overflows": [],
+  "smallTargets": [
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 571,
+        "width": 20,
+        "height": 48,
+        "top": 571,
+        "right": 53,
+        "bottom": 619,
+        "left": 33
+      }
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 125.234375,
+        "y": 571,
+        "width": 20,
+        "height": 48,
+        "top": 571,
+        "right": 145.234375,
+        "bottom": 619,
+        "left": 125.234375
+      }
+    }
+  ],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 1094.5625,
+        "width": 1,
+        "height": 1,
+        "top": 1094.5625,
+        "right": 179.59375,
+        "bottom": 1095.5625,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 1386.625,
+        "width": 1,
+        "height": 1,
+        "top": 1386.625,
+        "right": 179.59375,
+        "bottom": 1387.625,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 1678.6875,
+        "width": 1,
+        "height": 1,
+        "top": 1678.6875,
+        "right": 179.59375,
+        "bottom": 1679.6875,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 1970.75,
+        "width": 1,
+        "height": 1,
+        "top": 1970.75,
+        "right": 179.59375,
+        "bottom": 1971.75,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 2262.8125,
+        "width": 1,
+        "height": 1,
+        "top": 2262.8125,
+        "right": 179.59375,
+        "bottom": 2263.8125,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 2554.875,
+        "width": 1,
+        "height": 1,
+        "top": 2554.875,
+        "right": 179.59375,
+        "bottom": 2555.875,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 2846.9375,
+        "width": 1,
+        "height": 1,
+        "top": 2846.9375,
+        "right": 179.59375,
+        "bottom": 2847.9375,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 178.59375,
+        "y": 3139,
+        "width": 1,
+        "height": 1,
+        "top": 3139,
+        "right": 179.59375,
+        "bottom": 3140,
+        "left": 178.59375
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 16,
+        "y": 277,
+        "width": 358,
+        "height": 44,
+        "top": 277,
+        "right": 374,
+        "bottom": 321,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 20,
+        "y": 357,
+        "width": 145.40625,
+        "height": 44,
+        "top": 357,
+        "right": 165.40625,
+        "bottom": 401,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Solicitudes",
+      "rect": {
+        "x": 175,
+        "y": 357,
+        "width": 154.6875,
+        "height": 44,
+        "top": 357,
+        "right": 329.6875,
+        "bottom": 401,
+        "left": 175
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md ids-list-layout__filters-toggle",
+      "label": null,
+      "text": "Filtros",
+      "rect": {
+        "x": 16,
+        "y": 437,
+        "width": 118.140625,
+        "height": 44,
+        "top": 437,
+        "right": 134.140625,
+        "bottom": 481,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 571,
+        "width": 20,
+        "height": 48,
+        "top": 571,
+        "right": 53,
+        "bottom": 619,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 125.234375,
+        "y": 571,
+        "width": 20,
+        "height": 48,
+        "top": 571,
+        "right": 145.234375,
+        "bottom": 619,
+        "left": 125.234375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 16,
+        "y": 662,
+        "width": 58.53125,
+        "height": 44,
+        "top": 662,
+        "right": 74.53125,
+        "bottom": 706,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Nombre",
+      "rect": {
+        "x": 90.53125,
+        "y": 662,
+        "width": 86.75,
+        "height": 44,
+        "top": 662,
+        "right": 177.28125,
+        "bottom": 706,
+        "left": 90.53125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Sucursal",
+      "rect": {
+        "x": 193.28125,
+        "y": 662,
+        "width": 88.296875,
+        "height": 44,
+        "top": 662,
+        "right": 281.578125,
+        "bottom": 706,
+        "left": 193.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado operativo",
+      "rect": {
+        "x": 16,
+        "y": 722,
+        "width": 154.09375,
+        "height": 44,
+        "top": 722,
+        "right": 170.09375,
+        "bottom": 766,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Último mantenimiento",
+      "rect": {
+        "x": 16,
+        "y": 782,
+        "width": 205.046875,
+        "height": 44,
+        "top": 782,
+        "right": 221.046875,
+        "bottom": 826,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Próximo mantenimiento",
+      "rect": {
+        "x": 16,
+        "y": 842,
+        "width": 217.34375,
+        "height": 44,
+        "top": 842,
+        "right": 233.34375,
+        "bottom": 886,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Tickets abiertos",
+      "rect": {
+        "x": 16,
+        "y": 902,
+        "width": 144.71875,
+        "height": 44,
+        "top": 902,
+        "right": 160.71875,
+        "bottom": 946,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0001",
+      "rect": {
+        "x": 170.59375,
+        "y": 971,
+        "width": 114.84375,
+        "height": 44,
+        "top": 971,
+        "right": 285.4375,
+        "bottom": 1015,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0002",
+      "rect": {
+        "x": 170.59375,
+        "y": 1263.0625,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1263.0625,
+        "right": 285.4375,
+        "bottom": 1307.0625,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0003",
+      "rect": {
+        "x": 170.59375,
+        "y": 1555.125,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1555.125,
+        "right": 285.4375,
+        "bottom": 1599.125,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0004",
+      "rect": {
+        "x": 170.59375,
+        "y": 1847.1875,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1847.1875,
+        "right": 285.4375,
+        "bottom": 1891.1875,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0005",
+      "rect": {
+        "x": 170.59375,
+        "y": 2139.25,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2139.25,
+        "right": 285.4375,
+        "bottom": 2183.25,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0006",
+      "rect": {
+        "x": 170.59375,
+        "y": 2431.3125,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2431.3125,
+        "right": 285.4375,
+        "bottom": 2475.3125,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0007",
+      "rect": {
+        "x": 170.59375,
+        "y": 2723.375,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2723.375,
+        "right": 285.4375,
+        "bottom": 2767.375,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0008",
+      "rect": {
+        "x": 170.59375,
+        "y": 3015.4375,
+        "width": 114.84375,
+        "height": 44,
+        "top": 3015.4375,
+        "right": 285.4375,
+        "bottom": 3059.4375,
+        "left": 170.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 358,
+        "height": 32,
+        "top": 177,
+        "right": 374,
+        "bottom": 209,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

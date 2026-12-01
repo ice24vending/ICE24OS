@@ -1,0 +1,2256 @@
+{
+  "id": "mantenimiento-calendario",
+  "width": 1280,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Mantenimiento · ICE24 OS",
+  "url": "http://localhost:3200/maintenance?view=calendar",
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "text": "MantenimientoCalendario de mantenimientoConsulta las fechas locales de cada sucursal. Los atrasos permanecen visibles aunque cambie la programación.CalendarioListaTicketsÓrdenesFiltrosEstadoTodos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCanceladaMáquinaTodas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Purificadora CumbresICE24-MTY-0005 · Despachadora AlamedaICE24-MTY-0006 · Fábrica MitrasICE24-MTY-0007 · Despachadora FundidoraICE24-MTY-0008 · Purificadora San JerónimoSucursalTodas las sucursalesCentro MonterreyCumbresResponsableTodosSin asignarPeriodoTodas las fechasPróximos 7 díasAplicar filtrosLimpiar filtros48 actividades en esta página · 16 requieren atención. Los atrasos se conservan al cambiar de periodo.Octubre de 2026HoyMesSemanaDíaCríticaVencida / PróximaProgramada / En atenciónCompletadaFechas locales de cada sucursal. Selecciona un día para consultar sus actividades.LunMarMiéJueVieSábDom2829301234567891011128ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaICE24-MTY-0002 · Fábrica CentroRevisar filtro de agua+6 más1314151617188ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más198ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más208ICE24-MTY-0001 · Despachadora JuárezLimpiar condensadorICE24-MTY-0002 · Fábrica CentroLimpiar condensador+6 más21228ICE24-MTY-0001 · Despachadora JuárezRevisar filtro de aguaICE24-MTY-0002 · Fábrica CentroRevisar filtro de agua+6 más23242526272829303112345678Martes, 20 de octubre · 8 actividadesActividades del día seleccionadoActividadMáquinaSucursalEstadoAccionesLimpiar condensadorICE24-MTY-0001 · Despachadora JuárezCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0002 · Fábrica CentroCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0003 · Despachadora LeonesCumbresEn atenciónLimpiar condensadorICE24-MTY-0004 · Purificadora CumbresCumbresEn atenciónLimpiar condensadorICE24-MTY-0005 · Despachadora AlamedaCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0006 · Fábrica MitrasCentro MonterreyEn atenciónLimpiar condensadorICE24-MTY-0007 · Despachadora FundidoraCumbresEn atenciónLimpiar condensadorICE24-MTY-0008 · Purificadora San JerónimoCumbresEn atención",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 305,
+        "y": 1219,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1219,
+        "right": 413.703125,
+        "bottom": 1263,
+        "left": 305
+      },
+      "sw": 256,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Revisar filtro de agua",
+      "rect": {
+        "x": 305,
+        "y": 1263,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1263,
+        "right": 413.703125,
+        "bottom": 1281,
+        "left": 305
+      },
+      "sw": 137,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 305,
+        "y": 1293,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1293,
+        "right": 413.703125,
+        "bottom": 1337,
+        "left": 305
+      },
+      "sw": 214,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Revisar filtro de agua",
+      "rect": {
+        "x": 305,
+        "y": 1337,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1337,
+        "right": 413.703125,
+        "bottom": 1355,
+        "left": 305
+      },
+      "sw": 137,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1219,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1219,
+        "right": 1233.984375,
+        "bottom": 1263,
+        "left": 1125.28125
+      },
+      "sw": 256,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1263,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1263,
+        "right": 1233.984375,
+        "bottom": 1281,
+        "left": 1125.28125
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1293,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1293,
+        "right": 1233.984375,
+        "bottom": 1337,
+        "left": 1125.28125
+      },
+      "sw": 214,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1337,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1337,
+        "right": 1233.984375,
+        "bottom": 1355,
+        "left": 1125.28125
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 305,
+        "y": 1458,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1458,
+        "right": 413.703125,
+        "bottom": 1502,
+        "left": 305
+      },
+      "sw": 256,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 305,
+        "y": 1502,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1502,
+        "right": 413.703125,
+        "bottom": 1520,
+        "left": 305
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 305,
+        "y": 1532,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1532,
+        "right": 413.703125,
+        "bottom": 1576,
+        "left": 305
+      },
+      "sw": 214,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 305,
+        "y": 1576,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1576,
+        "right": 413.703125,
+        "bottom": 1594,
+        "left": 305
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 441.703125,
+        "y": 1458,
+        "width": 108.71875,
+        "height": 44,
+        "top": 1458,
+        "right": 550.421875,
+        "bottom": 1502,
+        "left": 441.703125
+      },
+      "sw": 256,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 441.703125,
+        "y": 1502,
+        "width": 108.71875,
+        "height": 18,
+        "top": 1502,
+        "right": 550.421875,
+        "bottom": 1520,
+        "left": 441.703125
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 441.703125,
+        "y": 1532,
+        "width": 108.71875,
+        "height": 44,
+        "top": 1532,
+        "right": 550.421875,
+        "bottom": 1576,
+        "left": 441.703125
+      },
+      "sw": 214,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Limpiar condensador",
+      "rect": {
+        "x": 441.703125,
+        "y": 1576,
+        "width": 108.71875,
+        "height": 18,
+        "top": 1576,
+        "right": 550.421875,
+        "bottom": 1594,
+        "left": 441.703125
+      },
+      "sw": 139,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 715.140625,
+        "y": 1458,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1458,
+        "right": 823.84375,
+        "bottom": 1502,
+        "left": 715.140625
+      },
+      "sw": 256,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Revisar filtro de agua",
+      "rect": {
+        "x": 715.140625,
+        "y": 1502,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1502,
+        "right": 823.84375,
+        "bottom": 1520,
+        "left": 715.140625
+      },
+      "sw": 137,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 715.140625,
+        "y": 1532,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1532,
+        "right": 823.84375,
+        "bottom": 1576,
+        "left": 715.140625
+      },
+      "sw": 214,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": null,
+      "label": null,
+      "text": "Revisar filtro de agua",
+      "rect": {
+        "x": 715.140625,
+        "y": 1576,
+        "width": 108.703125,
+        "height": 18,
+        "top": 1576,
+        "right": 823.84375,
+        "bottom": 1594,
+        "left": 715.140625
+      },
+      "sw": 137,
+      "cw": 109,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Actividades del día seleccionado",
+      "rect": {
+        "x": 289,
+        "y": 1993.71875,
+        "width": 40,
+        "height": 32,
+        "top": 1993.71875,
+        "right": 329,
+        "bottom": 2025.71875,
+        "left": 289
+      },
+      "sw": 342,
+      "cw": 40,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Acciones",
+      "rect": {
+        "x": 1224.828125,
+        "y": 1971.71875,
+        "width": 1,
+        "height": 1,
+        "top": 1971.71875,
+        "right": 1225.828125,
+        "bottom": 1972.71875,
+        "left": 1224.828125
+      },
+      "sw": 60,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 277,
+        "y": 284,
+        "width": 143.40625,
+        "height": 44,
+        "top": 284,
+        "right": 420.40625,
+        "bottom": 328,
+        "left": 277
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Lista",
+      "rect": {
+        "x": 424.40625,
+        "y": 284,
+        "width": 96.234375,
+        "height": 44,
+        "top": 284,
+        "right": 520.640625,
+        "bottom": 328,
+        "left": 424.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Tickets",
+      "rect": {
+        "x": 524.640625,
+        "y": 284,
+        "width": 114.609375,
+        "height": 44,
+        "top": 284,
+        "right": 639.25,
+        "bottom": 328,
+        "left": 524.640625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": null,
+      "label": null,
+      "text": "Órdenes",
+      "rect": {
+        "x": 643.25,
+        "y": 284,
+        "width": 125.765625,
+        "height": 44,
+        "top": 284,
+        "right": 769.015625,
+        "bottom": 328,
+        "left": 643.25
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todos los estadosProgramadaPróximaVencidaCríticaEn atenciónCompletadaCancelada",
+      "rect": {
+        "x": 289,
+        "y": 400,
+        "width": 230.5,
+        "height": 44,
+        "top": 400,
+        "right": 519.5,
+        "bottom": 444,
+        "left": 289
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las máquinasICE24-MTY-0001 · Despachadora JuárezICE24-MTY-0002 · Fábrica CentroICE24-MTY-0003 · Despachadora LeonesICE24-MTY-0004 · Pu",
+      "rect": {
+        "x": 531.5,
+        "y": 400,
+        "width": 230.5,
+        "height": 44,
+        "top": 400,
+        "right": 762,
+        "bottom": 444,
+        "left": 531.5
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las sucursalesCentro MonterreyCumbres",
+      "rect": {
+        "x": 774,
+        "y": 400,
+        "width": 230.5,
+        "height": 44,
+        "top": 400,
+        "right": 1004.5,
+        "bottom": 444,
+        "left": 774
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "TodosSin asignar",
+      "rect": {
+        "x": 1016.5,
+        "y": 400,
+        "width": 230.5,
+        "height": 44,
+        "top": 400,
+        "right": 1247,
+        "bottom": 444,
+        "left": 1016.5
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las fechasPróximos 7 días",
+      "rect": {
+        "x": 289,
+        "y": 486,
+        "width": 230.5,
+        "height": 44,
+        "top": 486,
+        "right": 519.5,
+        "bottom": 530,
+        "left": 289
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Aplicar filtros",
+      "rect": {
+        "x": 289,
+        "y": 542,
+        "width": 172.609375,
+        "height": 44,
+        "top": 542,
+        "right": 461.609375,
+        "bottom": 586,
+        "left": 289
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Limpiar filtros",
+      "rect": {
+        "x": 469.609375,
+        "y": 542,
+        "width": 177.4375,
+        "height": 44,
+        "top": 542,
+        "right": 647.046875,
+        "bottom": 586,
+        "left": 469.609375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md ids-button--icon-only",
+      "label": "Periodo anterior",
+      "text": "",
+      "rect": {
+        "x": 289,
+        "y": 716,
+        "width": 44,
+        "height": 44,
+        "top": 716,
+        "right": 333,
+        "bottom": 760,
+        "left": 289
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md ids-button--icon-only",
+      "label": "Periodo siguiente",
+      "text": "",
+      "rect": {
+        "x": 522.796875,
+        "y": 716,
+        "width": 44,
+        "height": 44,
+        "top": 716,
+        "right": 566.796875,
+        "bottom": 760,
+        "left": 522.796875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Hoy",
+      "rect": {
+        "x": 574.796875,
+        "y": 716,
+        "width": 100.28125,
+        "height": 44,
+        "top": 716,
+        "right": 675.078125,
+        "bottom": 760,
+        "left": 574.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Mes",
+      "rect": {
+        "x": 896.71875,
+        "y": 716,
+        "width": 101.390625,
+        "height": 44,
+        "top": 716,
+        "right": 998.109375,
+        "bottom": 760,
+        "left": 896.71875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Semana",
+      "rect": {
+        "x": 1006.109375,
+        "y": 716,
+        "width": 133.046875,
+        "height": 44,
+        "top": 716,
+        "right": 1139.15625,
+        "bottom": 760,
+        "left": 1006.109375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--tertiary ids-button--md",
+      "label": null,
+      "text": "Día",
+      "rect": {
+        "x": 1147.15625,
+        "y": 716,
+        "width": 95.84375,
+        "height": 44,
+        "top": 716,
+        "right": 1243,
+        "bottom": 760,
+        "left": 1147.15625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 28 de septiembre de 2026, 0 actividades",
+      "text": "28",
+      "rect": {
+        "x": 298,
+        "y": 901,
+        "width": 119.703125,
+        "height": 44,
+        "top": 901,
+        "right": 417.703125,
+        "bottom": 945,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 29 de septiembre de 2026, 0 actividades",
+      "text": "29",
+      "rect": {
+        "x": 434.703125,
+        "y": 901,
+        "width": 119.71875,
+        "height": 44,
+        "top": 901,
+        "right": 554.421875,
+        "bottom": 945,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 30 de septiembre de 2026, 0 actividades",
+      "text": "30",
+      "rect": {
+        "x": 571.421875,
+        "y": 901,
+        "width": 119.71875,
+        "height": 44,
+        "top": 901,
+        "right": 691.140625,
+        "bottom": 945,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+      "text": "1",
+      "rect": {
+        "x": 708.140625,
+        "y": 901,
+        "width": 119.703125,
+        "height": 44,
+        "top": 901,
+        "right": 827.84375,
+        "bottom": 945,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 2 de octubre de 2026, 0 actividades",
+      "text": "2",
+      "rect": {
+        "x": 844.84375,
+        "y": 901,
+        "width": 119.71875,
+        "height": 44,
+        "top": 901,
+        "right": 964.5625,
+        "bottom": 945,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 3 de octubre de 2026, 0 actividades",
+      "text": "3",
+      "rect": {
+        "x": 981.5625,
+        "y": 901,
+        "width": 119.71875,
+        "height": 44,
+        "top": 901,
+        "right": 1101.28125,
+        "bottom": 945,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 4 de octubre de 2026, 0 actividades",
+      "text": "4",
+      "rect": {
+        "x": 1118.28125,
+        "y": 901,
+        "width": 119.703125,
+        "height": 44,
+        "top": 901,
+        "right": 1237.984375,
+        "bottom": 945,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 5 de octubre de 2026, 0 actividades",
+      "text": "5",
+      "rect": {
+        "x": 298,
+        "y": 1030,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1030,
+        "right": 417.703125,
+        "bottom": 1074,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 6 de octubre de 2026, 0 actividades",
+      "text": "6",
+      "rect": {
+        "x": 434.703125,
+        "y": 1030,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1030,
+        "right": 554.421875,
+        "bottom": 1074,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 7 de octubre de 2026, 0 actividades",
+      "text": "7",
+      "rect": {
+        "x": 571.421875,
+        "y": 1030,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1030,
+        "right": 691.140625,
+        "bottom": 1074,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 8 de octubre de 2026, 0 actividades",
+      "text": "8",
+      "rect": {
+        "x": 708.140625,
+        "y": 1030,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1030,
+        "right": 827.84375,
+        "bottom": 1074,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 9 de octubre de 2026, 0 actividades",
+      "text": "9",
+      "rect": {
+        "x": 844.84375,
+        "y": 1030,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1030,
+        "right": 964.5625,
+        "bottom": 1074,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 10 de octubre de 2026, 0 actividades",
+      "text": "10",
+      "rect": {
+        "x": 981.5625,
+        "y": 1030,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1030,
+        "right": 1101.28125,
+        "bottom": 1074,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 11 de octubre de 2026, 0 actividades",
+      "text": "11",
+      "rect": {
+        "x": 1118.28125,
+        "y": 1030,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1030,
+        "right": 1237.984375,
+        "bottom": 1074,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 12 de octubre de 2026, 8 actividades, incluye críticas",
+      "text": "128",
+      "rect": {
+        "x": 298,
+        "y": 1159,
+        "width": 119.703125,
+        "height": 52,
+        "top": 1159,
+        "right": 417.703125,
+        "bottom": 1211,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 305,
+        "y": 1219,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1219,
+        "right": 413.703125,
+        "bottom": 1263,
+        "left": 305
+      },
+      "color": "rgb(180, 35, 24)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(180, 35, 24)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 305,
+        "y": 1293,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1293,
+        "right": 413.703125,
+        "bottom": 1337,
+        "left": 305
+      },
+      "color": "rgb(180, 35, 24)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(180, 35, 24)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 13 de octubre de 2026, 0 actividades",
+      "text": "13",
+      "rect": {
+        "x": 434.703125,
+        "y": 1159,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1159,
+        "right": 554.421875,
+        "bottom": 1203,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 14 de octubre de 2026, 0 actividades",
+      "text": "14",
+      "rect": {
+        "x": 571.421875,
+        "y": 1159,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1159,
+        "right": 691.140625,
+        "bottom": 1203,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 15 de octubre de 2026, 0 actividades",
+      "text": "15",
+      "rect": {
+        "x": 708.140625,
+        "y": 1159,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1159,
+        "right": 827.84375,
+        "bottom": 1203,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 16 de octubre de 2026, 0 actividades",
+      "text": "16",
+      "rect": {
+        "x": 844.84375,
+        "y": 1159,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1159,
+        "right": 964.5625,
+        "bottom": 1203,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 17 de octubre de 2026, 0 actividades",
+      "text": "17",
+      "rect": {
+        "x": 981.5625,
+        "y": 1159,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1159,
+        "right": 1101.28125,
+        "bottom": 1203,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 18 de octubre de 2026, 8 actividades",
+      "text": "188",
+      "rect": {
+        "x": 1118.28125,
+        "y": 1159,
+        "width": 119.703125,
+        "height": 52,
+        "top": 1159,
+        "right": 1237.984375,
+        "bottom": 1211,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1219,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1219,
+        "right": 1233.984375,
+        "bottom": 1263,
+        "left": 1125.28125
+      },
+      "color": "rgb(161, 92, 0)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(161, 92, 0)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 1125.28125,
+        "y": 1293,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1293,
+        "right": 1233.984375,
+        "bottom": 1337,
+        "left": 1125.28125
+      },
+      "color": "rgb(161, 92, 0)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(161, 92, 0)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 19 de octubre de 2026, 8 actividades",
+      "text": "198",
+      "rect": {
+        "x": 298,
+        "y": 1398,
+        "width": 119.703125,
+        "height": 52,
+        "top": 1398,
+        "right": 417.703125,
+        "bottom": 1450,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 305,
+        "y": 1458,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1458,
+        "right": 413.703125,
+        "bottom": 1502,
+        "left": 305
+      },
+      "color": "rgb(22, 121, 77)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(22, 121, 77)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 305,
+        "y": 1532,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1532,
+        "right": 413.703125,
+        "bottom": 1576,
+        "left": 305
+      },
+      "color": "rgb(22, 121, 77)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(22, 121, 77)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 20 de octubre de 2026, 8 actividades",
+      "text": "208",
+      "rect": {
+        "x": 434.703125,
+        "y": 1398,
+        "width": 119.71875,
+        "height": 52,
+        "top": 1398,
+        "right": 554.421875,
+        "bottom": 1450,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 441.703125,
+        "y": 1458,
+        "width": 108.71875,
+        "height": 44,
+        "top": 1458,
+        "right": 550.421875,
+        "bottom": 1502,
+        "left": 441.703125
+      },
+      "color": "rgb(23, 105, 170)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 105, 170)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 441.703125,
+        "y": 1532,
+        "width": 108.71875,
+        "height": 44,
+        "top": 1532,
+        "right": 550.421875,
+        "bottom": 1576,
+        "left": 441.703125
+      },
+      "color": "rgb(23, 105, 170)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 105, 170)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+      "text": "21",
+      "rect": {
+        "x": 571.421875,
+        "y": 1398,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1398,
+        "right": 691.140625,
+        "bottom": 1442,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 22 de octubre de 2026, 8 actividades",
+      "text": "228",
+      "rect": {
+        "x": 708.140625,
+        "y": 1398,
+        "width": 119.703125,
+        "height": 52,
+        "top": 1398,
+        "right": 827.84375,
+        "bottom": 1450,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 715.140625,
+        "y": 1458,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1458,
+        "right": 823.84375,
+        "bottom": 1502,
+        "left": 715.140625
+      },
+      "color": "rgb(161, 92, 0)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(161, 92, 0)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 715.140625,
+        "y": 1532,
+        "width": 108.703125,
+        "height": 44,
+        "top": 1532,
+        "right": 823.84375,
+        "bottom": 1576,
+        "left": 715.140625
+      },
+      "color": "rgb(161, 92, 0)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(161, 92, 0)",
+      "font": "13px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 23 de octubre de 2026, 0 actividades",
+      "text": "23",
+      "rect": {
+        "x": 844.84375,
+        "y": 1398,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1398,
+        "right": 964.5625,
+        "bottom": 1442,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 24 de octubre de 2026, 0 actividades",
+      "text": "24",
+      "rect": {
+        "x": 981.5625,
+        "y": 1398,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1398,
+        "right": 1101.28125,
+        "bottom": 1442,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+      "text": "25",
+      "rect": {
+        "x": 1118.28125,
+        "y": 1398,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1398,
+        "right": 1237.984375,
+        "bottom": 1442,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 26 de octubre de 2026, 0 actividades",
+      "text": "26",
+      "rect": {
+        "x": 298,
+        "y": 1637,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1637,
+        "right": 417.703125,
+        "bottom": 1681,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 27 de octubre de 2026, 0 actividades",
+      "text": "27",
+      "rect": {
+        "x": 434.703125,
+        "y": 1637,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1637,
+        "right": 554.421875,
+        "bottom": 1681,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+      "text": "28",
+      "rect": {
+        "x": 571.421875,
+        "y": 1637,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1637,
+        "right": 691.140625,
+        "bottom": 1681,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 29 de octubre de 2026, 0 actividades",
+      "text": "29",
+      "rect": {
+        "x": 708.140625,
+        "y": 1637,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1637,
+        "right": 827.84375,
+        "bottom": 1681,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 30 de octubre de 2026, 0 actividades",
+      "text": "30",
+      "rect": {
+        "x": 844.84375,
+        "y": 1637,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1637,
+        "right": 964.5625,
+        "bottom": 1681,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 31 de octubre de 2026, 0 actividades",
+      "text": "31",
+      "rect": {
+        "x": 981.5625,
+        "y": 1637,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1637,
+        "right": 1101.28125,
+        "bottom": 1681,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+      "text": "1",
+      "rect": {
+        "x": 1118.28125,
+        "y": 1637,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1637,
+        "right": 1237.984375,
+        "bottom": 1681,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Lunes, 2 de noviembre de 2026, 0 actividades",
+      "text": "2",
+      "rect": {
+        "x": 298,
+        "y": 1766,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1766,
+        "right": 417.703125,
+        "bottom": 1810,
+        "left": 298
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Martes, 3 de noviembre de 2026, 0 actividades",
+      "text": "3",
+      "rect": {
+        "x": 434.703125,
+        "y": 1766,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1766,
+        "right": 554.421875,
+        "bottom": 1810,
+        "left": 434.703125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Miércoles, 4 de noviembre de 2026, 0 actividades",
+      "text": "4",
+      "rect": {
+        "x": 571.421875,
+        "y": 1766,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1766,
+        "right": 691.140625,
+        "bottom": 1810,
+        "left": 571.421875
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Jueves, 5 de noviembre de 2026, 0 actividades",
+      "text": "5",
+      "rect": {
+        "x": 708.140625,
+        "y": 1766,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1766,
+        "right": 827.84375,
+        "bottom": 1810,
+        "left": 708.140625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Viernes, 6 de noviembre de 2026, 0 actividades",
+      "text": "6",
+      "rect": {
+        "x": 844.84375,
+        "y": 1766,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1766,
+        "right": 964.5625,
+        "bottom": 1810,
+        "left": 844.84375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Sábado, 7 de noviembre de 2026, 0 actividades",
+      "text": "7",
+      "rect": {
+        "x": 981.5625,
+        "y": 1766,
+        "width": 119.71875,
+        "height": 44,
+        "top": 1766,
+        "right": 1101.28125,
+        "bottom": 1810,
+        "left": 981.5625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "maintenance-calendar__select-day",
+      "label": "Domingo, 8 de noviembre de 2026, 0 actividades",
+      "text": "8",
+      "rect": {
+        "x": 1118.28125,
+        "y": 1766,
+        "width": 119.703125,
+        "height": 44,
+        "top": 1766,
+        "right": 1237.984375,
+        "bottom": 1810,
+        "left": 1118.28125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0001 · Despachadora Juárez",
+      "rect": {
+        "x": 511.515625,
+        "y": 2002.71875,
+        "width": 304.96875,
+        "height": 44,
+        "top": 2002.71875,
+        "right": 816.484375,
+        "bottom": 2046.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0002 · Fábrica Centro",
+      "rect": {
+        "x": 511.515625,
+        "y": 2063.71875,
+        "width": 253.390625,
+        "height": 44,
+        "top": 2063.71875,
+        "right": 764.90625,
+        "bottom": 2107.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0003 · Despachadora Leones",
+      "rect": {
+        "x": 511.515625,
+        "y": 2124.71875,
+        "width": 309.75,
+        "height": 44,
+        "top": 2124.71875,
+        "right": 821.265625,
+        "bottom": 2168.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0004 · Purificadora Cumbres",
+      "rect": {
+        "x": 511.515625,
+        "y": 2185.71875,
+        "width": 306.8125,
+        "height": 44,
+        "top": 2185.71875,
+        "right": 818.328125,
+        "bottom": 2229.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0005 · Despachadora Alameda",
+      "rect": {
+        "x": 511.515625,
+        "y": 2246.71875,
+        "width": 323.671875,
+        "height": 44,
+        "top": 2246.71875,
+        "right": 835.1875,
+        "bottom": 2290.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0006 · Fábrica Mitras",
+      "rect": {
+        "x": 511.515625,
+        "y": 2307.71875,
+        "width": 248.484375,
+        "height": 44,
+        "top": 2307.71875,
+        "right": 760,
+        "bottom": 2351.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0007 · Despachadora Fundidora",
+      "rect": {
+        "x": 511.515625,
+        "y": 2368.71875,
+        "width": 333.53125,
+        "height": 44,
+        "top": 2368.71875,
+        "right": 845.046875,
+        "bottom": 2412.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "maintenance-machine-link",
+      "label": null,
+      "text": "ICE24-MTY-0008 · Purificadora San Jerónimo",
+      "rect": {
+        "x": 511.515625,
+        "y": 2429.71875,
+        "width": 341.515625,
+        "height": 44,
+        "top": 2429.71875,
+        "right": 853.03125,
+        "bottom": 2473.71875,
+        "left": 511.515625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Calendario de mantenimiento",
+      "rect": {
+        "x": 272,
+        "y": 179,
+        "width": 768,
+        "height": 32,
+        "top": 179,
+        "right": 1040,
+        "bottom": 211,
+        "left": 272
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Octubre de 2026",
+      "rect": {
+        "x": 341,
+        "y": 724,
+        "width": 173.796875,
+        "height": 28,
+        "top": 724,
+        "right": 514.796875,
+        "bottom": 752,
+        "left": 341
+      },
+      "font": "20px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": null,
+      "label": null,
+      "text": "Martes, 20 de octubre · 8 actividades",
+      "rect": {
+        "x": 289,
+        "y": 1907,
+        "width": 958,
+        "height": 24,
+        "top": 1907,
+        "right": 1247,
+        "bottom": 1931,
+        "left": 289
+      },
+      "font": "18.72px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "state",
+      "id": "_R_2jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "scheduled",
+          "text": "Programada"
+        },
+        {
+          "value": "upcoming",
+          "text": "Próxima"
+        },
+        {
+          "value": "overdue",
+          "text": "Vencida"
+        },
+        {
+          "value": "critical",
+          "text": "Crítica"
+        },
+        {
+          "value": "in_progress",
+          "text": "En atención"
+        },
+        {
+          "value": "completed",
+          "text": "Completada"
+        },
+        {
+          "value": "cancelled",
+          "text": "Cancelada"
+        }
+      ]
+    },
+    {
+      "name": "machineId",
+      "id": "_R_3jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las máquinas"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000001",
+          "text": "ICE24-MTY-0001 · Despachadora Juárez"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000002",
+          "text": "ICE24-MTY-0002 · Fábrica Centro"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000003",
+          "text": "ICE24-MTY-0003 · Despachadora Leones"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000004",
+          "text": "ICE24-MTY-0004 · Purificadora Cumbres"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000007",
+          "text": "ICE24-MTY-0005 · Despachadora Alameda"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000008",
+          "text": "ICE24-MTY-0006 · Fábrica Mitras"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-000000000009",
+          "text": "ICE24-MTY-0007 · Despachadora Fundidora"
+        },
+        {
+          "value": "c0000000-0000-4000-8000-00000000000a",
+          "text": "ICE24-MTY-0008 · Purificadora San Jerónimo"
+        }
+      ]
+    },
+    {
+      "name": "branchId",
+      "id": "_R_4jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las sucursales"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": "assigneeId",
+      "id": "_R_5jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos"
+        },
+        {
+          "value": "unassigned",
+          "text": "Sin asignar"
+        }
+      ]
+    },
+    {
+      "name": "period",
+      "id": "_R_6jpbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las fechas"
+        },
+        {
+          "value": "next7days",
+          "text": "Próximos 7 días"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": [
+          {
+            "target": [".maintenance-calendar__legend"],
+            "any": []
+          }
+        ]
+      }
+    ]
+  }
+}

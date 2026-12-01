@@ -1,0 +1,391 @@
+{
+  "id": "solicitudes",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Máquinas · ICE24 OS",
+  "url": "http://localhost:3200/machines",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MáquinasActualizar datosActualizado a las 10:00 a.m. Máquinas SolicitudesSolicitudesNo hay registros en este contexto.Documento o fotografía (PDF, JPEG o PNG, máximo 5 MiB)Validar documentoNueva solicitudNueva solicitudSucursalSelecciona una opciónCentro MonterreyCumbresFabricanteSelecciona una opciónModelo declaradoNúmero de serieCapacidad nominalGuardarDocumentos nuevos validados: 0. Guarda el borrador antes de enviarlo a revisión.",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Nueva solicitud",
+      "rect": {
+        "x": 33,
+        "y": 732.484375,
+        "width": 4,
+        "height": 1,
+        "top": 732.484375,
+        "right": 37,
+        "bottom": 733.484375,
+        "left": 33
+      },
+      "sw": 72,
+      "cw": 4,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 16,
+        "y": 252.796875,
+        "width": 194.78125,
+        "height": 44,
+        "top": 252.796875,
+        "right": 210.78125,
+        "bottom": 296.796875,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 20,
+        "y": 354.796875,
+        "width": 119.8125,
+        "height": 44,
+        "top": 354.796875,
+        "right": 139.8125,
+        "bottom": 398.796875,
+        "left": 20
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Solicitudes",
+      "rect": {
+        "x": 149.40625,
+        "y": 354.796875,
+        "width": 126.46875,
+        "height": 44,
+        "top": 354.796875,
+        "right": 275.875,
+        "bottom": 398.796875,
+        "left": 149.40625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(244, 251, 254)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 557.703125,
+        "width": 324,
+        "height": 45.1875,
+        "top": 557.703125,
+        "right": 357,
+        "bottom": 602.890625,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Validar documento",
+      "rect": {
+        "x": 33,
+        "y": 612.484375,
+        "width": 217.84375,
+        "height": 44,
+        "top": 612.484375,
+        "right": 250.84375,
+        "bottom": 656.484375,
+        "left": 33
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Nueva solicitud",
+      "rect": {
+        "x": 33,
+        "y": 689.484375,
+        "width": 324,
+        "height": 35,
+        "top": 689.484375,
+        "right": 357,
+        "bottom": 724.484375,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Selecciona una opciónCentro MonterreyCumbres",
+      "rect": {
+        "x": 33,
+        "y": 761.078125,
+        "width": 324,
+        "height": 44,
+        "top": 761.078125,
+        "right": 357,
+        "bottom": 805.078125,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Selecciona una opción",
+      "rect": {
+        "x": 33,
+        "y": 859.265625,
+        "width": 324,
+        "height": 44,
+        "top": 859.265625,
+        "right": 357,
+        "bottom": 903.265625,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 957.453125,
+        "width": 324,
+        "height": 44,
+        "top": 957.453125,
+        "right": 357,
+        "bottom": 1001.453125,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 1055.640625,
+        "width": 324,
+        "height": 44,
+        "top": 1055.640625,
+        "right": 357,
+        "bottom": 1099.640625,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 1153.828125,
+        "width": 324,
+        "height": 44,
+        "top": 1153.828125,
+        "right": 357,
+        "bottom": 1197.828125,
+        "left": 33
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Guardar",
+      "rect": {
+        "x": 33,
+        "y": 1207.421875,
+        "width": 132.765625,
+        "height": 44,
+        "top": 1207.421875,
+        "right": 165.765625,
+        "bottom": 1251.421875,
+        "left": 33
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 197.796875,
+        "width": 358,
+        "height": 39,
+        "top": 197.796875,
+        "right": 374,
+        "bottom": 236.796875,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Solicitudes",
+      "rect": {
+        "x": 33,
+        "y": 435.796875,
+        "width": 324,
+        "height": 29,
+        "top": 435.796875,
+        "right": 357,
+        "bottom": 464.796875,
+        "left": 33
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "branchId",
+      "id": "",
+      "options": [
+        {
+          "value": "",
+          "text": "Selecciona una opción"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": "manufacturerId",
+      "id": "",
+      "options": [
+        {
+          "value": "",
+          "text": "Selecciona una opción"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".ids-nav-item--bottom.ids-nav-item[href$=\"files\"] > .ids-nav-item__label"
+            ],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

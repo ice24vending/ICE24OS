@@ -1,0 +1,1386 @@
+[
+  {
+    "id": "ui-mnt-01",
+    "width": 390,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "skip": {
+      "text": "Ir al contenido",
+      "href": "#main-content",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "width": 146.953125,
+        "height": 43,
+        "top": 8,
+        "right": 154.953125,
+        "bottom": 51,
+        "left": 8
+      },
+      "visibility": "visible",
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "skipResult": {
+      "tag": "BODY",
+      "id": "",
+      "main": {
+        "x": 16,
+        "y": 0,
+        "width": 358,
+        "height": 3076.21875,
+        "top": 0,
+        "right": 374,
+        "bottom": 3076.21875,
+        "left": 16
+      },
+      "h1": {
+        "x": 16,
+        "y": 38,
+        "width": 358,
+        "height": 64,
+        "top": 38,
+        "right": 374,
+        "bottom": 102,
+        "left": 16
+      },
+      "header": {
+        "x": 0,
+        "y": 24,
+        "width": 390,
+        "height": 119,
+        "top": 24,
+        "right": 390,
+        "bottom": 143,
+        "left": 0
+      }
+    },
+    "tabAfterSkip": {
+      "tag": "A",
+      "text": "Calendario",
+      "inMain": true,
+      "rect": {
+        "x": 21,
+        "y": 199,
+        "width": 172,
+        "height": 44,
+        "top": 199,
+        "right": 193,
+        "bottom": 243,
+        "left": 21
+      }
+    },
+    "keys": [
+      {
+        "key": "ArrowRight",
+        "tag": "BUTTON",
+        "day": "2026-10-21",
+        "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 122.84375,
+          "y": 424,
+          "width": 47.4375,
+          "height": 44,
+          "top": 424,
+          "right": 170.28125,
+          "bottom": 468,
+          "left": 122.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 21 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowDown",
+        "tag": "BUTTON",
+        "day": "2026-10-28",
+        "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 122.84375,
+          "y": 489,
+          "width": 47.4375,
+          "height": 44,
+          "top": 489,
+          "right": 170.28125,
+          "bottom": 533,
+          "left": 122.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 28 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowLeft",
+        "tag": "BUTTON",
+        "day": "2026-10-27",
+        "label": "Martes, 27 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 74.421875,
+          "y": 489,
+          "width": 47.421875,
+          "height": 44,
+          "top": 489,
+          "right": 121.84375,
+          "bottom": 533,
+          "left": 74.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 27 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowUp",
+        "tag": "BUTTON",
+        "day": "2026-10-20",
+        "label": "Martes, 20 de octubre de 2026, 8 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 74.421875,
+          "y": 424,
+          "width": 47.421875,
+          "height": 52,
+          "top": 424,
+          "right": 121.84375,
+          "bottom": 476,
+          "left": 74.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 20 de octubre de 2026. 8 actividades."
+      },
+      {
+        "key": "Home",
+        "tag": "BUTTON",
+        "day": "2026-10-19",
+        "label": "Lunes, 19 de octubre de 2026, 8 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 26,
+          "y": 424,
+          "width": 47.421875,
+          "height": 52,
+          "top": 424,
+          "right": 73.421875,
+          "bottom": 476,
+          "left": 26
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Lunes, 19 de octubre de 2026. 8 actividades."
+      },
+      {
+        "key": "End",
+        "tag": "BUTTON",
+        "day": "2026-10-25",
+        "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 316.5625,
+          "y": 424,
+          "width": 47.421875,
+          "height": 44,
+          "top": 424,
+          "right": 363.984375,
+          "bottom": 468,
+          "left": 316.5625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 25 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageDown",
+        "tag": "BUTTON",
+        "day": "2026-11-01",
+        "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 316.5625,
+          "y": 229,
+          "width": 47.421875,
+          "height": 44,
+          "top": 229,
+          "right": 363.984375,
+          "bottom": 273,
+          "left": 316.5625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 1 de noviembre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageUp",
+        "tag": "BUTTON",
+        "day": "2026-10-01",
+        "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 171.28125,
+          "y": 229,
+          "width": 47.421875,
+          "height": 44,
+          "top": 229,
+          "right": 218.703125,
+          "bottom": 273,
+          "left": 171.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Jueves, 1 de octubre de 2026. 0 actividades."
+      }
+    ],
+    "iconButtons": [
+      {
+        "label": "Abrir menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__menu\" aria-label=\"Abrir menú\" aria-haspopup=\"dialog\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke"
+      },
+      {
+        "label": "Contraer menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__collapse\" aria-label=\"Contraer menú\" aria-expanded=\"true\" aria-controls=\"shell-sidebar\"><svg viewBox=\"0 0 24 24\" width="
+      },
+      {
+        "label": "Cerrar menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button\" aria-label=\"Cerrar menú\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-l"
+      },
+      {
+        "label": "Periodo anterior",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo anterior\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fil"
+      },
+      {
+        "label": "Periodo siguiente",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo siguiente\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fi"
+      },
+      {
+        "label": "Collapse issues badge",
+        "title": null,
+        "outer": "<button data-issues-collapse=\"true\" aria-label=\"Collapse issues badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" data-cross=\"tr"
+      }
+    ]
+  },
+  {
+    "id": "machine-record-calendar",
+    "width": 390,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "skip": {
+      "text": "Ir al contenido",
+      "href": "#main-content",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "width": 146.953125,
+        "height": 43,
+        "top": 8,
+        "right": 154.953125,
+        "bottom": 51,
+        "left": 8
+      },
+      "visibility": "visible",
+      "outline": "rgb(255, 255, 255) none 3px"
+    },
+    "skipResult": {
+      "tag": "BODY",
+      "id": "",
+      "main": {
+        "x": 16,
+        "y": 160,
+        "width": 358,
+        "height": 1947.578125,
+        "top": 160,
+        "right": 374,
+        "bottom": 2107.578125,
+        "left": 16
+      },
+      "h1": {
+        "x": 16,
+        "y": 290,
+        "width": 270.453125,
+        "height": 32,
+        "top": 290,
+        "right": 286.453125,
+        "bottom": 322,
+        "left": 16
+      },
+      "header": {
+        "x": 0,
+        "y": 24,
+        "width": 390,
+        "height": 119,
+        "top": 24,
+        "right": 390,
+        "bottom": 143,
+        "left": 0
+      }
+    },
+    "tabAfterSkip": {
+      "tag": "A",
+      "text": "Máquinas",
+      "inMain": true,
+      "rect": {
+        "x": 16,
+        "y": 160,
+        "width": 93.78125,
+        "height": 44,
+        "top": 160,
+        "right": 109.78125,
+        "bottom": 204,
+        "left": 16
+      }
+    },
+    "keys": [
+      {
+        "key": "ArrowRight",
+        "tag": "BUTTON",
+        "day": "2026-10-21",
+        "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 122.84375,
+          "y": 423.796875,
+          "width": 47.4375,
+          "height": 44,
+          "top": 423.796875,
+          "right": 170.28125,
+          "bottom": 467.796875,
+          "left": 122.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 21 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowDown",
+        "tag": "BUTTON",
+        "day": "2026-10-28",
+        "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 122.84375,
+          "y": 488.796875,
+          "width": 47.4375,
+          "height": 44,
+          "top": 488.796875,
+          "right": 170.28125,
+          "bottom": 532.796875,
+          "left": 122.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 28 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowLeft",
+        "tag": "BUTTON",
+        "day": "2026-10-27",
+        "label": "Martes, 27 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 74.421875,
+          "y": 501.796875,
+          "width": 47.421875,
+          "height": 44,
+          "top": 501.796875,
+          "right": 121.84375,
+          "bottom": 545.796875,
+          "left": 74.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 27 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowUp",
+        "tag": "BUTTON",
+        "day": "2026-10-20",
+        "label": "Martes, 20 de octubre de 2026, 1 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 74.421875,
+          "y": 436.796875,
+          "width": 47.421875,
+          "height": 52,
+          "top": 436.796875,
+          "right": 121.84375,
+          "bottom": 488.796875,
+          "left": 74.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 20 de octubre de 2026. 1 actividades."
+      },
+      {
+        "key": "Home",
+        "tag": "BUTTON",
+        "day": "2026-10-19",
+        "label": "Lunes, 19 de octubre de 2026, 1 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 26,
+          "y": 436.796875,
+          "width": 47.421875,
+          "height": 52,
+          "top": 436.796875,
+          "right": 73.421875,
+          "bottom": 488.796875,
+          "left": 26
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Lunes, 19 de octubre de 2026. 1 actividades."
+      },
+      {
+        "key": "End",
+        "tag": "BUTTON",
+        "day": "2026-10-25",
+        "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 316.5625,
+          "y": 436.796875,
+          "width": 47.421875,
+          "height": 44,
+          "top": 436.796875,
+          "right": 363.984375,
+          "bottom": 480.796875,
+          "left": 316.5625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 25 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageDown",
+        "tag": "BUTTON",
+        "day": "2026-11-01",
+        "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 316.5625,
+          "y": 241.796875,
+          "width": 47.421875,
+          "height": 44,
+          "top": 241.796875,
+          "right": 363.984375,
+          "bottom": 285.796875,
+          "left": 316.5625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 1 de noviembre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageUp",
+        "tag": "BUTTON",
+        "day": "2026-10-01",
+        "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 171.28125,
+          "y": 241.796875,
+          "width": 47.421875,
+          "height": 44,
+          "top": 241.796875,
+          "right": 218.703125,
+          "bottom": 285.796875,
+          "left": 171.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Jueves, 1 de octubre de 2026. 0 actividades."
+      }
+    ],
+    "iconButtons": [
+      {
+        "label": "Abrir menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__menu\" aria-label=\"Abrir menú\" aria-haspopup=\"dialog\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke"
+      },
+      {
+        "label": "Contraer menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__collapse\" aria-label=\"Contraer menú\" aria-expanded=\"true\" aria-controls=\"shell-sidebar\"><svg viewBox=\"0 0 24 24\" width="
+      },
+      {
+        "label": "Cerrar menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button\" aria-label=\"Cerrar menú\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-l"
+      },
+      {
+        "label": "Periodo anterior",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo anterior\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fil"
+      },
+      {
+        "label": "Periodo siguiente",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo siguiente\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fi"
+      },
+      {
+        "label": "Collapse issues badge",
+        "title": null,
+        "outer": "<button data-issues-collapse=\"true\" aria-label=\"Collapse issues badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" data-cross=\"tr"
+      }
+    ]
+  },
+  {
+    "id": "sucursales-view-targets",
+    "width": 390,
+    "choices": [
+      {
+        "input": {
+          "x": 33,
+          "y": 527,
+          "width": 20,
+          "height": 48,
+          "top": 527,
+          "right": 53,
+          "bottom": 575,
+          "left": 33
+        },
+        "labelText": "Lista",
+        "label": {
+          "x": 21,
+          "y": 515,
+          "width": 92.234375,
+          "height": 44,
+          "top": 515,
+          "right": 113.234375,
+          "bottom": 559,
+          "left": 21
+        }
+      },
+      {
+        "input": {
+          "x": 125.234375,
+          "y": 527,
+          "width": 20,
+          "height": 48,
+          "top": 527,
+          "right": 145.234375,
+          "bottom": 575,
+          "left": 125.234375
+        },
+        "labelText": "Bloques",
+        "label": {
+          "x": 113.234375,
+          "y": 515,
+          "width": 119,
+          "height": 44,
+          "top": 515,
+          "right": 232.234375,
+          "bottom": 559,
+          "left": 113.234375
+        }
+      }
+    ]
+  },
+  {
+    "id": "maquina-frecuencias-fila",
+    "width": 390,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "tableWidth": 358,
+    "tableLayout": "fixed",
+    "cells": [
+      {
+        "label": null,
+        "width": 324,
+        "height": 76,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "44px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Sanitizar depósito de aguaSanitización"
+      },
+      {
+        "label": "Frecuencia de fábrica",
+        "width": 324,
+        "height": 74,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "7 díasFábrica ICE24"
+      },
+      {
+        "label": "Frecuencia ajustada",
+        "width": 324,
+        "height": 96,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "5 díasConfiguración de la cuenta"
+      },
+      {
+        "label": "Próxima fecha",
+        "width": 324,
+        "height": 22,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Sin programar"
+      },
+      {
+        "label": "Alertas configuradas",
+        "width": 324,
+        "height": 38,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "1 día"
+      },
+      {
+        "label": "Acciones",
+        "width": 324,
+        "height": 375,
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Distinto del valor de fábrica: puede afectar la garantía.Cambiar frecuencia de Sanitizar depósito de aguaCambiar frecuencia de Sanitizar dep"
+      }
+    ],
+    "warning": {
+      "width": 186.40625,
+      "height": 82,
+      "paddingLeft": "12px",
+      "paddingRight": "12px",
+      "borderLeft": "4px",
+      "fontSize": "15px",
+      "lineHeight": "22px",
+      "overflowWrap": "anywhere",
+      "wordBreak": "normal",
+      "text": "Distinto del valor de fábrica: puede afectar la garantía."
+    }
+  },
+  {
+    "id": "ui-mnt-01",
+    "width": 768,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "skip": {
+      "text": "Ir al contenido",
+      "href": "#main-content",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "width": 146.953125,
+        "height": 43,
+        "top": 8,
+        "right": 154.953125,
+        "bottom": 51,
+        "left": 8
+      },
+      "visibility": "visible",
+      "outline": "rgb(4, 85, 196) solid 3px"
+    },
+    "skipResult": {
+      "tag": "BODY",
+      "id": "",
+      "main": {
+        "x": 16,
+        "y": 0,
+        "width": 736,
+        "height": 2518.296875,
+        "top": 0,
+        "right": 752,
+        "bottom": 2518.296875,
+        "left": 16
+      },
+      "h1": {
+        "x": 16,
+        "y": 41.1875,
+        "width": 736,
+        "height": 32,
+        "top": 41.1875,
+        "right": 752,
+        "bottom": 73.1875,
+        "left": 16
+      },
+      "header": {
+        "x": 0,
+        "y": 24,
+        "width": 768,
+        "height": 67,
+        "top": 24,
+        "right": 768,
+        "bottom": 91,
+        "left": 0
+      }
+    },
+    "tabAfterSkip": {
+      "tag": "A",
+      "text": "Calendario",
+      "inMain": true,
+      "rect": {
+        "x": 21,
+        "y": 146.1875,
+        "width": 143.40625,
+        "height": 44,
+        "top": 146.1875,
+        "right": 164.40625,
+        "bottom": 190.1875,
+        "left": 21
+      }
+    },
+    "keys": [
+      {
+        "key": "ArrowRight",
+        "tag": "BUTTON",
+        "day": "2026-10-21",
+        "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 242.28125,
+          "y": 424.1875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 424.1875,
+          "right": 325.421875,
+          "bottom": 468.1875,
+          "left": 242.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 21 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowDown",
+        "tag": "BUTTON",
+        "day": "2026-10-28",
+        "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 242.28125,
+          "y": 663.1875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 663.1875,
+          "right": 325.421875,
+          "bottom": 707.1875,
+          "left": 242.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 28 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowLeft",
+        "tag": "BUTTON",
+        "day": "2026-10-27",
+        "label": "Martes, 27 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 142.140625,
+          "y": 663.1875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 663.1875,
+          "right": 225.28125,
+          "bottom": 707.1875,
+          "left": 142.140625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 27 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowUp",
+        "tag": "BUTTON",
+        "day": "2026-10-20",
+        "label": "Martes, 20 de octubre de 2026, 8 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 142.140625,
+          "y": 424.1875,
+          "width": 83.140625,
+          "height": 52,
+          "top": 424.1875,
+          "right": 225.28125,
+          "bottom": 476.1875,
+          "left": 142.140625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 20 de octubre de 2026. 8 actividades."
+      },
+      {
+        "key": "Home",
+        "tag": "BUTTON",
+        "day": "2026-10-19",
+        "label": "Lunes, 19 de octubre de 2026, 8 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 42,
+          "y": 424.1875,
+          "width": 83.140625,
+          "height": 52,
+          "top": 424.1875,
+          "right": 125.140625,
+          "bottom": 476.1875,
+          "left": 42
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Lunes, 19 de octubre de 2026. 8 actividades."
+      },
+      {
+        "key": "End",
+        "tag": "BUTTON",
+        "day": "2026-10-25",
+        "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 642.84375,
+          "y": 424.1875,
+          "width": 83.15625,
+          "height": 44,
+          "top": 424.1875,
+          "right": 726,
+          "bottom": 468.1875,
+          "left": 642.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 25 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageDown",
+        "tag": "BUTTON",
+        "day": "2026-11-01",
+        "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 642.84375,
+          "y": 424.1875,
+          "width": 83.15625,
+          "height": 44,
+          "top": 424.1875,
+          "right": 726,
+          "bottom": 468.1875,
+          "left": 642.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 1 de noviembre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageUp",
+        "tag": "BUTTON",
+        "day": "2026-10-01",
+        "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 342.421875,
+          "y": 424.1875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 424.1875,
+          "right": 425.5625,
+          "bottom": 468.1875,
+          "left": 342.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Jueves, 1 de octubre de 2026. 0 actividades."
+      }
+    ],
+    "iconButtons": [
+      {
+        "label": "Abrir menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__menu\" aria-label=\"Abrir menú\" aria-haspopup=\"dialog\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke"
+      },
+      {
+        "label": "Contraer menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__collapse\" aria-label=\"Contraer menú\" aria-expanded=\"true\" aria-controls=\"shell-sidebar\"><svg viewBox=\"0 0 24 24\" width="
+      },
+      {
+        "label": "Cerrar menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button\" aria-label=\"Cerrar menú\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-l"
+      },
+      {
+        "label": "Periodo anterior",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo anterior\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fil"
+      },
+      {
+        "label": "Periodo siguiente",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo siguiente\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fi"
+      },
+      {
+        "label": "Collapse issues badge",
+        "title": null,
+        "outer": "<button data-issues-collapse=\"true\" aria-label=\"Collapse issues badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" data-cross=\"tr"
+      }
+    ]
+  },
+  {
+    "id": "machine-record-calendar",
+    "width": 768,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "skip": {
+      "text": "Ir al contenido",
+      "href": "#main-content",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "width": 146.953125,
+        "height": 43,
+        "top": 8,
+        "right": 154.953125,
+        "bottom": 51,
+        "left": 8
+      },
+      "visibility": "visible",
+      "outline": "rgb(255, 255, 255) none 3px"
+    },
+    "skipResult": {
+      "tag": "BODY",
+      "id": "",
+      "main": {
+        "x": 16,
+        "y": 125,
+        "width": 736,
+        "height": 1974.515625,
+        "top": 125,
+        "right": 752,
+        "bottom": 2099.515625,
+        "left": 16
+      },
+      "h1": {
+        "x": 16,
+        "y": 263,
+        "width": 270.453125,
+        "height": 32,
+        "top": 263,
+        "right": 286.453125,
+        "bottom": 295,
+        "left": 16
+      },
+      "header": {
+        "x": 0,
+        "y": 24,
+        "width": 768,
+        "height": 67,
+        "top": 24,
+        "right": 768,
+        "bottom": 91,
+        "left": 0
+      }
+    },
+    "tabAfterSkip": {
+      "tag": "A",
+      "text": "Máquinas",
+      "inMain": true,
+      "rect": {
+        "x": 16,
+        "y": 125,
+        "width": 73.78125,
+        "height": 44,
+        "top": 125,
+        "right": 89.78125,
+        "bottom": 169,
+        "left": 16
+      }
+    },
+    "keys": [
+      {
+        "key": "ArrowRight",
+        "tag": "BUTTON",
+        "day": "2026-10-21",
+        "label": "Miércoles, 21 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 242.28125,
+          "y": 423.796875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 423.796875,
+          "right": 325.421875,
+          "bottom": 467.796875,
+          "left": 242.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 21 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowDown",
+        "tag": "BUTTON",
+        "day": "2026-10-28",
+        "label": "Miércoles, 28 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 242.28125,
+          "y": 552.796875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 552.796875,
+          "right": 325.421875,
+          "bottom": 596.796875,
+          "left": 242.28125
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Miércoles, 28 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowLeft",
+        "tag": "BUTTON",
+        "day": "2026-10-27",
+        "label": "Martes, 27 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 142.140625,
+          "y": 552.796875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 552.796875,
+          "right": 225.28125,
+          "bottom": 596.796875,
+          "left": 142.140625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 27 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "ArrowUp",
+        "tag": "BUTTON",
+        "day": "2026-10-20",
+        "label": "Martes, 20 de octubre de 2026, 1 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 142.140625,
+          "y": 423.796875,
+          "width": 83.140625,
+          "height": 52,
+          "top": 423.796875,
+          "right": 225.28125,
+          "bottom": 475.796875,
+          "left": 142.140625
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Martes, 20 de octubre de 2026. 1 actividades."
+      },
+      {
+        "key": "Home",
+        "tag": "BUTTON",
+        "day": "2026-10-19",
+        "label": "Lunes, 19 de octubre de 2026, 1 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 42,
+          "y": 423.796875,
+          "width": 83.140625,
+          "height": 52,
+          "top": 423.796875,
+          "right": 125.140625,
+          "bottom": 475.796875,
+          "left": 42
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Lunes, 19 de octubre de 2026. 1 actividades."
+      },
+      {
+        "key": "End",
+        "tag": "BUTTON",
+        "day": "2026-10-25",
+        "label": "Domingo, 25 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 642.84375,
+          "y": 423.796875,
+          "width": 83.15625,
+          "height": 44,
+          "top": 423.796875,
+          "right": 726,
+          "bottom": 467.796875,
+          "left": 642.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 25 de octubre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageDown",
+        "tag": "BUTTON",
+        "day": "2026-11-01",
+        "label": "Domingo, 1 de noviembre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 642.84375,
+          "y": 36.796875,
+          "width": 83.15625,
+          "height": 44,
+          "top": 36.796875,
+          "right": 726,
+          "bottom": 80.796875,
+          "left": 642.84375
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Domingo, 1 de noviembre de 2026. 0 actividades."
+      },
+      {
+        "key": "PageUp",
+        "tag": "BUTTON",
+        "day": "2026-10-01",
+        "label": "Jueves, 1 de octubre de 2026, 0 actividades",
+        "focusVisible": true,
+        "outline": "rgb(4, 85, 196) solid 3px",
+        "rect": {
+          "x": 342.421875,
+          "y": 36.796875,
+          "width": 83.140625,
+          "height": 44,
+          "top": 36.796875,
+          "right": 425.5625,
+          "bottom": 80.796875,
+          "left": 342.421875
+        },
+        "selectedCount": 1,
+        "tabStops": 1,
+        "announcement": "Jueves, 1 de octubre de 2026. 0 actividades."
+      }
+    ],
+    "iconButtons": [
+      {
+        "label": "Abrir menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__menu\" aria-label=\"Abrir menú\" aria-haspopup=\"dialog\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke"
+      },
+      {
+        "label": "Contraer menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button shell-topbar__collapse\" aria-label=\"Contraer menú\" aria-expanded=\"true\" aria-controls=\"shell-sidebar\"><svg viewBox=\"0 0 24 24\" width="
+      },
+      {
+        "label": "Cerrar menú",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"shell-icon-button\" aria-label=\"Cerrar menú\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-l"
+      },
+      {
+        "label": "Periodo anterior",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo anterior\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fil"
+      },
+      {
+        "label": "Periodo siguiente",
+        "title": null,
+        "outer": "<button type=\"button\" class=\"ids-button ids-button--tertiary ids-button--md ids-button--icon-only\" aria-label=\"Periodo siguiente\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fi"
+      },
+      {
+        "label": "Collapse issues badge",
+        "title": null,
+        "outer": "<button data-issues-collapse=\"true\" aria-label=\"Collapse issues badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" data-cross=\"tr"
+      }
+    ]
+  },
+  {
+    "id": "sucursales-view-targets",
+    "width": 768,
+    "choices": [
+      {
+        "input": {
+          "x": 547.765625,
+          "y": 402,
+          "width": 20,
+          "height": 48,
+          "top": 402,
+          "right": 567.765625,
+          "bottom": 450,
+          "left": 547.765625
+        },
+        "labelText": "Lista",
+        "label": {
+          "x": 535.765625,
+          "y": 390,
+          "width": 92.234375,
+          "height": 44,
+          "top": 390,
+          "right": 628,
+          "bottom": 434,
+          "left": 535.765625
+        }
+      },
+      {
+        "input": {
+          "x": 640,
+          "y": 402,
+          "width": 20,
+          "height": 48,
+          "top": 402,
+          "right": 660,
+          "bottom": 450,
+          "left": 640
+        },
+        "labelText": "Bloques",
+        "label": {
+          "x": 628,
+          "y": 390,
+          "width": 119,
+          "height": 44,
+          "top": 390,
+          "right": 747,
+          "bottom": 434,
+          "left": 628
+        }
+      }
+    ]
+  },
+  {
+    "id": "maquina-frecuencias-fila",
+    "width": 768,
+    "ready": {
+      "status": 200,
+      "problems": []
+    },
+    "tableWidth": 736,
+    "tableLayout": "fixed",
+    "cells": [
+      {
+        "label": null,
+        "width": 122.328125,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Sanitizar depósito de aguaSanitización"
+      },
+      {
+        "label": "Frecuencia de fábrica",
+        "width": 122.328125,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "7 díasFábrica ICE24"
+      },
+      {
+        "label": "Frecuencia ajustada",
+        "width": 122.328125,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "5 díasConfiguración de la cuenta"
+      },
+      {
+        "label": "Próxima fecha",
+        "width": 122.328125,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Sin programar"
+      },
+      {
+        "label": "Alertas configuradas",
+        "width": 122.328125,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "1 día"
+      },
+      {
+        "label": "Acciones",
+        "width": 122.359375,
+        "height": 693.5,
+        "paddingInlineStart": "20px",
+        "paddingInlineEnd": "20px",
+        "overflowWrap": "anywhere",
+        "wordBreak": "normal",
+        "whiteSpace": "normal",
+        "text": "Distinto del valor de fábrica: puede afectar la garantía.Cambiar frecuencia de Sanitizar depósito de aguaCambiar frecuencia de Sanitizar dep"
+      }
+    ],
+    "warning": {
+      "width": 82.359375,
+      "height": 236,
+      "paddingLeft": "12px",
+      "paddingRight": "12px",
+      "borderLeft": "4px",
+      "fontSize": "15px",
+      "lineHeight": "22px",
+      "overflowWrap": "anywhere",
+      "wordBreak": "normal",
+      "text": "Distinto del valor de fábrica: puede afectar la garantía."
+    }
+  }
+]

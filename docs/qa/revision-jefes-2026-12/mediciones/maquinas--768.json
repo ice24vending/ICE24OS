@@ -1,0 +1,767 @@
+{
+  "id": "maquinas",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Máquinas · ICE24 OS",
+  "url": "http://localhost:3200/machines",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "MáquinasConsulta el estado, los mantenimientos y los tickets de cada máquina.Actualizar datosMáquinasSolicitudesFiltrosBuscar máquinasSucursalTodas las sucursalesCentro MonterreyCumbresEstado operativoTodos los estadosDisponibleApagadaEn mantenimientoFuera de servicioSuspendidaRetirada8 máquinas · Actualizado a las 10:00 a.m.Vista de máquinasListaBloquesMáquinasFolioNombreSucursalEstado operativoÚltimo mantenimientoPróximo mantenimientoTickets abiertosICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: Disponible6 oct 202627 oct 20260ICE24-MTY-0002Fábrica CentroCentro MonterreyEstado operativo: En mantenimiento18 sep 202617 oct 20262ICE24-MTY-0003Despachadora LeonesCumbresEstado operativo: Disponible14 oct 202621 oct 20261ICE24-MTY-0004Purificadora CumbresCumbresEstado operativo: Fuera de servicio20 ago 202611 oct 20263ICE24-MTY-0005Despachadora AlamedaCentro MonterreyEstado operativo: DisponibleSin registroSin programar0ICE24-MTY-0006Fábrica MitrasCentro MonterreyEstado operativo: Disponible30 sep 202610 nov 20260ICE24-MTY-0007Despachadora FundidoraCumbresEstado operativo: En mantenimiento18 oct 202620 oct 20262ICE24-MTY-0008Purificadora San JerónimoCumbresEstado operativo: Disponible5 sep 202624 oct 20261",
+  "overflows": [],
+  "smallTargets": [
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 547.765625,
+        "y": 506,
+        "width": 20,
+        "height": 48,
+        "top": 506,
+        "right": 567.765625,
+        "bottom": 554,
+        "left": 547.765625
+      }
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 640,
+        "y": 506,
+        "width": 20,
+        "height": 48,
+        "top": 506,
+        "right": 660,
+        "bottom": 554,
+        "left": 640
+      }
+    }
+  ],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 853.5625,
+        "width": 1,
+        "height": 1,
+        "top": 853.5625,
+        "right": 330.796875,
+        "bottom": 854.5625,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 1113.625,
+        "width": 1,
+        "height": 1,
+        "top": 1113.625,
+        "right": 330.796875,
+        "bottom": 1114.625,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 1373.6875,
+        "width": 1,
+        "height": 1,
+        "top": 1373.6875,
+        "right": 330.796875,
+        "bottom": 1374.6875,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 1633.75,
+        "width": 1,
+        "height": 1,
+        "top": 1633.75,
+        "right": 330.796875,
+        "bottom": 1634.75,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 1893.8125,
+        "width": 1,
+        "height": 1,
+        "top": 1893.8125,
+        "right": 330.796875,
+        "bottom": 1894.8125,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 2153.875,
+        "width": 1,
+        "height": 1,
+        "top": 2153.875,
+        "right": 330.796875,
+        "bottom": 2154.875,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 2413.9375,
+        "width": 1,
+        "height": 1,
+        "top": 2413.9375,
+        "right": 330.796875,
+        "bottom": 2414.9375,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 329.796875,
+        "y": 2674,
+        "width": 1,
+        "height": 1,
+        "top": 2674,
+        "right": 330.796875,
+        "bottom": 2675,
+        "left": 329.796875
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 16,
+        "y": 201,
+        "width": 194.78125,
+        "height": 44,
+        "top": 201,
+        "right": 210.78125,
+        "bottom": 245,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 20,
+        "y": 285,
+        "width": 145.40625,
+        "height": 44,
+        "top": 285,
+        "right": 165.40625,
+        "bottom": 329,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Solicitudes",
+      "rect": {
+        "x": 175,
+        "y": 285,
+        "width": 154.6875,
+        "height": 44,
+        "top": 285,
+        "right": 329.6875,
+        "bottom": 329,
+        "left": 175
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 399,
+        "width": 234.65625,
+        "height": 44,
+        "top": 399,
+        "right": 250.65625,
+        "bottom": 443,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todas las sucursalesCentro MonterreyCumbres",
+      "rect": {
+        "x": 266.65625,
+        "y": 399,
+        "width": 234.671875,
+        "height": 44,
+        "top": 399,
+        "right": 501.328125,
+        "bottom": 443,
+        "left": 266.65625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": "ids-input ids-select__control",
+      "label": null,
+      "text": "Todos los estadosDisponibleApagadaEn mantenimientoFuera de servicioSuspendidaRetirada",
+      "rect": {
+        "x": 517.328125,
+        "y": 399,
+        "width": 234.671875,
+        "height": 44,
+        "top": 399,
+        "right": 752,
+        "bottom": 443,
+        "left": 517.328125
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(113, 128, 143)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 547.765625,
+        "y": 506,
+        "width": 20,
+        "height": 48,
+        "top": 506,
+        "right": 567.765625,
+        "bottom": 554,
+        "left": 547.765625
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": "ids-choice__input",
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 640,
+        "y": 506,
+        "width": 20,
+        "height": 48,
+        "top": 506,
+        "right": 660,
+        "bottom": 554,
+        "left": 640
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Folio",
+      "rect": {
+        "x": 16,
+        "y": 601,
+        "width": 52.375,
+        "height": 44,
+        "top": 601,
+        "right": 68.375,
+        "bottom": 645,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Nombre",
+      "rect": {
+        "x": 84.375,
+        "y": 601,
+        "width": 74.9375,
+        "height": 44,
+        "top": 601,
+        "right": 159.3125,
+        "bottom": 645,
+        "left": 84.375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Sucursal",
+      "rect": {
+        "x": 175.3125,
+        "y": 601,
+        "width": 77.25,
+        "height": 44,
+        "top": 601,
+        "right": 252.5625,
+        "bottom": 645,
+        "left": 175.3125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Estado operativo",
+      "rect": {
+        "x": 268.5625,
+        "y": 601,
+        "width": 132.578125,
+        "height": 44,
+        "top": 601,
+        "right": 401.140625,
+        "bottom": 645,
+        "left": 268.5625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Último mantenimiento",
+      "rect": {
+        "x": 417.140625,
+        "y": 601,
+        "width": 173.59375,
+        "height": 44,
+        "top": 601,
+        "right": 590.734375,
+        "bottom": 645,
+        "left": 417.140625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Próximo mantenimiento",
+      "rect": {
+        "x": 16,
+        "y": 661,
+        "width": 184.28125,
+        "height": 44,
+        "top": 661,
+        "right": 200.28125,
+        "bottom": 705,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-table__sort",
+      "label": null,
+      "text": "Tickets abiertos",
+      "rect": {
+        "x": 216.28125,
+        "y": 661,
+        "width": 125.59375,
+        "height": 44,
+        "top": 661,
+        "right": 341.875,
+        "bottom": 705,
+        "left": 216.28125
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0001",
+      "rect": {
+        "x": 321.796875,
+        "y": 730,
+        "width": 114.84375,
+        "height": 44,
+        "top": 730,
+        "right": 436.640625,
+        "bottom": 774,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0002",
+      "rect": {
+        "x": 321.796875,
+        "y": 990.0625,
+        "width": 114.84375,
+        "height": 44,
+        "top": 990.0625,
+        "right": 436.640625,
+        "bottom": 1034.0625,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0003",
+      "rect": {
+        "x": 321.796875,
+        "y": 1250.125,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1250.125,
+        "right": 436.640625,
+        "bottom": 1294.125,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0004",
+      "rect": {
+        "x": 321.796875,
+        "y": 1510.1875,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1510.1875,
+        "right": 436.640625,
+        "bottom": 1554.1875,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0005",
+      "rect": {
+        "x": 321.796875,
+        "y": 1770.25,
+        "width": 114.84375,
+        "height": 44,
+        "top": 1770.25,
+        "right": 436.640625,
+        "bottom": 1814.25,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0006",
+      "rect": {
+        "x": 321.796875,
+        "y": 2030.3125,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2030.3125,
+        "right": 436.640625,
+        "bottom": 2074.3125,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0007",
+      "rect": {
+        "x": 321.796875,
+        "y": 2290.375,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2290.375,
+        "right": 436.640625,
+        "bottom": 2334.375,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "ICE24-MTY-0008",
+      "rect": {
+        "x": 321.796875,
+        "y": 2550.4375,
+        "width": 114.84375,
+        "height": 44,
+        "top": 2550.4375,
+        "right": 436.640625,
+        "bottom": 2594.4375,
+        "left": 321.796875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "14px",
+      "weight": "500"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 125,
+        "width": 558.25,
+        "height": 32,
+        "top": 125,
+        "right": 574.25,
+        "bottom": 157,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [
+    {
+      "name": null,
+      "id": "_R_57pbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todas las sucursales"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000001",
+          "text": "Centro Monterrey"
+        },
+        {
+          "value": "b0000000-0000-4000-8000-000000000002",
+          "text": "Cumbres"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "id": "_R_77pbn5rq99eqlb_",
+      "options": [
+        {
+          "value": "",
+          "text": "Todos los estados"
+        },
+        {
+          "value": "available",
+          "text": "Disponible"
+        },
+        {
+          "value": "off",
+          "text": "Apagada"
+        },
+        {
+          "value": "maintenance",
+          "text": "En mantenimiento"
+        },
+        {
+          "value": "out_of_service",
+          "text": "Fuera de servicio"
+        },
+        {
+          "value": "suspended",
+          "text": "Suspendida"
+        },
+        {
+          "value": "retired",
+          "text": "Retirada"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

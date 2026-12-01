@@ -1,0 +1,228 @@
+{
+  "id": "configuracion-datos",
+  "width": 768,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Configuración de cuenta · ICE24 OS",
+  "url": "http://localhost:3200/account",
+  "viewport": 768,
+  "scrollWidth": 768,
+  "text": "Configuración de cuentaActualizar datosActualizado a las 10:00 a.m. Mi cuenta Usuarios Transferencias Componentes y frecuenciasMi cuentaDatos de la cuentaEditarEstadoActivaRazón socialHielo Polar del Norte, S.A. de C.V.Nombre comercialHielo Polar del NorteRFCHPN240115AB1Correo de contactocontacto@polar.demo.invalidTeléfono de contacto+52 81 5550 1200Domicilio fiscalAv. Juárez 1200, Centro, C.P. 64000, Monterrey, Nuevo León, MéxicoZona horariaAmerica/Mexico_CityFecha de alta26 de agosto de 2025PlanMensual · $399.00 MXNMódulos contratadosICE24 activa o desactiva cada módulo según tu contrato. Para cambiarlos, contacta a ICE24.EquiposSucursales, máquinas, expedientes, componentes y transferencias.ActivoArchivosArchivos privados y evidencias adjuntas a máquinas y órdenes.ActivoMantenimientoCalendarios, tickets, órdenes de trabajo y sus avisos.Activo",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Actualizar datos",
+      "rect": {
+        "x": 557.21875,
+        "y": 144.1875,
+        "width": 194.78125,
+        "height": 44,
+        "top": 144.1875,
+        "right": 752,
+        "bottom": 188.1875,
+        "left": 557.21875
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 20,
+        "y": 246.1875,
+        "width": 119.796875,
+        "height": 44,
+        "top": 246.1875,
+        "right": 139.796875,
+        "bottom": 290.1875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Usuarios",
+      "rect": {
+        "x": 149.390625,
+        "y": 246.1875,
+        "width": 114.609375,
+        "height": 44,
+        "top": 246.1875,
+        "right": 264,
+        "bottom": 290.1875,
+        "left": 149.390625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Transferencias",
+      "rect": {
+        "x": 273.59375,
+        "y": 246.1875,
+        "width": 149.671875,
+        "height": 44,
+        "top": 246.1875,
+        "right": 423.265625,
+        "bottom": 290.1875,
+        "left": 273.59375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": null,
+      "label": null,
+      "text": "Componentes y frecuencias",
+      "rect": {
+        "x": 432.859375,
+        "y": 246.1875,
+        "width": 227.234375,
+        "height": 44,
+        "top": 246.1875,
+        "right": 660.09375,
+        "bottom": 290.1875,
+        "left": 432.859375
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "13.3333px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Editar",
+      "rect": {
+        "x": 589.90625,
+        "y": 405.09375,
+        "width": 116.09375,
+        "height": 44,
+        "top": 405.09375,
+        "right": 706,
+        "bottom": 449.09375,
+        "left": 589.90625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": null,
+      "label": null,
+      "text": "Configuración de cuenta",
+      "rect": {
+        "x": 16,
+        "y": 160.078125,
+        "width": 412.796875,
+        "height": 39,
+        "top": 160.078125,
+        "right": 428.796875,
+        "bottom": 199.078125,
+        "left": 16
+      },
+      "font": "32px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Mi cuenta",
+      "rect": {
+        "x": 37,
+        "y": 331.1875,
+        "width": 694,
+        "height": 29,
+        "top": 331.1875,
+        "right": 731,
+        "bottom": 360.1875,
+        "left": 37
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Datos de la cuenta",
+      "rect": {
+        "x": 62,
+        "y": 405.09375,
+        "width": 511.90625,
+        "height": 26,
+        "top": 405.09375,
+        "right": 573.90625,
+        "bottom": 431.09375,
+        "left": 62
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H3",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Módulos contratados",
+      "rect": {
+        "x": 62,
+        "y": 849.890625,
+        "width": 644,
+        "height": 26,
+        "top": 849.890625,
+        "right": 706,
+        "bottom": 875.890625,
+        "left": 62
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": []
+  }
+}

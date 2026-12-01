@@ -1,0 +1,2170 @@
+{
+  "id": "maquina-componentes",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Ficha de máquina · ICE24 OS",
+  "url": "http://localhost:3200/machines/c0000000-0000-4000-8000-000000000001",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "MáquinasDespachadora JuárezVolver a MáquinasICE24-MTY-0001Despachadora JuárezCentro MonterreyEstado operativo: DisponibleReportar una fallaVer ticketsCondiciónOperación: Disponible17 oct 2026Condición técnica: Óptimo13 oct 2026Condición sanitaria: Al día18 oct 2026Publicación: Publicada6 oct 2026ResumenComponentesFrecuencias y alertasCalendarioHistorialComponentes de la máquinaComponentes de la máquinaNombreModeloFecha de instalaciónGarantíaEstadoAccionesCompresorFábrica (plantilla del modelo)Scroll ZB-2414 abr 2026Hasta 18 ene 2027ActivoEditar CompresorEditar CompresorModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar componenteDesactivar CompresorDesactivar CompresorMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivarLámpara UVOpcional del catálogo ICE24UV-404 sep 2026Hasta 4 sep 2027ActivoEditar Lámpara UVEditar Lámpara UVModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar componenteDesactivar Lámpara UVDesactivar Lámpara UVMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivarLámpara ultravioleta de 40 WPropio de la cuentaActividad propia: Revisar intensidad de lámpara ultravioleta · cada 4 semanas · 1 pasosSin registroSin registroSin registroActivoEditar Lámpara ultravioleta de 40 WEditar Lámpara ultravioleta de 40 WModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioGuardar componenteDesactivar Lámpara ultravioleta de 40 WDesactivar Lámpara ultravioleta de 40 WMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivarHistorial de cambios (4)Lámpara ultravioleta de 40 W · Activo · Propio de la cuenta · del 7 oct 2026 al vigente · versión 1 · Motivo: Configuración adicional para las condiciones del agua de la sucursalLámpara UV · Activo · Opcional del catálogo ICE24 · del 4 sep 2026 al vigente · versión 2 · Motivo: Revisión del módulo opcional de desinfecciónLámpara UV · Inactivo · Opcional del catálogo ICE24 · del 1 ago 2026 al 4 sep 2026 · versión 1 · Motivo: Módulo opcional pendiente de revisiónCompresor · Activo · Fábrica (plantilla del modelo) · del 14 abr 2026 al vigente · versión 1 · Motivo: Configuración de fábrica al activar la máquinaAgregar componente del catálogoAgregar componente del catálogoComponenteSelecciona un componenteCondensador · catálogo ICE24Depósito de hielo · catálogo ICE24Filtro de agua · catálogo ICE24Prefiltro de sedimentos de 20 pulgadas · propioMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioAgregar componenteCrear componente propioCrear componente propioCódigo del componenteNombreDescripción (opcional)Código de la actividadNombre de la actividadTipo de actividadMantenimientoSanitizaciónInspecciónFrecuencia de la actividadCadaUnidadDíasSemanasMesesPasos del checklist (uno por línea)La evidencia es obligatoriaEvidencias mínimasMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioCrear y agregar a la máquina",
+  "overflows": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": -90,
+        "y": 935.796875,
+        "width": 81.65625,
+        "height": 44,
+        "top": 935.796875,
+        "right": -8.34375,
+        "bottom": 979.796875,
+        "left": -90
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 351,
+        "y": 935.796875,
+        "width": 91.40625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 442.40625,
+        "bottom": 979.796875,
+        "left": 351
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 466.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 538.390625,
+        "bottom": 979.796875,
+        "left": 466.40625
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 1893.671875,
+        "width": 236.265625,
+        "height": 44,
+        "top": 1893.671875,
+        "right": 406.859375,
+        "bottom": 1937.671875,
+        "left": 170.59375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 2363.734375,
+        "width": 236.265625,
+        "height": 44,
+        "top": 2363.734375,
+        "right": 406.859375,
+        "bottom": 2407.734375,
+        "left": 170.59375
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 2953.796875,
+        "width": 236.265625,
+        "height": 44,
+        "top": 2953.796875,
+        "right": 406.859375,
+        "bottom": 2997.796875,
+        "left": 170.59375
+      }
+    }
+  ],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Estado operativo:",
+      "rect": {
+        "x": 24,
+        "y": 390.5,
+        "width": 1,
+        "height": 1,
+        "top": 390.5,
+        "right": 25,
+        "bottom": 391.5,
+        "left": 24
+      },
+      "sw": 116,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ids-tabs__list",
+      "label": "Secciones de la máquina",
+      "text": "ResumenComponentesFrecuencias y alertasCalendarioHistorial",
+      "rect": {
+        "x": 16,
+        "y": 935.796875,
+        "width": 358,
+        "height": 45,
+        "top": 935.796875,
+        "right": 374,
+        "bottom": 980.796875,
+        "left": 16
+      },
+      "sw": 628,
+      "cw": 358,
+      "overflowX": "auto"
+    },
+    {
+      "tag": "CAPTION",
+      "cls": "ids-table__caption ids-visually-hidden",
+      "label": null,
+      "text": "Componentes de la máquina",
+      "rect": {
+        "x": 15,
+        "y": 1101.609375,
+        "width": 1,
+        "height": 12,
+        "top": 1101.609375,
+        "right": 16,
+        "bottom": 1113.609375,
+        "left": 15
+      },
+      "sw": 268,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Editar CompresorModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo apli",
+      "rect": {
+        "x": 170.59375,
+        "y": 1418.671875,
+        "width": 186.40625,
+        "height": 527,
+        "top": 1418.671875,
+        "right": 357,
+        "bottom": 1945.671875,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Editar CompresorModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo apli",
+      "rect": {
+        "x": 170.59375,
+        "y": 1418.671875,
+        "width": 186.40625,
+        "height": 527,
+        "top": 1418.671875,
+        "right": 357,
+        "bottom": 1945.671875,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Editar Compresor",
+      "rect": {
+        "x": 170.59375,
+        "y": 1426.671875,
+        "width": 4,
+        "height": 1,
+        "top": 1426.671875,
+        "right": 174.59375,
+        "bottom": 1427.671875,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar CompresorMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 1511.671875,
+        "width": 186.40625,
+        "height": 307,
+        "top": 1511.671875,
+        "right": 357,
+        "bottom": 1818.671875,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar CompresorMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 1511.671875,
+        "width": 186.40625,
+        "height": 307,
+        "top": 1511.671875,
+        "right": 357,
+        "bottom": 1818.671875,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Compresor",
+      "rect": {
+        "x": 170.59375,
+        "y": 1519.671875,
+        "width": 4,
+        "height": 1,
+        "top": 1519.671875,
+        "right": 174.59375,
+        "bottom": 1520.671875,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara UVModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo apl",
+      "rect": {
+        "x": 170.59375,
+        "y": 1888.734375,
+        "width": 186.40625,
+        "height": 527,
+        "top": 1888.734375,
+        "right": 357,
+        "bottom": 2415.734375,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara UVModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo apl",
+      "rect": {
+        "x": 170.59375,
+        "y": 1888.734375,
+        "width": 186.40625,
+        "height": 527,
+        "top": 1888.734375,
+        "right": 357,
+        "bottom": 2415.734375,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara UV",
+      "rect": {
+        "x": 170.59375,
+        "y": 1896.734375,
+        "width": 4,
+        "height": 1,
+        "top": 1896.734375,
+        "right": 174.59375,
+        "bottom": 1897.734375,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara UVMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 1981.734375,
+        "width": 186.40625,
+        "height": 307,
+        "top": 1981.734375,
+        "right": 357,
+        "bottom": 2288.734375,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara UVMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDesactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 1981.734375,
+        "width": 186.40625,
+        "height": 307,
+        "top": 1981.734375,
+        "right": 357,
+        "bottom": 2288.734375,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara UV",
+      "rect": {
+        "x": 170.59375,
+        "y": 1989.734375,
+        "width": 4,
+        "height": 1,
+        "top": 1989.734375,
+        "right": 174.59375,
+        "bottom": 1990.734375,
+        "left": 170.59375
+      },
+      "sw": 20,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara ultravioleta de 40 WModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los",
+      "rect": {
+        "x": 170.59375,
+        "y": 2478.796875,
+        "width": 186.40625,
+        "height": 527,
+        "top": 2478.796875,
+        "right": 357,
+        "bottom": 3005.796875,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara ultravioleta de 40 WModeloFecha de instalaciónGarantía hastaMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los",
+      "rect": {
+        "x": 170.59375,
+        "y": 2478.796875,
+        "width": 186.40625,
+        "height": 527,
+        "top": 2478.796875,
+        "right": 357,
+        "bottom": 3005.796875,
+        "left": 170.59375
+      },
+      "sw": 236,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 170.59375,
+        "y": 2486.796875,
+        "width": 4,
+        "height": 1,
+        "top": 2486.796875,
+        "right": 174.59375,
+        "bottom": 2487.796875,
+        "left": 170.59375
+      },
+      "sw": 21,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara ultravioleta de 40 WMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDe",
+      "rect": {
+        "x": 170.59375,
+        "y": 2587.796875,
+        "width": 186.40625,
+        "height": 307,
+        "top": 2587.796875,
+        "right": 357,
+        "bottom": 2894.796875,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara ultravioleta de 40 WMotivo del cambio (al menos 10 caracteres)Confirmo que revisé los datos y deseo aplicar este cambioDe",
+      "rect": {
+        "x": 170.59375,
+        "y": 2587.796875,
+        "width": 186.40625,
+        "height": 307,
+        "top": 2587.796875,
+        "right": 357,
+        "bottom": 2894.796875,
+        "left": 170.59375
+      },
+      "sw": 193,
+      "cw": 186,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 170.59375,
+        "y": 2595.796875,
+        "width": 4,
+        "height": 1,
+        "top": 2595.796875,
+        "right": 174.59375,
+        "bottom": 2596.796875,
+        "left": 170.59375
+      },
+      "sw": 21,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Agregar componente del catálogoComponenteSelecciona un componenteCondensador · catálogo ICE24Depósito de hielo · catálogo ICE24Filtro de agu",
+      "rect": {
+        "x": 16,
+        "y": 2769.796875,
+        "width": 358,
+        "height": 316,
+        "top": 2769.796875,
+        "right": 374,
+        "bottom": 3085.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Agregar componente del catálogoComponenteSelecciona un componenteCondensador · catálogo ICE24Depósito de hielo · catálogo ICE24Filtro de agu",
+      "rect": {
+        "x": 16,
+        "y": 2769.796875,
+        "width": 358,
+        "height": 316,
+        "top": 2769.796875,
+        "right": 374,
+        "bottom": 3085.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Agregar componente del catálogo",
+      "rect": {
+        "x": 16,
+        "y": 2777.796875,
+        "width": 4,
+        "height": 1,
+        "top": 2777.796875,
+        "right": 20,
+        "bottom": 2778.796875,
+        "left": 16
+      },
+      "sw": 21,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "FORM",
+      "cls": null,
+      "label": null,
+      "text": "Crear componente propioCódigo del componenteNombreDescripción (opcional)Código de la actividadNombre de la actividadTipo de actividadManteni",
+      "rect": {
+        "x": 16,
+        "y": 2862.796875,
+        "width": 358,
+        "height": 1101,
+        "top": 2862.796875,
+        "right": 374,
+        "bottom": 3963.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "FIELDSET",
+      "cls": null,
+      "label": null,
+      "text": "Crear componente propioCódigo del componenteNombreDescripción (opcional)Código de la actividadNombre de la actividadTipo de actividadManteni",
+      "rect": {
+        "x": 16,
+        "y": 2862.796875,
+        "width": 358,
+        "height": 1101,
+        "top": 2862.796875,
+        "right": 374,
+        "bottom": 3963.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LEGEND",
+      "cls": null,
+      "label": null,
+      "text": "Crear componente propio",
+      "rect": {
+        "x": 16,
+        "y": 2870.796875,
+        "width": 4,
+        "height": 1,
+        "top": 2870.796875,
+        "right": 20,
+        "bottom": 2871.796875,
+        "left": 16
+      },
+      "sw": 21,
+      "cw": 4,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "DIV",
+      "cls": "equipment-fields",
+      "label": null,
+      "text": "La evidencia es obligatoriaEvidencias mínimas",
+      "rect": {
+        "x": 16,
+        "y": 3562.796875,
+        "width": 358,
+        "height": 159,
+        "top": 3562.796875,
+        "right": 374,
+        "bottom": 3721.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    },
+    {
+      "tag": "LABEL",
+      "cls": "config-check",
+      "label": null,
+      "text": "La evidencia es obligatoria",
+      "rect": {
+        "x": 16,
+        "y": 3562.796875,
+        "width": 358,
+        "height": 74,
+        "top": 3562.796875,
+        "right": 374,
+        "bottom": 3636.796875,
+        "left": 16
+      },
+      "sw": 365,
+      "cw": 358,
+      "overflowX": "visible"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "cls": "ids-breadcrumbs__link",
+      "label": null,
+      "text": "Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 93.78125,
+        "height": 44,
+        "top": 177,
+        "right": 109.78125,
+        "bottom": 221,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--tertiary ids-button--sm ids-page-header__back",
+      "label": null,
+      "text": "Volver a Máquinas",
+      "rect": {
+        "x": 16,
+        "y": 237,
+        "width": 176.1875,
+        "height": 44,
+        "top": 237,
+        "right": 192.1875,
+        "bottom": 281,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "13px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--primary ids-button--md",
+      "label": null,
+      "text": "Reportar una falla",
+      "rect": {
+        "x": 16,
+        "y": 419,
+        "width": 358,
+        "height": 44,
+        "top": 419,
+        "right": 374,
+        "bottom": 463,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(3, 59, 151)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Ver tickets",
+      "rect": {
+        "x": 16,
+        "y": 475,
+        "width": 358,
+        "height": 44,
+        "top": 475,
+        "right": 374,
+        "bottom": 519,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Resumen",
+      "rect": {
+        "x": -90,
+        "y": 935.796875,
+        "width": 81.65625,
+        "height": 44,
+        "top": 935.796875,
+        "right": -8.34375,
+        "bottom": 979.796875,
+        "left": -90
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Componentes",
+      "rect": {
+        "x": 15.65625,
+        "y": 935.796875,
+        "width": 116.953125,
+        "height": 44,
+        "top": 935.796875,
+        "right": 132.609375,
+        "bottom": 979.796875,
+        "left": 15.65625
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Frecuencias y alertas",
+      "rect": {
+        "x": 156.609375,
+        "y": 935.796875,
+        "width": 170.390625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 327,
+        "bottom": 979.796875,
+        "left": 156.609375
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Calendario",
+      "rect": {
+        "x": 351,
+        "y": 935.796875,
+        "width": 91.40625,
+        "height": 44,
+        "top": 935.796875,
+        "right": 442.40625,
+        "bottom": 979.796875,
+        "left": 351
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-tabs__tab",
+      "label": null,
+      "text": "Historial",
+      "rect": {
+        "x": 466.40625,
+        "y": 935.796875,
+        "width": 71.984375,
+        "height": 44,
+        "top": 935.796875,
+        "right": 538.390625,
+        "bottom": 979.796875,
+        "left": 466.40625
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(85, 98, 112) rgb(85, 98, 112) rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Editar Compresor",
+      "rect": {
+        "x": 170.59375,
+        "y": 1374.671875,
+        "width": 186.40625,
+        "height": 44,
+        "top": 1374.671875,
+        "right": 357,
+        "bottom": 1418.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1448.671875,
+        "width": 186.40625,
+        "height": 50,
+        "top": 1448.671875,
+        "right": 357,
+        "bottom": 1498.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1520.671875,
+        "width": 186.40625,
+        "height": 52,
+        "top": 1520.671875,
+        "right": 357,
+        "bottom": 1572.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1594.671875,
+        "width": 186.40625,
+        "height": 52,
+        "top": 1594.671875,
+        "right": 357,
+        "bottom": 1646.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1690.671875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 1690.671875,
+        "right": 357,
+        "bottom": 1764.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 1773.671875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 1773.671875,
+        "right": 361,
+        "bottom": 1821.671875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 1893.671875,
+        "width": 236.265625,
+        "height": 44,
+        "top": 1893.671875,
+        "right": 406.859375,
+        "bottom": 1937.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Compresor",
+      "rect": {
+        "x": 170.59375,
+        "y": 1467.671875,
+        "width": 186.40625,
+        "height": 44,
+        "top": 1467.671875,
+        "right": 357,
+        "bottom": 1511.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1563.671875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 1563.671875,
+        "right": 357,
+        "bottom": 1637.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 1646.671875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 1646.671875,
+        "right": 361,
+        "bottom": 1694.671875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Desactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 1766.671875,
+        "width": 151.828125,
+        "height": 44,
+        "top": 1766.671875,
+        "right": 322.421875,
+        "bottom": 1810.671875,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara UV",
+      "rect": {
+        "x": 170.59375,
+        "y": 1844.734375,
+        "width": 186.40625,
+        "height": 44,
+        "top": 1844.734375,
+        "right": 357,
+        "bottom": 1888.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1918.734375,
+        "width": 186.40625,
+        "height": 50,
+        "top": 1918.734375,
+        "right": 357,
+        "bottom": 1968.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 1990.734375,
+        "width": 186.40625,
+        "height": 52,
+        "top": 1990.734375,
+        "right": 357,
+        "bottom": 2042.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2064.734375,
+        "width": 186.40625,
+        "height": 52,
+        "top": 2064.734375,
+        "right": 357,
+        "bottom": 2116.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2160.734375,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2160.734375,
+        "right": 357,
+        "bottom": 2234.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2243.734375,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2243.734375,
+        "right": 361,
+        "bottom": 2291.734375,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 2363.734375,
+        "width": 236.265625,
+        "height": 44,
+        "top": 2363.734375,
+        "right": 406.859375,
+        "bottom": 2407.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara UV",
+      "rect": {
+        "x": 170.59375,
+        "y": 1937.734375,
+        "width": 186.40625,
+        "height": 44,
+        "top": 1937.734375,
+        "right": 357,
+        "bottom": 1981.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2033.734375,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2033.734375,
+        "right": 357,
+        "bottom": 2107.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2116.734375,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2116.734375,
+        "right": 361,
+        "bottom": 2164.734375,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Desactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 2236.734375,
+        "width": 151.828125,
+        "height": 44,
+        "top": 2236.734375,
+        "right": 322.421875,
+        "bottom": 2280.734375,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Editar Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 170.59375,
+        "y": 2418.796875,
+        "width": 186.40625,
+        "height": 60,
+        "top": 2418.796875,
+        "right": 357,
+        "bottom": 2478.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2508.796875,
+        "width": 186.40625,
+        "height": 50,
+        "top": 2508.796875,
+        "right": 357,
+        "bottom": 2558.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2580.796875,
+        "width": 186.40625,
+        "height": 52,
+        "top": 2580.796875,
+        "right": 357,
+        "bottom": 2632.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2654.796875,
+        "width": 186.40625,
+        "height": 52,
+        "top": 2654.796875,
+        "right": 357,
+        "bottom": 2706.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2750.796875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2750.796875,
+        "right": 357,
+        "bottom": 2824.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2833.796875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2833.796875,
+        "right": 361,
+        "bottom": 2881.796875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Guardar componente",
+      "rect": {
+        "x": 170.59375,
+        "y": 2953.796875,
+        "width": 236.265625,
+        "height": 44,
+        "top": 2953.796875,
+        "right": 406.859375,
+        "bottom": 2997.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Desactivar Lámpara ultravioleta de 40 W",
+      "rect": {
+        "x": 170.59375,
+        "y": 2527.796875,
+        "width": 186.40625,
+        "height": 60,
+        "top": 2527.796875,
+        "right": 357,
+        "bottom": 2587.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 170.59375,
+        "y": 2639.796875,
+        "width": 186.40625,
+        "height": 74,
+        "top": 2639.796875,
+        "right": 357,
+        "bottom": 2713.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 174.59375,
+        "y": 2722.796875,
+        "width": 186.40625,
+        "height": 48,
+        "top": 2722.796875,
+        "right": 361,
+        "bottom": 2770.796875,
+        "left": 174.59375
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "15px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Desactivar",
+      "rect": {
+        "x": 170.59375,
+        "y": 2842.796875,
+        "width": 151.828125,
+        "height": 44,
+        "top": 2842.796875,
+        "right": 322.421875,
+        "bottom": 2886.796875,
+        "left": 170.59375
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Historial de cambios (4)",
+      "rect": {
+        "x": 16,
+        "y": 2648.796875,
+        "width": 358,
+        "height": 44,
+        "top": 2648.796875,
+        "right": 374,
+        "bottom": 2692.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Agregar componente del catálogo",
+      "rect": {
+        "x": 16,
+        "y": 2725.796875,
+        "width": 358,
+        "height": 44,
+        "top": 2725.796875,
+        "right": 374,
+        "bottom": 2769.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "Selecciona un componenteCondensador · catálogo ICE24Depósito de hielo · catálogo ICE24Filtro de agua · catálogo ICE24Prefiltro de sedimentos",
+      "rect": {
+        "x": 16,
+        "y": 2796.796875,
+        "width": 358,
+        "height": 47,
+        "top": 2796.796875,
+        "right": 374,
+        "bottom": 2843.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2862.796875,
+        "width": 358,
+        "height": 74,
+        "top": 2862.796875,
+        "right": 374,
+        "bottom": 2936.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 2943.796875,
+        "width": 358,
+        "height": 48,
+        "top": 2943.796875,
+        "right": 378,
+        "bottom": 2991.796875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Agregar componente",
+      "rect": {
+        "x": 16,
+        "y": 3033.796875,
+        "width": 236.375,
+        "height": 44,
+        "top": 3033.796875,
+        "right": 252.375,
+        "bottom": 3077.796875,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "SUMMARY",
+      "cls": null,
+      "label": null,
+      "text": "Crear componente propio",
+      "rect": {
+        "x": 16,
+        "y": 2818.796875,
+        "width": 358,
+        "height": 44,
+        "top": 2818.796875,
+        "right": 374,
+        "bottom": 2862.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2889.796875,
+        "width": 358,
+        "height": 50,
+        "top": 2889.796875,
+        "right": 374,
+        "bottom": 2939.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2974.796875,
+        "width": 358,
+        "height": 50,
+        "top": 2974.796875,
+        "right": 374,
+        "bottom": 3024.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3059.796875,
+        "width": 358,
+        "height": 50,
+        "top": 3059.796875,
+        "right": 374,
+        "bottom": 3109.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3144.796875,
+        "width": 358,
+        "height": 50,
+        "top": 3144.796875,
+        "right": 374,
+        "bottom": 3194.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3229.796875,
+        "width": 358,
+        "height": 50,
+        "top": 3229.796875,
+        "right": 374,
+        "bottom": 3279.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "MantenimientoSanitizaciónInspección",
+      "rect": {
+        "x": 16,
+        "y": 3314.796875,
+        "width": 358,
+        "height": 47,
+        "top": 3314.796875,
+        "right": 374,
+        "bottom": 3361.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3407.796875,
+        "width": 171,
+        "height": 50,
+        "top": 3407.796875,
+        "right": 187,
+        "bottom": 3457.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "SELECT",
+      "cls": null,
+      "label": null,
+      "text": "DíasSemanasMeses",
+      "rect": {
+        "x": 203,
+        "y": 3407.796875,
+        "width": 171,
+        "height": 47,
+        "top": 3407.796875,
+        "right": 374,
+        "bottom": 3454.796875,
+        "left": 203
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3484.796875,
+        "width": 358,
+        "height": 74,
+        "top": 3484.796875,
+        "right": 374,
+        "bottom": 3558.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 3565.796875,
+        "width": 358,
+        "height": 48,
+        "top": 3565.796875,
+        "right": 378,
+        "bottom": 3613.796875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3671.796875,
+        "width": 358,
+        "height": 50,
+        "top": 3671.796875,
+        "right": 374,
+        "bottom": 3721.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "TEXTAREA",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3740.796875,
+        "width": 358,
+        "height": 74,
+        "top": 3740.796875,
+        "right": 374,
+        "bottom": 3814.796875,
+        "left": 16
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(194, 202, 210)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "INPUT",
+      "cls": null,
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 3821.796875,
+        "width": 358,
+        "height": 48,
+        "top": 3821.796875,
+        "right": 378,
+        "bottom": 3869.796875,
+        "left": 20
+      },
+      "color": "rgb(23, 33, 43)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(23, 33, 43)",
+      "font": "16px",
+      "weight": "400"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--primary ids-button--md config-primary",
+      "label": null,
+      "text": "Crear y agregar a la máquina",
+      "rect": {
+        "x": 16,
+        "y": 3911.796875,
+        "width": 293.3125,
+        "height": 44,
+        "top": 3911.796875,
+        "right": 309.3125,
+        "bottom": 3955.796875,
+        "left": 16
+      },
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(4, 85, 196)",
+      "border": "rgba(0, 0, 0, 0)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Despachadora Juárez",
+      "rect": {
+        "x": 16,
+        "y": 307,
+        "width": 270.453125,
+        "height": 32,
+        "top": 307,
+        "right": 286.453125,
+        "bottom": 339,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": "ids-card__title",
+      "label": null,
+      "text": "Condición",
+      "rect": {
+        "x": 33,
+        "y": 560,
+        "width": 324,
+        "height": 26,
+        "top": 560,
+        "right": 357,
+        "bottom": 586,
+        "left": 33
+      },
+      "font": "18px",
+      "weight": "600",
+      "color": "rgb(4, 20, 76)"
+    },
+    {
+      "tag": "H2",
+      "cls": null,
+      "label": null,
+      "text": "Componentes de la máquina",
+      "rect": {
+        "x": 16,
+        "y": 1024.703125,
+        "width": 358,
+        "height": 58,
+        "top": 1024.703125,
+        "right": 374,
+        "bottom": 1082.703125,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(23, 33, 43)"
+    }
+  ],
+  "selects": [
+    {
+      "name": "componentCatalogId",
+      "id": "",
+      "options": [
+        {
+          "value": "",
+          "text": "Selecciona un componente"
+        },
+        {
+          "value": "60000000-0000-4000-8000-000000000002",
+          "text": "Condensador · catálogo ICE24"
+        },
+        {
+          "value": "60000000-0000-4000-8000-000000000003",
+          "text": "Depósito de hielo · catálogo ICE24"
+        },
+        {
+          "value": "60000000-0000-4000-8000-000000000004",
+          "text": "Filtro de agua · catálogo ICE24"
+        },
+        {
+          "value": "60000000-0000-4000-8000-000000000065",
+          "text": "Prefiltro de sedimentos de 20 pulgadas · propio"
+        }
+      ]
+    },
+    {
+      "name": "category",
+      "id": "",
+      "options": [
+        {
+          "value": "maintenance",
+          "text": "Mantenimiento"
+        },
+        {
+          "value": "sanitation",
+          "text": "Sanitización"
+        },
+        {
+          "value": "inspection",
+          "text": "Inspección"
+        }
+      ]
+    },
+    {
+      "name": "frequencyUnit",
+      "id": "_r_q_-unit",
+      "options": [
+        {
+          "value": "days",
+          "text": "Días"
+        },
+        {
+          "value": "weeks",
+          "text": "Semanas"
+        },
+        {
+          "value": "months",
+          "text": "Meses"
+        }
+      ]
+    }
+  ],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["#_r_1_-tab-calendar"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          },
+          {
+            "target": ["#_r_1_-tab-historial"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "11.3pt (15px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": ["body"]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

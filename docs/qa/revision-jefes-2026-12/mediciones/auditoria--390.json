@@ -1,0 +1,533 @@
+{
+  "id": "auditoria",
+  "width": 390,
+  "ready": {
+    "status": 200,
+    "problems": []
+  },
+  "title": "Auditoría · ICE24 OS",
+  "url": "http://localhost:3200/audit",
+  "viewport": 390,
+  "scrollWidth": 390,
+  "text": "AuditoríaConsulta quién hizo cada cambio y su resultado. Las fechas de la lista usan la zona horaria del evento.FiltrosDesde (UTC)Hasta (UTC)Tipo de eventoTodos los eventosMáquina dada de altaMáquina editadaEstado de máquina cambiadoSucursal editadaFrecuencia de mantenimiento ajustadaFrecuencia de fábrica restauradaCalendario recalculadoMantenimiento completadoDescarga de archivo autorizadaDescarga de archivo denegadaSubida de archivo autorizadaArchivo subidoSubida de archivo canceladaArchivo rechazadoArchivo rechazado por integridadArchivo con malware detectadoArchivo en cuarentenaArchivo eliminado definitivamenteAnálisis de archivo terminadoFalló un análisis de archivoAnálisis de archivo reprogramadoAlerta de seguridad de archivoArchivo subidoArchivo rechazadoCambio de sucursal o máquinaConfiguración de módulo cambiadaAcceso a pantalla denegadoUsuario invitadoSuscripción renovadaReintento de trabajo solicitadoCorreo solicitadoCorreo en colaCorreo reprogramadoCorreo enviadoCorreo entregadoCorreo rebotadoDestinatario de correo rechazadoFalló un intento de envío de correoCorreo no enviadoAviso creadoAviso leídoAviso enteradoAtención de aviso iniciadaAviso resueltoAviso creadoTipo de entidadTodas las entidadesSucursalMáquinaMantenimientoFrecuencia de mantenimientoActividad programadaVentana programadaOrden de trabajoReporte de fallaArchivoVersión de archivoUsuario de la cuentaSuscripciónTrabajoCorreoAvisoAvisoEstadoTodos los estadosCorrectoDenegadoFallidoFiltros avanzados por identificadorActor (ID)Entidad (ID)CorrelaciónSucursal (ID)Máquina (ID)Aplicar filtrosLimpiar filtros10 eventos · Página 1Eventos de auditoría, más recientes primeroTipo de eventoFecha localEntidadActorEstadoVer detalle de Calendario recalculado20/10/26, 09:00Actividad programadaSistemaCorrectoVer detalle de Frecuencia de mantenimiento ajustada20/10/26, 09:00Frecuencia de mantenimientoLaura MéndezCorrectoVer detalle de Archivo subido20/10/26, 07:00ArchivoAna TorresCorrectoVer detalle de Máquina editada20/10/26, 05:00MáquinaCarlos IbarraDenegadoVer detalle de Suscripción renovada19/10/26, 08:00SuscripciónStripeCorrectoVer detalle de Estado de máquina cambiado19/10/26, 04:00MáquinaJorge SalinasCorrectoVer detalle de Mantenimiento completado18/10/26, 14:00MantenimientoAna TorresCorrectoVer detalle de Sucursal editada18/10/26, 06:00SucursalLaura MéndezCorrectoVer detalle de Aviso creado17/10/26, 22:00AvisoSistemaCorrectoVer detalle de Archivo subido17/10/26, 19:00ArchivoAna TorresCorrectoAnteriorPágina 1Siguiente",
+  "overflows": [],
+  "smallTargets": [],
+  "scrollContainers": [
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 514.5,
+        "width": 1,
+        "height": 1,
+        "top": 514.5,
+        "right": 33,
+        "bottom": 515.5,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 726.5625,
+        "width": 1,
+        "height": 1,
+        "top": 726.5625,
+        "right": 33,
+        "bottom": 727.5625,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 960.625,
+        "width": 1,
+        "height": 1,
+        "top": 960.625,
+        "right": 33,
+        "bottom": 961.625,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 1172.6875,
+        "width": 1,
+        "height": 1,
+        "top": 1172.6875,
+        "right": 33,
+        "bottom": 1173.6875,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 1384.75,
+        "width": 1,
+        "height": 1,
+        "top": 1384.75,
+        "right": 33,
+        "bottom": 1385.75,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 1596.8125,
+        "width": 1,
+        "height": 1,
+        "top": 1596.8125,
+        "right": 33,
+        "bottom": 1597.8125,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 1808.875,
+        "width": 1,
+        "height": 1,
+        "top": 1808.875,
+        "right": 33,
+        "bottom": 1809.875,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 2020.9375,
+        "width": 1,
+        "height": 1,
+        "top": 2020.9375,
+        "right": 33,
+        "bottom": 2021.9375,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 2233,
+        "width": 1,
+        "height": 1,
+        "top": 2233,
+        "right": 33,
+        "bottom": 2234,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "ids-visually-hidden",
+      "label": null,
+      "text": "Ver detalle de",
+      "rect": {
+        "x": 32,
+        "y": 2445.0625,
+        "width": 1,
+        "height": 1,
+        "top": 2445.0625,
+        "right": 33,
+        "bottom": 2446.0625,
+        "left": 32
+      },
+      "sw": 114,
+      "cw": 1,
+      "overflowX": "hidden"
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md ids-list-layout__filters-toggle",
+      "label": null,
+      "text": "Filtros",
+      "rect": {
+        "x": 16,
+        "y": 301,
+        "width": 118.140625,
+        "height": 44,
+        "top": 301,
+        "right": 134.140625,
+        "bottom": 345,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Calendario recalculado",
+      "rect": {
+        "x": 33,
+        "y": 493,
+        "width": 189.375,
+        "height": 44,
+        "top": 493,
+        "right": 222.375,
+        "bottom": 537,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Frecuencia de mantenimiento ajustada",
+      "rect": {
+        "x": 33,
+        "y": 705.0625,
+        "width": 280,
+        "height": 44,
+        "top": 705.0625,
+        "right": 313,
+        "bottom": 749.0625,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Archivo subido",
+      "rect": {
+        "x": 33,
+        "y": 939.125,
+        "width": 123.140625,
+        "height": 44,
+        "top": 939.125,
+        "right": 156.140625,
+        "bottom": 983.125,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Máquina editada",
+      "rect": {
+        "x": 33,
+        "y": 1151.1875,
+        "width": 139.078125,
+        "height": 44,
+        "top": 1151.1875,
+        "right": 172.078125,
+        "bottom": 1195.1875,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Suscripción renovada",
+      "rect": {
+        "x": 33,
+        "y": 1363.25,
+        "width": 177.171875,
+        "height": 44,
+        "top": 1363.25,
+        "right": 210.171875,
+        "bottom": 1407.25,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Estado de máquina cambiado",
+      "rect": {
+        "x": 33,
+        "y": 1575.3125,
+        "width": 246.84375,
+        "height": 44,
+        "top": 1575.3125,
+        "right": 279.84375,
+        "bottom": 1619.3125,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Mantenimiento completado",
+      "rect": {
+        "x": 33,
+        "y": 1787.375,
+        "width": 231.03125,
+        "height": 44,
+        "top": 1787.375,
+        "right": 264.03125,
+        "bottom": 1831.375,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Sucursal editada",
+      "rect": {
+        "x": 33,
+        "y": 1999.4375,
+        "width": 137.34375,
+        "height": 44,
+        "top": 1999.4375,
+        "right": 170.34375,
+        "bottom": 2043.4375,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Aviso creado",
+      "rect": {
+        "x": 33,
+        "y": 2211.5,
+        "width": 105.015625,
+        "height": 44,
+        "top": 2211.5,
+        "right": 138.015625,
+        "bottom": 2255.5,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "A",
+      "cls": "ids-table__row-link",
+      "label": null,
+      "text": "Ver detalle de Archivo subido",
+      "rect": {
+        "x": 33,
+        "y": 2423.5625,
+        "width": 123.140625,
+        "height": 44,
+        "top": 2423.5625,
+        "right": 156.140625,
+        "bottom": 2467.5625,
+        "left": 33
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(4, 85, 196)",
+      "font": "16px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Anterior",
+      "rect": {
+        "x": 16,
+        "y": 2634.625,
+        "width": 133.46875,
+        "height": 44,
+        "top": 2634.625,
+        "right": 149.46875,
+        "bottom": 2678.625,
+        "left": 16
+      },
+      "color": "rgb(85, 98, 112)",
+      "background": "rgb(237, 240, 243)",
+      "border": "rgb(194, 202, 210)",
+      "font": "15px",
+      "weight": "600"
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ids-button ids-button--secondary ids-button--md",
+      "label": null,
+      "text": "Siguiente",
+      "rect": {
+        "x": 16,
+        "y": 2690.625,
+        "width": 143.765625,
+        "height": 44,
+        "top": 2690.625,
+        "right": 159.765625,
+        "bottom": 2734.625,
+        "left": 16
+      },
+      "color": "rgb(4, 85, 196)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(4, 85, 196)",
+      "font": "15px",
+      "weight": "600"
+    }
+  ],
+  "headings": [
+    {
+      "tag": "H1",
+      "cls": "ids-page-header__title",
+      "label": null,
+      "text": "Auditoría",
+      "rect": {
+        "x": 16,
+        "y": 177,
+        "width": 358,
+        "height": 32,
+        "top": 177,
+        "right": 374,
+        "bottom": 209,
+        "left": 16
+      },
+      "font": "24px",
+      "weight": "700",
+      "color": "rgb(4, 20, 76)"
+    }
+  ],
+  "selects": [],
+  "axe": {
+    "version": "4.13.0",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["#audit-20000000-0000-4000-8000-000000000001"],
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscuring",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
