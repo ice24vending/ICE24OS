@@ -156,6 +156,20 @@ export async function openReviewState(
         ),
       );
       await page.evaluate(() => document.fonts.ready);
+      if (
+        (route.id === "maquinas" || route.id === "sucursales") &&
+        (page.viewportSize()?.width ?? 0) < 768
+      ) {
+        // The mobile filter button hydrates while the list remains a skeleton.
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLButtonElement>(".ids-list-layout__filters-toggle")
+              ?.disabled === false,
+        );
+        // Machines holds only its data request; let the live shell counter settle too.
+        if (state.equipmentRequestState)
+          await page.locator('.alert-bell[aria-label^="Alertas:"]').waitFor();
+      }
       await alignEquipmentTab(page, route);
       // Match loaded captures: clicking a tab scrolls the surrounding list beneath the
       // fixed header. Start the full-page capture and axe measurement at the top.

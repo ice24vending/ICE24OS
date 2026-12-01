@@ -9,6 +9,7 @@ import {
   Checkbox,
   Card,
   ListLayout,
+  PageWidth,
   StatusTag,
   SystemState,
   type SystemStateKind,
@@ -39,9 +40,12 @@ export function MaintenanceReview({
   rows,
   embedded = false,
 }: MaintenanceReviewProps) {
-  const Root = embedded ? "section" : "main";
   return (
-    <Root id={embedded ? undefined : "main-content"} className="private-shell">
+    <PageWidth
+      as={embedded ? "section" : "main"}
+      id={embedded ? undefined : "main-content"}
+      className="maintenance-screen"
+    >
       <ListLayout
         title={title}
         description="Maqueta — sin lógica. Datos ficticios para revisión; no guarda ni descarga órdenes."
@@ -193,6 +197,6 @@ export function MaintenanceReview({
             </Card>
           ))}
       </ListLayout>
-    </Root>
+    </PageWidth>
   );
 }

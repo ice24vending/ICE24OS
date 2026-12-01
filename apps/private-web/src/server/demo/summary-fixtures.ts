@@ -2,6 +2,18 @@ import type { ScheduledActivity, Ticket, WorkOrder } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
 import { demoOrderDefinition } from "./work-order-fixtures";
+import type { DemoState } from "./state";
+
+/** Opt-in datasets; the default demo and the established operation scenario stay unchanged. */
+export const operationRecordLimit = (state: DemoState): number | undefined =>
+  state.maintenance === "operation-single"
+    ? 1
+    : state.maintenance === "operation-small"
+      ? 3
+      : undefined;
+
+export const isOperationScenario = (state: DemoState) =>
+  state.maintenance === "operation" || operationRecordLimit(state) !== undefined;
 
 const names = [
   "Revisar filtro de agua",
@@ -44,6 +56,7 @@ export function operationTickets(r: DemoRequest): Ticket[] {
     day: "2-digit",
   }).format(new Date(r.now));
   return states
+    .slice(0, operationRecordLimit(r.state))
     .map((state, n): Ticket => {
       const m = r.account.machines[n % r.account.machines.length]!;
       return {
@@ -81,6 +94,7 @@ export function operationTickets(r: DemoRequest): Ticket[] {
 export function operationActivities(r: DemoRequest): ScheduledActivity[] {
   const offsets = [-8, -3, 0.2, 1, 2, 2, 3, 4, 5, 6, 7, 12, -1, -2];
   return offsets
+    .slice(0, operationRecordLimit(r.state))
     .map((days, n): ScheduledActivity => {
       const m = r.account.machines[n % r.account.machines.length]!;
       const state =
@@ -137,6 +151,7 @@ export function operationOrders(r: DemoRequest): WorkOrder[] {
     ),
   ];
   return states
+    .slice(0, operationRecordLimit(r.state))
     .map((state, n): WorkOrder => {
       const m = r.account.machines[n % r.account.machines.length]!;
       const fromTicket = (n >= 2 && n <= 6) || n === 8 || n === 9;

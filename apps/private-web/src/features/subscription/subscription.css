@@ -135,9 +135,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* The account wrapper already supplies the UXD-00 gutter. */
-.account-page > .subscription-page {
-  width: 100%;
-  margin-inline: 0;
-}

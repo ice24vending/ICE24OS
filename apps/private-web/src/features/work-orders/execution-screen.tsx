@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
+import { LiveRegion, PageWidth } from "@ice24/ui";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button,
@@ -281,7 +281,12 @@ export function ExecutionScreen({
       minimum: order.definition.evidenceRules.minimumFiles,
     });
   return (
-    <main className="ticket-page execution-page" aria-busy={!hydrated || undefined}>
+    <PageWidth
+      as="main"
+      variant="reading"
+      className="ticket-page execution-page"
+      aria-busy={!hydrated || undefined}
+    >
       <h1>
         {mode === "execute"
           ? "Ejecutar orden"
@@ -816,6 +821,6 @@ export function ExecutionScreen({
           </ol>
         </section>
       )}
-    </main>
+    </PageWidth>
   );
 }

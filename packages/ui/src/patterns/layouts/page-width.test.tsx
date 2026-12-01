@@ -40,4 +40,10 @@ describe("PageWidth", () => {
     expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Datos del plan" }).textContent).toBe("Plan vigente");
   });
+
+  it("allows the shell group to share the page frame without adding a landmark", () => {
+    render(<PageWidth as="p">Operación</PageWidth>);
+    expect(screen.getByText("Operación").tagName).toBe("P");
+    expect(screen.queryByRole("main")).toBeNull();
+  });
 });

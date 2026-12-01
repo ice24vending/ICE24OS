@@ -30,15 +30,17 @@ export default async function AuditPageView({
   const denied = await guardDestination("audit");
   if (denied)
     return (
-      <AuditPageContent title={denied.label} className="private-shell">
-        <h1>{denied.label}</h1>
-        <ServiceState
-          kind="forbidden"
-          message={`No tienes permiso para abrir «${denied.label}» en esta cuenta. Si lo necesitas, solicítalo al propietario de la cuenta o a ICE24.`}
-        />
-        <p className="destination-denied__reference">
-          Folio para soporte: <code>{denied.correlationId}</code>
-        </p>
+      <AuditPageContent title={denied.label}>
+        <div style={{ paddingBlock: "clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem)" }}>
+          <h1>{denied.label}</h1>
+          <ServiceState
+            kind="forbidden"
+            message={`No tienes permiso para abrir «${denied.label}» en esta cuenta. Si lo necesitas, solicítalo al propietario de la cuenta o a ICE24.`}
+          />
+          <p className="destination-denied__reference">
+            Folio para soporte: <code>{denied.correlationId}</code>
+          </p>
+        </div>
       </AuditPageContent>
     );
   // Deep links (e.g. a job's correlation) open the viewer already filtered.

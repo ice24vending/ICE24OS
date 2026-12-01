@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
+import { PageWidth } from "@ice24/ui";
 import { ConflictComparison } from "./synchronization-center";
 import { conflictFixture } from "../../server/demo/conflict-fixture";
 import { demoIds, demoUserId } from "../../server/demo/fixtures";
@@ -30,10 +31,10 @@ const meta = {
   component: ConflictComparison,
   decorators: [
     (Story) => (
-      <main className="sync-center">
+      <PageWidth as="main" className="sync-center">
         <h1>Comparación de versiones</h1>
         <Story />
-      </main>
+      </PageWidth>
     ),
   ],
   args: { conflict, canResolve: true, onResolve: fn(async () => undefined) },

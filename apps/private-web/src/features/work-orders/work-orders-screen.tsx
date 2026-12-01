@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
+import { LiveRegion, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { DownloadOrder } from "../sync/download-order";
 import { DownloadRoute } from "../sync/download-route";
@@ -176,9 +176,11 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         ? "Detalle de la orden"
         : "Órdenes de trabajo";
   return (
-    <main
+    <PageWidth
+      as="main"
+      variant={props.mode === "list" ? "full" : "reading"}
       id="main-content"
-      className="private-shell tickets-screen work-orders-screen"
+      className="tickets-screen work-orders-screen"
       data-work-orders-ready={ready ? "true" : "false"}
     >
       <header>
@@ -656,6 +658,6 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       ) : (
         <SystemState kind="error" />
       )}
-    </main>
+    </PageWidth>
   );
 }

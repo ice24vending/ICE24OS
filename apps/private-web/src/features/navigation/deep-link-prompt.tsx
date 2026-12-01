@@ -1,5 +1,5 @@
 import { ServiceState } from "../../components/system-state/service-state";
-import { Icon } from "@ice24/ui";
+import { Icon, PageWidth } from "@ice24/ui";
 import type { LinkDecision } from "./deep-links";
 
 // A plain submit button: the design system's <Button> carries a click handler, which a server
@@ -21,7 +21,13 @@ export function DeepLinkPrompt({
   csrfToken: string;
 }) {
   return (
-    <main id="main-content" className="private-shell deep-link">
+    <PageWidth
+      as="main"
+      id="main-content"
+      variant="reading"
+      className="deep-link"
+      style={{ paddingBlock: "clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem)" }}
+    >
       <h1>Abrir enlace</h1>
       {decision.kind === "denied" && (
         <ServiceState
@@ -68,6 +74,6 @@ export function DeepLinkPrompt({
           </button>
         </form>
       )}
-    </main>
+    </PageWidth>
   );
 }

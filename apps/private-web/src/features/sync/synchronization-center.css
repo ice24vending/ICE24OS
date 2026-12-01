@@ -1,9 +1,7 @@
 .sync-center {
   display: grid;
   gap: var(--space-6);
-  max-width: 80rem;
-  margin-inline: auto;
-  padding: var(--space-4);
+  padding-block: var(--space-4);
 }
 .sync-center header,
 .sync-center__resolution,
