@@ -3,9 +3,17 @@ import {
   workOrderCreateSchema,
   workOrderTransitionSchema,
   workOrderDefinitionSchema,
+  workOrderSchema,
 } from "./private/maintenance/work-orders.js";
 const id = "10000000-0000-4000-8000-000000000001";
 describe("work order command boundaries", () => {
+  it("keeps the source-ticket priority optional and validated", () => {
+    const priority = workOrderSchema.shape.ticketPriority;
+    expect(priority.safeParse(undefined).success).toBe(true);
+    expect(priority.safeParse(null).success).toBe(true);
+    expect(priority.safeParse("critical").success).toBe(true);
+    expect(priority.safeParse("urgent").success).toBe(false);
+  });
   it("rejects caller-controlled account, definition and state", () => {
     const input = {
       sourceType: "ticket",

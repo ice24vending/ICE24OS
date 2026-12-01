@@ -77,3 +77,11 @@ it("includes unassigned critical activities for supervision and excludes complet
     ).map((x) => x.id),
   ).toEqual(["act", "order"]);
 });
+it("a medium activity order from a critical ticket reaches the Summary as critical", () => {
+  const medium = {
+    ...order("ticket", "scheduled", null),
+    definition: { ...demoOrderDefinition, criticality: "medium" as const },
+    ticketPriority: "critical" as const,
+  };
+  expect(maintenanceTasks([medium], [])[0]?.priority).toBe("critical");
+});

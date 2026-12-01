@@ -1,4 +1,4 @@
-import type { ScheduledActivity, WorkOrder } from "@ice24/contracts";
+import { orderPriority, type ScheduledActivity, type WorkOrder } from "@ice24/contracts";
 export interface MaintenanceTask {
   id: string;
   label: string;
@@ -33,7 +33,7 @@ export function maintenanceTasks(
       label: order.folio + " · " + order.definition.name,
       machine: order.machineCode,
       branch: String(branches.find((b) => b.id === order.branchId)?.name ?? "Sin sucursal"),
-      priority: "criticality" in order.definition ? order.definition.criticality : undefined,
+      priority: orderPriority(order),
       href: `/maintenance/work-orders/${order.id}`,
       state: order.state,
       dueAt: order.dueAt,
