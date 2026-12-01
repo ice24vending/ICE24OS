@@ -242,11 +242,13 @@ export function SummaryScreen({
             ["cancelled", "Cancelado"],
           ] as const
         ).map(([state, label]) => ({
-          label: `Estado: ${label}`,
+          label,
+          group: "Por estado",
           value: counts.today!.filter((t) => t.state === state).length,
         })),
         ...Object.entries(PRIORITIES).map(([priority, label]) => ({
-          label: `Prioridad: ${label}`,
+          label,
+          group: "Por prioridad",
           value: counts.today!.filter((t) => t.priority === priority).length,
         })),
       ]
@@ -379,6 +381,9 @@ export function SummaryScreen({
                   : "No fue posible consultar los tickets"
               }
               items={ticketItems}
+              total={counts.today?.length}
+              hidePlotWhenEmpty
+              emptyMessage="Sin tickets reportados hoy"
             />
           )}
           {maintenanceAllowed && (
@@ -422,6 +427,8 @@ export function SummaryScreen({
                   : `${counts.activeOrders} órdenes activas; hasta 5 responsables con más pendientes`
               }
               items={counts.assignees}
+              hidePlotWhenEmpty
+              emptyMessage="Sin órdenes activas"
             />
           )}
         </div>
@@ -485,6 +492,11 @@ export function SummaryScreen({
               kind="error"
               message="No fue posible cargar las máquinas. Recarga la página para intentar de nuevo."
             />
+          ) : machines.length === 0 ? (
+            <EmptyState
+              title="Tu cuenta todavía no tiene máquinas."
+              description="Cuando ICE24 dé de alta tus máquinas aparecerán aquí."
+            />
           ) : (
             <Table
               caption="Vista rápida de máquinas"
@@ -493,12 +505,6 @@ export function SummaryScreen({
               rows={machines.slice(0, QUICK_VIEW_ROWS)}
               getRowId={(m) => m.id}
               getRowLabel={(m) => m.code}
-              empty={
-                <EmptyState
-                  title="Tu cuenta todavía no tiene máquinas."
-                  description="Cuando ICE24 dé de alta tus máquinas aparecerán aquí."
-                />
-              }
             />
           )}
         </Card>

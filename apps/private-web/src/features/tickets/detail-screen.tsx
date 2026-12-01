@@ -259,6 +259,7 @@ export function TicketDetailScreen({
   return (
     <PageWidth
       as="main"
+      variant="reading"
       id="main-content"
       aria-label="Detalle del ticket"
       data-page-ready={String(!loading)}

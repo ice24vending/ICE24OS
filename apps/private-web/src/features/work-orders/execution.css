@@ -1,7 +1,5 @@
 .execution-page {
-  max-width: 75rem;
-  margin-inline: auto;
-  padding: 1.5rem;
+  padding-block: 1.5rem;
 }
 .execution-panel {
   margin-block: 1.5rem;

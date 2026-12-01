@@ -20,13 +20,16 @@ export interface ReviewViewport {
   readonly height: number;
 }
 
-/** Same widths as the Storybook viewports (.storybook/preview.ts). */
+/** Established gallery viewports; wide-frame review uses PAGE_FRAME_VIEWPORTS below. */
 export const REVIEW_VIEWPORTS: readonly ReviewViewport[] = [
   { id: "movil", label: "Móvil 375", width: 375, height: 812 },
   { id: "tableta", label: "Tableta 768", width: 768, height: 1024 },
   { id: "escritorio", label: "Escritorio 1280", width: 1280, height: 800 },
   { id: "escritorio-amplio", label: "Escritorio 1440", width: 1440, height: 900 },
 ];
+
+/** UXD-14's focused frame review; keep the existing global baselines and their viewports. */
+export const PAGE_FRAME_VIEWPORTS = [360, 768, 1280, 1600, 1920] as const;
 
 export interface ReviewState {
   /** Build a real encrypted queue through the mobile flow before capturing the center. */
@@ -1542,6 +1545,16 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       "Tablero operativo: cuatro indicadores enlazados, gráficas con tablas equivalentes, tareas por urgencia y vista rápida de máquinas; sin totales parciales.",
     states: [
       { ...normal, demo: { maintenance: "operation" } },
+      {
+        id: "un-registro",
+        label: "Operación con un registro",
+        demo: { maintenance: "operation-single" },
+      },
+      {
+        id: "pocos-registros",
+        label: "Operación con pocos registros",
+        demo: { maintenance: "operation-small" },
+      },
       {
         id: "anuncio-enterado",
         label: "Confirmación de alerta en el producto",

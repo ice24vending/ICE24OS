@@ -3,11 +3,11 @@ import type { HTMLAttributes } from "react";
 import { cx } from "../../components/base/shared.js";
 
 export interface PageWidthProps extends HTMLAttributes<HTMLElement> {
-  readonly as?: "div" | "main";
+  readonly as?: "div" | "main" | "p" | "section";
   readonly variant?: "full" | "reading";
 }
 
-/** One left edge for lists and readable pages; the account layout supplies the page gutter. */
+/** One centered frame; readable children keep the same left edge and a shorter line length. */
 export function PageWidth({
   as: Element = "div",
   variant = "full",

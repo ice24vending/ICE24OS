@@ -7,27 +7,30 @@ let pathname = "/notifications";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 describe("account page widths", () => {
-  it.each(["/notifications", "/audit", "/files"])("uses the full width for %s", (path) => {
-    pathname = path;
+  it.each(["/notifications", "/audit", "/files", "/subscription"])(
+    "uses the full width for %s",
+    (path) => {
+      pathname = path;
+      const html = renderToStaticMarkup(
+        <AccountPage>
+          <main>Contenido original</main>
+        </AccountPage>,
+      );
+      expect(html).toContain("ids-page-width");
+      expect(html).not.toContain("ids-page-width--reading");
+      expect(html).toContain("<main>Contenido original</main>");
+    },
+  );
+
+  it("keeps audit detail in the reading frame without adding another landmark", () => {
+    pathname = "/audit/event-id";
     const html = renderToStaticMarkup(
       <AccountPage>
-        <main>Contenido original</main>
+        <main>Detalle del evento</main>
       </AccountPage>,
     );
-    expect(html).toContain("ids-page-width");
-    expect(html).not.toContain("ids-page-width--reading");
-    expect(html).toContain("<main>Contenido original</main>");
-  });
-
-  it("uses the readable width for subscription", () => {
-    pathname = "/subscription";
-    expect(
-      renderToStaticMarkup(
-        <AccountPage>
-          <main>Suscripción</main>
-        </AccountPage>,
-      ),
-    ).toContain("ids-page-width--reading");
+    expect(html).toContain("ids-page-width--reading");
+    expect(html.match(/<main/g)).toHaveLength(1);
   });
 
   it.each(["/machines", "/branches", "/maintenance/tickets", "/profile", "/summary"])(

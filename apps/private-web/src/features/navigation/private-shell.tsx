@@ -1,5 +1,5 @@
 "use client";
-import { Breadcrumbs, Icon, NavItem } from "@ice24/ui";
+import { Breadcrumbs, Icon, NavItem, PageWidth } from "@ice24/ui";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
@@ -245,8 +245,17 @@ function PrivateShellView({
       </dialog>
 
       <div className="shell-content">
-        {sectionOf(pathname) && <p className="shell-section">{sectionOf(pathname)}</p>}
-        {crumbs.length > 1 && <Breadcrumbs items={crumbs} className="shell-breadcrumbs" />}
+        {sectionOf(pathname) && (
+          <PageWidth as="p" className="shell-section">
+            {sectionOf(pathname)}
+          </PageWidth>
+        )}
+        {crumbs.length > 1 && (
+          <Breadcrumbs
+            items={crumbs}
+            className="shell-breadcrumbs ids-page-width ids-page-width--full"
+          />
+        )}
         {selector.focusLost && <FocusLostBanner csrfToken={csrfToken} />}
         {children}
       </div>

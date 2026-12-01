@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <PageWidth
       as="main"
       id="main-content"
-      variant="full"
+      variant="reading"
       data-page-ready="false"
       data-page-breadcrumbs="true"
       className="machine-detail"

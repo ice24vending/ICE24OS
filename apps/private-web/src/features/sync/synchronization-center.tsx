@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
+import { LiveRegion, PageWidth } from "@ice24/ui";
 import { useCallback, useEffect, useState } from "react";
 import { Button, ButtonLink, Comparator, Dialog, SyncStatus, PageHeader } from "@ice24/ui";
 import {
@@ -354,7 +354,7 @@ export function SynchronizationCenter({
   }
   const conflict = conflicts.find((item) => item.id === selected);
   return (
-    <main className="sync-center" aria-busy={loading}>
+    <PageWidth as="main" className="sync-center" aria-busy={loading}>
       <header>
         <PageHeader
           title="Centro de sincronización"
@@ -577,7 +577,7 @@ export function SynchronizationCenter({
           </>
         }
       />
-    </main>
+    </PageWidth>
   );
 }
 
@@ -607,10 +607,10 @@ export function LocalSynchronizationCenter() {
       localOnly
     />
   ) : (
-    <main className="sync-center">
+    <PageWidth as="main" className="sync-center">
       <PageHeader title="Centro de sincronización" />
       <MaintenanceNavigation current="orders" />
       <p role="status">{error || "Consultando la cola local…"}</p>
-    </main>
+    </PageWidth>
   );
 }

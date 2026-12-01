@@ -80,16 +80,6 @@ export const DESTINATIONS = [
     placement: "bottom",
   },
   {
-    key: "files",
-    group: "Documentos",
-    href: "/files",
-    label: "Archivos privados",
-    icon: "document",
-    permission: "files.read",
-    module: "files",
-    placement: "bottom",
-  },
-  {
     key: "account",
     group: "Administración",
     href: "/account",
@@ -140,6 +130,16 @@ export const DESTINATIONS = [
     permission: "equipment.admin",
     module: "equipment",
     placement: "sidebar",
+  },
+  {
+    key: "files",
+    group: "Documentos",
+    href: "/files",
+    label: "Archivos privados",
+    icon: "document",
+    permission: "files.read",
+    module: "files",
+    placement: "bottom",
   },
   {
     key: "profile",

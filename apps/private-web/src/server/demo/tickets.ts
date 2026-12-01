@@ -7,7 +7,12 @@ import {
   type Ticket,
   type TicketDetail,
 } from "@ice24/contracts";
-import { operationTickets } from "./summary-fixtures";
+import {
+  isOperationScenario,
+  operationOrders,
+  operationRecordLimit,
+  operationTickets,
+} from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
 export const demoTicketOptions = {
@@ -114,40 +119,41 @@ const scenarios = [
 ] as const;
 export function demoTickets(request: DemoRequest): Ticket[] {
   const offset = request.state.account === "bajio" ? 100 : 0;
-  const base =
-    request.state.maintenance === "operation"
-      ? operationTickets(request)
-      : request.machines.map((machine): Ticket => {
-          const index = request.account.machines.indexOf(machine);
-          const scenario = scenarios[index % scenarios.length]!;
-          return {
-            id: demoIds.request(900 + index + offset),
-            folio: "TKT-" + String(index + 1).padStart(6, "0"),
-            machineId: machine.id,
-            machineCode: machine.code,
-            systemId: demoIds.catalog(index === 0 ? 2 : 20 + index),
-            systemName: scenario.system,
-            componentId: demoIds.catalog(index === 0 ? 3 : 40 + index),
-            componentName: scenario.component,
-            priority: scenario.priority,
-            description: scenario.description,
-            diagnosis: scenario.diagnosis,
-            state: scenario.state,
-            activityId: null,
-            workOrderId:
-              scenario.order === null
-                ? null
-                : demoIds.job(2000 + index * 10 + scenario.order + offset * 10),
-            evidenceIds: index === 0 ? [demoIds.job(960), demoIds.job(961)] : [],
-            rowVersion: 2,
-            // Alert acknowledgement has no reports today; keep its summary fixture independent
-            // of the recent reports used to exercise the ticket list.
-            createdAt: new Date(
-              request.now -
-                (request.state.maintenance === "alert-announcement" ? 24 : scenario.age) * 3600000,
-            ).toISOString(),
-          };
-        });
+  const sparseOrders =
+    operationRecordLimit(request.state) === undefined ? null : operationOrders(request);
+  const base = isOperationScenario(request.state)
+    ? operationTickets(request)
+    : request.machines.map((machine): Ticket => {
+        const index = request.account.machines.indexOf(machine);
+        const scenario = scenarios[index % scenarios.length]!;
+        return {
+          id: demoIds.request(900 + index + offset),
+          folio: "TKT-" + String(index + 1).padStart(6, "0"),
+          machineId: machine.id,
+          machineCode: machine.code,
+          systemId: demoIds.catalog(index === 0 ? 2 : 20 + index),
+          systemName: scenario.system,
+          componentId: demoIds.catalog(index === 0 ? 3 : 40 + index),
+          componentName: scenario.component,
+          priority: scenario.priority,
+          description: scenario.description,
+          diagnosis: scenario.diagnosis,
+          state: scenario.state,
+          activityId: null,
+          workOrderId:
+            scenario.order === null
+              ? null
+              : demoIds.job(2000 + index * 10 + scenario.order + offset * 10),
+          evidenceIds: index === 0 ? [demoIds.job(960), demoIds.job(961)] : [],
+          rowVersion: 2,
+          // Alert acknowledgement has no reports today; keep its summary fixture independent
+          // of the recent reports used to exercise the ticket list.
+          createdAt: new Date(
+            request.now -
+              (request.state.maintenance === "alert-announcement" ? 24 : scenario.age) * 3600000,
+          ).toISOString(),
+        };
+      });
   return base
     .map((ticket, index) => {
       const machine = request.account.machines.find((item) => item.id === ticket.machineId)!;
@@ -165,7 +171,11 @@ export function demoTickets(request: DemoRequest): Ticket[] {
         assignedTo: ticket.workOrderId
           ? { id: demoUserId("technician"), name: "Ana Torres" }
           : null,
-        workOrderFolio: orderNumber === null ? null : "OT-" + String(orderNumber).padStart(6, "0"),
+        workOrderFolio: sparseOrders
+          ? (sparseOrders.find((order) => order.id === ticket.workOrderId)?.folio ?? null)
+          : orderNumber === null
+            ? null
+            : "OT-" + String(orderNumber).padStart(6, "0"),
         resolvedAt:
           ticket.state === "completed"
             ? new Date(request.now - (index % 2 ? 1 : 27) * 3600000).toISOString()

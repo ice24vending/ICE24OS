@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
+import { LiveRegion, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "./maintenance-navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, ButtonLink, Card, Select, SystemState, type SystemStateKind } from "@ice24/ui";
@@ -138,9 +138,11 @@ export function TicketsScreen(props: TicketsScreenProps) {
     }
   }
   return (
-    <main
+    <PageWidth
+      as="main"
+      variant="reading"
       id="main-content"
-      className="private-shell tickets-screen"
+      className="tickets-screen"
       aria-busy={!hydrated || undefined}
       data-page-ready={hydrated ? "true" : "false"}
     >
@@ -359,6 +361,6 @@ export function TicketsScreen(props: TicketsScreenProps) {
           )}
         </>
       )}
-    </main>
+    </PageWidth>
   );
 }

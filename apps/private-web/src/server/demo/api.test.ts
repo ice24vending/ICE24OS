@@ -54,6 +54,32 @@ const personas = Object.keys(DEMO_PERSONAS) as DemoPersonaKey[];
 const accounts = Object.keys(DEMO_ACCOUNTS) as DemoAccountKey[];
 const modes = ["ACTIVE", "READ_ONLY", "SUSPENDED"] as const;
 
+describe("UXD-14 opt-in sparse operation demo", () => {
+  it.each([
+    ["operation-single", 1],
+    ["operation-small", 3],
+  ] as const)(
+    "%s limits machines without changing the default or bypassing scope",
+    async (maintenance, count) => {
+      const original = await call("machines", state());
+      const selected = await call("machines", state({ maintenance }));
+      expect(selected.status).toBe(200);
+      expect(selected.body).toHaveLength(count);
+      expect(selected.body).toEqual((original.body as unknown[]).slice(0, count));
+      const branch = DEMO_ACCOUNTS.polar.branches[1]!.id;
+      const restricted = await call(
+        "machines",
+        state({ maintenance, persona: "technician", branch }),
+      );
+      const expected = (selected.body as { branch_id: string }[]).filter(
+        (machine) => machine.branch_id === branch,
+      );
+      expect(restricted.body).toEqual(expected);
+      expect(await call("machines", state())).toEqual(original);
+    },
+  );
+});
+
 describe("UXD-10 audit demo", () => {
   it.each(accounts)("filters machine history before pagination in %s", async (account) => {
     const machineId = DEMO_ACCOUNTS[account].machines[0]!.id;

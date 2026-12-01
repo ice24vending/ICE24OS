@@ -44,6 +44,7 @@ import { demoProfile, demoProfileResponse } from "./profile";
 import { demoFilesResponse } from "./files";
 import { demoMemberDetail, demoMembers } from "./members";
 import { demoPaymentsResponse } from "./subscription";
+import { operationRecordLimit } from "./summary-fixtures";
 import {
   equipmentAccount,
   equipmentAccountCatalog,
@@ -138,7 +139,8 @@ class DemoRequest {
   /** Machines the persona reaches: all for account roles, by branch or by assignment otherwise. */
   get machines(): readonly DemoMachine[] {
     if (this.state.maintenance === "operation-empty") return [];
-    return this.account.machines.filter(
+    const machines = this.account.machines.slice(0, operationRecordLimit(this.state));
+    return machines.filter(
       (machine) =>
         this.subject.accountWide ||
         this.scope.branchIds.includes(machine.branchId) ||

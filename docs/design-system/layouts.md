@@ -67,15 +67,20 @@ conservan su contenido.
 ### Ancho de página
 
 `PageWidth`, de `@ice24/ui`, tiene dos variantes: `full` para listas, tablas y paneles, y
-`reading` para formularios y lecturas. Ambas comparten el margen izquierdo del shell;
-`reading` limita el contenido a 60 rem (960 px con la escala normal) sin centrarlo.
-El margen lo proporciona `--ids-page-gutter` con los tokens de espaciado existentes.
-No se agrega un segundo margen ni un `max-width` dentro de la pantalla.
+`reading` para formularios, detalles y Perfil. Ambas ocupan el mismo marco centrado de
+hasta 100 rem (1600 px con la escala normal), definido una sola vez por
+`--ids-page-max-width`. `reading` limita sus hijos de contenido a 60 rem (960 px),
+alineados al borde izquierdo de ese marco, sin centrar una segunda columna.
+El margen móvil lo proporciona `--ids-page-gutter` con los tokens de espaciado existentes.
+Un `PageWidth` dentro de otro reutiliza el marco sin duplicar ese margen. El texto de
+grupo del shell usa el mismo componente que el título de cada página.
 
-El layout `(account)` monta `AccountPage` una vez. En este paso, Avisos, Auditoría y
-Archivos adoptan `full`; Suscripción adopta `reading`. La regla está en ese contenedor,
-incluidos los estados de carga y error. No cambia los datos, textos ni acciones de estas
-cuatro pantallas.
+El layout `(account)` monta `AccountPage` una vez para Avisos, Auditoría, Archivos y
+Suscripción, incluidos sus estados de carga y error. Todas usan `full`; Suscripción y
+Configuración de cuenta distribuyen sus tarjetas en cuadrícula. Resumen, Sucursales,
+Máquinas, Mantenimiento, Centro de trabajos y Administración ICE24 usan también el
+marco completo; sus formularios y detalles usan `reading`. Cada pantalla elimina sus
+límites de ancho locales al adoptar el componente, sin duplicar valores del marco.
 
 ```tsx
 <PageWidth as="main" variant="reading" id="main-content" aria-label="Detalle">

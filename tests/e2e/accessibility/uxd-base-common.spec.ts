@@ -293,7 +293,7 @@ test.describe("UXD-00 · Base común", () => {
         expect(await seriousViolations(page)).toEqual([]);
       });
 
-  test("los cuatro módulos comparten margen con Resumen y Suscripción conserva un ancho legible", async ({
+  test("los cuatro módulos, incluida Suscripción, comparten margen y ancho con Resumen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -306,8 +306,7 @@ test.describe("UXD-00 · Base común", () => {
       const bounds = await page.locator(".account-page").boundingBox();
       expect(bounds, path).not.toBeNull();
       expect(Math.abs(bounds!.x - summary!.x), path).toBeLessThanOrEqual(1);
-      if (path === "/subscription") expect(bounds!.width).toBeLessThanOrEqual(960);
-      else expect(Math.abs(bounds!.width - summary!.width), path).toBeLessThanOrEqual(1);
+      expect(Math.abs(bounds!.width - summary!.width), path).toBeLessThanOrEqual(1);
     }
   });
 

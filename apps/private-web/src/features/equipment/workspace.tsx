@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
+import { LiveRegion, PageWidth } from "@ice24/ui";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
@@ -551,9 +551,10 @@ export function EquipmentWorkspace({
       />
     );
   return (
-    <main
+    <PageWidth
+      as="main"
       id="main-content"
-      className="private-shell equipment-shell"
+      className="equipment-shell"
       data-page-ready={section === "ice24" ? undefined : String(!loading)}
     >
       <header className="private-header">
@@ -852,7 +853,7 @@ export function EquipmentWorkspace({
           )}
         </section>
       )}
-    </main>
+    </PageWidth>
   );
 }
 
