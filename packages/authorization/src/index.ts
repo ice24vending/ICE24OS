@@ -112,3 +112,23 @@ export const authorize = (
   }
   return { allowed: true, reason: "granted" };
 };
+
+/**
+ * Delegation rule (UXD-09): a role can be assigned only when the delegator may read with every
+ * permission the role grants, in the delegator's active context. One source for the API's
+ * validation, the roles it offers to the screens and the demo.
+ */
+export const canDelegateRole = (
+  subject: AuthorizationSubject,
+  accountId: string,
+  grants: readonly Pick<PermissionGrant, "code" | "classification">[],
+): boolean =>
+  grants.every(
+    (grant) =>
+      authorize(subject, {
+        accountId,
+        permission: grant.code,
+        classification: grant.classification,
+        operation: "READ",
+      }).allowed,
+  );

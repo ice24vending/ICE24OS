@@ -1,6 +1,7 @@
 import { authorize, type AuthorizationSubject } from "@ice24/authorization";
 import {
   accountDetailsSchema,
+  assignableRoleCodeSchema,
   branchInputSchema,
   branchUpdateSchema,
   type BranchOverview,
@@ -23,6 +24,7 @@ import {
   type RecordRow,
 } from "./equipment.database.js";
 import { mapModuleConfiguration, type ModuleConfigurationRow } from "../identity/identity.store.js";
+import { delegableRoles } from "./members.store.js";
 
 /**
  * RA-01-D2 for the UI (TASK-F4-22): which component and frequency controls the viewer sees.
@@ -80,6 +82,17 @@ export class AccountsStore {
       accessMode: op.subject.accountAccessMode,
       accountWide: op.subject.accountWide,
       configuration: configurationAccess(op.subject),
+      // UXD-09: roles this context may invite or assign, by the rule the writes apply.
+      assignableRoles:
+        op.subject.accountWide &&
+        authorize(op.subject, {
+          accountId: op.accountId,
+          permission: "identity.membership-manage",
+          classification: "RESTRICTED",
+          operation: "READ",
+        }).allowed
+          ? await delegableRoles(client, op, assignableRoleCodeSchema.options)
+          : [],
     }));
   }
   /**
@@ -267,21 +280,6 @@ export class AccountsStore {
         return row;
       },
     );
-  }
-  members(request: SecurityRequest) {
-    return this.db.run(request, "members", null, false, async (client, op) => {
-      scope(op, { account_id: op.accountId } as RecordRow, "account");
-      return (
-        await client.query(
-          `select m.id,m.status,m.row_version,u.display_name,u.email,
-        coalesce(array_agg(r.code) filter(where r.code is not null),'{}') as roles
-        from identity.account_memberships m join identity.users u on u.id=m.user_id
-        left join authz.membership_roles mr on mr.membership_id=m.id and mr.valid_to is null
-        left join authz.roles r on r.id=mr.role_id where m.account_id=$1 group by m.id,u.id order by u.display_name limit 200`,
-          [op.accountId],
-        )
-      ).rows;
-    });
   }
   dashboard(request: SecurityRequest, accounts = false) {
     return this.db.run(
