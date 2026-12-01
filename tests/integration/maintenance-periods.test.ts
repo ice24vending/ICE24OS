@@ -1,0 +1,151 @@
+import { randomUUID } from "node:crypto";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { Pool } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { AuthorizationSubject } from "@ice24/authorization";
+import { maintenanceQuerySchema } from "@ice24/contracts";
+import { maintenancePeriodMatches } from "@ice24/domain";
+import {
+  maintenanceWhere,
+  maintenanceStateSql,
+} from "../../apps/api/src/modules/maintenance/scheduling/scheduling.store.js";
+
+describe("UXD-16 PostgreSQL periods and scope", () => {
+  let container: StartedPostgreSqlContainer;
+  let pool: Pool;
+  const account = randomUUID(),
+    branch = randomUUID(),
+    machine = randomUUID(),
+    otherMachine = randomUUID(),
+    person = randomUUID();
+  const subject: AuthorizationSubject = {
+    userId: person,
+    membershipId: randomUUID(),
+    membershipAccountId: account,
+    membershipStatus: "ACTIVE",
+    contextActive: true,
+    accountAccessMode: "ACTIVE",
+    assuranceLevel: "aal2",
+    permissions: [],
+    accountWide: false,
+    branchIds: new Set(),
+    machineIds: new Set([machine]),
+  };
+  beforeAll(async () => {
+    container = await new PostgreSqlContainer("postgres:17-alpine").start();
+    pool = new Pool({ connectionString: container.getConnectionUri() });
+    await pool.query(
+      `create table activities(id uuid, account_id uuid, branch_id uuid, machine_id uuid, status text, criticality text, due_at timestamptz, alert_at timestamptz, timezone text, assignee_id uuid)`,
+    );
+  });
+  afterAll(async () => {
+    await pool?.end();
+    await container?.stop();
+  });
+
+  it.each([
+    ["2026-03-01T07:30:00.000Z", "America/New_York"],
+    ["2026-03-07T17:00:00.000Z", "America/New_York"],
+    ["2026-10-25T05:30:00.000Z", "America/New_York"],
+    ["2026-11-01T05:30:00.000Z", "America/Mexico_City"],
+  ])(
+    "matches civil-date semantics at %s in %s without OR escaping authorization",
+    async (instant, timezone) => {
+      await pool.query("truncate activities");
+      const now = new Date(instant);
+      // Includes exact boundaries, historical terminal states, future terminal states, and undated work.
+      const rows = [-40, -2, 0, 0.01, 1, 6.99, 7, 7.01, 29.99, 30, 30.01, 40].flatMap((days) =>
+        ["pending", "completed", "cancelled", "in_progress"].map((status) => ({
+          id: randomUUID(),
+          status,
+          dueAt: new Date(now.getTime() + days * 86400000).toISOString(),
+          criticality: days === -40 ? "critical" : "normal",
+        })),
+      );
+      for (const row of rows)
+        await pool.query("insert into activities values($1,$2,$3,$4,$5,$6,$7,null,$8,$9)", [
+          row.id,
+          account,
+          branch,
+          machine,
+          row.status,
+          row.criticality,
+          row.dueAt,
+          timezone,
+          person,
+        ]);
+      await pool.query(
+        "insert into activities values($1,$2,$3,$4,'pending','critical',now()-interval '100 years',null,$5,$6),($7,$8,$3,$9,'pending','critical',now()-interval '100 years',null,$5,$6)",
+        [
+          randomUUID(),
+          account,
+          branch,
+          otherMachine,
+          timezone,
+          person,
+          randomUUID(),
+          randomUUID(),
+          machine,
+        ],
+      );
+      const freeze = (sql: string) => sql.replaceAll("now()", `'${instant}'::timestamptz`);
+      const projected = (
+        await pool.query(
+          `select id,${freeze(maintenanceStateSql)} as state from activities where machine_id=$1 and account_id=$2`,
+          [machine, account],
+        )
+      ).rows as { id: string; state: string }[];
+      for (const period of [
+        undefined,
+        "today",
+        "next7days",
+        "next30days",
+        "month",
+        "custom",
+      ] as const) {
+        for (const state of [undefined, "overdue", "critical", "completed", "cancelled"] as const) {
+          const query = maintenanceQuerySchema.parse({
+            period,
+            state,
+            ...(period === "custom"
+              ? { from: instant.slice(0, 10), to: instant.slice(0, 10) }
+              : {}),
+          });
+          const where = maintenanceWhere(subject, query);
+          const actual = (
+            await pool.query(
+              `select id from activities where ${freeze(where.sql)} order by id`,
+              where.values,
+            )
+          ).rows.map((row: { id: string }) => row.id);
+          const expected = rows
+            .filter((row) => {
+              const current = projected.find((item) => item.id === row.id)!.state;
+              return (
+                (!state || state === current) &&
+                maintenancePeriodMatches({ ...row, state: current, timezone }, query, now)
+              );
+            })
+            .map((row) => row.id)
+            .sort();
+          expect(actual, `${period ?? "all"}/${state ?? "all"}`).toEqual(expected);
+        }
+      }
+      for (const filter of [
+        { branchId: randomUUID() },
+        { machineId: otherMachine },
+        { assigneeId: "unassigned" },
+        { assigneeId: randomUUID() },
+      ]) {
+        const where = maintenanceWhere(
+          subject,
+          maintenanceQuerySchema.parse({ ...filter, period: "next7days" }),
+        );
+        expect(
+          (await pool.query(`select id from activities where ${freeze(where.sql)}`, where.values))
+            .rows,
+        ).toEqual([]);
+      }
+    },
+  );
+});

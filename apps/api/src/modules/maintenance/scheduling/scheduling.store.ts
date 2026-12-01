@@ -41,10 +41,23 @@ export function maintenanceWhere(subject: AuthorizationSubject, query: Maintenan
         ? "assignee_id is null"
         : `assignee_id=${bind(query.assigneeId)}::uuid`,
     );
-  if (query.period)
+  if (query.period) {
+    const localDue = "(due_at at time zone timezone)";
+    const localNow = "(now() at time zone timezone)";
+    const range =
+      query.period === "custom"
+        ? `${localDue}::date between ${bind(query.from)}::date and ${bind(query.to)}::date`
+        : query.period === "today"
+          ? `${localDue}::date=${localNow}::date`
+          : query.period === "month"
+            ? `date_trunc('month',${localDue})=date_trunc('month',${localNow})`
+            : `due_at>now() and ${localDue}<=${localNow}+interval '${query.period === "next7days" ? 7 : 30} days'`;
     clauses.push(
-      "status='pending' and due_at>now() and due_at<=((now() at time zone timezone)+interval '7 days') at time zone timezone",
+      query.period === "custom"
+        ? `(${range})`
+        : `((${range}) or (status='pending' and due_at<=now()))`,
     );
+  }
   return { values, sql: clauses.join(" and ") };
 }
 
@@ -86,23 +99,37 @@ export class MaintenanceStore implements OnModuleDestroy {
       await this.pool.query(
         `select id,machine_id as "machineId",branch_id as "branchId",machine_code as "machineCode",
       machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,criticality,
-      (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",row_version as "rowVersion",
+      (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",assignee_name as "assigneeName",row_version as "rowVersion",
       to_char(due_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "dueAt",
       to_char(coalesce(alert_at,due_at-interval '7 days') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
       from ${MAINTENANCE_READ_VIEW} where ${where.sql} order by id limit $${where.values.length}`,
         where.values,
       )
     ).rows;
+    // Only people already referenced by readable activities. No user-directory permission,
+    // no truncation to this page, and no filter-dependent disappearance of the selected name.
+    const scope = maintenanceWhere(subject, { limit: query.limit });
+    const assignees = (
+      await this.pool.query(
+        `select distinct assignee_id as id,assignee_name as name from ${MAINTENANCE_READ_VIEW}
+       where ${scope.sql} and assignee_id is not null order by name nulls last,id`,
+        scope.values,
+      )
+    ).rows;
     const items = rows.slice(0, query.limit);
     return maintenancePageSchema.parse({
       items,
       nextCursor: rows.length > query.limit ? items.at(-1)?.id : null,
+      assignees,
     });
   }
   async summary(request: SecurityRequest, input: unknown) {
     const subject = this.subject(request);
     const query = maintenanceQuerySchema.parse(input);
-    const where = maintenanceWhere(subject, { ...query, period: "next7days", state: undefined });
+    const where = maintenanceWhere(subject, { ...query, period: undefined, state: undefined });
+    // The KPI is a future pending count; list periods also include overdue work and in-range history.
+    where.sql +=
+      " and status='pending' and due_at>now() and (due_at at time zone timezone)<=(now() at time zone timezone)+interval '7 days'";
     const result = await this.pool.query<{ upcoming: string; asOf: Date }>(
       `select count(*) as upcoming,now() as "asOf" from ${MAINTENANCE_READ_VIEW} where ${where.sql}`,
       where.values,

@@ -45,7 +45,21 @@ export class MaintenanceController {
   @ApiQuery({ name: "machineId", required: false })
   @ApiQuery({ name: "branchId", required: false })
   @ApiQuery({ name: "assigneeId", required: false })
-  @ApiQuery({ name: "period", required: false, enum: ["next7days"] })
+  @ApiQuery({
+    name: "period",
+    required: false,
+    enum: ["today", "next7days", "next30days", "month", "custom"],
+  })
+  @ApiQuery({
+    name: "from",
+    required: false,
+    description: "First local date (YYYY-MM-DD), required for custom",
+  })
+  @ApiQuery({
+    name: "to",
+    required: false,
+    description: "Last local date, inclusive; required for custom",
+  })
   @ApiQuery({ name: "cursor", required: false })
   @ApiQuery({ name: "limit", required: false })
   @ApiResponse({ status: 200, schema: maintenanceOpenApi.page as ApiResponseSchemaHost["schema"] })

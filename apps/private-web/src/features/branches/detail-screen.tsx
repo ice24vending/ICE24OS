@@ -37,7 +37,14 @@ function Maintenance({ id, client }: { id: string; client: EquipmentClient }) {
           items.push(...page.items);
           cursor = page.nextCursor;
         } while (cursor && active);
-        if (active) setRows(items.sort((a, b) => (a.dueAt ?? "").localeCompare(b.dueAt ?? "")));
+        // Relative activity lists also include pending backlog; this card promises future dates.
+        const now = Date.now();
+        if (active)
+          setRows(
+            items
+              .filter((row) => row.dueAt && Date.parse(row.dueAt) > now)
+              .sort((a, b) => (a.dueAt ?? "").localeCompare(b.dueAt ?? "")),
+          );
       } catch (error) {
         if (active) setFailure(toFailure(error, "No fue posible cargar los mantenimientos."));
       } finally {

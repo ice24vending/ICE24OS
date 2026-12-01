@@ -4,9 +4,11 @@ import {
   maintenanceSummarySchema,
   type ScheduledActivity,
 } from "@ice24/contracts";
+import { maintenancePeriodMatches, isUpcomingMaintenance } from "@ice24/domain";
 import { isOperationScenario, operationActivities } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
-import { demoIds } from "./fixtures";
+import { demoIds, demoUserId } from "./fixtures";
+import { DEMO_PERSONAS } from "./personas";
 
 export function demoMaintenanceResponse(
   request: DemoRequest,
@@ -62,24 +64,37 @@ export function demoMaintenanceResponse(
         dueAt: new Date(request.now + [2, -2, -8, -1, 20, 0][n]! * 86400000).toISOString(),
         alertAt: new Date(request.now + ([2, -2, -8, -1, 20, 0][n]! - 7) * 86400000).toISOString(),
         timezone: "America/Mexico_City",
-        assigneeId: null,
+        assigneeId: n === 5 ? demoUserId("technician") : null,
+        assigneeName: n === 5 ? DEMO_PERSONAS.technician.displayName : null,
         rowVersion: 1,
       })),
     );
   if (isOperationScenario(request.state)) rows = operationActivities(request);
   if (request.state.maintenance === "empty") rows = [];
+  const assignees = [
+    ...new Map(
+      rows.flatMap((row) =>
+        row.assigneeId
+          ? [[row.assigneeId, { id: row.assigneeId, name: row.assigneeName ?? null }] as const]
+          : [],
+      ),
+    ).values(),
+  ].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "es-MX") || a.id.localeCompare(b.id));
   rows = rows.filter(
     (row) =>
       (!query.machineId || row.machineId === query.machineId) &&
       (!query.branchId || row.branchId === query.branchId) &&
       (!request.state.focus?.machineId || row.machineId === request.state.focus.machineId) &&
       (!request.state.focus?.branchId || row.branchId === request.state.focus.branchId) &&
-      (!query.assigneeId || query.assigneeId === "unassigned"),
+      (!query.assigneeId ||
+        (query.assigneeId === "unassigned"
+          ? !row.assigneeId
+          : row.assigneeId === query.assigneeId)),
   );
   if (route === "maintenance/summary")
     return json(
       maintenanceSummarySchema.parse({
-        upcoming: rows.filter((row) => row.state === "upcoming").length,
+        upcoming: rows.filter((row) => isUpcomingMaintenance(row, new Date(request.now))).length,
         asOf: new Date(request.now).toISOString(),
       }),
     );
@@ -87,7 +102,7 @@ export function demoMaintenanceResponse(
     .filter(
       (row) =>
         (!query.state || row.state === query.state) &&
-        (!query.period || row.state === "upcoming") &&
+        maintenancePeriodMatches(row, query, new Date(request.now)) &&
         (!query.cursor || row.id > query.cursor),
     )
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -96,6 +111,7 @@ export function demoMaintenanceResponse(
     maintenancePageSchema.parse({
       items,
       nextCursor: rows.length > query.limit ? items.at(-1)!.id : null,
+      assignees,
     }),
   );
 }

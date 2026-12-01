@@ -19,5 +19,6 @@ export const requireNonEmpty = (value: string, fieldName: string): string => {
   return normalized;
 };
 export * from "./maintenance-calendar.js";
+export * from "./maintenance-period.js";
 export * from "./work-order-state.js";
 export * from "./work-order-execution.js";
