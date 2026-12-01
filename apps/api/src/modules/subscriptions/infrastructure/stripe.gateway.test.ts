@@ -53,13 +53,60 @@ describe("Stripe subscription adapter", () => {
       providerCustomerId: "cus_fixture",
     });
     expect(list).toHaveBeenCalledWith(
-      { customer: "cus_fixture", limit: 12 },
+      { customer: "cus_fixture", limit: 13 },
       { timeout: 3000, maxNetworkRetries: 0 },
     );
     expect(Object.keys(result.items[0]!).sort()).toEqual(
       ["id", "number", "createdAt", "amountMinor", "currency", "status"].sort(),
     );
     expect(JSON.stringify(result)).not.toMatch(/private|sensitive|exp_year/);
+  });
+  it.each([
+    {
+      name: "returns all 12 paid invoices when the newest of 13 is a draft",
+      statuses: ["draft", ...Array.from({ length: 12 }, () => "paid")],
+      expectedIds: Array.from({ length: 12 }, (_, index) => `in_${index + 1}`),
+    },
+    {
+      name: "returns only the newest 12 when all 13 invoices are finalized",
+      statuses: Array.from({ length: 13 }, () => "paid"),
+      expectedIds: Array.from({ length: 12 }, (_, index) => `in_${index}`),
+    },
+    {
+      name: "excludes draft and null statuses while keeping paid and open invoices",
+      statuses: ["draft", "paid", null, "open"],
+      expectedIds: ["in_1", "in_3"],
+    },
+  ])("$name", async ({ statuses, expectedIds }) => {
+    vi.spyOn(client.customers, "retrieve").mockResolvedValue({
+      id: "cus_fixture",
+      metadata: { ice24AccountId: "account" },
+    } as never);
+    const list = vi.spyOn(client.invoices, "list").mockResolvedValue({
+      data: statuses.map((status, index) => ({
+        id: `in_${index}`,
+        number: `ICE24-${index}`,
+        customer: "cus_fixture",
+        created: 1792512000 - index,
+        amount_paid: status === "paid" ? 39900 : 0,
+        amount_due: 39900,
+        currency: "mxn",
+        status,
+      })),
+    } as never);
+    const result = await gateway.listPayments({
+      accountId: "account",
+      correlationId: "trace",
+      providerCustomerId: "cus_fixture",
+    });
+    expect(list).toHaveBeenCalledWith(
+      { customer: "cus_fixture", limit: 13 },
+      { timeout: 3000, maxNetworkRetries: 0 },
+    );
+    expect(result.items.map((item) => item.id)).toEqual(expectedIds);
+    expect(result.items.every((item) => item.status === "paid" || item.status === "open")).toBe(
+      true,
+    );
   });
   it("stops history within seven seconds even if the provider never settles", async () => {
     vi.useFakeTimers();
