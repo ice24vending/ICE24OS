@@ -9,7 +9,7 @@ import {
   type TableColumn,
   type TableSort,
 } from "@ice24/ui";
-import type { WorkOrder } from "@ice24/contracts";
+import { orderPriority, type WorkOrder } from "@ice24/contracts";
 import { useViewPreference } from "../navigation/use-view-preference";
 
 export const ORDER_LABELS = {
@@ -45,14 +45,11 @@ const PRIORITY: Record<string, { label: string; tone: StatusTone; rank: number }
   medium: { label: "Media", tone: "info", rank: 2 },
   low: { label: "Baja", tone: "info", rank: 3 },
 };
-const criticality = (order: WorkOrder) =>
-  "criticality" in order.definition ? order.definition.criticality : undefined;
-
-/** Only open orders whose activity is critical go first; the API has no order priority. */
+/** Open orders with a critical activity or a critical source ticket go first. */
 export function orderGroup(order: WorkOrder) {
   const open = OPEN_GROUP[order.state];
   if (open === undefined) return CLOSED_GROUP;
-  return criticality(order) === "critical" ? 0 : open;
+  return orderPriority(order) === "critical" ? 0 : open;
 }
 export const byAttention = (a: WorkOrder, b: WorkOrder) =>
   orderGroup(a) - orderGroup(b) ||
@@ -74,7 +71,7 @@ const stateTag = (order: WorkOrder) => (
   </StatusTag>
 );
 function PriorityTag({ order }: { order: WorkOrder }) {
-  const priority = PRIORITY[criticality(order) ?? ""];
+  const priority = PRIORITY[orderPriority(order) ?? ""];
   return priority ? (
     <StatusTag tone={priority.tone}>{priority.label}</StatusTag>
   ) : (
@@ -114,7 +111,7 @@ const columns: readonly TableColumn<WorkOrder>[] = [
     id: "priority",
     header: "Prioridad",
     cell: (o) => <PriorityTag order={o} />,
-    sortValue: (o) => PRIORITY[criticality(o) ?? ""]?.rank,
+    sortValue: (o) => PRIORITY[orderPriority(o) ?? ""]?.rank,
     priority: "low",
   },
 ];

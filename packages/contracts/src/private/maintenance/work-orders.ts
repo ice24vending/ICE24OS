@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activityInputSchema, accountMaintenanceActivitySchema } from "../../equipment.js";
+import { ticketPrioritySchema } from "./tickets.js";
 /** Preserves the worker's scheduling metadata and account-component definitions verbatim. */
 export const workOrderDefinitionSchema = z.union([
   activityInputSchema.safeExtend({
@@ -70,6 +71,8 @@ export const workOrderSchema = z.object({
   alertAt: z.iso.datetime().nullable(),
   rowVersion: z.number().int().positive(),
   createdAt: z.iso.datetime(),
+  /** Only the list read sends it; null without a source ticket, absent on other reads. */
+  ticketPriority: ticketPrioritySchema.nullish(),
 });
 export const workOrderQuerySchema = z.object({
   state: workOrderStateSchema.optional(),
@@ -122,6 +125,15 @@ export const workOrderDetailSchema = z.object({
 export type WorkOrder = z.infer<typeof workOrderSchema>;
 export type WorkOrderDetail = z.infer<typeof workOrderDetailSchema>;
 export type WorkOrderOptions = z.infer<typeof workOrderOptionsSchema>;
+const LEVELS = ["critical", "high", "medium", "low"] as const;
+const TICKET_LEVEL = { critical: "critical", high: "high", normal: "medium", low: "low" } as const;
+/** The higher of the activity criticality and the source-ticket priority (normal = medium). */
+export function orderPriority(order: WorkOrder): (typeof LEVELS)[number] | undefined {
+  const activity = "criticality" in order.definition ? order.definition.criticality : undefined;
+  const ticket = order.ticketPriority ? TICKET_LEVEL[order.ticketPriority] : undefined;
+  const rank = (level?: string) => (level ? LEVELS.indexOf(level as never) : 9);
+  return rank(ticket) < rank(activity) ? ticket : activity;
+}
 export const workOrdersOpenApi = Object.fromEntries(
   Object.entries({
     create: workOrderCreateSchema,

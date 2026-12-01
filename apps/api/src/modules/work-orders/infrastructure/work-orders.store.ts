@@ -919,7 +919,9 @@ export class WorkOrdersStore implements OnModuleDestroy {
     return this.run(request, "read", async (tx) => {
       const rows = (
         await tx.client.query(
-          `select ${selection} from maintenance.work_orders w where ${scoped} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.assignee_id=$6) and ($7::text is null or w.state=$7) and ($8::uuid is null or w.id>$8) and $9<>'downloaded' and ($9<>'pending' or w.state in ('scheduled','upcoming','overdue')) order by w.id limit $10`,
+          `select ${selection},
+           (select t.priority from maintenance.tickets t where t.id=w.ticket_id and t.account_id=w.account_id and t.branch_id=w.branch_id) as "ticketPriority"
+           from maintenance.work_orders w where ${scoped} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.assignee_id=$6) and ($7::text is null or w.state=$7) and ($8::uuid is null or w.id>$8) and $9<>'downloaded' and ($9<>'pending' or w.state in ('scheduled','upcoming','overdue')) order by w.id limit $10`,
           [
             ...scope(tx.subject),
             query.machineId ?? null,

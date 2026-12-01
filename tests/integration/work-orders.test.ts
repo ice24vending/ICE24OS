@@ -301,6 +301,28 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       plan.items.filter((i) => created.some((c) => c.id === i.order.id)).map((i) => i.order.id),
     ).toEqual(expected);
   });
+  it("lists the source-ticket priority only inside the caller's account and branch", async () => {
+    const local = await tickets.create(req(), { ...input, priority: "critical" });
+    const localOrder = await orders.create(req(), createData(local.id));
+    const remote = await tickets.create(req(), {
+      ...input,
+      machineId: otherMachine,
+      priority: "critical",
+    });
+    const remoteOrder = await orders.create(req(), {
+      ...createData(remote.id),
+      assigneeId: actors.get("technician2")!.user,
+    });
+    const listed = async (name: string) =>
+      (await orders.list(req(name), { limit: 100 })).items.filter((i) =>
+        [localOrder.id, remoteOrder.id].includes(i.id),
+      );
+    expect((await listed("owner")).map((i) => i.ticketPriority)).toEqual(["critical", "critical"]);
+    expect((await listed("operator")).map((i) => [i.id, i.ticketPriority])).toEqual([
+      [localOrder.id, "critical"],
+    ]);
+    expect(await listed("foreign")).toEqual([]);
+  });
   it("marks only active foreign reservations without exposing their owner or device", async () => {
     const order = await orders.create(req(), createData((await source()).id));
     const deviceId = randomUUID();

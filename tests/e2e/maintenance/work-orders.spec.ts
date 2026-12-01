@@ -61,6 +61,8 @@ for (const width of [375, 768, 1280, 1440])
       await page.goto("/maintenance/work-orders");
       await expect(page.locator('[data-work-orders-ready="true"]')).toBeVisible();
       await expect(page.getByRole("heading", { name: /^Críticas · / })).toBeVisible();
+      // OT-000002 has a medium activity but comes from a critical ticket.
+      await expect(page.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");
       await page.getByRole("radio", { name: "Tablero" }).check();
       await expect(page).toHaveURL(/vista=bloques/);
       await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
@@ -75,6 +77,7 @@ for (const width of [375, 768, 1280, 1440])
         /^En atención · /,
         /^En revisión y cerradas · /,
       ]);
+      await expect(board.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");
       const closed = board.getByRole("button", { name: /^En revisión y cerradas/ });
       await expect(closed).toHaveAttribute("aria-expanded", "false");
       expect(await seriousViolations(page)).toEqual([]);

@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { WorkOrder } from "@ice24/contracts";
+import { orderPriority, type WorkOrder } from "@ice24/contracts";
 import { demoOrderDefinition } from "../../server/demo/work-order-fixtures";
 import { RoutedWorkOrdersCollection, byAttention, orderGroup } from "./work-orders-collection";
 
@@ -64,6 +64,21 @@ it("orders by attention; a critical activity only leads while the order is open"
     "OT-7",
   ]);
   expect(orderGroup(items.at(-1)!)).toBe(5);
+});
+
+it("takes the higher of activity criticality and source-ticket priority", () => {
+  const low = { ...demoOrderDefinition, criticality: "low" as const };
+  const fromTicket = (
+    ticketPriority: WorkOrder["ticketPriority"],
+    definition: WorkOrder["definition"] = low,
+  ) => order("OT-9", "scheduled", { definition, ticketPriority });
+  expect(orderPriority(fromTicket(undefined))).toBe("low");
+  expect(orderPriority(fromTicket(null))).toBe("low");
+  expect(orderPriority(fromTicket("normal"))).toBe("medium");
+  expect(orderPriority(fromTicket("high"))).toBe("high");
+  expect(orderPriority(fromTicket("low", critical))).toBe("critical");
+  expect(orderGroup(fromTicket("critical"))).toBe(0);
+  expect(orderGroup({ ...fromTicket("critical"), state: "completed" })).toBe(5);
 });
 
 it("lists one sortable table per non-empty group with its count", () => {

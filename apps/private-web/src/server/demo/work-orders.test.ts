@@ -25,6 +25,15 @@ describe("work orders demo scope and contracts", () => {
       expect(options.status).toBe(["owner", "admin"].includes(persona) ? 200 : 403);
     },
   );
+  it("includes one open order from a critical ticket whose activity is not critical", async () => {
+    const page = workOrderPageSchema.parse(
+      await (await demoApiResponse("work-orders", {}, defaultDemoState())).json(),
+    );
+    const fromTicket = page.items.filter((o) => o.ticketPriority === "critical");
+    expect(
+      fromTicket.map((o) => [o.state, "criticality" in o.definition && o.definition.criticality]),
+    ).toEqual([["upcoming", "medium"]]);
+  });
   it("rejects foreign orders and disabled module and does not pretend downloaded storage", async () => {
     const state = defaultDemoState();
     expect(

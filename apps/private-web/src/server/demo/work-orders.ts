@@ -64,6 +64,9 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
             ]!,
           },
           state,
+          // One medium-activity order from a critical ticket proves «Críticas» follows the ticket.
+          ticketPriority:
+            request.account.machines.indexOf(machine) === 0 && index === 1 ? "critical" : undefined,
           dueAt: "2026-11-10T18:00:00.000Z",
           alertAt: "2026-11-03T18:00:00.000Z",
           rowVersion: 1,
