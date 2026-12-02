@@ -42,7 +42,10 @@ const detail: WorkOrderDetail = {
 };
 it("shows filters on first load without an active filter", () => {
   render(<WorkOrdersScreen mode="list" contextId="context" csrfToken="csrf" items={[]} />);
-  expect(screen.getByText("Filtros de órdenes").closest("details")?.open).toBe(true);
+  expect(screen.getByRole("button", { name: "Filtros (1)" }).getAttribute("aria-expanded")).toBe(
+    "false",
+  );
+  expect(screen.getByRole("group", { name: "Filtros" })).toBeTruthy();
   expect(
     within(screen.getByRole("form", { name: "Filtrar órdenes" })).getAllByRole("combobox"),
   ).toHaveLength(4);
@@ -127,10 +130,103 @@ it("shows 20 compact rows, loads the remaining 16 and hides the technician assig
   expect(screen.queryByLabelText("Responsable")).toBeNull();
   const rows = () => document.querySelectorAll(".ids-table__row--linked");
   expect(rows()).toHaveLength(20);
-  expect(screen.getByText("Mostrando 20 de 36 órdenes")).toBeTruthy();
+  expect(screen.getByText("Mostrando 20 de 36 órdenes cargadas en esta página.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Cargar más órdenes" }));
   expect(rows()).toHaveLength(36);
+  expect(screen.getByText("Mostrando 36 de 36 órdenes cargadas en esta página.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Cargar más órdenes" })).toBeNull();
+});
+
+it.each([0, 1, 4])("reports %s loaded orders without implying an account total", (count) => {
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={Array.from({ length: count }, (_, i) => ({
+        ...detail.order,
+        id: `o-${i}`,
+        folio: `OT-${i}`,
+      }))}
+    />,
+  );
+  expect(
+    screen.getByText(
+      `Mostrando ${count} de ${count} ${count === 1 ? "orden cargada" : "órdenes cargadas"} en esta página.`,
+    ),
+  ).toBeTruthy();
+});
+
+it("counts only visible records and reveals cancelled orders independently of follow-up", () => {
+  const items = ["completed", "with_observations", "corrected", "cancelled"].map((state, i) => ({
+    ...detail.order,
+    id: `o-${i}`,
+    folio: `OT-${i}`,
+    state: state as WorkOrderDetail["order"]["state"],
+  }));
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={items}
+      nextCursor="next-id"
+    />,
+  );
+  expect(
+    screen.getByText("Mostrando 3 de 4 órdenes cargadas en esta página; hay más páginas."),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Anuladas/ }));
+  expect(
+    screen.getByText("Mostrando 4 de 4 órdenes cargadas en esta página; hay más páginas."),
+  ).toBeTruthy();
+});
+
+it("keeps effective filters separate from drafts and preserves view, context and page size", () => {
+  const machineId = detail.order.machineId;
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={[detail.order]}
+      collectionView="bloques"
+      lockedMachineId={machineId}
+      filters={{ view: "assigned", machineId, state: "scheduled", limit: "4" }}
+      nextCursor="next-id"
+    />,
+  );
+  const summary = document.querySelector(".work-order-filter-summary")!;
+  expect(summary.textContent).toContain("Estado: Programado");
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "completed" },
+  });
+  expect(summary.textContent).toContain("Estado: Programado");
+  expect(summary.textContent).not.toContain("Completado");
+  expect(screen.getByText(/Cambios sin aplicar/)).toBeTruthy();
+  const form = screen.getByRole("form", { name: "Filtrar órdenes" }) as HTMLFormElement;
+  const data = new FormData(form);
+  expect(data.get("vista")).toBe("bloques");
+  expect(data.get("limit")).toBe("4");
+  expect(data.get("state")).toBe("completed");
+  expect(data.get("machineId")).toBe(machineId);
+  const clear = new URL(
+    screen.getByRole("link", { name: "Limpiar filtros" }).getAttribute("href")!,
+    "http://localhost",
+  );
+  expect(Object.fromEntries(clear.searchParams)).toEqual({ vista: "bloques", machineId });
+  const next = new URL(
+    screen.getByRole("link", { name: "Siguiente página" }).getAttribute("href")!,
+    "http://localhost",
+  );
+  expect(Object.fromEntries(next.searchParams)).toEqual({
+    vista: "bloques",
+    view: "assigned",
+    machineId,
+    state: "scheduled",
+    limit: "4",
+    cursor: "next-id",
+  });
 });
 
 it("leaves a forbidden list for the summary instead of retrying the forbidden route", () => {

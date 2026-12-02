@@ -44,21 +44,25 @@ for (const width of [390, 1280])
       for (const route of routes)
         await test.step(route, async () => {
           await page.goto(route);
-          await expect(page.locator("main").first()).toBeVisible();
+          await expect(page.locator("main")).toHaveCount(1);
+          await expect(page.locator("main")).toBeVisible();
           for (const panel of await page.locator('main [data-state="forbidden"]').all())
             await expect(panel).not.toContainText("Volver a intentar");
-          const main = page.locator("main").first();
+          const main = page.locator("main");
           await expect(main).not.toContainText(
             /F7-D0|DEC-\d|ADR-\d|Política provisional|Propuesta de vigencia/,
           );
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           ).toBe(true);
-          const padding = await main.evaluate((el) => {
-            const s = getComputedStyle(el);
-            return parseFloat(s.paddingLeft) + parseFloat(s.marginLeft);
-          });
-          expect(padding).toBeGreaterThanOrEqual(16);
+          await expect
+            .poll(() =>
+              main.evaluate((el) => {
+                const s = getComputedStyle(el);
+                return parseFloat(s.paddingLeft) + parseFloat(s.marginLeft);
+              }),
+            )
+            .toBeGreaterThanOrEqual(16);
           if (route === "/maintenance/work-orders/new") {
             if (persona === "owner" || persona === "admin")
               await expect(
@@ -76,9 +80,17 @@ for (const width of [390, 1280])
             await expect(page.getByRole("button", { name: "Agregar refacción" })).toBeDisabled();
           if (route === "/maintenance/work-orders" && persona === "technician") {
             await expect(page.getByLabel("Responsable", { exact: true })).toHaveCount(0);
-            await expect(page.getByText("Mostrando 20 de 36 órdenes")).toBeVisible();
+            await expect(page.locator(".work-order-count")).toHaveText(
+              "Mostrando 20 de 36 órdenes cargadas en esta página.",
+            );
             await page.getByRole("button", { name: "Cargar más órdenes" }).click();
-            await expect(page.getByText("Mostrando 36 de 36 órdenes")).toBeVisible();
+            await expect(page.locator(".work-order-count")).toHaveText(
+              "Mostrando 32 de 36 órdenes cargadas en esta página.",
+            );
+            await page.getByRole("button", { name: "Anuladas · 4 órdenes" }).click();
+            await expect(page.locator(".work-order-count")).toHaveText(
+              "Mostrando 36 de 36 órdenes cargadas en esta página.",
+            );
             await expect(page.locator(".ids-table__row--linked").first()).toContainText(
               "Ana Torres",
             );

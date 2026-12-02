@@ -2,6 +2,7 @@
 .work-orders-screen .work-order-filters {
   display: flex;
   flex-wrap: wrap;
+  max-width: none;
 }
 .work-orders-screen .work-order-filters > * {
   flex: 1 1 14rem;
@@ -10,8 +11,27 @@
   flex: 0 0 auto;
 }
 
+.work-order-list,
+.work-order-group,
+.work-order-board-container,
+.work-order-cancelled {
+  min-width: 0;
+}
+.work-order-list,
+.work-order-group,
+.work-order-cancelled {
+  display: grid;
+  gap: var(--space-4);
+}
+.work-order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 .work-order-group > h2,
-.work-order-board__column h2 {
+.work-order-board__column h2,
+.work-order-cancelled > h2 {
   margin: var(--space-4) 0 var(--space-2);
   font: var(--font-label-md);
 }
@@ -27,9 +47,31 @@
   padding: 0;
   list-style: none;
 }
+.work-order-board__help {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+.work-order-board-lane {
+  min-width: 0;
+  max-width: 100%;
+  /* Long groups keep the scrollbar reachable within the unobscured viewport. */
+  max-block-size: min(
+    40rem,
+    calc(100svh - var(--shell-sticky-start, 0px) - var(--shell-sticky-end, 0px) - var(--space-8))
+  );
+  overflow: auto;
+  /* Leave room for the complete focus ring when Tab reveals a card or its action. */
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  scroll-padding: var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
 .work-order-board {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-auto-flow: column;
+  /* Each column keeps a readable card width, with a following column visible on mobile. */
+  grid-auto-columns: min(18rem, calc(100vw - 5rem));
   gap: var(--space-3);
   align-items: start;
 }
@@ -43,27 +85,15 @@
 .work-order-board__column h2 {
   margin-top: 0;
 }
-.work-order-board__column h2 button {
-  position: relative;
-  display: block;
-  width: 100%;
-  min-height: var(--size-touch-target);
-  padding: 0 var(--space-6) 0 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+.work-order-cancelled {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-default);
 }
-.work-order-board__column h2 button::after {
-  content: "+";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+.work-order-cancelled > h2 {
+  margin: 0;
 }
-.work-order-board__column h2 button[aria-expanded="true"]::after {
-  content: "−";
+.work-order-cancelled .work-order-board__cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
 }
 .work-order-board__cards {
   display: grid;
