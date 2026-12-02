@@ -108,12 +108,20 @@ Regresiones nuevas:
 - Historias: «Pestañas de sección», «Panel de filtros» (escritorio y móvil) y «Vistas en la misma
   página» de NavigationTabs.
 
-Comprobaciones ejecutadas (ver el informe de entrega para los resultados):
-`pnpm turbo run build --filter="@ice24/private-web^..."`, `prettier --check`,
-`eslint --max-warnings 0`, `pnpm typecheck`, `tsc -p tsconfig.review.json`, `check:boundaries`,
-`check:infra`, `check:identity`, `check:colors`, `check:contrast`, `check:catalog`, `pnpm test`.
-También los proyectos Playwright `accessibility` y `maintenance` (incluye las regresiones de
-UXD-16) y la regresión visual en el contenedor oficial.
+Comprobaciones ejecutadas:
+
+- Locales, todas en verde: `pnpm turbo run build --filter="@ice24/private-web^..."`,
+  `prettier --check`, `eslint --max-warnings 0`, `pnpm typecheck`, `tsc -p tsconfig.review.json`,
+  `check:boundaries`, `check:infra`, `check:identity`, `check:colors`, `check:contrast`,
+  `check:catalog` y `pnpm test` (1 488 pruebas).
+- Contenedor oficial (`mcr.microsoft.com/playwright:v1.62.1-noble`):
+  - `visual`: 2 392 pruebas; se regeneraron 1 546 baselines.
+  - `accessibility`, `maintenance` y `maintenance-offline`: 2 117 en verde. Las 89 que fallaron
+    eran las capturas de página completa de UXD-14 (`uxd14-*`), que crecieron por el espacio
+    final. Se regeneraron y la nueva corrida de esa especificación pasa completa.
+  - La especificación UXD-00 «volver conserva filtros…» es inestable. Durante la transición
+    a `/plantillas/detalle` hay dos `main` un momento. También falla en `main` (`9f62154`, 1 de 3
+    repeticiones), así que no viene de este cambio.
 
 ## Limitaciones y pendientes
 
