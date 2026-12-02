@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, PageWidth } from "@ice24/ui";
+import { LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { DownloadOrder } from "../sync/download-order";
 import { DownloadRoute } from "../sync/download-route";
@@ -180,21 +180,23 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       as="main"
       variant={props.mode === "list" ? "full" : "reading"}
       id="main-content"
-      className="tickets-screen work-orders-screen"
+      className="ids-layout tickets-screen work-orders-screen"
       data-work-orders-ready={ready ? "true" : "false"}
     >
-      <header>
-        <h1>{title}</h1>
-        <MaintenanceNavigation current="orders" />
-        <ButtonLink
-          className="work-orders-sync-link"
-          icon="sync"
-          variant="secondary"
-          href="/maintenance/synchronization"
-        >
-          Centro de sincronización
-        </ButtonLink>
-      </header>
+      <PageHeader
+        title={title}
+        description={
+          props.mode === "list"
+            ? "Consulta las órdenes de trabajo, su estado, su fecha límite y su responsable."
+            : undefined
+        }
+        navigation={<MaintenanceNavigation current="orders" />}
+        actions={
+          <ButtonLink icon="sync" variant="secondary" href="/maintenance/synchronization">
+            Centro de sincronización
+          </ButtonLink>
+        }
+      />
       {props.readOnly && <SystemState kind="read_only" />}
       {/* Read once by the alert; moving focus here too made NVDA read it twice (SR-03). */}
       <LiveRegion role="alert" data-announcement="order-error">

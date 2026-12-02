@@ -135,10 +135,9 @@ export function ScheduledScreen({
     >
       <ListLayout
         title={calendar ? "Calendario de mantenimiento" : "Actividades programadas"}
-        eyebrow="Mantenimiento"
         description="Consulta las actividades y sus fechas locales en cada sucursal."
         activeFilters={activeFilters}
-        actions={
+        navigation={
           <MaintenanceNavigation
             current={calendar ? "calendar" : "list"}
             calendarHref={href("calendar")}

@@ -223,6 +223,12 @@ const segmentLabel = (segment: string) => {
 export const sectionOf = (pathname: string): string | undefined =>
   destinationOf(pathname, [...DESTINATIONS, TEMPLATES_DESTINATION])?.group;
 
+/** Sibling screens joined by the Mantenimiento section tabs, which already show the location. */
+const SECTION_TAB_PATHS: ReadonlySet<string> = new Set([
+  "/maintenance/tickets",
+  "/maintenance/work-orders",
+]);
+
 /**
  * Breadcrumbs of a path (UI_UX §10.4): the destination, then one item per deeper segment.
  * Top-level pages return a single item; the shell shows breadcrumbs only on deeper pages.
@@ -235,6 +241,8 @@ export function breadcrumbsFor(
   if (!destination) return [];
   const rest = pathname.slice(destination.href.length).split("/").filter(Boolean);
   const items: BreadcrumbItem[] = [{ label: destination.label, href: destination.href }];
+  // A trail here would push the title below its siblings' (UXD-15); deeper pages keep it.
+  if (SECTION_TAB_PATHS.has(pathname)) return items;
   let href = destination.href;
   for (const segment of rest) {
     href = `${href}/${segment}`;

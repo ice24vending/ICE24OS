@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, PageWidth } from "@ice24/ui";
+import { LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "./maintenance-navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, ButtonLink, Card, Select, SystemState, type SystemStateKind } from "@ice24/ui";
@@ -142,15 +142,15 @@ export function TicketsScreen(props: TicketsScreenProps) {
       as="main"
       variant="reading"
       id="main-content"
-      className="tickets-screen"
+      className="ids-layout tickets-screen"
       aria-busy={!hydrated || undefined}
       data-page-ready={hydrated ? "true" : "false"}
     >
-      <header>
-        <h1>Reportar una falla</h1>
-        <p>Reporta una falla y consulta su diagnóstico y seguimiento.</p>
-        <MaintenanceNavigation current="tickets" />
-      </header>
+      <PageHeader
+        title="Reportar una falla"
+        description="Reporta una falla y consulta su diagnóstico y seguimiento."
+        navigation={<MaintenanceNavigation current="tickets" />}
+      />
       {props.failure ? (
         <SystemState
           kind={props.failure}

@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
-import { Button, Icon, KpiCard, LiveRegion } from "@ice24/ui";
+import { Button, Icon, KpiCard, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import {
   notificationPageSchema,
   notificationResourceTypeSchema,
@@ -508,28 +508,32 @@ export function NotificationCenter({
 
   if (initialFailure?.kind === "forbidden" || initialFailure?.kind === "session")
     return (
-      <main id="main-content" className="alert-layout" data-page-ready={String(hydrated)}>
-        <header>
-          <p className="eyebrow">Avisos y alertas</p>
-          <h1>Centro de alertas</h1>
-        </header>
+      <PageWidth
+        as="main"
+        id="main-content"
+        className="alert-layout"
+        data-page-ready={String(hydrated)}
+      >
+        <PageHeader eyebrow="Avisos y alertas" title="Centro de alertas" />
         <ServiceState
           kind={initialFailure.kind}
           message={initialFailure.message}
           correlationId={initialFailure.correlationId}
         />
-      </main>
+      </PageWidth>
     );
   return (
-    <main id="main-content" className="alert-layout" data-page-ready={String(hydrated)}>
-      <header>
-        <p className="eyebrow">Avisos y alertas</p>
-        <h1>Centro de alertas</h1>
-        <p className="alert-help">
-          «Enterado» confirma que viste la alerta y la desfija, pero no la resuelve. «Resuelta» sólo
-          es posible cuando la causa vinculada ya está cerrada. Fechas en UTC.
-        </p>
-      </header>
+    <PageWidth
+      as="main"
+      id="main-content"
+      className="alert-layout"
+      data-page-ready={String(hydrated)}
+    >
+      <PageHeader
+        eyebrow="Avisos y alertas"
+        title="Centro de alertas"
+        description="«Enterado» confirma que viste la alerta y la desfija, pero no la resuelve. «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada. Fechas en UTC."
+      />
       {kpis}
       {failure && (
         <ServiceState
@@ -677,6 +681,6 @@ export function NotificationCenter({
           </aside>
         )}
       </div>
-    </main>
+    </PageWidth>
   );
 }

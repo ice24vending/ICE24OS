@@ -16,7 +16,6 @@
 .maintenance-screen {
   /* Shared layout input: retain the shell's reservation for its mobile bottom bar. */
   --ids-bottom-offset: inherit;
-  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem);
 }
 .maintenance-machine-cell {
   display: grid;
@@ -358,12 +357,6 @@
   .maintenance-calendar__views .ids-button {
     flex: 1;
     padding-inline: var(--space-2);
-  }
-  .ids-navigation-tabs {
-    width: 100%;
-  }
-  .ids-navigation-tabs a {
-    flex: 1 1 40%;
   }
 }
 .maintenance-calendar__count {

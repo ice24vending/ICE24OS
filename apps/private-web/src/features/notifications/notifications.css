@@ -1,21 +1,15 @@
-.alert-layout {
-  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 4vw, 3rem);
-}
 .alert-layout > nav {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   margin: 1rem 0;
 }
-.alert-layout header {
-  margin: 2rem 0 1.5rem;
+/* Shared header (UXD-15); the body keeps its own spacing until UXD-18. */
+.alert-layout > .ids-page-header {
+  margin-block-end: var(--space-5);
 }
 .alert-summary {
   font-weight: 700;
-}
-.alert-help {
-  color: var(--color-text-muted);
-  font-size: 0.925rem;
 }
 .alert-message {
   font-weight: 600;

@@ -150,9 +150,9 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
             </Button>
           </>
         }
+        navigation={<MaintenanceNavigation current="tickets" />}
         summary={
           <div className="uxd-tickets__overview">
-            <MaintenanceNavigation current="tickets" />
             <section aria-label="Resumen de tickets" className="uxd-tickets__metrics">
               {Object.entries(METRICS).map(([key, label]) => (
                 <Card as="div" key={key} padding="md">
