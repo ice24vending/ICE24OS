@@ -3,7 +3,11 @@ import { Suspense } from "react";
 import Loading from "./loading";
 import { upstreamCorrelation } from "../../../server/bff/responses";
 import { demoStateOf } from "../../../server/demo/session";
-import { maintenanceQuerySchema, maintenancePageSchema } from "@ice24/contracts";
+import {
+  maintenanceQuerySchema,
+  maintenancePageSchema,
+  type MaintenanceQuery,
+} from "@ice24/contracts";
 import { readBrowserSession } from "../../../server/session/session";
 import { callPrivateApi } from "../../../server/session/supabase-auth";
 import { guardDestination, loadAccountShell } from "../../../server/account/shell";
@@ -52,7 +56,14 @@ async function MaintenanceContent({
   if (session.focus?.branchId) values.branchId = session.focus.branchId;
   if (session.focus?.machineId) values.machineId = session.focus.machineId;
   const parsed = maintenanceQuerySchema.safeParse(values);
-  const filters = parsed.success ? parsed.data : { limit: 50 };
+  const filters = parsed.success
+    ? parsed.data
+    : (Object.fromEntries(
+        Object.entries(maintenanceQuerySchema.shape).flatMap(([key, schema]) => {
+          const field = schema.safeParse(values[key]);
+          return field.success && field.data !== undefined ? [[key, field.data]] : [];
+        }),
+      ) as MaintenanceQuery);
   const shell = await loadAccountShell(session);
   const query = new URLSearchParams(
     Object.entries(filters).map(([key, value]) => [key, String(value)]),
@@ -67,10 +78,20 @@ async function MaintenanceContent({
     : null;
   return (
     <ScheduledScreen
+      key={query.toString()}
       today={requestToday()}
       items={page?.success ? page.data.items : []}
       nextCursor={page?.success ? page.data.nextCursor : null}
       filters={filters}
+      validationError={parsed.success ? undefined : parsed.error.issues[0]?.message}
+      assigneeOptions={
+        page?.success
+          ? page.data.assignees.map((person) => ({
+              value: person.id,
+              label: person.name ?? "Responsable no disponible",
+            }))
+          : []
+      }
       calendar={params.view !== "list"}
       canAssign={shell.capabilities?.permissions.includes("maintenance.orders-assign") ?? false}
       canReadMachines={shell.destinations.some((destination) => destination.key === "machines")}
@@ -79,7 +100,7 @@ async function MaintenanceContent({
           ? "offline"
           : response?.status === 403
             ? "forbidden"
-            : page?.success
+            : page?.success || !parsed.success
               ? undefined
               : "error"
       }

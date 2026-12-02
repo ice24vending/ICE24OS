@@ -4,7 +4,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Pool } from "pg";
 import type { OutboxMessage } from "@ice24/contracts";
-import { shiftLocalFrequency } from "@ice24/domain";
+import { shiftLocalFrequency, isUpcomingMaintenance } from "@ice24/domain";
 import { createScheduleObserver, type LogRecordInput } from "@ice24/observability";
 import { IdentityStore } from "../../apps/api/src/modules/identity/identity.store.js";
 import { MaintenanceStore } from "../../apps/api/src/modules/maintenance/scheduling/scheduling.store.js";
@@ -245,6 +245,7 @@ describe("TASK-F4-21 calendar recalculation", () => {
       "20261012000100_phase4_schedule_recalc.sql",
       "20261024000100_phase6_account_modules.sql",
       "20261102000100_phase7_scheduling.sql",
+      "20261201000100_uxd16_maintenance_assignee_names.sql",
     ])
       await pool.query(await migration(file));
     process.env.DATABASE_URL = container.getConnectionUri();
@@ -658,7 +659,9 @@ describe("TASK-F4-21 calendar recalculation", () => {
       expect((await store.list(request, { machineId: randomUUID() })).items).toEqual([]);
       const summary = await store.summary(request, {});
       expect(summary.upcoming).toBe(
-        (await store.list(request, { period: "next7days", limit: 100 })).items.length,
+        (await store.list(request, { period: "next7days", limit: 100 })).items.filter((item) =>
+          isUpcomingMaintenance(item, new Date()),
+        ).length,
       );
       const otherTenant = {
         ...request,
@@ -698,6 +701,72 @@ describe("TASK-F4-21 calendar recalculation", () => {
         result: "SUCCESS",
       });
     } finally {
+      await store.onModuleDestroy();
+    }
+  });
+
+  it("UXD-16 resolves only names in the account and keeps responsible options independent of filters/pagination", async () => {
+    const store = new MaintenanceStore();
+    const first = (await pending(m1.id)).find((row) => row.activity_code === "FILTER")!;
+    const second = (await pending(m2.id)).find((row) => row.activity_code === "FILTER")!;
+    try {
+      await pool.query("update equipment.scheduled_activities set assignee_id=$2 where id=$1", [
+        first.id,
+        actors.get("ownerA")!.user,
+      ]);
+      // A dangling cross-account reference must never reveal the foreign person's display name.
+      await pool.query("update equipment.scheduled_activities set assignee_id=$2 where id=$1", [
+        second.id,
+        actors.get("admin")!.user,
+      ]);
+      const request = req("ownerA");
+      request.authorizationSubject = await identity.getAuthorizationSubject(
+        request.localUser!.id,
+        actors.get("ownerA")!.context,
+        "aal2",
+      );
+      const all = await store.list(request, { limit: 100 });
+      expect(all.items.find((item) => item.id === first.id)?.assigneeName).toBe("ownerA");
+      expect(all.items.find((item) => item.id === second.id)?.assigneeName).toBeNull();
+      expect(all.assignees).toContainEqual({ id: actors.get("ownerA")!.user, name: "ownerA" });
+      const small = await store.list(request, { limit: 1 });
+      const next = await store.list(request, { limit: 1, cursor: small.nextCursor });
+      const empty = await store.list(request, { machineId: randomUUID(), state: "cancelled" });
+      expect(empty.items).toEqual([]);
+      for (const page of [small, next, empty]) expect(page.assignees).toEqual(all.assignees);
+      const scoped = {
+        ...request,
+        authorizationSubject: {
+          ...request.authorizationSubject,
+          accountWide: false,
+          branchIds: new Set<string>(),
+          machineIds: new Set([m1.id]),
+        },
+      };
+      expect((await store.list(scoped, {})).assignees).toEqual([
+        { id: actors.get("ownerA")!.user, name: "ownerA" },
+      ]);
+      const other = {
+        ...request,
+        authorizationSubject: { ...request.authorizationSubject, membershipAccountId: platform },
+      };
+      expect((await store.list(other, {})).assignees).toEqual([]);
+      const readOnly = {
+        ...scoped,
+        authorizationSubject: {
+          ...scoped.authorizationSubject,
+          accountAccessMode: "READ_ONLY" as const,
+          permissions: scoped.authorizationSubject.permissions.filter(
+            (permission) => permission.code === "maintenance.read",
+          ),
+        },
+      };
+      expect((await store.list(readOnly, {})).assignees).toHaveLength(1);
+    } finally {
+      await pool.query(
+        "update equipment.scheduled_activities set assignee_id=null where id=any($1)",
+        [[first.id, second.id]],
+      );
       await store.onModuleDestroy();
     }
   });

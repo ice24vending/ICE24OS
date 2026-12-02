@@ -28,20 +28,54 @@ export const scheduledActivitySchema = z.object({
   alertAt: z.iso.datetime().nullable(),
   timezone: z.string(),
   assigneeId: z.uuid().nullable(),
+  assigneeName: z.string().nullable().optional(),
   rowVersion: z.number().int().positive(),
 });
-export const maintenanceQuerySchema = z.object({
-  state: maintenanceStateSchema.optional(),
-  machineId: z.uuid().optional(),
-  branchId: z.uuid().optional(),
-  assigneeId: z.union([z.uuid(), z.literal("unassigned")]).optional(),
-  period: z.literal("next7days").optional(),
-  cursor: z.uuid().optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-});
+export const maintenancePeriodSchema = z.enum([
+  "today",
+  "next7days",
+  "next30days",
+  "month",
+  "custom",
+]);
+export const maintenanceQuerySchema = z
+  .object({
+    state: maintenanceStateSchema.optional(),
+    machineId: z.uuid().optional(),
+    branchId: z.uuid().optional(),
+    assigneeId: z.union([z.uuid(), z.literal("unassigned")]).optional(),
+    period: maintenancePeriodSchema.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    cursor: z.uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+  })
+  .superRefine((query, context) => {
+    if (query.period === "custom") {
+      if (!query.from)
+        context.addIssue({ code: "custom", path: ["from"], message: "Elige la fecha inicial." });
+      if (!query.to)
+        context.addIssue({ code: "custom", path: ["to"], message: "Elige la fecha final." });
+      if (query.from && query.to && query.from > query.to)
+        context.addIssue({
+          code: "custom",
+          path: ["to"],
+          message: "La fecha final debe ser igual o posterior a la inicial.",
+        });
+    } else if (query.from || query.to) {
+      context.addIssue({
+        code: "custom",
+        path: ["period"],
+        message: "Las fechas solo se aplican al rango personalizado.",
+      });
+    }
+  });
+export const maintenanceAssigneeSchema = z.object({ id: z.uuid(), name: z.string().nullable() });
 export const maintenancePageSchema = z.object({
   items: z.array(scheduledActivitySchema),
   nextCursor: z.uuid().nullable(),
+  /** All responsible people referenced in the authorized scope, independent of row filters/cursor. */
+  assignees: z.array(maintenanceAssigneeSchema).default([]),
 });
 export const maintenanceSummarySchema = z.object({
   upcoming: z.number().int().nonnegative(),
