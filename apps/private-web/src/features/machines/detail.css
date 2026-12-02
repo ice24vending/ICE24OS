@@ -1,7 +1,6 @@
 .machine-detail {
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  scroll-margin-block-start: calc(var(--space-16) * 2 + var(--space-8));
 }
 .machine-detail__content,
 .machine-detail .ids-detail-layout__body,

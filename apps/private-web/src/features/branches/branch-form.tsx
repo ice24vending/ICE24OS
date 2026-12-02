@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { branchInputSchema, type BranchInput, type BranchOverview } from "@ice24/contracts";
 import { Banner, Button, ButtonLink, Card, Checkbox, Dialog, TextArea, TextField } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
@@ -33,6 +33,13 @@ export function BranchForm({
   const formRef = useRef<HTMLFormElement>(null);
   const data = branch?.data;
   useUnsavedChanges(dirty);
+  // Editing an existing branch replaces «Editar»: start at the first field (UXD-15, N5). Only on
+  // opening; the new-branch page keeps the shell's page focus.
+  const editsExisting = useRef(Boolean(branch));
+  useEffect(() => {
+    if (editsExisting.current)
+      formRef.current?.querySelector<HTMLElement>("input,select,textarea")?.focus();
+  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || !canWrite || !online) return;
