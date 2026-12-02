@@ -1,8 +1,3 @@
-.tickets-screen {
-  display: grid;
-  gap: var(--space-4);
-  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem);
-}
 .tickets-screen header nav {
   display: flex;
   flex-wrap: wrap;
@@ -151,10 +146,6 @@
 }
 .work-order-consultation > svg {
   flex-shrink: 0;
-}
-
-.work-orders-sync-link {
-  margin-block-start: 1.5rem;
 }
 
 .work-order-row {

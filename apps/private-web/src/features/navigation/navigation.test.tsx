@@ -182,6 +182,15 @@ describe("destination registry", () => {
       { label: "Sucursales", href: "/branches" },
       { label: "Sucursal centro", href: "/branches/sucursal-centro" },
     ]);
+    // Section-tab siblings show the tabs instead of a trail; their deeper pages keep it (UXD-15).
+    expect(breadcrumbsFor("/maintenance/work-orders", destinations)).toEqual([
+      { label: "Mantenimiento", href: "/maintenance" },
+    ]);
+    expect(breadcrumbsFor("/maintenance/tickets/new", destinations)).toEqual([
+      { label: "Mantenimiento", href: "/maintenance" },
+      { label: "Tickets", href: "/maintenance/tickets" },
+      { label: "Reportar falla", href: "/maintenance/tickets/new" },
+    ]);
     // A path of a destination the viewer cannot open gets no crumbs.
     expect(breadcrumbsFor("/jobs/abc", destinations)).toEqual([]);
   });

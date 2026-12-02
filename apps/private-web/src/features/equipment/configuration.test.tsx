@@ -837,7 +837,7 @@ describe("Configuración de cuenta", () => {
     const values = await screen.findByRole("region", {
       name: "Valores definidos para toda la cuenta",
     });
-    expect(within(values).getByRole("heading", { level: 4 }).textContent).toMatch(
+    expect(within(values).getByRole("heading", { level: 3 }).textContent).toMatch(
       /^Limpieza sanitaria/,
     );
     expect(screen.queryByText("CLEAN")).toBeNull();

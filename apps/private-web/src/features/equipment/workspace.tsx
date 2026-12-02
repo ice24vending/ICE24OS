@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, PageWidth } from "@ice24/ui";
+import { LiveRegion, NavigationTabs, PageHeader, PageWidth } from "@ice24/ui";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
@@ -12,7 +12,7 @@ import {
   type EquipmentConfigurationAccess,
   type ModuleConfiguration,
 } from "@ice24/contracts";
-import { Button, Icon, type IconName } from "@ice24/ui";
+import { Button, type IconName } from "@ice24/ui";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
@@ -285,6 +285,25 @@ export const WORKSPACE_SECTIONS = {
   ice24: "Administración ICE24",
 } as const;
 export type WorkspaceSection = keyof typeof WORKSPACE_SECTIONS;
+const TAB_ICONS: Record<string, IconName> = {
+  account: "building",
+  users: "users",
+  transfers: "transfer",
+  machines: "machine",
+  configuration: "sliders",
+  templates: "document",
+  admin: "shield",
+  "admin/accounts": "user",
+  dashboard: "home",
+};
+// The title names the active tab; the description says what it is for (UXD-15).
+const TAB_DESCRIPTIONS: Record<string, string> = {
+  requests: "Valida documentos y envía a revisión las solicitudes de alta de equipo.",
+  account: "Consulta los datos de la cuenta y los módulos contratados.",
+  users: "Invita personas y consulta su rol, alcance y último acceso.",
+  transfers: "Consulta y cancela las transferencias de máquinas enviadas.",
+  configuration: "Define los componentes y las frecuencias de mantenimiento de cada modelo.",
+};
 const SECTION_TABS: Record<WorkspaceSection, readonly string[]> = {
   machines: ["machines", "requests"],
   account: ["account", "users", "transfers", "configuration"],
@@ -510,6 +529,23 @@ export function EquipmentWorkspace({
   ];
   const nav = allTabs.filter((n) => SECTION_TABS[section].includes(n.id));
   const tabName = nav.find((n) => n.id === tab)?.name;
+  // One set of section tabs for every tab of the section (UXD-15): same component, same place.
+  const sectionNav = nav.length > 1 && (
+    <NavigationTabs
+      label="Secciones"
+      items={nav.map((item) => ({
+        id: item.id,
+        label: item.name,
+        icon: TAB_ICONS[item.id] ?? "list",
+        current: tab === item.id,
+        onSelect: () => {
+          setLoading(true);
+          setTab(item.id);
+          if (tab === item.id) void load();
+        },
+      }))}
+    />
+  );
   // UXD-04 owns machine details at /machines/[id]; this workspace keeps list and requests.
   if (section === "machines" && tab === "machines")
     return (
@@ -528,96 +564,43 @@ export function EquipmentWorkspace({
           setLoading(true);
           void load();
         }}
-        navigation={
-          <nav aria-label="Secciones" className="equipment-nav">
-            {nav.map((item) => (
-              <Button
-                key={item.id}
-                variant="secondary"
-                icon={item.id === "machines" ? "machine" : "list"}
-                type="button"
-                aria-pressed={tab === item.id}
-                onClick={() => {
-                  setLoading(true);
-                  setTab(item.id);
-                  if (tab === item.id) void load();
-                }}
-              >
-                {item.name}
-              </Button>
-            ))}
-          </nav>
-        }
+        navigation={sectionNav}
       />
     );
   return (
     <PageWidth
       as="main"
       id="main-content"
-      className="equipment-shell"
+      className="ids-layout equipment-shell"
       data-page-ready={section === "ice24" ? undefined : String(!loading)}
     >
-      <header className="private-header">
-        <div>
-          <h1>{WORKSPACE_SECTIONS[section]}</h1>
-        </div>
-        <div className="equipment-refresh">
-          <Button
-            variant="secondary"
-            icon="refresh"
-            loading={loading}
-            aria-busy={loading}
-            onClick={() => {
-              setLoading(true);
-              void load();
-            }}
-          >
-            Actualizar datos
-          </Button>
-          {updatedAt && (
-            <small>
-              Actualizado a las{" "}
-              {updatedAt.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
-            </small>
-          )}
-        </div>
-      </header>
-      {nav.length > 1 && (
-        <nav aria-label="Secciones" className="equipment-nav">
-          {nav.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              aria-pressed={tab === n.id}
+      <PageHeader
+        title={tabName ?? WORKSPACE_SECTIONS[section]}
+        description={TAB_DESCRIPTIONS[tab]}
+        navigation={sectionNav}
+        actions={
+          <div className="equipment-refresh">
+            <Button
+              variant="secondary"
+              icon="refresh"
+              loading={loading}
+              aria-busy={loading}
               onClick={() => {
                 setLoading(true);
-                setTab(n.id);
-                if (tab === n.id) void load();
+                void load();
               }}
             >
-              <Icon
-                name={
-                  (
-                    {
-                      branches: "building",
-                      account: "building",
-                      users: "users",
-                      transfers: "transfer",
-                      machines: "machine",
-                      configuration: "sliders",
-                      templates: "document",
-                      admin: "shield",
-                      "admin/accounts": "user",
-                      dashboard: "home",
-                    } as Record<string, IconName>
-                  )[n.id] ?? "list"
-                }
-              />{" "}
-              {n.name}
-            </button>
-          ))}
-        </nav>
-      )}
+              Actualizar datos
+            </Button>
+            {updatedAt && (
+              <small>
+                Actualizado a las{" "}
+                {updatedAt.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
+              </small>
+            )}
+          </div>
+        }
+      />
       {access?.demo?.isDemo && (
         <div className="notice" role="status">
           <strong>Datos ficticios · Cuenta demo</strong>
@@ -650,8 +633,6 @@ export function EquipmentWorkspace({
         />
       ) : (
         <section className="content-card">
-          {/* The page title already names a section's first tab. */}
-          {tabName !== WORKSPACE_SECTIONS[section] && <h2>{tabName}</h2>}
           {tab === "dashboard" ? (
             <Dashboard get={get} />
           ) : tab === "account" ? (
@@ -1125,7 +1106,7 @@ export function ReviewPanel({
   const [modelId, setModelId] = useState("");
   return (
     <article>
-      <h3>Revisión {row.folio}</h3>
+      <h2>Revisión {row.folio}</h2>
       <p>
         Modelo declarado: {String(row.data?.modelName)}. Serie: {String(row.data?.serialNumber)}.
       </p>

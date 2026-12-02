@@ -13,6 +13,17 @@
   padding-bottom: var(--shell-bottom-height);
 }
 
+/* The private shell measures its sticky bars (private-shell.tsx); anchors and focus clear them. */
+:root {
+  --shell-sticky-start: 0px;
+  --shell-sticky-end: 0px;
+}
+
+html:has(.shell) {
+  scroll-padding-block: calc(var(--shell-sticky-start) + var(--space-4))
+    calc(var(--shell-sticky-end) + var(--space-4));
+}
+
 .shell-topbar {
   position: sticky;
   z-index: var(--z-header);
@@ -170,8 +181,10 @@
   padding-inline-start: var(--space-3);
 }
 
+/* The only space after a page's content (UXD-15): screens do not add their own. */
 .shell-content {
   min-width: 0;
+  padding-block-end: var(--space-8);
 }
 
 .shell-section {

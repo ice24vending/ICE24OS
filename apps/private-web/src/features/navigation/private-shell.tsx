@@ -124,6 +124,33 @@ function PrivateShellView({
   const crumbs = breadcrumbsFor(pathname, destinations);
 
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
+  const topbar = useRef<HTMLElement>(null);
+  const bottomBar = useRef<HTMLElement>(null);
+
+  // Sticky bars change height with width, zoom and long names; scrolled-to targets (Ir al
+  // contenido, focused controls) clear their measured size instead of a fixed offset (UXD-15).
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => {
+      const top = topbar.current;
+      const start = top
+        ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
+        : 0;
+      root.style.setProperty("--shell-sticky-start", `${start}px`);
+      root.style.setProperty(
+        "--shell-sticky-end",
+        `${bottomBar.current?.getBoundingClientRect().height ?? 0}px`,
+      );
+    };
+    update();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
+    [topbar.current, bottomBar.current].forEach((bar) => bar && observer?.observe(bar));
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty("--shell-sticky-start");
+      root.style.removeProperty("--shell-sticky-end");
+    };
+  }, []);
 
   // The shell owns navigation focus. An explicit return wins over the usual main target.
   // No live region here: Next already announces the destination once through its announcer.
@@ -180,7 +207,7 @@ function PrivateShellView({
 
   return (
     <div className="shell" data-collapsed={collapsed || undefined}>
-      <header className="shell-topbar">
+      <header ref={topbar} className="shell-topbar">
         <button
           type="button"
           className="shell-icon-button shell-topbar__menu"
@@ -260,7 +287,7 @@ function PrivateShellView({
         {children}
       </div>
 
-      <nav aria-label="Navegación inferior" className="shell-bottom">
+      <nav ref={bottomBar} aria-label="Navegación inferior" className="shell-bottom">
         <ul>
           {bottomDestinations(destinations).map((destination) => (
             <li key={destination.key}>

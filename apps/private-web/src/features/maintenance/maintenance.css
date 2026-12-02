@@ -16,7 +16,6 @@
 .maintenance-screen {
   /* Shared layout input: retain the shell's reservation for its mobile bottom bar. */
   --ids-bottom-offset: inherit;
-  padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 5vw, 4rem);
 }
 .maintenance-machine-cell {
   display: grid;
@@ -43,9 +42,10 @@
     font: var(--font-body-sm);
   }
 }
+/* UXD-16: keep a focused assignment clear of floating panels. With the shell's scroll padding
+   (sticky bars + space-4) the clearance stays bars + space-16, as before UXD-15. */
 .maintenance-activities-table :is(td, a) {
-  scroll-margin-block-start: calc(var(--space-16) * 2 + var(--space-8));
-  scroll-margin-block-end: calc(var(--ids-bottom-offset, 0px) + var(--space-16));
+  scroll-margin-block-end: var(--space-12);
 }
 .maintenance-activities-table .ids-button {
   max-width: 100%;
@@ -358,12 +358,6 @@
   .maintenance-calendar__views .ids-button {
     flex: 1;
     padding-inline: var(--space-2);
-  }
-  .ids-navigation-tabs {
-    width: 100%;
-  }
-  .ids-navigation-tabs a {
-    flex: 1 1 40%;
   }
 }
 .maintenance-calendar__count {

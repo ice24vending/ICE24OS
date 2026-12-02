@@ -36,12 +36,25 @@
 
 /* ---------------------------------------------------------------- Page header */
 
+/* Top-aligned: the title keeps its place whatever the height of the actions (UXD-15). */
 .ids-page-header {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
+}
+
+/* Section tabs keep their own width at the top of the frame instead of stretching. */
+.ids-page-header__navigation {
+  justify-self: start;
+  max-width: 100%;
+}
+
+@media (width < 48rem) {
+  .ids-page-header__navigation {
+    justify-self: stretch;
+  }
 }
 
 .ids-page-header__back {

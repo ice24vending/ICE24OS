@@ -136,7 +136,7 @@ export function MachineList({
             Actualizar datos
           </Button>
         }
-        summary={navigation}
+        navigation={navigation}
         banner={banner}
         filters={
           <>

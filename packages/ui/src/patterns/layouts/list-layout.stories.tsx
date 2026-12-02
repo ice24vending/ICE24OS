@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { MOBILE } from "../../components/base/stories-kit.js";
 import { componentDocs } from "../../stories/catalog-kit.js";
-import { ListLayout } from "./list-layout.js";
+import { FilterPanel, ListLayout } from "./list-layout.js";
 import { Button } from "../../components/base/button.js";
+import { NavigationTabs } from "../../components/base/tabs.js";
+import { Select } from "../../components/base/field.js";
 import { PageHeader } from "./page-header.js";
 import { LayoutMatrix, ListSample } from "./stories-kit.js";
 
@@ -21,6 +23,7 @@ const meta = {
           avoid: [
             "Una sola entidad (usa DetailLayout).",
             "Ocultar filtros activos en móvil: el botón dice cuántos hay.",
+            "Mover las pestañas de sección según el título: van en `navigation`, arriba del título.",
           ],
           accessibility: [
             "Un solo `h1` (PageHeader).",
@@ -61,6 +64,54 @@ export const Encabezado: Story = {
       actions={<Button>Acción primaria</Button>}
     />
   ),
+};
+
+const sectionTabs = (current: string) => (
+  <NavigationTabs
+    label="Mantenimiento"
+    items={[
+      { href: "#calendario", label: "Calendario", icon: "calendar" as const },
+      { href: "#lista", label: "Lista", icon: "list" as const },
+      { href: "#tickets", label: "Tickets", icon: "inbox" as const },
+      { href: "#ordenes", label: "Órdenes", icon: "tool" as const },
+    ].map((item) => ({ ...item, current: item.label === current }))}
+  />
+);
+
+/** UXD-15: sibling screens keep the tabs in one place; title and actions name each screen. */
+export const PestanasDeSeccion: Story = {
+  name: "Pestañas de sección",
+  render: () => (
+    <div className="story-stack">
+      <PageHeader
+        title="Actividades programadas"
+        description="Consulta las actividades y sus fechas locales en cada sucursal."
+        navigation={sectionTabs("Lista")}
+      />
+      <PageHeader
+        title="Tickets de mantenimiento"
+        description="Consulta las fallas, su prioridad y quién las está atendiendo."
+        actions={<Button icon="plus">Reportar una falla</Button>}
+        navigation={sectionTabs("Tickets")}
+      />
+    </div>
+  ),
+};
+
+/** The ListLayout filters on their own, for screens with another body (UXD-15). */
+const filterPanel = () => (
+  <FilterPanel activeFilters={1}>
+    <Select label="Estado" options={[{ value: "", label: "Todos los estados" }]} />
+    <Select label="Sucursal" options={[{ value: "", label: "Todas las sucursales" }]} />
+  </FilterPanel>
+);
+
+export const PanelDeFiltros: Story = { name: "Panel de filtros", render: filterPanel };
+
+export const PanelDeFiltrosMovil: Story = {
+  name: "Panel de filtros · móvil",
+  globals: MOBILE,
+  render: filterPanel,
 };
 
 export const MatrizDeEstados: Story = {

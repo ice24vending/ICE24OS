@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { maintenancePageSchema, type BranchDetail, type ScheduledActivity } from "@ice24/contracts";
 import { Button, Card, DetailLayout, PageWidth, StatusTag, Table } from "@ice24/ui";
@@ -118,6 +118,23 @@ export function BranchDetailScreen({
   const back = branchReturn(params.get("origen"));
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState("");
+  const editButton = useRef<HTMLButtonElement>(null);
+  const returnToEdit = useRef(false);
+  // Closing the editor unmounts the focused control: return to «Editar», as the machine record does.
+  useEffect(() => {
+    if (editing || !returnToEdit.current) return;
+    returnToEdit.current = false;
+    const main = document.getElementById("main-content");
+    if (editButton.current) editButton.current.focus();
+    else if (main) {
+      main.tabIndex = -1;
+      main.focus();
+    }
+  }, [editing]);
+  const closeEditor = () => {
+    returnToEdit.current = true;
+    setEditing(false);
+  };
   const branch = detail?.branch;
   const title = create ? "Nueva sucursal" : (branch?.data.name ?? "Detalle de sucursal");
   return (
@@ -144,7 +161,7 @@ export function BranchDetailScreen({
           !create &&
           !editing &&
           canEdit && (
-            <Button icon="edit" onClick={() => setEditing(true)}>
+            <Button ref={editButton} icon="edit" onClick={() => setEditing(true)}>
               Editar
             </Button>
           )
@@ -170,10 +187,10 @@ export function BranchDetailScreen({
                 branch={branch}
                 client={client}
                 backHref={back}
-                onCancel={create ? undefined : () => setEditing(false)}
+                onCancel={create ? undefined : closeEditor}
                 onSaved={(row) => {
                   setSaved("Sucursal guardada correctamente.");
-                  setEditing(false);
+                  if (!create) closeEditor();
                   if (create)
                     router.replace(`/branches/${row.id}?origen=${encodeURIComponent(back)}`);
                   else refresh();

@@ -4,11 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "../../components/base/button.js";
+import { NavigationTabs } from "../../components/base/tabs.js";
 import { expectNoAxeViolations } from "../../components/base/axe.test-utils.js";
 import { SystemState } from "../status/system-state.js";
 import { DashboardLayout, KpiCard } from "./dashboard-layout.js";
 import { DetailLayout } from "./detail-layout.js";
-import { ListLayout } from "./list-layout.js";
+import { FilterPanel, ListLayout } from "./list-layout.js";
 import { MobileOperationalLayout } from "./mobile-operational-layout.js";
 import { PageHeader } from "./page-header.js";
 import { WizardLayout } from "./wizard-layout.js";
@@ -30,6 +31,54 @@ describe("PageHeader", () => {
     ]);
     expect(screen.getByText("Operación")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Solicitar alta" })).toBeTruthy();
+  });
+
+  it("puts section tabs before the title so sibling screens share their place", () => {
+    const { container } = render(
+      <PageHeader
+        title="Solicitudes"
+        actions={<Button>Actualizar datos</Button>}
+        navigation={
+          <NavigationTabs
+            label="Secciones"
+            items={[
+              { href: "/machines", label: "Máquinas", icon: "machine" },
+              { href: "/machines?tab=requests", label: "Solicitudes", icon: "list", current: true },
+            ]}
+          />
+        }
+      />,
+    );
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(nav.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector(".ids-page-header")!.contains(nav)).toBe(false);
+  });
+});
+
+describe("FilterPanel", () => {
+  it("is the same folding filter group a screen can use outside ListLayout", async () => {
+    render(
+      <FilterPanel activeFilters={1} label="Filtros de órdenes">
+        <input aria-label="Estado" />
+      </FilterPanel>,
+    );
+    const toggle = screen.getByRole("button", { name: "Filtros de órdenes (1)" });
+    const group = screen.getByRole("group", { name: "Filtros de órdenes" });
+    expect(group.id).toBe(toggle.getAttribute("aria-controls"));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(within(group).getByRole("textbox", { name: "Estado" })).toBeTruthy();
+  });
+
+  it("shows only the label when no filter is active", () => {
+    render(
+      <FilterPanel>
+        <input aria-label="Estado" />
+      </FilterPanel>,
+    );
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
   });
 });
 

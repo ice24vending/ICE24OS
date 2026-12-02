@@ -6,21 +6,43 @@ import { cx } from "./shared.js";
 import { Icon, type IconName } from "./icon.js";
 
 /** Route navigation styled as tabs: links retain native keyboard and browser behavior. */
+export type NavigationTabItem = {
+  readonly label: string;
+  readonly icon: IconName;
+  readonly current?: boolean;
+} & (
+  | { readonly href: string; readonly onSelect?: never }
+  /** A sibling view the page swaps in place (no route): a toggle button with `aria-pressed`. */
+  | { readonly id: string; readonly onSelect: () => void; readonly href?: never }
+);
+
 export function NavigationTabs({
   label,
   items,
 }: {
   label: string;
-  items: readonly { href: string; label: string; icon: IconName; current?: boolean }[];
+  items: readonly NavigationTabItem[];
 }) {
   return (
     <nav aria-label={label} className="ids-navigation-tabs">
-      {items.map((item) => (
-        <a key={item.href} href={item.href} aria-current={item.current ? "page" : undefined}>
-          <Icon name={item.icon} />
-          <span>{item.label}</span>
-        </a>
-      ))}
+      {items.map((item) =>
+        item.href !== undefined ? (
+          <a key={item.href} href={item.href} aria-current={item.current ? "page" : undefined}>
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </a>
+        ) : (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={Boolean(item.current)}
+            onClick={item.onSelect}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </button>
+        ),
+      )}
     </nav>
   );
 }

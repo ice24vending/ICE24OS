@@ -66,10 +66,10 @@ function ModelActivity({
   const custom = item.machines.filter((machine) => machine.source !== "TEMPLATE").length;
   return (
     <li className="config-card">
-      <h4>
+      <h3>
         {item.activityName}
         <span className="config-type"> · {ACTIVITY_TYPE_LABELS[item.activityType]}</span>
-      </h4>
+      </h3>
       <dl className="config-facts">
         <div>
           <dt>Valor de fábrica ICE24</dt>
@@ -300,7 +300,7 @@ export function AccountConfiguration({
       <ModeNotice mode={mode} />
       {failure && <SectionState failure={failure} onRetry={reload} />}
       <section aria-labelledby="config-models">
-        <h3 id="config-models">Frecuencias por modelo</h3>
+        <h2 id="config-models">Frecuencias por modelo</h2>
         {usedModels.length === 0 ? (
           <ServiceState
             kind="empty"
@@ -330,17 +330,17 @@ export function AccountConfiguration({
         )}
       </section>
       <section aria-labelledby="config-account-values">
-        <h3 id="config-account-values">Valores definidos para toda la cuenta</h3>
+        <h2 id="config-account-values">Valores definidos para toda la cuenta</h2>
         {account.current.length === 0 ? (
           <p>Ninguno: todas las máquinas usan el valor de fábrica ICE24 o el de cada máquina.</p>
         ) : (
           <ul className="config-list">
             {account.current.map((row) => (
               <li key={row.id} className="config-card">
-                <h4>
+                <h3>
                   {activityNames.get(row.activityCode) ?? "Actividad de mantenimiento"}
                   <span className="config-type"> · {ACTIVITY_TYPE_LABELS[row.activityType]}</span>
-                </h4>
+                </h3>
                 <dl className="config-facts">
                   <div>
                     <dt>Valor de fábrica ICE24</dt>
@@ -378,7 +378,7 @@ export function AccountConfiguration({
         )}
       </section>
       <section aria-labelledby="config-official">
-        <h3 id="config-official">Catálogo de componentes ICE24</h3>
+        <h2 id="config-official">Catálogo de componentes ICE24</h2>
         {officialComponents.length === 0 ? (
           <p>ICE24 aún no publica componentes en el catálogo oficial.</p>
         ) : (
@@ -390,7 +390,7 @@ export function AccountConfiguration({
         )}
       </section>
       <section aria-labelledby="config-own">
-        <h3 id="config-own">Componentes propios de la cuenta</h3>
+        <h2 id="config-own">Componentes propios de la cuenta</h2>
         {catalog.items.length === 0 ? (
           <p>
             Aún no hay componentes propios. Créalos desde la pestaña «Componentes» del expediente de
@@ -400,9 +400,9 @@ export function AccountConfiguration({
           <ul className="config-list">
             {catalog.items.map((entry) => (
               <li key={entry.id} className="config-card">
-                <h4>
+                <h3>
                   {entry.name} <span className="config-type">· {entry.code}</span>
-                </h4>
+                </h3>
                 <p>
                   {entry.status === "active" ? "Activo" : "Retirado"}
                   {entry.maintenanceActivity &&

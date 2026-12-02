@@ -1,5 +1,5 @@
 .file-layout {
-  padding-block: clamp(1rem, 4vw, 3rem);
+  padding-block: clamp(1rem, 4vw, 3rem) 0;
   container-type: inline-size;
 }
 .file-layout header {
