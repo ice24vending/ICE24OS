@@ -29,6 +29,8 @@ export interface DetailLayoutProps {
   readonly backHref?: string | undefined;
   readonly backLabel?: string | undefined;
   readonly backLink?: ReactNode;
+  /** Section tabs above the title; see PageHeader. */
+  readonly navigation?: ReactNode;
   readonly breadcrumbs?: readonly BreadcrumbItem[] | undefined;
   readonly className?: string | undefined;
 }
@@ -50,6 +52,7 @@ export function DetailLayout({
   backHref,
   backLabel,
   backLink,
+  navigation,
   breadcrumbs,
   className,
 }: DetailLayoutProps) {
@@ -68,6 +71,7 @@ export function DetailLayout({
         backHref={backHref}
         backLabel={backLabel}
         backLink={backLink}
+        navigation={navigation}
       />
       {banner}
       {status ?? (

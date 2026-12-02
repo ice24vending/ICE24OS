@@ -26,6 +26,28 @@ it("keeps route tabs as named links with one current destination", async () => {
   await expectNoAxeViolations(container);
 });
 
+it("swaps sibling views in place with toggle buttons when there is no route", async () => {
+  const onSelect = vi.fn();
+  const { container } = render(
+    <NavigationTabs
+      label="Secciones"
+      items={[
+        { id: "machines", label: "Máquinas", icon: "machine", current: true, onSelect },
+        { id: "requests", label: "Solicitudes", icon: "list", onSelect },
+      ]}
+    />,
+  );
+  const requests = screen.getByRole("button", { name: "Solicitudes" });
+  expect(requests.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.getByRole("button", { name: "Máquinas" }).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
+  await userEvent.click(requests);
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("link")).toBeNull();
+  await expectNoAxeViolations(container);
+});
+
 const ITEMS: readonly TabItem[] = [
   { id: "summary", label: "Resumen", content: <p>Datos generales</p> },
   { id: "maintenance", label: "Mantenimiento", content: <p>Órdenes</p> },

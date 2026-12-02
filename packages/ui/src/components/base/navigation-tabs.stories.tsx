@@ -14,6 +14,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Navegacion: Story = {};
+/** Sibling views swapped in place (no route): toggle buttons with `aria-pressed`. */
+export const VistasEnLaMismaPagina: Story = {
+  name: "Vistas en la misma página",
+  args: {
+    label: "Secciones",
+    items: [
+      { id: "machines", label: "Máquinas", icon: "machine", current: true, onSelect: () => {} },
+      { id: "requests", label: "Solicitudes", icon: "list", onSelect: () => {} },
+    ],
+  },
+};
 export const MatrizDeEstados: Story = {
   render: () => (
     <div className="story-stack">
