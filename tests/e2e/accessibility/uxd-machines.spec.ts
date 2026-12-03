@@ -56,6 +56,31 @@ test.describe("UXD-03 · Máquinas", () => {
           expect(small).toEqual([]);
         }
       });
+  test("B: «Lista» is a table at 1280 and 1440; narrower it says it is compact and keeps sorting", async ({
+    page,
+  }) => {
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/machines?vista=lista");
+      await expect(page.locator(".machines-table .ids-table")).not.toHaveClass(/ids-table--blocks/);
+      await expect(page.locator(".compact-list-note")).toHaveCount(0);
+      await expect(page.getByRole("columnheader")).toHaveCount(7);
+    }
+    // Same session, resized: the stored preference stays «Lista» and ordering stays reachable.
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(page.locator(".machines-table .ids-table")).toHaveClass(/ids-table--blocks/);
+    await expect(page.locator(".compact-list-note")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Lista" })).toBeChecked();
+    const sort = page.getByRole("button", { name: /Próximo mantenimiento/ });
+    await sort.click();
+    await expect(page).toHaveURL(/orden=next/);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.locator(".machines-table .ids-table")).not.toHaveClass(/ids-table--blocks/);
+    await expect(page.getByRole("columnheader", { name: /Próximo mantenimiento/ })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+  });
   test("combines filters, sorts every column and announces changes only once", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);

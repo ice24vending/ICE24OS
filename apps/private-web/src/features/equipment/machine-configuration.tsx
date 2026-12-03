@@ -531,16 +531,8 @@ function FrequencyCard({
     activityCode: item.activityCode,
     componentCatalogId: item.componentCatalogId,
   };
-  const warn = item.warrantyApplies && item.differsFromFactory;
   return (
     <div className="machine-frequency-actions">
-      {warn && (
-        <p className="config-warning">
-          Distinto del valor de fábrica: puede afectar la garantía.
-          {own?.warrantyWarningAcknowledgedAt &&
-            ` Advertencia aceptada el ${formatDate(own.warrantyWarningAcknowledgedAt)}.`}
-        </p>
-      )}
       {editing && (
         <ActionForm
           summary={`Cambiar frecuencia de ${item.activityName}`}
@@ -722,9 +714,11 @@ export function MachineFrequenciesPanel({
                         {item.source !== "TEMPLATE" && (
                           <p>{sourceLabel(item.source, !!item.componentCatalogId)}</p>
                         )}
-                        {!editing && item.warrantyApplies && item.differsFromFactory && (
+                        {item.warrantyApplies && item.differsFromFactory && (
                           <p className="config-warning">
                             Distinto del valor de fábrica: puede afectar la garantía.
+                            {item.machineOverride?.warrantyWarningAcknowledgedAt &&
+                              ` Advertencia aceptada el ${formatDate(item.machineOverride.warrantyWarningAcknowledgedAt)}.`}
                           </p>
                         )}
                       </>
@@ -751,25 +745,26 @@ export function MachineFrequenciesPanel({
                     header: "Alertas configuradas",
                     cell: (item) => formatFrequency(item.alertLead, "Sin aviso anticipado"),
                   },
-                  ...(editing
-                    ? [
-                        {
-                          id: "actions",
-                          header: "Acciones",
-                          cell: (item: EffectiveFrequency) => (
-                            <FrequencyCard
-                              item={item}
-                              machineId={machineId}
-                              client={client}
-                              editing={editing}
-                              ask={ask}
-                              reload={reload}
-                            />
-                          ),
-                        },
-                      ]
-                    : []),
                 ]}
+                /* N3: editing turns each activity into a card whose forms and warranty warning
+                   span its full width instead of a ~54 px last column at 768 px. */
+                view={editing ? "bloques" : "lista"}
+                className={editing ? "machine-frequencies--editing" : undefined}
+                getRowLabel={(item) => item.activityName}
+                rowActions={
+                  editing
+                    ? (item) => (
+                        <FrequencyCard
+                          item={item}
+                          machineId={machineId}
+                          client={client}
+                          editing={editing}
+                          ask={ask}
+                          reload={reload}
+                        />
+                      )
+                    : undefined
+                }
               />
               {editing && componentId && (
                 <ActionForm

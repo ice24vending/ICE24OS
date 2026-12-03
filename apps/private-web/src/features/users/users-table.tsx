@@ -53,7 +53,19 @@ export function UsersTable({
           {
             id: "email",
             header: "Correo",
-            cell: (row) => row.email,
+            // N12: a break opportunity before «@» instead of cutting the address anywhere.
+            cell: (row) => {
+              const at = row.email.indexOf("@");
+              return at > 0 ? (
+                <>
+                  {row.email.slice(0, at)}
+                  <wbr />
+                  {row.email.slice(at)}
+                </>
+              ) : (
+                row.email
+              );
+            },
             sortValue: (row) => row.email,
           },
           {

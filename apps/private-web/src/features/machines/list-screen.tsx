@@ -19,6 +19,7 @@ import { ServiceState } from "../../components/system-state/service-state";
 import type { Failure } from "../../components/system-state/failure";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { rowLinkId } from "../navigation/return-focus";
+import { CompactListNote } from "../navigation/compact-list-note";
 import { machineRows, maintenanceDate, OPERATION } from "./model";
 
 function MachineStatus({ row }: { row: MachineOverview }) {
@@ -100,8 +101,10 @@ export function MachineList({
     const element = tableContainer.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     // Reflow at browser zoom uses the approved Table cards and produces no view announcement.
+    // B: the seven fixed-width columns still read at 992 px (a 1280 px window), so the table is
+    // kept there; at 736 px (768 window) status tags overlap, so narrower containers use cards.
     const observer = new ResizeObserver(([entry]) =>
-      setCompact((entry?.contentRect.width ?? 0) < 1024),
+      setCompact((entry?.contentRect.width ?? 0) < 960),
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -201,6 +204,7 @@ export function MachineList({
           />
         ) : view === "lista" ? (
           <div ref={tableContainer} className="machines-table">
+            {compact && <CompactListNote items="las máquinas" />}
             <Table
               caption="Máquinas"
               columns={columns}

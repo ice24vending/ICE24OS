@@ -21,6 +21,7 @@ import { toFailure, type Failure } from "../../components/system-state/failure";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
 import { rowLinkId } from "../navigation/return-focus";
+import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { BranchDetailScreen } from "./detail-screen";
 import { address, branchRows, machineTotal, OPERATION } from "./model";
@@ -178,6 +179,7 @@ export function BranchList({
           />
         ) : view === "lista" ? (
           <div ref={tableContainer} className="branches-table">
+            {compact && <CompactListNote items="las sucursales" />}
             <Table
               view={compact ? "bloques" : "lista"}
               caption="Sucursales"

@@ -30,6 +30,9 @@ it("shows details immediately and offers no editing without permission", async (
     "volverA=fila-",
   );
   expect(await screen.findByText("Sin mantenimientos próximos")).toBeTruthy();
+  // N10: the card title is the only visible heading; the table keeps its accessible name.
+  const machines = screen.getByRole("table", { name: "Máquinas de la sucursal" });
+  expect(machines.querySelector("caption")?.className).toContain("ids-visually-hidden");
 });
 
 it("keeps the branch's upcoming card future-only across pages that also contain backlog", async () => {
