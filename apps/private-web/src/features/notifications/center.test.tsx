@@ -262,6 +262,150 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     );
   });
 
+  it.each(["todas", "criticas-sin-enterado", "no-enteradas"] as const)(
+    "keeps confirmed read and acknowledgement versions against stale queries in %s",
+    async (filter) => {
+      wideScreen(true);
+      const initial: Notification = {
+        ...critical,
+        status: "unread",
+        readAt: null,
+        audit: { ...critical.audit, version: 1 },
+      };
+      const read: Notification = {
+        ...initial,
+        status: "read",
+        readAt: now,
+        audit: { ...initial.audit, version: 2 },
+      };
+      const acknowledged: Notification = {
+        ...read,
+        status: "acknowledged",
+        acknowledgedAt: now,
+        pinned: false,
+        audit: { ...read.audit, version: 3 },
+      };
+      let queried = initial;
+      const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith("/read")) return Response.json(read);
+        if (url.endsWith("/acknowledge")) {
+          expect((init?.body as FormData).get("version")).toBe("2");
+          return Response.json(acknowledged);
+        }
+        if (url.endsWith(`/${initial.id}`)) return Response.json(queried);
+        return Response.json(resultFor(url, [queried]));
+      });
+      vi.stubGlobal("fetch", fetchMock);
+      render(element([initial], null, filter));
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      await waitFor(() =>
+        expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
+      );
+      expect(panel.querySelector('.ids-alert[data-status="read"]')).not.toBeNull();
+      expect(document.querySelector('.alert-row[data-status="read"]')).not.toBeNull();
+      expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+      await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+      await waitFor(() =>
+        expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
+      );
+      expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/acknowledge"))).toHaveLength(1);
+      expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull();
+      expect(document.querySelector(".alert-row-pinned")).toBeNull();
+      if (filter === "todas")
+        expect(document.querySelector('.alert-row[data-status="acknowledged"]')).not.toBeNull();
+      else expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
+      expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+      queried = acknowledged;
+      await user.click(screen.getByRole("button", { name: /Actualizar/u }));
+      await waitFor(() => expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(3));
+      expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull();
+    },
+  );
+
+  it("does not downgrade a confirmed row or selection when load more repeats an older version", async () => {
+    wideScreen(true);
+    const initial: Notification = {
+      ...unreadHigh,
+      audit: { ...unreadHigh.audit, version: 1 },
+    };
+    const confirmed: Notification = {
+      ...initial,
+      status: "read",
+      readAt: now,
+      audit: { ...initial.audit, version: 2 },
+    };
+    const other: Notification = {
+      ...critical,
+      id: "33333333-3333-4333-8333-333333333333",
+      pinned: false,
+    };
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("/read")) return Response.json(confirmed);
+      const params = new URL(url, "http://localhost").searchParams;
+      if (params.get("cursor") === "second") return Response.json(page([initial, other]));
+      if (params.get("view") === "summary" || params.get("pinned") === "true")
+        return Response.json(resultFor(url, [initial]));
+      return Response.json(page([initial], "second"));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([initial], null, "todas", "second"));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    await waitFor(() =>
+      expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
+    );
+    await user.click(screen.getByRole("button", { name: "Cargar más alertas" }));
+    await waitFor(() => expect(document.querySelectorAll(".alert-row")).toHaveLength(2));
+    const row = document.getElementById(`fila-${initial.id}`)!.closest(".alert-row")!;
+    expect(row.getAttribute("data-status")).toBe("read");
+    expect(
+      screen
+        .getByRole("complementary", { name: "Detalle del aviso" })
+        .querySelector('.ids-alert[data-status="read"]'),
+    ).not.toBeNull();
+    expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+    expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))).toHaveLength(1);
+  });
+
+  it("does not resurrect a confirmation missing from authorized lists and a 404 detail", async () => {
+    wideScreen(true);
+    const initial = { ...critical, audit: { ...critical.audit, version: 1 } };
+    const confirmed: Notification = {
+      ...initial,
+      status: "acknowledged",
+      pinned: false,
+      acknowledgedAt: now,
+      audit: { ...initial.audit, version: 2 },
+    };
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("/acknowledge")) return Response.json(confirmed);
+      if (url.endsWith(`/${initial.id}`))
+        return Response.json(
+          { code: "NOT_FOUND", message: "Aviso no disponible" },
+          { status: 404 },
+        );
+      return Response.json(resultFor(url, []));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([initial]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+    await waitFor(() => expect(panel.textContent).toContain("Elige un aviso"));
+    expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
+    expect(document.body.textContent).not.toContain(initial.title);
+    expect(document.body.textContent).not.toContain(initial.message);
+    await user.click(screen.getByRole("button", { name: /Actualizar/u }));
+    await waitFor(() =>
+      expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
+    );
+    expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
+    expect(panel.textContent).toContain("Elige un aviso");
+  });
+
   it("preserves a newer queried version after acknowledging and uses it for the next action", async () => {
     wideScreen(true);
     const initial: Notification = {

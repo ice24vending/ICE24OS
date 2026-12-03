@@ -66,7 +66,7 @@ resumen de notificaciones, sin acceso al directorio completo.
   [accesibilidad y roles](../../../tests/e2e/accessibility/uxd-notifications.spec.ts) e
   [integración](../../../tests/integration/notifications.test.ts).
 
-## Verificación
+## Verificación inicial (`1a1167e`)
 
 3 de diciembre de 2026. Demo Dueño, Hielo Polar del Norte / Laura Méndez. Reloj congelado
 `2026-10-20T16:00:00Z`. Navegador y capturas en `mcr.microsoft.com/playwright:v1.62.1-noble`.
@@ -85,7 +85,8 @@ Cobertura dirigida: 375, 390, 768, 1280, 1440 y 1920 px, más tamaños/roles/est
 
 Los logs completos y reportes permanecen en `tmp/uxd18/`, ignorado por Git. `full-report/`
 conserva el primer pase global y `delivery-report/` la comprobación final sin actualización de
-baselines. Los gates se ejecutaron localmente; no se abrió PR ni se ejecutó CI remoto.
+baselines. Estos resultados corresponden a la entrega inicial, antes de abrir el PR; la
+revalidación de la corrección posterior se detalla abajo.
 
 El primer pase visual detectó tres fallos del capturador al evaluar fuentes durante una navegación
 que esperaba al servidor. Se añadió una espera explícita al detalle visible, sin cambiar tolerancias
@@ -120,6 +121,49 @@ En los seis anchos, la página no tiene desplazamiento horizontal. Las acciones 
 tienen al menos 44 px de alto y 87 px de ancho; se verificaron teclado, foco, contraste real mediante
 axe y los pares de tokens del repositorio, y zoom del 200 %. El panel no es fijo ni sticky.
 
+## Corrección previa al PR
+
+La revisión del demo detectó que «Ver detalle» recibía el 503 genérico de escritura. Ahora
+`POST notifications/:id/read` responde con la lectura ficticia confirmada (`status: read`,
+`readAt`, versión +1), sin marcar enterado ni resolver. Cubre el demo normal usado por las
+capturas y `alert-announcement`; mantiene autorización, clave de idempotencia, `if-match`,
+404 y rechazo en modo lectura. Leer un aviso ya leído no retrocede su estado.
+
+El escenario de anuncio también acepta «Enterado» sobre la versión original o la proyección
+de lectura recién confirmada, y rechaza las demás versiones. Esto permite probar la secuencia
+lectura → Enterado sin almacenar estado en el demo. La API de producción no cambia.
+Enterado directo registra también `readAt`; un aviso resuelto no puede volver a enterado.
+
+Centro y detalle conservan una versión confirmada si un GET autorizado devuelve una anterior;
+una versión posterior sí prevalece. Sólo se concilian IDs presentes en consultas autorizadas,
+se reaplican filtros y se ocultan conteos inciertos. Un 401/403 limpia las confirmaciones y un
+404 retira el aviso. La retención vive en la pantalla y contexto actuales, sin almacenamiento:
+una navegación o recarga del demo vuelve a sus datos ficticios originales.
+
+Por debajo de 1280 px se conserva únicamente «Volver a avisos»; su filtro, cursor y restauración
+de foco permanecen. El breadcrumb sigue disponible en escritorio, sin cambiar `DetailLayout`.
+
+Se regeneraron únicamente 14 baselines afectadas de panel/detalle y las cinco capturas
+explicativas `detail-*`. Se mantienen 14 capturas explicativas en total. Los demás PNG,
+incluidos los de Resumen, permanecen iguales a la entrega inicial.
+
+Revalidación del 3 de diciembre de 2026, con evidencia en `tmp/uxd18-review/`:
+
+| Comprobación                                          | Resultado                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Dependencias de private-web                           | 5/5 tareas                                                                                        |
+| `pnpm check`                                          | Todos los gates aprobados; 204 archivos y 1559 pruebas                                            |
+| `pnpm build`                                          | 14/14 tareas                                                                                      |
+| API del demo                                          | 91/91 pruebas, incluidas lectura, claves, versiones, no persistencia y transiciones               |
+| Integración con API real y Chromium                   | 20/20 pruebas de notificaciones y servicios compartidos                                           |
+| Recorrido UXD-18                                      | 45/45; incluye clic real a 1280 px, fila/panel Leída, ausencia de error, filtro y foco de regreso |
+| Baselines de detalle afectadas                        | 28/28 comprobaciones; sólo 14 PNG cambiaron                                                       |
+| Regresión visual y accesible sin actualizar baselines | 330/330, sin fallos ni reintentos                                                                 |
+
+El reporte final es `tmp/uxd18-review/delivery-report/`. La suite global de 4658 casos de la
+entrega inicial se conserva como antecedente; en esta corrección se repitió la cobertura afectada.
+Las capturas de escritorio verifican la ausencia del error de lectura y la marca «Leída».
+
 ## Capturas explicativas
 
 14 imágenes, separadas de las baselines obligatorias:
@@ -137,6 +181,6 @@ El demo conserva su política de escrituras simuladas sin persistencia. Las tran
 auditoría e idempotencia se validan contra la API real con PostgreSQL y Chromium.
 
 Las baselines modificadas requieren la aprobación UX de `docs/qa/phase-6/ui-quality.md` antes de
-integrar. Esta tarea no abre PR ni hace merge. Se conservan fuera del commit los cambios locales
+integrar. Tras esta corrección se abre el PR hacia `main`, sin hacer merge. Se conservan fuera del commit los cambios locales
 previos de `next-env.d.ts` y `public/sw.js`; las capturas históricas generadas incidentalmente por la
 integración no forman parte de UXD-18.

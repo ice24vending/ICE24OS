@@ -107,7 +107,8 @@ test.describe("UXD-18 · Avisos", () => {
     await link.click();
     await expect(page).toHaveURL(/\/notifications\/[0-9a-f-]{36}\?filtro=resueltas$/u);
     await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
-    await expect(page.getByRole("navigation", { name: /migas|ruta/iu })).toContainText("Avisos");
+    await expect(page.locator(".alert-detail-page .ids-breadcrumbs")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Volver a avisos", exact: true })).toHaveCount(1);
     await page.getByRole("link", { name: "Volver a avisos" }).click();
     await expect(page).toHaveURL(/\/notifications\?filtro=resueltas$/u);
     await expect(page.locator(`[id="${id}"]`)).toBeFocused();

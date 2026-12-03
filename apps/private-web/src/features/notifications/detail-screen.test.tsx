@@ -44,7 +44,7 @@ const screenFor = (initial: Notification | null, mode: "ACTIVE" | "READ_ONLY" = 
       csrfToken="t"
       initial={initial}
       failure={null}
-      backHref="/notifications?filtro=en-atencion"
+      backHref="/notifications?filtro=en-atencion&cursor=pagina-dos"
       timeZone="America/Mexico_City"
       initialNow={Date.parse(now)}
     />
@@ -73,9 +73,14 @@ describe("alert detail route (UXD-18)", () => {
     expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(unread.title);
     expect(document.title).toBe(`${unread.title} · ICE24 OS`);
-    expect(screen.getByRole("link", { name: "Volver a avisos" }).getAttribute("href")).toContain(
-      "/notifications?filtro=en-atencion",
-    );
+    const returnHref = screen.getByRole("link", { name: "Volver a avisos" }).getAttribute("href")!;
+    const returnUrl = new URL(returnHref, "https://ice24.invalid");
+    expect(returnUrl.pathname).toBe("/notifications");
+    expect(Object.fromEntries(returnUrl.searchParams)).toEqual({
+      filtro: "en-atencion",
+      cursor: "pagina-dos",
+      volverA: `fila-${id}`,
+    });
     view.unmount();
     render(screenFor(unread));
     expect(posts()).toHaveLength(0);
@@ -94,6 +99,49 @@ describe("alert detail route (UXD-18)", () => {
     expect(screen.getByRole("status").textContent).toContain("Esto no marca enterado ni resuelve");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
+
+  it.each([1, 3])(
+    "keeps the latest authorized version when the query after a confirmed read returns version %i",
+    async (queryVersion) => {
+      const user = userEvent.setup();
+      const read: Notification = {
+        ...unread,
+        status: "read",
+        readAt: now,
+        audit: { ...unread.audit, version: 2 },
+      };
+      let queried: Notification =
+        queryVersion === 1 ? unread : { ...read, audit: { ...read.audit, version: queryVersion } };
+      const expectedVersion = Math.max(read.audit.version, queryVersion);
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url.endsWith("/read")) return Response.json(read);
+        if (url.endsWith("/acknowledge")) {
+          queried = {
+            ...read,
+            status: "acknowledged",
+            acknowledgedAt: now,
+            audit: { ...read.audit, version: expectedVersion + 1 },
+          };
+          return Response.json(queried);
+        }
+        return Response.json(queried);
+      });
+      render(screenFor(unread));
+      await user.click(screen.getByRole("button", { name: "Marcar leída" }));
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Marcar leída" })).toBeNull(),
+      );
+      const acknowledge = screen.getByRole("button", { name: "Marcar enterado" });
+      await waitFor(() => expect(acknowledge.getAttribute("aria-disabled")).not.toBe("true"));
+      expect(screen.getByRole("article").getAttribute("data-status")).toBe("read");
+      await user.click(acknowledge);
+      await waitFor(() => expect(posts()).toHaveLength(2));
+      const command = posts().find(([url]) => String(url).endsWith("/acknowledge"))!;
+      expect(((command[1] as RequestInit).body as FormData).get("version")).toBe(
+        String(expectedVersion),
+      );
+    },
+  );
 
   it("keeps the state unconfirmed and offers retry when an explicit read is rejected", async () => {
     const user = userEvent.setup();

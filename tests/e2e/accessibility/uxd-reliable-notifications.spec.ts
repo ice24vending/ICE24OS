@@ -122,6 +122,13 @@ for (const width of widths) {
         await expect(
           page.getByRole("button", { name: "Marcar enterado", exact: true }),
         ).toBeVisible();
+        await expect(page.locator(".alert-detail-page .ids-breadcrumbs")).toBeHidden();
+        await expect(
+          page.getByRole("main").getByRole("link", { name: "Avisos", exact: true }),
+        ).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Volver a avisos", exact: true })).toHaveCount(
+          1,
+        );
         await page.getByRole("link", { name: "Volver a avisos", exact: true }).click();
         await expect(page).toHaveURL(/\/notifications\?filtro=no-enteradas$/u);
         await expect(link).toBeFocused();
@@ -151,6 +158,64 @@ test("UXD-18 direct unread detail and reload never record a read automatically",
   await ready(page);
   await expect(page.locator('.ids-alert[data-status="unread"]')).toBeVisible();
   expect(mutations).toEqual([]);
+});
+
+test("UXD-18 demo confirms explicit reading and keeps the row and panel read after refresh", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
+  await useReviewState(
+    page.context(),
+    route,
+    {
+      id: "alerta",
+      label: "Dueño",
+      demo: { maintenance: "alert-announcement" },
+    },
+    UI_QUALITY_BASES.web,
+  );
+  const mutations = captureMutations(page);
+  await page.goto("/notifications");
+  await ready(page);
+  const id = demoIds.notification(2);
+  const row = page.locator(".alert-row").filter({ has: page.locator(`#fila-${id}`) });
+  await expect(row).toHaveAttribute("data-status", "unread");
+  expect(mutations).toEqual([]);
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `/api/notifications/${id}/read`,
+  );
+  await row.getByRole("link", { name: "Ver detalle", exact: true }).click();
+  const response = await responsePromise;
+  expect(response.status()).toBe(200);
+  const confirmed = await response.json();
+  expect(confirmed).toMatchObject({
+    id,
+    status: "read",
+    pinned: true,
+    readAt: UI_QUALITY.demoNow,
+    acknowledgedAt: null,
+    resolvedAt: null,
+    audit: { version: 2 },
+  });
+  // Wait for all post-action queries too: a stale demo GET must not undo the confirmation.
+  await expect(page.getByRole("button", { name: /Actualizar/u })).toBeEnabled();
+  const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
+  await expect(row).toHaveAttribute("data-status", "read");
+  await expect(panel.locator('.ids-alert[data-status="read"]')).toBeVisible();
+  await expect(
+    panel
+      .locator(".alert-detail > div")
+      .filter({ has: page.locator("dt", { hasText: /^Leída$/u }) })
+      .locator("time"),
+  ).toHaveAttribute("datetime", confirmed.readAt);
+  await expect(
+    page.getByText(/No se pudo registrar la lectura|No se pudo marcar como leída/u),
+  ).toHaveCount(0);
+  await expect(row.locator(".alert-row-pinned")).toBeVisible();
+  expect(mutations).toEqual([`/api/notifications/${id}/read`]);
 });
 
 test("UXD-18 mobile return restores the filter, source page cursor and row focus", async ({

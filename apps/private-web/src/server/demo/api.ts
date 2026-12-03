@@ -1304,30 +1304,42 @@ export async function demoApiResponse(
     return demoOfflineResponse(request, route, init, url.searchParams);
   if (method === "POST" && /^tickets\/[0-9a-f-]{36}\/diagnosis$/.test(route))
     return demoTicketsResponse(request, route, url.searchParams, init);
-  // Explicit review scenario only. No production mutation or permission change; demo writes
-  // return a fictional result and never persist it (same contract as the F6 template actions).
-  const acknowledgement = /^notifications\/([0-9a-f-]{36})\/acknowledge$/.exec(route);
-  if (method === "POST" && acknowledgement && state.maintenance === "alert-announcement") {
+  // Reading also works in the default demo used by the review gallery. Acknowledgement stays
+  // in its explicit review scenario. Both return fictional results without storing changes.
+  const transition = /^notifications\/([0-9a-f-]{36})\/(read|acknowledge)$/.exec(route);
+  if (
+    method === "POST" &&
+    transition &&
+    (transition[2] === "read" || state.maintenance === "alert-announcement")
+  ) {
     const forbidden = denied(request.authorize("notifications.attend", "WRITE"), now);
     if (forbidden) return forbidden;
-    const item = notifications(request).find((candidate) => candidate.id === acknowledgement[1]);
+    const item = notifications(request).find((candidate) => candidate.id === transition[1]);
     if (!item) return failure(404, "NOT_FOUND", "Not found", now);
     const headers = new Headers(init.headers);
     if (!headers.get("idempotency-key"))
       return failure(400, "VALIDATION_FAILED", "Missing key", now);
-    if (
-      headers.get("if-match")?.replace(/^W\//, "").replaceAll('"', "") !==
-      String(item.audit.version)
-    )
+    const version = headers.get("if-match")?.replace(/^W\//, "").replaceAll('"', "");
+    const reading = transition[2] === "read";
+    // The stateless demo can acknowledge either the original fixture or its just-confirmed
+    // read projection. Other versions still conflict; there is no process-wide mutable state.
+    const afterRead =
+      !reading && item.status === "unread" && version === String(item.audit.version + 1);
+    if (version !== String(item.audit.version) && !afterRead)
       return failure(412, "PRECONDITION_FAILED", "Version changed", now);
+    if (reading && item.status !== "unread") return json(item);
+    if (!reading && item.status === "acknowledged") return json(item);
+    if (!reading && item.status !== "unread" && item.status !== "read")
+      return failure(409, "CONFLICT", "The alert has already been acknowledged or resolved", now);
     return json({
       ...item,
-      status: "acknowledged",
-      pinned: false,
-      acknowledgedAt: new Date(now).toISOString(),
+      status: reading ? "read" : "acknowledged",
+      pinned: reading ? item.pinned : false,
+      readAt: item.readAt ?? new Date(now).toISOString(),
+      acknowledgedAt: reading ? item.acknowledgedAt : new Date(now).toISOString(),
       audit: {
         ...item.audit,
-        version: item.audit.version + 1,
+        version: item.audit.version + (afterRead ? 2 : 1),
         updatedAt: new Date(now).toISOString(),
       },
     });

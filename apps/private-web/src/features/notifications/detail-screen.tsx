@@ -50,7 +50,12 @@ export function NotificationDetailScreen({
         { cache: "no-store", headers: { "x-ice24-workspace-context": contextId } },
         "No fue posible consultar el aviso.",
       );
-      setNotification(notificationSchema.parse(await response.json()));
+      const received = notificationSchema.parse(await response.json());
+      setNotification((previous) =>
+        previous && previous.id === received.id && previous.audit.version > received.audit.version
+          ? previous
+          : received,
+      );
       setLoadFailure(null);
       setNow(Date.now());
     } catch (cause) {

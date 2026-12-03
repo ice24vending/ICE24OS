@@ -292,6 +292,22 @@ const focusLost = () => {
   const active = document.activeElement;
   return !active || active === document.body || !active.isConnected;
 };
+const matchesFilter = (notification: Notification, filter: FilterId) => {
+  switch (filter) {
+    case "criticas":
+      return notification.priority === "critical";
+    case "criticas-sin-enterado":
+      return notification.pinned;
+    case "no-enteradas":
+      return notification.status === "unread" || notification.status === "read";
+    case "en-atencion":
+      return notification.status === "in_progress";
+    case "resueltas":
+      return notification.status === "resolved";
+    default:
+      return true;
+  }
+};
 
 export function NotificationCenter({
   contextId,
@@ -342,6 +358,8 @@ export function NotificationCenter({
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const focusPanel = useRef(false);
   const selectedRef = useRef<Notification | null>(null);
+  const confirmed = useRef(new Map<string, Notification>());
+  const pendingConfirmations = useRef(new Set<string>());
   const select = (value: Notification | null) => {
     selectedRef.current = value;
     setSelected(value);
@@ -350,10 +368,31 @@ export function NotificationCenter({
     const nextFailure = toFailure(cause, fallback);
     setFailure(nextFailure);
     if (nextFailure.kind === "forbidden" || nextFailure.kind === "session") {
+      confirmed.current.clear();
+      pendingConfirmations.current.clear();
       selectedRef.current = null;
       setSelected(null);
       setMessage("");
     }
+  }, []);
+  const reconcile = useCallback((received: Notification[]) => {
+    const latest = new Map<string, Notification>();
+    for (const item of received) {
+      const known = confirmed.current.get(item.id);
+      if (known && item.audit.version >= known.audit.version)
+        pendingConfirmations.current.delete(item.id);
+      const previous = latest.get(item.id) ?? known;
+      latest.set(
+        item.id,
+        previous && previous.audit.version > item.audit.version ? previous : item,
+      );
+    }
+    // Only IDs returned by an authorized query can use a retained confirmation.
+    for (const [id, item] of latest) if (confirmed.current.has(id)) confirmed.current.set(id, item);
+    return {
+      latest,
+      stale: received.some((item) => latest.get(item.id)!.audit.version > item.audit.version),
+    };
   }, []);
   const get = useCallback(
     async (path: string): Promise<unknown> =>
@@ -406,10 +445,27 @@ export function NotificationCenter({
           }
         }
         if (version !== requestVersion.current) return;
+        const queriedSummary = notificationSummarySchema.parse(summaryBody);
+        if (selectedId && !current) {
+          confirmed.current.delete(selectedId);
+          pendingConfirmations.current.delete(selectedId);
+        }
+        const { latest, stale } = reconcile([
+          ...pinnedPage.items,
+          ...collected,
+          ...(current ? [current] : []),
+        ]);
+        current = current ? latest.get(current.id)! : null;
         setRowCursors(cursors);
-        setSummary(notificationSummarySchema.parse(summaryBody));
-        setPinned(pinnedPage.items);
-        setItems(collected);
+        setSummary(stale || pendingConfirmations.current.size > 0 ? null : queriedSummary);
+        setPinned(
+          pinnedPage.items.map((item) => latest.get(item.id)!).filter((item) => item.pinned),
+        );
+        setItems(
+          collected
+            .map((item) => latest.get(item.id)!)
+            .filter((item) => matchesFilter(item, target)),
+        );
         setNextCursor(cursor);
         setFailure(null);
         if (current && selectedRef.current?.id === current.id) {
@@ -427,7 +483,7 @@ export function NotificationCenter({
         if (version === requestVersion.current) setLoading(false);
       }
     },
-    [fetchPage, get, setQueryFailure],
+    [fetchPage, get, reconcile, setQueryFailure],
   );
   const { act, pending, busy, actionFailure, setActionFailure } = useAlertActions({
     contextId,
@@ -435,24 +491,14 @@ export function NotificationCenter({
     refresh,
     onStart: () => setMessage(""),
     onConfirmed: (updated) => {
-      const matches = (n: Notification) => {
-        switch (filterRef.current) {
-          case "criticas":
-            return n.priority === "critical";
-          case "criticas-sin-enterado":
-            return n.pinned;
-          case "no-enteradas":
-            return n.status === "unread" || n.status === "read";
-          case "en-atencion":
-            return n.status === "in_progress";
-          case "resueltas":
-            return n.status === "resolved";
-          default:
-            return true;
-        }
-      };
+      const previous = confirmed.current.get(updated.id);
+      if (previous && previous.audit.version > updated.audit.version) updated = previous;
+      confirmed.current.set(updated.id, updated);
+      pendingConfirmations.current.add(updated.id);
       setItems((previous) =>
-        previous.map((n) => (n.id === updated.id ? updated : n)).filter(matches),
+        previous
+          .map((n) => (n.id === updated.id ? updated : n))
+          .filter((item) => matchesFilter(item, filterRef.current)),
       );
       setPinned((previous) =>
         previous.map((n) => (n.id === updated.id ? updated : n)).filter((n) => n.pinned),
@@ -520,12 +566,19 @@ export function NotificationCenter({
     try {
       const page = await fetchPage(filterOf(filterRef.current).query, nextCursor);
       if (version !== requestVersion.current) return;
+      const { latest, stale } = reconcile(page.items);
+      const reconciled = page.items.map((item) => latest.get(item.id)!);
       setRowCursors(
         (current) => new Map([...current, ...page.items.map((n) => [n.id, nextCursor] as const)]),
       );
-      setItems((current) => [
-        ...new Map([...current, ...page.items].map((n) => [n.id, n])).values(),
-      ]);
+      setItems((current) =>
+        [...new Map([...current, ...reconciled].map((n) => [n.id, n])).values()].filter((item) =>
+          matchesFilter(item, filterRef.current),
+        ),
+      );
+      const selectedId = selectedRef.current?.id;
+      if (selectedId && latest.has(selectedId)) select(latest.get(selectedId)!);
+      if (stale || pendingConfirmations.current.size > 0) setSummary(null);
       setNextCursor(page.page.nextCursor);
       pageDepth.current += 1;
       setFailure(null);
