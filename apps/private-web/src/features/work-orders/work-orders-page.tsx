@@ -11,7 +11,7 @@ import {
 import { readBrowserSession } from "../../server/session/session";
 import { callPrivateApi } from "../../server/session/supabase-auth";
 import { loadAccountShell } from "../../server/account/shell";
-import { WorkOrdersScreen } from "./work-orders-screen";
+import { RoutedWorkOrdersScreen } from "./work-orders-screen";
 import "../maintenance/tickets.css";
 import "../maintenance/maintenance.css";
 import "./work-orders.css";
@@ -89,7 +89,7 @@ export async function WorkOrdersPage({
     );
   }
   return (
-    <WorkOrdersScreen
+    <RoutedWorkOrdersScreen
       canDownloadRoute={technician}
       needsSource={mode === "create" && !valid}
       key={`${session.contextId}:${params}`}

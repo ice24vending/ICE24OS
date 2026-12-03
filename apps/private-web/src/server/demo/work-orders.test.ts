@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { demoApiResponse } from "./api";
 import { defaultDemoState } from "./state";
-import { workOrderPageSchema, workOrderDetailSchema } from "@ice24/contracts";
+import { DEMO_ACCOUNTS } from "./fixtures";
+import {
+  workOrderPageSchema,
+  workOrderDetailSchema,
+  workOrderExecutionDetailSchema,
+} from "@ice24/contracts";
 describe("work orders demo scope and contracts", () => {
   it.each(["owner", "admin", "technician", "readonly", "ice24", "platform"] as const)(
     "validates %s scoped orders and assignment permissions",
@@ -34,6 +39,53 @@ describe("work orders demo scope and contracts", () => {
       fromTicket.map((o) => [o.state, "criticality" in o.definition && o.definition.criticality]),
     ).toEqual([["upcoming", "medium"]]);
   });
+  it.each(["normal", "operation"] as const)(
+    "keeps final states and a reviewed completed order in the %s fixture",
+    async (maintenance) => {
+      const state = { ...defaultDemoState(), maintenance };
+      const page = workOrderPageSchema.parse(
+        await (await demoApiResponse("work-orders?view=assigned", {}, state)).json(),
+      );
+      for (const expected of [
+        "completed",
+        "with_observations",
+        "nonconforming",
+        "corrected",
+        "cancelled",
+      ])
+        expect(page.items.some((order) => order.state === expected)).toBe(true);
+      const completed = page.items.find((order) => order.state === "completed")!;
+      const detail = workOrderDetailSchema.parse(
+        await (await demoApiResponse(`work-orders/${completed.id}`, {}, state)).json(),
+      );
+      const execution = workOrderExecutionDetailSchema.parse(
+        await (await demoApiResponse(`work-orders/${completed.id}/execution`, {}, state)).json(),
+      );
+      expect(detail.order.state).toBe("completed");
+      expect(execution.canReview).toBe(true);
+      expect(execution.reviews).toHaveLength(1);
+      expect(execution.reviews[0]).toMatchObject({
+        action: "review",
+        revisionId: execution.revisions[0]!.id,
+      });
+      expect(detail.events).toContainEqual(
+        expect.objectContaining({
+          operation: "WorkOrderReviewed",
+          state: "completed",
+          reason: execution.reviews[0]!.reason,
+        }),
+      );
+      expect(Date.parse(execution.reviews[0]!.createdAt)).toBeGreaterThan(
+        Date.parse(execution.revisions[0]!.createdAt),
+      );
+      const cancelled = page.items.find((order) => order.state === "cancelled")!;
+      const cancelledExecution = workOrderExecutionDetailSchema.parse(
+        await (await demoApiResponse(`work-orders/${cancelled.id}/execution`, {}, state)).json(),
+      );
+      expect(cancelledExecution.reviews).toEqual([]);
+      expect(cancelledExecution.canReview).toBe(false);
+    },
+  );
   it("rejects foreign orders and disabled module and does not pretend downloaded storage", async () => {
     const state = defaultDemoState();
     expect(
@@ -45,5 +97,24 @@ describe("work orders demo scope and contracts", () => {
     expect(
       (await (await demoApiResponse("work-orders?view=downloaded", {}, state)).json()).items,
     ).toEqual([]);
+  });
+  it("does not move the recorded review to another order when filtering by machine", async () => {
+    const machine = DEMO_ACCOUNTS.polar.machines[1]!;
+    const state = {
+      ...defaultDemoState(),
+      focus: { branchId: machine.branchId, machineId: machine.id },
+    };
+    const page = workOrderPageSchema.parse(
+      await (
+        await demoApiResponse(`work-orders?view=assigned&machineId=${machine.id}`, {}, state)
+      ).json(),
+    );
+    const completed = page.items.find((order) => order.state === "completed")!;
+    expect(completed.folio).toBe("OT-000015");
+    const execution = workOrderExecutionDetailSchema.parse(
+      await (await demoApiResponse(`work-orders/${completed.id}/execution`, {}, state)).json(),
+    );
+    expect(execution.reviews).toEqual([]);
+    expect(execution.canReview).toBe(true);
   });
 });

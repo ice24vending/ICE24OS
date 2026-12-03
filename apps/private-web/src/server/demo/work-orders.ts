@@ -147,6 +147,20 @@ export function demoWorkOrdersResponse(
   }
   const order = orders.find((o) => o.id === route.split("/")[1]);
   if (!order) return json({}, 404);
+  // A review records evidence without necessarily changing the completed state. Keep one
+  // reviewed order in both demo collections so «revisable» can never stand for «pending».
+  const reviewed =
+    request.state.maintenance !== "empty" &&
+    order.folio === "OT-000005" &&
+    order.state === "completed";
+  const review = {
+    id: demoIds.audit(2001),
+    action: "review",
+    reason: "Ejecución revisada: evidencia y resultado conformes. No requiere corrección.",
+    actorId: demoUserId("owner"),
+    createdAt: new Date(Date.parse(order.createdAt) + 3 * 60 * 60 * 1000).toISOString(),
+    revisionId: demoIds.job(9000),
+  };
   if (route.endsWith("/execution")) {
     const captured =
       ["completed", "with_observations", "nonconforming", "corrected"].includes(order.state) ||
@@ -165,7 +179,9 @@ export function demoWorkOrdersResponse(
                   version: 1,
                   kind: closed ? "closure" : "draft",
                   actorId: order.assigneeId,
-                  createdAt: "2026-11-03T18:00:00.000Z",
+                  createdAt: new Date(
+                    Date.parse(order.createdAt) + 2 * 60 * 60 * 1000,
+                  ).toISOString(),
                   reason: "Registro de demostración",
                   execution: {
                     checklist: captured ? order.definition.checklist.map((item) => item.code) : [],
@@ -211,7 +227,7 @@ export function demoWorkOrdersResponse(
                   },
                 },
               ],
-        reviews: [],
+        reviews: reviewed ? [review] : [],
         missing: [],
         outOfRange: [],
         canExecute:
@@ -282,6 +298,17 @@ export function demoWorkOrdersResponse(
           state: order.state,
           occurredAt: order.createdAt,
         },
+        ...(reviewed
+          ? [
+              {
+                id: review.id,
+                operation: "WorkOrderReviewed",
+                reason: review.reason,
+                state: order.state,
+                occurredAt: review.createdAt,
+              },
+            ]
+          : []),
       ],
     }),
   );

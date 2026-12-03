@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
+import { FilterPanel, LiveRegion, PageHeader, PageWidth, type CollectionView } from "@ice24/ui";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { DownloadOrder } from "../sync/download-order";
 import { DownloadRoute } from "../sync/download-route";
@@ -26,7 +26,8 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { useUnsavedChanges, discardUnsavedChanges } from "../context/unsaved-changes";
 import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
-import { ORDER_LABELS, RoutedWorkOrdersCollection, byAttention } from "./work-orders-collection";
+import { ORDER_LABELS, WorkOrdersCollection, byAttention } from "./work-orders-collection";
+import { useViewPreference } from "../navigation/use-view-preference";
 const ACTION_LABELS = {
   notify: "Marcar próximo",
   expire: "Marcar vencido",
@@ -40,6 +41,8 @@ const ACTION_LABELS = {
 };
 const subscribe = () => () => undefined;
 export interface WorkOrdersScreenProps {
+  collectionView?: CollectionView;
+  onViewChange?: (view: CollectionView) => void;
   canDownloadRoute?: boolean;
   needsSource?: boolean;
   mode: "list" | "create" | "detail";
@@ -55,6 +58,11 @@ export interface WorkOrdersScreenProps {
   lockedMachineId?: string | undefined;
   readOnly?: boolean;
   failure?: SystemStateKind | undefined;
+}
+/** Keep router preference outside the presentational screen used by the catalog. */
+export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
+  const { view, changeView } = useViewPreference("work-orders", props.mode === "list");
+  return <WorkOrdersScreen {...props} collectionView={view} onViewChange={changeView} />;
 }
 export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"] }) {
   return (
@@ -78,7 +86,11 @@ export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"
 export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const access = useAccountAccess();
   const [filtering, setFiltering] = useState(false);
+  const [filterDraft, setFilterDraft] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
+  const [showCancelled, setShowCancelled] = useState(false);
+  const [localView, setLocalView] = useState<CollectionView>("lista");
+  const collectionView = props.collectionView ?? localView;
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -150,6 +162,60 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   }
   const filterQuery = new URLSearchParams(props.filters);
   filterQuery.delete("cursor");
+  filterQuery.set("vista", collectionView);
+  const defaultView = props.canDownloadRoute ? "assigned" : "pending";
+  const appliedView = props.filters?.view ?? defaultView;
+  const viewLabels: Record<string, string> = {
+    assigned: "Asignadas",
+    pending: "Pendientes de iniciar",
+    downloaded: "Descargadas",
+  };
+  const machineOptions = props.machineOptions ?? [
+    ...new Map(
+      (props.items ?? []).map((item) => [
+        item.machineId,
+        {
+          value: item.machineId,
+          label: item.machineCode,
+        },
+      ]),
+    ).values(),
+  ];
+  const assigneeOptions = [
+    ...new Map(
+      (props.items ?? []).map((item) => [
+        item.assigneeId,
+        {
+          value: item.assigneeId,
+          label: item.assigneeName,
+        },
+      ]),
+    ).values(),
+  ];
+  const appliedFilters = [
+    `Vista: ${viewLabels[appliedView]}`,
+    ...(props.filters?.state
+      ? [`Estado: ${ORDER_LABELS[props.filters.state as keyof typeof ORDER_LABELS]}`]
+      : []),
+    ...(props.filters?.machineId
+      ? [
+          `Máquina: ${machineOptions.find((option) => option.value === props.filters?.machineId)?.label ?? "Máquina seleccionada"}`,
+        ]
+      : []),
+    ...(!props.canDownloadRoute && props.filters?.assigneeId
+      ? [
+          `Responsable: ${assigneeOptions.find((option) => option.value === props.filters?.assigneeId)?.label ?? "Responsable seleccionado"}`,
+        ]
+      : []),
+  ];
+  const clearQuery = new URLSearchParams({ vista: collectionView });
+  if (props.lockedMachineId) clearQuery.set("machineId", props.lockedMachineId);
+  const clearHref = `/maintenance/work-orders?${clearQuery}`;
+  const loadedItems = props.items ?? [];
+  const visibleItems = [...loadedItems].sort(byAttention).slice(0, visibleCount);
+  const shownCount = visibleItems.filter(
+    (item) => showCancelled || item.state !== "cancelled",
+  ).length;
   const reason = (
     <>
       <label htmlFor="order-reason">Motivo *</label>
@@ -180,7 +246,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       as="main"
       variant={props.mode === "list" ? "full" : "reading"}
       id="main-content"
-      className="ids-layout tickets-screen work-orders-screen"
+      className={`ids-layout work-orders-screen${props.mode === "list" ? "" : " tickets-screen"}`}
       data-work-orders-ready={ready ? "true" : "false"}
     >
       <PageHeader
@@ -519,31 +585,43 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         <>
           {props.canDownloadRoute &&
             process.env.NEXT_PUBLIC_ICE24_OFFLINE_SHELL === "1" &&
-            (props.filters?.view ?? "assigned") === "assigned" && (
+            appliedView === "assigned" && (
               <DownloadRoute
                 key={`${props.contextId}:${access.userId}`}
                 contextId={props.contextId}
                 csrfToken={props.csrfToken}
               />
             )}
-          <details className="work-order-filter-panel" open>
-            <summary>
-              <Icon name="filter" /> Filtros de órdenes
-            </summary>
+          <FilterPanel activeFilters={appliedFilters.length}>
             <form
-              key={filterQuery.toString()}
+              key={new URLSearchParams(props.filters).toString()}
               method="get"
               action="/maintenance/work-orders"
               className="maintenance-filters work-order-filters"
               aria-label="Filtrar órdenes"
               aria-busy={!ready || filtering}
               onSubmit={() => setFiltering(true)}
+              onChange={(event) => {
+                const fields = new FormData(event.currentTarget);
+                setFilterDraft(
+                  ["view", "state", "machineId", "assigneeId"].some(
+                    (key) =>
+                      fields.has(key) &&
+                      String(fields.get(key) ?? "") !==
+                        (props.filters?.[key] ?? (key === "view" ? defaultView : "")),
+                  ),
+                );
+              }}
             >
+              <input type="hidden" name="vista" value={collectionView} />
+              {props.filters?.limit && (
+                <input type="hidden" name="limit" value={props.filters.limit} />
+              )}
               <Select
                 label="Vista"
                 disabled={!ready}
                 name="view"
-                defaultValue={props.filters?.view ?? "assigned"}
+                defaultValue={appliedView}
                 options={[
                   { value: "assigned", label: "Asignadas" },
                   { value: "pending", label: "Pendientes de iniciar" },
@@ -566,17 +644,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 name="machineId"
                 readOnly={!!props.lockedMachineId}
                 defaultValue={props.filters?.machineId ?? ""}
-                options={[
-                  { value: "", label: "Todas" },
-                  ...(props.machineOptions ?? [
-                    ...new Map(
-                      (props.items ?? []).map((item) => [
-                        item.machineId,
-                        { value: item.machineId, label: item.machineCode },
-                      ]),
-                    ).values(),
-                  ]),
-                ]}
+                options={[{ value: "", label: "Todas" }, ...machineOptions]}
               />
               {!props.canDownloadRoute && (
                 <Select
@@ -592,41 +660,52 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                     )
                       ? [{ value: props.filters.assigneeId, label: "Responsable seleccionado" }]
                       : []),
-                    ...new Map(
-                      (props.items ?? []).map((item) => [
-                        item.assigneeId,
-                        { value: item.assigneeId, label: item.assigneeName },
-                      ]),
-                    ).values(),
+                    ...assigneeOptions,
                   ]}
                 />
               )}
               <Button icon="filter" variant="secondary" type="submit" disabled={!ready}>
                 Aplicar filtros
               </Button>
-              <ButtonLink icon="close" variant="tertiary" href="/maintenance/work-orders">
-                Limpiar filtros
-              </ButtonLink>
             </form>
-          </details>
-          <p role="status" className="work-order-filter-status">
+          </FilterPanel>
+          <div className="work-order-filter-summary">
+            <p>Filtros aplicados: {appliedFilters.join(" · ")}.</p>
+            {props.lockedMachineId && (
+              <p>
+                La máquina está fijada por el contexto activo; cámbiala desde el selector de
+                contexto.
+              </p>
+            )}
+            <ButtonLink icon="close" variant="tertiary" href={clearHref}>
+              Limpiar filtros
+            </ButtonLink>
+          </div>
+          <LiveRegion className="work-order-filter-status">
             {filtering
               ? "Aplicando filtros…"
-              : `${props.items?.length ?? 0} órdenes en esta página. Selecciona los filtros y pulsa Aplicar filtros.`}
-            {props.lockedMachineId &&
-              " La máquina está fijada por el contexto activo; cámbiala desde el selector de contexto."}
-          </p>
+              : filterDraft
+                ? "Cambios sin aplicar. Pulsa Aplicar filtros para actualizar las órdenes."
+                : "Selecciona los filtros y pulsa Aplicar filtros."}
+          </LiveRegion>
+          {appliedView !== "downloaded" && (
+            <p role="status" className="work-order-count">
+              Mostrando {shownCount} de {loadedItems.length}{" "}
+              {loadedItems.length === 1 ? "orden cargada" : "órdenes cargadas"} en esta página
+              {props.nextCursor ? "; hay más páginas." : "."}
+            </p>
+          )}
           {props.filters?.view === "downloaded" && <DownloadedOrders />}
           {props.filters?.view === "downloaded" ? null : !props.items?.length ? (
             <SystemState kind="empty" message="No hay órdenes con estos filtros en tu contexto." />
           ) : (
             <section aria-label="Órdenes de trabajo" className="work-order-list">
-              <p role="status">
-                Mostrando {Math.min(visibleCount, props.items.length)} de {props.items.length}
-                {props.nextCursor ? " órdenes cargadas; hay más páginas" : " órdenes"}
-              </p>
-              <RoutedWorkOrdersCollection
-                items={[...props.items].sort(byAttention).slice(0, visibleCount)}
+              <WorkOrdersCollection
+                items={visibleItems}
+                view={collectionView}
+                onViewChange={props.onViewChange ?? setLocalView}
+                showCancelled={showCancelled}
+                onShowCancelledChange={setShowCancelled}
                 actions={(item) => (
                   <DownloadOrder
                     order={item}
@@ -640,6 +719,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 <Button
                   icon="plus"
                   variant="secondary"
+                  disabled={!ready}
                   onClick={() => setVisibleCount((count) => count + 20)}
                 >
                   Cargar más órdenes

@@ -1084,7 +1084,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     section: "maintenance",
     review:
       route.id === "ui-wo-01"
-        ? "UXD-06: Lista y Tablero con los mismos grupos por atención (Críticas → Vencidas → Próximas → Programadas → En atención → En revisión y cerradas), contador por grupo, cerradas plegadas en el tablero, filtros compartidos y campo Vista sin cortes."
+        ? "UXD-17: Lista y Tablero con los mismos grupos por atención, Revisión y seguimiento visible y Anuladas separado y plegable. Filtros comunes, selector compacto y conteo de registros visibles/cargados; tablero horizontal contenido y accesible."
         : "Qué revisar: responsable elegible, checklist y procedimiento congelados, piezas previstas y motivos de acciones bloqueadas. Consulta sin controles de escritura; filas compactas, conteo y Cargar más; filtros explícitos y origen guiado.",
     states: [
       ...(route.id === "ui-wo-01"
@@ -1109,6 +1109,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       readOnly,
       { id: "vacio", label: "Sin órdenes o técnicos", demo: { maintenance: "empty" } },
       { id: "deshabilitado", label: "Módulo deshabilitado", demo: { maintenance: "disabled" } },
+    ],
+  })),
+  ...(["lista", "bloques"] as const).map((view): ReviewRoute => ({
+    id: `work-orders-followup-${view === "lista" ? "list" : "board"}`,
+    section: "maintenance",
+    title: `UXD-17 · Seguimiento de órdenes · ${view === "lista" ? "Lista" : "Tablero"}`,
+    path: `/maintenance/work-orders?view=assigned&vista=${view}`,
+    review:
+      "Órdenes completadas, con observaciones, no conformes y corregidas visibles en Revisión y seguimiento, incluida una completada ya revisada. Anuladas permanece separado. El carril del tablero indica continuación sin desbordar la página.",
+    states: [
+      {
+        id: "normal",
+        label: "Seguimiento con revisión registrada",
+        demo: { maintenance: "operation" },
+      },
     ],
   })),
   ...[

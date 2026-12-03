@@ -142,12 +142,19 @@ describe("tokens.css", () => {
   it("defines every token the stylesheets of the apps and packages/ui use", () => {
     const defined = new Set(themeCssVariables().map(([name]) => name));
     const roots = ["apps/private-web/src", "apps/public-portal/src", "packages/ui/src"];
+    const stylesheets = roots
+      .flatMap((root) => cssFiles(path.join(repoRoot, root)))
+      .map((file) => ({ file, css: readFileSync(file, "utf8") }));
+    // App-wide properties can be declared in a different stylesheet, such as the shell's offsets.
+    const declared = new Set(
+      stylesheets.flatMap(({ css }) =>
+        [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
+      ),
+    );
     const missing: string[] = [];
-    for (const file of roots.flatMap((root) => cssFiles(path.join(repoRoot, root)))) {
-      const css = readFileSync(file, "utf8");
-      const local = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
+    for (const { file, css } of stylesheets) {
       for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) {
-        if (!defined.has(name as `--${string}`) && !local.has(name)) {
+        if (!defined.has(name as `--${string}`) && !declared.has(name)) {
           missing.push(`${path.relative(repoRoot, file)}: ${name}`);
         }
       }

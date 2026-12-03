@@ -103,8 +103,20 @@ for (const width of [375, 1440])
     test("filters update URL and results; order origin provides a verified return route", async ({
       page,
     }) => {
+      async function openFilters() {
+        const form = page.getByRole("form", { name: "Filtrar órdenes" });
+        if (width < 768) {
+          const toggle = page.getByRole("button", { name: /^Filtros/ });
+          await expect(toggle).toBeEnabled();
+          await expect(toggle).toHaveAttribute("aria-expanded", "false");
+          await expect(form).toBeHidden();
+          await toggle.click();
+          await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        }
+        await expect(form).toBeVisible();
+      }
       await page.goto("/maintenance/work-orders");
-      await expect(page.locator(".work-order-filter-panel")).toHaveAttribute("open", "");
+      await openFilters();
       await page.getByLabel("Vista", { exact: true }).selectOption("assigned");
       await page.getByLabel("Estado", { exact: true }).selectOption("completed");
       await page.getByRole("button", { name: "Aplicar filtros" }).click();
@@ -114,6 +126,7 @@ for (const width of [375, 1440])
       await expect(rows.locator(".ids-tag").filter({ hasText: "Completado" })).toHaveCount(
         await rows.locator(".ids-table__row--linked").count(),
       );
+      await openFilters();
       const machine = await page
         .getByLabel("Máquina", { exact: true })
         .locator("option")
@@ -123,6 +136,7 @@ for (const width of [375, 1440])
       await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(new RegExp(`machineId=${machine}`));
       await expect(rows.locator(".ids-table__row--linked")).toHaveCount(1);
+      await openFilters();
       const technician = await page
         .getByLabel("Responsable", { exact: true })
         .locator("option")
@@ -132,6 +146,7 @@ for (const width of [375, 1440])
       await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(new RegExp(`assigneeId=${technician}`));
       await expect(rows.locator(".ids-table__row--linked")).toHaveCount(1);
+      await openFilters();
       await page.getByLabel("Vista", { exact: true }).selectOption("pending");
       await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/view=pending/);
@@ -139,7 +154,7 @@ for (const width of [375, 1440])
         page.getByText("No hay órdenes con estos filtros en tu contexto."),
       ).toBeVisible();
       await page.getByRole("link", { name: "Limpiar filtros" }).click();
-      await expect(page).toHaveURL(/\/maintenance\/work-orders$/);
+      await expect(page).toHaveURL(/\/maintenance\/work-orders\?vista=lista$/);
       await page.getByRole("link", { name: "OT-000001", exact: true }).click();
       await expect(page.getByText("Ticket origen · TKT-000001")).toBeVisible();
       await page.getByRole("link", { name: "Ver reporte original" }).click();
