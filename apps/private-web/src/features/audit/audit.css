@@ -47,8 +47,14 @@
 }
 .audit-advanced,
 .audit-form-errors,
+.audit-zone,
 .audit-filters .audit-actions {
   grid-column: 1 / -1;
+}
+.audit-zone {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
 }
 .audit-form-errors:empty {
   display: none;

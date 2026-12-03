@@ -498,6 +498,8 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
       expect(response.status).toBe(200);
       const page = filePageSchema.parse(await response.json());
       expect(page.items.map((file) => file.id)).toContain(own.fileId);
+      // N6: the bound resource is named (resolved in the same query), never by a UUID prefix.
+      expect(page.items.find((file) => file.id === own.fileId)?.relatedResourceName).toBe("Centro");
       for (const hidden of [foreign.fileId, accountFile.fileId, multiple.fileId]) {
         expect(page.items.map((file) => file.id)).not.toContain(hidden);
         expect((await call(`files/${hidden}`)).status).toBe(404);
@@ -511,6 +513,82 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
       expect(filePageSchema.parse(await (await call("files")).json()).items).toEqual([]);
     },
   );
+
+  it("names the bound account or branch only inside the file's account (N6)", async () => {
+    reset();
+    const accountFile = await issue({
+      purpose: "document_original",
+      relatedResource: { type: "account", id: account },
+    });
+    const unnamed = await issue({ relatedResource: { type: "branch", id: otherBranch } });
+    const crossed = await issue();
+    // A binding that points outside the account must never borrow the other account's name.
+    await pool!.query(
+      "update files.file_bindings set entity_id=$2 where file_object_id=$1 and binding_role='ORIGINAL'",
+      [crossed.fileId, otherAccountBranch],
+    );
+    // Two machines sharing the 8-character UUID prefix stay distinguishable by folio and name.
+    const machines = [
+      ["c0000000-0000-4000-8000-0000000000a1", "ICE24-MTY-0901", { internalName: "Fábrica Norte" }],
+      ["c0000000-0000-4000-8000-0000000000a2", "ICE24-MTY-0902", {}],
+    ] as const;
+    const machineFiles = [await issue(), await issue()];
+    const fixture = await pool!.connect();
+    try {
+      await fixture.query("begin");
+      // Only this isolated database skips the request/model chain a real machine needs.
+      await fixture.query("set local session_replication_role=replica");
+      for (const [index, [machineId, code, data]] of machines.entries()) {
+        await fixture.query(
+          `insert into equipment.machines(id,machine_code,request_id,account_id,branch_id,model_id,template_id,data,operational_status)
+           values($1,$2,$1,$3,$4,$1,$1,$5,'available')`,
+          [machineId, code, account, branch, data],
+        );
+        await fixture.query(
+          "update files.file_bindings set entity_type='MACHINE',entity_id=$2 where file_object_id=$1 and binding_role='ORIGINAL'",
+          [machineFiles[index]!.fileId, machineId],
+        );
+      }
+      await fixture.query("commit");
+    } finally {
+      fixture.release();
+    }
+    expect(
+      filePageSchema.parse(await (await call("files?limit=1")).json()).timeZone,
+    ).toBeUndefined();
+    await pool!.query(
+      "update identity.accounts set details=jsonb_build_object('timezone','America/Mexico_City') where id=$1",
+      [account],
+    );
+    const listed = filePageSchema.parse(await (await call("files?limit=100")).json());
+    // N7: upload dates are read in the account zone; the instant itself stays UTC.
+    expect(listed.timeZone).toBe("America/Mexico_City");
+    const items = listed.items;
+    const name = (id: string) => items.find((file) => file.id === id)?.relatedResourceName;
+    expect(name(accountFile.fileId)).toBe("Synthetic A");
+    expect(name(unnamed.fileId)).toBeUndefined();
+    expect(items.some((file) => file.id === unnamed.fileId)).toBe(true);
+    expect(name(crossed.fileId)).toBeUndefined();
+    expect(name(machineFiles[0]!.fileId)).toBe("ICE24-MTY-0901 · Fábrica Norte");
+    expect(name(machineFiles[1]!.fileId)).toBe("ICE24-MTY-0902");
+    // Paginated one by one, each page still carries its own name (no first-page catalog).
+    let cursor: string | null = null;
+    const paged = new Map<string, string | undefined>();
+    do {
+      const next = filePageSchema.parse(
+        await (await call(`files?limit=1${cursor ? `&cursor=${cursor}` : ""}`)).json(),
+      );
+      for (const file of next.items) paged.set(file.id, file.relatedResourceName);
+      cursor = next.nextCursor;
+    } while (cursor);
+    expect(paged.get(machineFiles[0]!.fileId)).toBe("ICE24-MTY-0901 · Fábrica Norte");
+    expect(paged.get(machineFiles[1]!.fileId)).toBe("ICE24-MTY-0902");
+    // The single-file read (FIL-003) resolves the same name.
+    expect(
+      fileObjectSchema.parse(await (await call(`files/${machineFiles[0]!.fileId}`)).json())
+        .relatedResourceName,
+    ).toBe("ICE24-MTY-0901 · Fábrica Norte");
+  });
 
   it("paginates tied microsecond timestamps by id, caps the limit and rejects bad cursors", async () => {
     reset();

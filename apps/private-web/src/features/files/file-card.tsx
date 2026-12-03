@@ -2,6 +2,8 @@ import type { FileObject, FileStatus } from "@ice24/contracts";
 import { Button } from "@ice24/ui";
 import { StatusTag, Table } from "@ice24/ui";
 import { fileStatusLabels, formatSize, resourceLabel, verdictOf, versionsOf } from "./model";
+import { formatOperationalDate } from "../shared/operational-time";
+import { timeZoneLabel } from "../profile/model";
 
 export interface TrackedFile {
   id: string;
@@ -20,7 +22,15 @@ const utc = (value: string) =>
     timeZone: "UTC",
   }).format(new Date(value)) + " UTC";
 
-function FileDetails({ file, open }: { file: TrackedFile; open: boolean }) {
+function FileDetails({
+  file,
+  open,
+  timeZone,
+}: {
+  file: TrackedFile;
+  open: boolean;
+  timeZone: string | undefined;
+}) {
   const versionsId = `file-${file.id}-versions`;
   return (
     <details className="file-details" open={open}>
@@ -36,7 +46,23 @@ function FileDetails({ file, open }: { file: TrackedFile; open: boolean }) {
           </div>
           <div>
             <dt>Cargado</dt>
-            <dd>{utc(file.meta.audit.createdAt)}</dd>
+            <dd>
+              <time dateTime={file.meta.audit.createdAt}>
+                {timeZone
+                  ? `${formatOperationalDate(file.meta.audit.createdAt, timeZone)} · ${timeZoneLabel(timeZone)}`
+                  : utc(file.meta.audit.createdAt)}
+              </time>
+            </dd>
+          </div>
+          {timeZone && (
+            <div>
+              <dt>Cargado (UTC, soporte)</dt>
+              <dd>{utc(file.meta.audit.createdAt)}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Identificador del recurso</dt>
+            <dd className="file-hash">{file.meta.relatedResource.id}</dd>
           </div>
           {file.meta.sha256 && (
             <div>
@@ -73,6 +99,7 @@ export function FileTable({
   onRefresh,
   onDownload,
   caption = "Archivos cargados en esta sesión",
+  timeZone,
 }: {
   files: TrackedFile[];
   /** File opened from a link (job, alert or audit): its details start expanded. */
@@ -81,6 +108,8 @@ export function FileTable({
   onRefresh: (file: TrackedFile) => void;
   onDownload: (file: TrackedFile) => void;
   caption?: string | undefined;
+  /** Account zone for upload dates; without it dates stay explicitly UTC. */
+  timeZone?: string | undefined;
 }) {
   return (
     <Table
@@ -97,14 +126,14 @@ export function FileTable({
           cell: (file) => (
             <>
               <span className="file-name">{file.name}</span>
-              <FileDetails file={file} open={file.id === openId} />
+              <FileDetails file={file} open={file.id === openId} timeZone={timeZone} />
             </>
           ),
         },
         {
           id: "resource",
           header: "Vinculado a",
-          cell: (file) => (file.meta ? resourceLabel(file.meta.relatedResource) : "—"),
+          cell: (file) => (file.meta ? resourceLabel(file.meta) : "—"),
         },
         { id: "status", header: "Estado", cell: (file) => fileStatusLabels[file.status] },
         {

@@ -27,7 +27,10 @@ describe("UXD-10 audit navigation and filters", () => {
     }).filters;
     expect(filters.correlationId).toBe(id);
     expect(toQuery(filters)).toContain(`correlationId=${id}`);
-    expect(toQuery(filters)).toContain("to=2026-10-06T23%3A59%3A59.999999Z");
+    // Civil days: the API converts them in the reading zone (no UTC days built in the browser).
+    expect(toQuery(filters)).toContain("fromDate=2026-10-01");
+    expect(toQuery(filters)).toContain("toDate=2026-10-06");
+    expect(toQuery(filters)).not.toContain("T23");
     expect(auditLocation(filters)).toContain(`correlation=${id}`);
     expect(validateFilters({ correlationId: id }).filters).toEqual({ correlationId: id });
     expect(describeFilters(filters)).toContain("Reintento de trabajo solicitado");

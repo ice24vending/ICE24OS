@@ -72,6 +72,7 @@ export function FileUploader({
   initialFiles = [],
   nextCursor = null,
   listFailure,
+  timeZone: initialTimeZone,
 }: {
   contextId: string;
   csrfToken: string;
@@ -91,6 +92,8 @@ export function FileUploader({
   initialFiles?: FileObject[] | undefined;
   nextCursor?: string | null | undefined;
   listFailure?: Failure | undefined;
+  /** Account zone returned with the file list (N7). */
+  timeZone?: string | undefined;
 }) {
   const access = useAccountAccess();
   const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
@@ -111,6 +114,7 @@ export function FileUploader({
   const [cursor, setCursor] = useState(nextCursor);
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState(listFailure);
+  const [timeZone, setTimeZone] = useState(initialTimeZone);
   const [files, setFiles] = useState<TrackedFile[]>(
     [
       ...initialFiles,
@@ -158,6 +162,7 @@ export function FileUploader({
           : incoming;
       });
       setCursor(page.nextCursor);
+      if (page.timeZone) setTimeZone(page.timeZone);
       setNotice(`${page.items.length} archivos consultados.`);
     } catch (cause) {
       setListError(toFailure(cause, "No fue posible consultar los archivos."));
@@ -529,6 +534,7 @@ export function FileUploader({
             disabled={!access.online}
             onRefresh={(target) => void refresh(target)}
             onDownload={(target) => void download(target)}
+            timeZone={timeZone}
           />
         ) : (
           !listError && (

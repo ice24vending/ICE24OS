@@ -794,6 +794,16 @@ function auditRead(
     const event = scoped.find((item) => item.id === id);
     return event ? json(event) : failure(404, "NOT_FOUND", "Not found", request.now);
   }
+  // Like the API: account scope reads civil days in the account's zone; global keeps UTC.
+  const timeZone = global
+    ? (filters.timeZone ?? "UTC")
+    : equipmentAccount(request).details.timezone;
+  const civilDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
   let cursor: [string, string] | undefined;
   if (filters.cursor) {
     try {
@@ -819,7 +829,10 @@ function auditRead(
       ] as const)
         if (filters[key] && event[key] !== filters[key]) return false;
       const time = Date.parse(event.occurredAt);
+      const day = civilDay.format(time);
       return (
+        (!filters.fromDate || day >= filters.fromDate) &&
+        (!filters.toDate || day <= filters.toDate) &&
         (!filters.from || time >= Date.parse(filters.from)) &&
         (!filters.to || time <= Date.parse(filters.to)) &&
         (!cursor ||
@@ -832,6 +845,7 @@ function auditRead(
   const last = items.at(-1);
   const hasMore = rows.length > items.length;
   return json({
+    timeZone,
     items,
     page: {
       hasMore,

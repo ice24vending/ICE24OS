@@ -2,6 +2,7 @@ import {
   auditCursorSchema,
   auditEventInputSchema,
   auditEventSchema,
+  ianaTimeZoneSchema,
   type AuditEventInput,
   type AuditQuery,
 } from "@ice24/contracts";
@@ -55,7 +56,8 @@ export async function appendAuditEvent(
   return result.rows[0]!.id;
 }
 
-export function auditWhere(scope: AuditScope, query: AuditQuery, id?: string) {
+/** `zone` reads civil days: midnight-to-midnight there, so DST days keep 23 or 25 hours. */
+export function auditWhere(scope: AuditScope, query: AuditQuery, id?: string, zone = "UTC") {
   const values: unknown[] = [];
   const clauses: string[] = [];
   const bind = (value: unknown) => {
@@ -83,6 +85,17 @@ export function auditWhere(scope: AuditScope, query: AuditQuery, id?: string) {
   }
   if (query.from) clauses.push(`occurred_at_utc>=${bind(query.from)}::timestamptz`);
   if (query.to) clauses.push(`occurred_at_utc<=${bind(query.to)}::timestamptz`);
+  if (query.fromDate || query.toDate) {
+    const tz = bind(zone);
+    if (query.fromDate)
+      clauses.push(
+        `occurred_at_utc>=(${bind(query.fromDate)}::date::timestamp at time zone ${tz})`,
+      );
+    if (query.toDate)
+      clauses.push(
+        `occurred_at_utc<((${bind(query.toDate)}::date+1)::timestamp at time zone ${tz})`,
+      );
+  }
   if (query.cursor) {
     let cursor: unknown;
     try {
@@ -110,8 +123,20 @@ export class AuditDatabase extends AuditPort implements OnModuleDestroy {
   async onModuleDestroy() {
     await this.pool.end();
   }
+  /** Account scope reads in the account's zone; the global scope keeps UTC or the chosen zone. */
+  private async readingZone(scope: AuditScope, query: AuditQuery) {
+    if (scope.accountId === null) return query.timeZone ?? "UTC";
+    const result = await this.pool.query<{ zone: string | null }>(
+      "select nullif(details->>'timezone','') as zone from identity.accounts where id=$1::uuid",
+      [scope.accountId],
+    );
+    const zone = ianaTimeZoneSchema.safeParse(result.rows[0]?.zone);
+    // Same operational default as tickets and members when the account has no zone yet.
+    return zone.success ? zone.data : "America/Mexico_City";
+  }
   override async list(scope: AuditScope, query: AuditQuery) {
-    const { values, where } = auditWhere(scope, query);
+    const timeZone = await this.readingZone(scope, query);
+    const { values, where } = auditWhere(scope, query, undefined, timeZone);
     values.push(query.limit + 1);
     const result = await this.pool.query<{ value: unknown; cursor_time: string; id: string }>(
       `select ${projection},id,to_char(occurred_at_utc at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as cursor_time
@@ -122,6 +147,7 @@ export class AuditDatabase extends AuditPort implements OnModuleDestroy {
     const rows = result.rows.slice(0, query.limit);
     const last = rows.at(-1);
     return {
+      timeZone,
       items: rows.map((row) => auditEventSchema.parse(row.value)),
       page: {
         hasMore,

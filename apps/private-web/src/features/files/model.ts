@@ -117,5 +117,9 @@ const RESOURCE_LABELS: Record<FileObject["relatedResource"]["type"], string> = {
   branch: "Sucursal",
   machine: "Máquina",
 };
-export const resourceLabel = (resource: FileObject["relatedResource"]) =>
-  `${RESOURCE_LABELS[resource.type]} ${resource.id.slice(0, 8)}`;
+/**
+ * Authorized folio/name from the API (N6). A UUID prefix is never an identity: two machines can
+ * share it, so a missing name says so explicitly and the full ID stays in the technical details.
+ */
+export const resourceLabel = (file: Pick<FileObject, "relatedResource" | "relatedResourceName">) =>
+  `${RESOURCE_LABELS[file.relatedResource.type]} ${file.relatedResourceName ?? "no disponible"}`;

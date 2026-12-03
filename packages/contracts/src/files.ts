@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ianaTimeZoneSchema } from "./scheduler.js";
 
 const uuid = z.string().uuid();
 const timestamp = z.iso.datetime({ offset: true });
@@ -175,6 +176,8 @@ export const fileObjectSchema = z.object({
   sha256: sha256.optional(),
   purpose: fileUploadPurposeSchema,
   relatedResource: relatedResourceSchema,
+  /** Authorized display name of the bound resource (folio · name); absent when it no longer exists. */
+  relatedResourceName: z.string().min(1).max(300).optional(),
   visibility: z.enum(["private", "public_derivative", "temporary_export"]),
   status: fileStatusSchema,
   audit: z.object({
@@ -201,6 +204,8 @@ export const fileListQuerySchema = z
 export const filePageSchema = z.object({
   items: z.array(fileObjectSchema),
   nextCursor: z.string().nullable(),
+  /** Account zone for reading upload dates; instants stay UTC (absent in older APIs). */
+  timeZone: ianaTimeZoneSchema.optional(),
 });
 export type FileCursor = z.infer<typeof fileCursorSchema>;
 export type FilePage = z.infer<typeof filePageSchema>;
