@@ -135,3 +135,56 @@ test("Perfil UXD-11: reflujo al 200 % y bloqueo sin conexión", async ({ page, c
   ).toHaveAttribute("aria-disabled", "true");
   await context.setOffline(false);
 });
+test("UXD-19 C: Perfil usa el ancho del marco en 1440/1920 sin estrechar Sesiones", async ({
+  page,
+  context,
+}) => {
+  const boxes = async () =>
+    page
+      .locator(".profile-stack > .profile-overview > .ids-card, .profile-stack > .ids-card")
+      .evaluateAll((cards) =>
+        cards.map((card) => {
+          const box = card.getBoundingClientRect();
+          return { x: Math.round(box.x), y: Math.round(box.y), width: box.width };
+        }),
+      );
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await open(page, context);
+    const frame = await page.locator("main#main-content").evaluate((main) => main.clientWidth);
+    const [data, role, mfa, sessions, activity] = await boxes();
+    expect(frame, "no 960 px reading cap").toBeGreaterThan(960);
+    // Reading order equals the visual order: Datos, Rol, MFA on top; Sesiones, Actividad below.
+    expect(data!.y).toBe(role!.y);
+    expect(role!.y).toBe(mfa!.y);
+    expect(data!.x < role!.x && role!.x < mfa!.x).toBe(true);
+    expect(sessions!.y).toBeGreaterThan(data!.y);
+    expect(activity!.y).toBe(sessions!.y);
+    expect(sessions!.x).toBe(data!.x);
+    expect(sessions!.width / frame, "Sesiones keeps three quarters").toBeGreaterThan(0.7);
+    const tab = await page.evaluate(() => {
+      const order = [...document.querySelectorAll(".profile-stack .ids-card")];
+      return order.map((card) => card.querySelector("h2, h3")?.textContent?.trim());
+    });
+    expect(tab.slice(0, 5)).toEqual([
+      "Datos de perfil",
+      "Rol y alcance",
+      "Verificación en dos pasos",
+      "Tus sesiones",
+      "Mi actividad reciente",
+    ]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    expect(await seriousViolations(page)).toEqual([]);
+  }
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [data, , , sessions] = await boxes();
+    expect(sessions!.x).toBe(data!.x);
+    expect(sessions!.y).toBeGreaterThan(data!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+});
