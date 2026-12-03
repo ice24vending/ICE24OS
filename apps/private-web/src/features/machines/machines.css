@@ -34,24 +34,30 @@
 .machines-table .ids-table__sort {
   text-align: start;
 }
+/* Widths measured at a 1280 px window (992 px table): «mantenimiento» plus the sort icon needs
+   ~161 px and the widest status tag 165 px, so every word fits whole (UXD-19). */
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(1) {
-  width: 13%;
+  width: 10%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(2) {
-  width: 18%;
+  width: 14.5%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(3) {
-  width: 14%;
+  width: 11%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(4) {
-  width: 17%;
+  width: 19.5%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(5),
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(6) {
-  width: 14%;
+  width: 16.5%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(7) {
-  width: 10%;
+  width: 12%;
+}
+/* Table layout breaks between words only; compact cards keep the screen's free wrapping. */
+.machines-table .ids-table:not(.ids-table--blocks) :is(th, td, .ids-table__row-link) {
+  overflow-wrap: break-word;
 }
 .machines-table,
 .machines-screen .ids-card {

@@ -65,6 +65,28 @@ test.describe("UXD-03 · Máquinas", () => {
       await expect(page.locator(".machines-table .ids-table")).not.toHaveClass(/ids-table--blocks/);
       await expect(page.locator(".compact-list-note")).toHaveCount(0);
       await expect(page.getByRole("columnheader")).toHaveCount(7);
+      // Whole words in headers and cells («mantenimiento», not «mantenimien-to»); folios may
+      // break at their hyphens. Status tags stay inside their column.
+      const layout = await page.locator(".machines-table table").evaluate((table) => {
+        const split: string[] = [];
+        const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode())
+          for (const match of (node.textContent ?? "").matchAll(/[^\s-]+/gu)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+            if (lines.size > 1) split.push(match[0]);
+          }
+        const spilled = [...table.querySelectorAll("td .ids-tag")]
+          .filter((tag) => {
+            const cell = tag.closest("td")!.getBoundingClientRect();
+            return tag.getBoundingClientRect().right > cell.right + 0.5;
+          })
+          .map((tag) => tag.textContent);
+        return { split, spilled };
+      });
+      expect(layout, `${width} px`).toEqual({ split: [], spilled: [] });
     }
     // Same session, resized: the stored preference stays «Lista» and ordering stays reachable.
     await page.setViewportSize({ width: 768, height: 900 });
