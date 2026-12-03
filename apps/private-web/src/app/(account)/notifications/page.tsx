@@ -13,7 +13,8 @@ import "../../../features/notifications/notifications.css";
 import { guardDestination } from "../../../server/account/shell";
 import { DestinationDenied } from "../../../features/navigation/destination-denied";
 import { upstreamCorrelation } from "../../../server/bff/responses";
-import { filterOf, parseFilter } from "../../../features/notifications/filters";
+import { filterOf, parseCursor, parseFilter } from "../../../features/notifications/filters";
+import { notificationRequestTime } from "../../../server/notifications/time-zone";
 
 export const metadata = { title: "Avisos" };
 
@@ -21,10 +22,12 @@ export const dynamic = "force-dynamic";
 export default async function NotificationCenterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filtro?: string | string[] }>;
+  searchParams: Promise<{ filtro?: string | string[]; cursor?: string | string[] }>;
 }) {
   // Unknown or repeated values fall back to «Todas»; only the fixed filter queries reach the API.
-  const filter = parseFilter((await searchParams).filtro);
+  const params = await searchParams;
+  const filter = parseFilter(params.filtro);
+  const cursor = parseCursor(params.cursor);
   const session = await readBrowserSession();
   if (!session) redirect("/?error=expired");
   if (!session.contextId) redirect("/access/context");
@@ -38,10 +41,13 @@ export default async function NotificationCenterPage({
   try {
     const call = (path: string) =>
       callPrivateApi(path, session, { signal: AbortSignal.timeout(10000) });
+    const query = new URLSearchParams(filterOf(filter).query);
+    query.set("limit", "20");
+    if (cursor) query.set("cursor", cursor);
     const [summaryResponse, pinnedResponse, listResponse] = await Promise.all([
       call("notifications/summary"),
       call("notifications?pinned=true&limit=20"),
-      call(`notifications?${new URLSearchParams(`${filterOf(filter).query}&limit=20`)}`),
+      call(`notifications?${query}`),
     ]);
     if (summaryResponse.ok && pinnedResponse.ok && listResponse.ok) {
       summary = notificationSummarySchema.parse(await summaryResponse.json());
@@ -75,6 +81,9 @@ export default async function NotificationCenterPage({
       initialPage={page}
       initialFailure={failure}
       initialFilter={filter}
+      initialCursor={cursor}
+      timeZone={summary?.timeZone ?? null}
+      initialNow={notificationRequestTime()}
     />
   );
 }

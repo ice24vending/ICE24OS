@@ -65,6 +65,7 @@ const COLUMNS: readonly TableColumn<SummaryMachine>[] = [
 export interface SummaryScreenProps {
   readonly data: Awaited<ReturnType<typeof loadOperationalSummary>>;
   readonly now: number;
+  readonly notificationTimeZone?: string | null;
   readonly maintenanceDisabled?: boolean;
   readonly tasksHref?: string;
   readonly contextId: string;
@@ -116,6 +117,7 @@ const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
 export function SummaryScreen({
   data,
   now,
+  notificationTimeZone = null,
   maintenanceDisabled = false,
   tasksHref = "/maintenance?view=list",
   contextId,
@@ -324,6 +326,8 @@ export function SummaryScreen({
                     <AlertCard
                       key={notification.id}
                       notification={notification}
+                      timeZone={notificationTimeZone}
+                      now={now}
                       busy={busy}
                       pending={pending?.id === notification.id ? pending.action : null}
                       online={online}

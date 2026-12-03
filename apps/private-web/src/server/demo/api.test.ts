@@ -54,6 +54,27 @@ const personas = Object.keys(DEMO_PERSONAS) as DemoPersonaKey[];
 const accounts = Object.keys(DEMO_ACCOUNTS) as DemoAccountKey[];
 const modes = ["ACTIVE", "READ_ONLY", "SUSPENDED"] as const;
 
+describe("UXD-18 notification account time zone", () => {
+  it.each(["owner", "admin", "technician", "readonly"] as const)(
+    "returns the account zone for %s through notifications.read, including an empty inbox",
+    async (persona) => {
+      for (const account of accounts) {
+        const result = await call(
+          "notifications/summary",
+          state({ persona, account, maintenance: "operation-empty" }),
+        );
+        expect(result.status).toBe(200);
+        expect(notificationSummarySchema.parse(result.body)).toMatchObject({
+          timeZone: "America/Mexico_City",
+          badge: 0,
+          unread: 0,
+          pinned: 0,
+        });
+      }
+    },
+  );
+});
+
 describe("UXD-14 opt-in sparse operation demo", () => {
   it.each([
     ["operation-single", 1],
@@ -778,6 +799,116 @@ describe("demo network simulation", () => {
 });
 
 describe("demo live announcement", () => {
+  it("records reading when acknowledging an unread fixture directly", async () => {
+    const result = await call(
+      `notifications/${demoIds.notification(2)}/acknowledge`,
+      state({ maintenance: "alert-announcement" }),
+      { method: "POST", headers: { "idempotency-key": "demo-direct-ack", "if-match": '"1"' } },
+    );
+    expect(result.status).toBe(200);
+    expect(notificationSchema.parse(result.body)).toMatchObject({
+      status: "acknowledged",
+      readAt: new Date(NOW).toISOString(),
+      acknowledgedAt: new Date(NOW).toISOString(),
+      audit: { version: 2 },
+    });
+  });
+
+  it("does not move a resolved fixture back to acknowledged", async () => {
+    const current = state({ maintenance: "alert-announcement" });
+    const path = `notifications/${demoIds.notification(4)}`;
+    const before = (await call(path, current)).body;
+    const result = await call(`${path}/acknowledge`, current, {
+      method: "POST",
+      headers: { "idempotency-key": "demo-resolved-ack", "if-match": '"1"' },
+    });
+    expect(result.status).toBe(409);
+    expect(errorCode(result.body)).toBe("CONFLICT");
+    expect((await call(path, current)).body).toEqual(before);
+  });
+
+  it.each([undefined, "alert-announcement"] as const)(
+    "confirms reading without persisting the %s demo fixture",
+    async (maintenance) => {
+      const current = state(maintenance ? { maintenance } : {});
+      const id = demoIds.notification(2);
+      const original = notificationSchema.parse((await call(`notifications/${id}`, current)).body);
+      const result = await call(`notifications/${id}/read`, current, {
+        method: "POST",
+        headers: { "idempotency-key": "demo-read-0001", "if-match": '"1"' },
+      });
+      expect(result.status).toBe(200);
+      expect(notificationSchema.parse(result.body)).toMatchObject({
+        id,
+        status: "read",
+        readAt: new Date(NOW).toISOString(),
+        pinned: original.pinned,
+        acknowledgedAt: null,
+        resolvedAt: null,
+        audit: { version: 2, updatedAt: new Date(NOW).toISOString() },
+      });
+      expect((await call(`notifications/${id}`, current)).body).toEqual(original);
+    },
+  );
+
+  it("checks read keys, versions, scope and permissions before simulating a transition", async () => {
+    const current = state({ maintenance: "alert-announcement" });
+    const path = `notifications/${demoIds.notification(2)}/read`;
+    const init = {
+      method: "POST",
+      headers: { "idempotency-key": "demo-read-0002", "if-match": 'W/"1"' },
+    };
+    expect((await call(path, current, init)).status).toBe(200);
+    expect(
+      (await call(path, current, { method: "POST", headers: { "if-match": '"1"' } })).status,
+    ).toBe(400);
+    expect(
+      (
+        await call(path, current, {
+          method: "POST",
+          headers: { "idempotency-key": "demo-read-0002" },
+        })
+      ).status,
+    ).toBe(412);
+    expect(
+      (await call(path, current, { ...init, headers: { ...init.headers, "if-match": '"2"' } }))
+        .status,
+    ).toBe(412);
+    expect((await call(path, state({ ...current, mode: "READ_ONLY" }), init)).status).toBe(403);
+    expect(
+      (await call(`notifications/${demoIds.notification(999)}/read`, current, init)).status,
+    ).toBe(404);
+    const alreadyRead = `notifications/${demoIds.notification(3)}`;
+    expect((await call(`${alreadyRead}/read`, current, init)).body).toEqual(
+      (await call(alreadyRead, current)).body,
+    );
+  });
+
+  it("accepts the stateless read projection before acknowledgement and rejects other versions", async () => {
+    const current = state({ maintenance: "alert-announcement" });
+    const path = `notifications/${demoIds.notification(2)}`;
+    const read = await call(`${path}/read`, current, {
+      method: "POST",
+      headers: { "idempotency-key": "demo-chain-read", "if-match": '"1"' },
+    });
+    const confirmed = notificationSchema.parse(read.body);
+    const acknowledged = await call(`${path}/acknowledge`, current, {
+      method: "POST",
+      headers: { "idempotency-key": "demo-chain-ack", "if-match": String(confirmed.audit.version) },
+    });
+    expect(acknowledged.status).toBe(200);
+    expect(notificationSchema.parse(acknowledged.body)).toMatchObject({
+      status: "acknowledged",
+      pinned: false,
+      readAt: new Date(NOW).toISOString(),
+      audit: { version: 3 },
+    });
+    expect(notificationSchema.parse((await call(path, current)).body)).toMatchObject({
+      status: "unread",
+      audit: { version: 1 },
+    });
+  });
+
   it("returns a scoped fictional acknowledgement, preserving version and permission checks", async () => {
     const current = state({ maintenance: "alert-announcement" });
     const items = notificationPageSchema.parse(
@@ -796,7 +927,7 @@ describe("demo live announcement", () => {
         .status,
     ).toBe(403);
     expect(
-      (await call(path, current, { ...init, headers: { ...init.headers, "if-match": '"2"' } }))
+      (await call(path, current, { ...init, headers: { ...init.headers, "if-match": '"3"' } }))
         .status,
     ).toBe(412);
     expect(

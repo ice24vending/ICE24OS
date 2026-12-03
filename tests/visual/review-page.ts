@@ -252,6 +252,8 @@ export async function openReviewState(
     } catch (cause) {
       problems.push(`No se pudo completar un paso: ${(cause as Error).message.split("\n")[0]}`);
     }
+    if (state.readyAfterSteps)
+      await page.locator(state.readyAfterSteps).first().waitFor({ state: "visible" });
     // Only when a step navigated (e.g. «Ver detalle» below 1280 px): wait for the destination's
     // single main to be ready (UXD-00 contract). In-page steps keep their own checks below.
     if (state.steps?.length && new URL(page.url()).pathname !== before)

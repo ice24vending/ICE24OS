@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
-import { Button, Icon, KpiCard, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
+import { Button, Icon, StatusTag, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import {
   notificationPageSchema,
   notificationResourceTypeSchema,
@@ -19,7 +19,9 @@ import {
   type NotificationStatus,
   type NotificationSummary,
 } from "@ice24/contracts";
-import { ALERT_STATUSES, CriticalAlert } from "@ice24/ui";
+import { ALERT_PRIORITIES, ALERT_STATUSES, CriticalAlert } from "@ice24/ui";
+import { formatOperationalDate, formatElapsed } from "../shared/operational-time";
+import { notificationTypeLabel } from "./notification-labels";
 import { emailDeliveryText } from "./email-status";
 import { FILTERS, PINNED_FILTER, detailHref, filterHref, filterOf, type FilterId } from "./filters";
 import { rowLinkId } from "../navigation/return-focus";
@@ -37,23 +39,6 @@ const statusLabel = (status: NotificationStatus) => ALERT_STATUSES[status].label
 /** Bell and counters refresh on this interval and whenever the tab becomes visible. */
 export const SUMMARY_REFRESH_MS = 30_000;
 
-const elapsed = (value: string) => {
-  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 60_000));
-  if (minutes < 1) return "hace un momento";
-  if (minutes < 60) return `hace ${minutes} min`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 48) return `hace ${hours} h`;
-  return `hace ${Math.round(hours / 24)} días`;
-};
-const date = (value: string | null) =>
-  value === null
-    ? "—"
-    : new Intl.DateTimeFormat("es-MX", {
-        dateStyle: "short",
-        timeStyle: "short",
-        hour12: false,
-        timeZone: "UTC",
-      }).format(new Date(value)) + " UTC";
 /** The alert's own source is the resource its attention and resolution link to. */
 const linkable = (notification: Notification) => {
   const resource = notification.relatedResource;
@@ -91,6 +76,8 @@ export function AlertCard({
   detailLink,
   as = "li",
   titleAs = "h3",
+  timeZone,
+  now,
 }: {
   notification: Notification;
   busy: boolean;
@@ -112,6 +99,8 @@ export function AlertCard({
     | undefined;
   as?: "li" | "article" | "div";
   titleAs?: "h2" | "h3" | "h4";
+  timeZone: string | null;
+  now: number;
 }) {
   const resource = linkable(notification);
   const transition = (action: NotificationAction) => () => onAction(notification, action);
@@ -129,7 +118,7 @@ export function AlertCard({
       status={notification.status}
       pinned={notification.pinned}
       version={notification.audit.version}
-      elapsed={elapsed(notification.occurredAt)}
+      elapsed={formatElapsed(notification.occurredAt, now)}
       occurredAt={notification.occurredAt}
       onAcknowledge={transition("acknowledge")}
       // Attention and resolution link the alert's own source (F5-11); without one, no button.
@@ -166,12 +155,24 @@ export function AlertCard({
       detail={
         <dl className="alert-detail">
           {Object.entries({
-            Tipo: notification.type,
-            Ocurrió: date(notification.occurredAt),
-            Leída: date(notification.readAt),
-            Enterado: date(notification.acknowledgedAt),
-            "En atención": date(notification.inProgressAt),
-            Resuelta: date(notification.resolvedAt),
+            Tipo: notificationTypeLabel(notification.type),
+            "Zona horaria": timeZone ?? "No disponible",
+            ...Object.fromEntries(
+              Object.entries({
+                Ocurrió: notification.occurredAt,
+                Leída: notification.readAt,
+                Enterado: notification.acknowledgedAt,
+                "En atención": notification.inProgressAt,
+                Resuelta: notification.resolvedAt,
+              }).map(([label, value]) => [
+                label,
+                value ? (
+                  <time dateTime={value}>{formatOperationalDate(value, timeZone)}</time>
+                ) : (
+                  "—"
+                ),
+              ]),
+            ),
             Canales:
               notification.sentChannels.map((channel) => channelLabels[channel]).join(", ") || "—",
             "Condición vinculada": notification.conditionOpen ? "Abierta" : "Cerrada",
@@ -199,6 +200,7 @@ export function useAlertActions({
   csrfToken,
   refresh,
   onStart,
+  onConfirmed,
   onDone,
 }: {
   contextId: string;
@@ -206,6 +208,8 @@ export function useAlertActions({
   /** Reloads the lists that show the alert; awaited before confirming. */
   refresh: () => Promise<void>;
   onStart?: () => void;
+  /** Apply the confirmed state even when a subsequent list reload fails. */
+  onConfirmed?: (updated: Notification) => void;
   onDone?: (updated: Notification, action: NotificationAction) => void;
 }) {
   const [actionFailure, setActionFailure] = useState<ActionFailure | null>(null),
@@ -213,7 +217,10 @@ export function useAlertActions({
     [busy, setBusy] = useState(false);
   // One key per notification and action: an ambiguous network failure retries with the same key.
   const keys = useRef<Record<string, string>>({});
+  const inFlight = useRef(false);
   async function act(notification: Notification, action: NotificationAction) {
+    if (inFlight.current) return null;
+    inFlight.current = true;
     setBusy(true);
     setPending({ id: notification.id, action });
     onStart?.();
@@ -236,9 +243,11 @@ export function useAlertActions({
         "No fue posible actualizar el aviso.",
       );
       const updated = notificationSchema.parse(await response.json());
-      // Confirm only once the refreshed lists are on screen, never next to a stale view.
+      onConfirmed?.(updated);
+      // The server confirmed the transition; refresh collections before announcing it.
       await refresh();
       if (action !== "read") onDone?.(updated, action);
+      return updated;
     } catch (cause) {
       const classified = toFailure(cause, "No fue posible actualizar el aviso.");
       // The read is implicit (opening the alert): a rejection is not the person's to fix. It is
@@ -247,7 +256,9 @@ export function useAlertActions({
         setActionFailure({ failure: classified, notificationId: notification.id, action });
       // A version conflict means someone else changed it: show the current state, never retry.
       if (classified.kind === "conflict") await refresh();
+      return null;
     } finally {
+      inFlight.current = false;
       setBusy(false);
       setPending(null);
     }
@@ -281,6 +292,22 @@ const focusLost = () => {
   const active = document.activeElement;
   return !active || active === document.body || !active.isConnected;
 };
+const matchesFilter = (notification: Notification, filter: FilterId) => {
+  switch (filter) {
+    case "criticas":
+      return notification.priority === "critical";
+    case "criticas-sin-enterado":
+      return notification.pinned;
+    case "no-enteradas":
+      return notification.status === "unread" || notification.status === "read";
+    case "en-atencion":
+      return notification.status === "in_progress";
+    case "resueltas":
+      return notification.status === "resolved";
+    default:
+      return true;
+  }
+};
 
 export function NotificationCenter({
   contextId,
@@ -290,6 +317,9 @@ export function NotificationCenter({
   initialPage,
   initialFailure,
   initialFilter = "todas",
+  initialCursor = null,
+  timeZone,
+  initialNow,
 }: {
   contextId: string;
   csrfToken: string;
@@ -298,31 +328,72 @@ export function NotificationCenter({
   initialPage: NotificationPage | null;
   initialFailure: { kind: FailureKind; message: string; correlationId?: string | undefined } | null;
   initialFilter?: FilterId;
+  initialCursor?: string | null;
+  timeZone: string | null;
+  initialNow: number;
 }) {
   const { online } = useAccountAccess();
   const wide = useWide();
+  const hydrated = useHydrated();
   const [summary, setSummary] = useState(initialSummary),
     [pinned, setPinned] = useState(initialPinned?.items ?? []),
     [items, setItems] = useState(initialPage?.items ?? []),
     [nextCursor, setNextCursor] = useState(initialPage?.page.nextCursor ?? null),
     [filter, setFilter] = useState<FilterId>(initialFilter),
-    [failure, setFailure] = useState<
-      Failure | { kind: FailureKind; message: string; correlationId?: string | undefined } | null
-    >(initialFailure),
+    [failure, setFailure] = useState<Failure | typeof initialFailure>(initialFailure),
+    [loading, setLoading] = useState(false),
     [message, setMessage] = useState(""),
-    [selectedId, setSelectedId] = useState<string | null>(null),
-    // Alert whose transition just finished: focus returns to it if its button disappeared.
-    [settled, setSettled] = useState<{ id: string } | null>(null),
-    // The same alert can be in the list and the panel: its failure is explained (and announced)
-    // only on the card where the action was used.
-    [origin, setOrigin] = useState<"list" | "panel">("list");
+    [selected, setSelected] = useState<Notification | null>(null),
+    [settled, setSettled] = useState(0),
+    [now, setNow] = useState(initialNow);
   const headers = useRef({ "x-ice24-workspace-context": contextId });
   const filterRef = useRef<FilterId>(initialFilter);
+  const pageDepth = useRef(1);
+  const startCursor = useRef(initialCursor);
+  const [rowCursors, setRowCursors] = useState(
+    new Map((initialPage?.items ?? []).map((n) => [n.id, initialCursor])),
+  );
+  // A slower refresh must never replace the result of a newer filter or action.
+  const requestVersion = useRef(0);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const focusPanel = useRef(false);
-  // UXD-00 contract: «Volver» from a detail restores focus once the links can receive it.
-  const hydrated = useHydrated();
-
+  const selectedRef = useRef<Notification | null>(null);
+  const confirmed = useRef(new Map<string, Notification>());
+  const pendingConfirmations = useRef(new Set<string>());
+  const select = (value: Notification | null) => {
+    selectedRef.current = value;
+    setSelected(value);
+  };
+  const setQueryFailure = useCallback((cause: unknown, fallback: string) => {
+    const nextFailure = toFailure(cause, fallback);
+    setFailure(nextFailure);
+    if (nextFailure.kind === "forbidden" || nextFailure.kind === "session") {
+      confirmed.current.clear();
+      pendingConfirmations.current.clear();
+      selectedRef.current = null;
+      setSelected(null);
+      setMessage("");
+    }
+  }, []);
+  const reconcile = useCallback((received: Notification[]) => {
+    const latest = new Map<string, Notification>();
+    for (const item of received) {
+      const known = confirmed.current.get(item.id);
+      if (known && item.audit.version >= known.audit.version)
+        pendingConfirmations.current.delete(item.id);
+      const previous = latest.get(item.id) ?? known;
+      latest.set(
+        item.id,
+        previous && previous.audit.version > item.audit.version ? previous : item,
+      );
+    }
+    // Only IDs returned by an authorized query can use a retained confirmation.
+    for (const [id, item] of latest) if (confirmed.current.has(id)) confirmed.current.set(id, item);
+    return {
+      latest,
+      stale: received.some((item) => latest.get(item.id)!.audit.version > item.audit.version),
+    };
+  }, []);
   const get = useCallback(
     async (path: string): Promise<unknown> =>
       (
@@ -345,28 +416,108 @@ export function NotificationCenter({
   );
   const refresh = useCallback(
     async (target: FilterId = filterRef.current) => {
-      setFailure(null);
+      const version = ++requestVersion.current;
+      setLoading(true);
       try {
-        const [summaryBody, pinnedPage, page] = await Promise.all([
+        const [summaryBody, pinnedPage, firstPage] = await Promise.all([
           get("/api/notifications?view=summary"),
           fetchPage(PINNED_FILTER.query),
-          fetchPage(filterOf(target).query),
+          fetchPage(filterOf(target).query, startCursor.current),
         ]);
-        setSummary(notificationSummarySchema.parse(summaryBody));
-        setPinned(pinnedPage.items);
-        setItems(page.items);
-        setNextCursor(page.page.nextCursor);
+        const collected = [...firstPage.items];
+        const cursors = new Map(firstPage.items.map((n) => [n.id, startCursor.current]));
+        let cursor = firstPage.page.nextCursor;
+        for (let depth = 1; depth < pageDepth.current && cursor; depth += 1) {
+          const page = await fetchPage(filterOf(target).query, cursor);
+          for (const n of page.items) cursors.set(n.id, cursor);
+          collected.push(...page.items);
+          cursor = page.page.nextCursor;
+        }
+        const selectedId = selectedRef.current?.id;
+        let current =
+          [...pinnedPage.items, ...collected].find((item) => item.id === selectedId) ?? null;
+        if (selectedId && !current) {
+          try {
+            current = notificationSchema.parse(await get(`/api/notifications/${selectedId}`));
+          } catch (cause) {
+            const classified = toFailure(cause, "No fue posible consultar el aviso seleccionado.");
+            if (classified.kind !== "not_found") throw cause;
+          }
+        }
+        if (version !== requestVersion.current) return;
+        const queriedSummary = notificationSummarySchema.parse(summaryBody);
+        if (selectedId && !current) {
+          confirmed.current.delete(selectedId);
+          pendingConfirmations.current.delete(selectedId);
+        }
+        const { latest, stale } = reconcile([
+          ...pinnedPage.items,
+          ...collected,
+          ...(current ? [current] : []),
+        ]);
+        current = current ? latest.get(current.id)! : null;
+        setRowCursors(cursors);
+        setSummary(stale || pendingConfirmations.current.size > 0 ? null : queriedSummary);
+        setPinned(
+          pinnedPage.items.map((item) => latest.get(item.id)!).filter((item) => item.pinned),
+        );
+        setItems(
+          collected
+            .map((item) => latest.get(item.id)!)
+            .filter((item) => matchesFilter(item, target)),
+        );
+        setNextCursor(cursor);
+        setFailure(null);
+        if (current && selectedRef.current?.id === current.id) {
+          selectedRef.current = current;
+          setSelected(current);
+        } else if (selectedId && selectedRef.current?.id === selectedId) {
+          selectedRef.current = null;
+          setSelected(null);
+          setMessage("El aviso seleccionado ya no está disponible. Elige otro aviso.");
+        }
       } catch (cause) {
-        setFailure(toFailure(cause, "No fue posible consultar las alertas."));
+        if (version === requestVersion.current)
+          setQueryFailure(cause, "No fue posible consultar las alertas.");
+      } finally {
+        if (version === requestVersion.current) setLoading(false);
       }
     },
-    [fetchPage, get],
+    [fetchPage, get, reconcile, setQueryFailure],
   );
-
+  const { act, pending, busy, actionFailure, setActionFailure } = useAlertActions({
+    contextId,
+    csrfToken,
+    refresh,
+    onStart: () => setMessage(""),
+    onConfirmed: (updated) => {
+      const previous = confirmed.current.get(updated.id);
+      if (previous && previous.audit.version > updated.audit.version) updated = previous;
+      confirmed.current.set(updated.id, updated);
+      pendingConfirmations.current.add(updated.id);
+      setItems((previous) =>
+        previous
+          .map((n) => (n.id === updated.id ? updated : n))
+          .filter((item) => matchesFilter(item, filterRef.current)),
+      );
+      setPinned((previous) =>
+        previous.map((n) => (n.id === updated.id ? updated : n)).filter((n) => n.pinned),
+      );
+      // Aggregates are unknown until their own authorized query succeeds.
+      setSummary(null);
+      if (selectedRef.current?.id === updated.id) select(updated);
+    },
+    onDone: (updated) => {
+      // Refresh may have returned a newer version or revoked access to the selection.
+      if (selectedRef.current?.id === updated.id)
+        setMessage(`«${updated.title}»: ${statusLabel(updated.status)}. El cambio quedó auditado.`);
+      setSettled((value) => value + 1);
+    },
+  });
   useEffect(() => {
-    // Live indicators without push: poll while visible and refresh when the tab returns.
     const tick = () => {
-      if (document.visibilityState === "visible") void refresh();
+      setNow(Date.now());
+      if (document.visibilityState === "visible" && !busy && !loading) void refresh();
     };
     const timer = window.setInterval(tick, SUMMARY_REFRESH_MS);
     document.addEventListener("visibilitychange", tick);
@@ -379,172 +530,137 @@ export function NotificationCenter({
       document.removeEventListener("visibilitychange", tick);
       window.removeEventListener("pageshow", restore);
     };
-  }, [refresh]);
-
-  const { act, pending, busy, setBusy, actionFailure, setActionFailure } = useAlertActions({
-    contextId,
-    csrfToken,
-    refresh,
-    onStart: () => setMessage(""),
-    onDone: (updated) => {
-      setMessage(`«${updated.title}»: ${statusLabel(updated.status)}. El cambio quedó auditado.`);
-      setSettled({ id: updated.id });
-    },
-  });
+  }, [refresh, busy, loading]);
   useEffect(() => {
-    if (!settled || !focusLost()) return;
-    // Never the live message itself: it is announced once by its region (SR-05 C6).
-    const target =
-      wide && selectedId === settled.id
-        ? panelHeading.current
-        : document.getElementById(rowLinkId(settled.id));
-    target?.focus();
-  }, [settled, wide, selectedId]);
+    if (settled && focusLost()) panelHeading.current?.focus();
+  }, [settled]);
   useEffect(() => {
-    if (!focusPanel.current || !selectedId) return;
-    focusPanel.current = false;
-    panelHeading.current?.focus();
-  }, [selectedId]);
-
-  function openBeside(notification: Notification, event: MouseEvent<HTMLAnchorElement>) {
-    // Below 1280 px, and with modifier keys, the link opens the detail route as usual.
-    if (!wide || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (focusPanel.current && selected) {
+      focusPanel.current = false;
+      panelHeading.current?.focus();
+    }
+  }, [selected]);
+  async function openDetail(notification: Notification, event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
     event.preventDefault();
-    focusPanel.current = true;
-    setSelectedId(notification.id);
-    // Opening an alert marks it read, never acknowledged (UI/UX 26.2); only after a click.
-    if (notification.status === "unread") void act(notification, "read");
+    if (busy || loading) return;
+    const href = detailHref(notification.id, filterRef.current, rowCursors.get(notification.id));
+    if (wide) {
+      focusPanel.current = true;
+      select(notification);
+      panelHeading.current?.focus();
+    }
+    // The click is the intent. Mounting, focus, prefetch, refresh and resize only read data.
+    if (notification.status === "unread" && online) {
+      const updated = await act(notification, "read");
+      if (!updated && wide)
+        setMessage("No se pudo registrar la lectura. El aviso conserva su estado anterior.");
+    }
+    if (!wide) window.location.assign(href);
   }
   async function loadMore() {
-    if (!nextCursor) return;
-    setBusy(true);
+    if (!nextCursor || busy || loading) return;
+    const version = ++requestVersion.current;
+    setLoading(true);
     try {
-      const page = await fetchPage(filterOf(filter).query, nextCursor);
-      setItems((current) => [...current, ...page.items]);
+      const page = await fetchPage(filterOf(filterRef.current).query, nextCursor);
+      if (version !== requestVersion.current) return;
+      const { latest, stale } = reconcile(page.items);
+      const reconciled = page.items.map((item) => latest.get(item.id)!);
+      setRowCursors(
+        (current) => new Map([...current, ...page.items.map((n) => [n.id, nextCursor] as const)]),
+      );
+      setItems((current) =>
+        [...new Map([...current, ...reconciled].map((n) => [n.id, n])).values()].filter((item) =>
+          matchesFilter(item, filterRef.current),
+        ),
+      );
+      const selectedId = selectedRef.current?.id;
+      if (selectedId && latest.has(selectedId)) select(latest.get(selectedId)!);
+      if (stale || pendingConfirmations.current.size > 0) setSummary(null);
       setNextCursor(page.page.nextCursor);
+      pageDepth.current += 1;
+      setFailure(null);
     } catch (cause) {
-      setFailure(toFailure(cause, "No fue posible cargar más alertas."));
+      if (version === requestVersion.current)
+        setQueryFailure(cause, "No fue posible cargar más alertas.");
     } finally {
-      setBusy(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }
-  const pinnedFilter = filter === PINNED_FILTER.id;
-  // Under "Todas" the pinned alerts are already listed above; their own filter lists them once.
-  const visible = items.filter((notification) => !(filter === "todas" && notification.pinned));
-  const shownPinned = pinnedFilter ? [] : pinned;
-  const selected = [...shownPinned, ...visible].find((n) => n.id === selectedId) ?? null;
-  // A recoverable failure is explained on its card; if the card left the view, on the page.
-  const cardFailure =
-    actionFailure &&
-    inCard(actionFailure.failure) &&
-    [...shownPinned, ...visible].some((n) => n.id === actionFailure.notificationId)
-      ? actionFailure
-      : null;
-  // The first card of each alert carries the link id that «Volver» and focus return use.
-  const linked = new Set<string>();
-  const card = (notification: Notification, key: string) => {
-    const first = !linked.has(notification.id);
-    linked.add(notification.id);
-    return (
-      <AlertCard
-        key={key}
-        notification={notification}
-        busy={busy}
-        pending={pending?.id === notification.id ? pending.action : null}
-        online={online}
-        failure={
-          origin === "list" && cardFailure?.notificationId === notification.id ? cardFailure : null
-        }
-        onAction={(n, a) => {
-          setOrigin("list");
-          void act(n, a);
-        }}
-        onRefresh={() => {
-          setActionFailure(null);
-          void refresh();
-        }}
-        open={false}
-        detailLink={{
-          href: detailHref(notification.id, filter),
-          id: first ? rowLinkId(notification.id) : undefined,
-          onOpen: (event) => openBeside(notification, event),
-        }}
-      />
-    );
-  };
   function choose(next: FilterId) {
+    if (busy) return;
     filterRef.current = next;
+    pageDepth.current = 1;
+    startCursor.current = null;
+    setRowCursors(new Map());
     setFilter(next);
-    // Keep the filter in the address so «Volver» from a detail and reloads restore it.
+    select(null);
+    setItems([]);
+    setNextCursor(null);
+    setActionFailure(null);
+    setMessage("");
     window.history.replaceState(window.history.state, "", filterHref(next));
     void refresh(next);
   }
-  const kpis = summary && (
-    <section aria-labelledby="alert-kpis-heading" className="alert-kpis">
-      <h2 id="alert-kpis-heading" className="ids-visually-hidden">
-        Resumen de avisos
-      </h2>
-      {(
-        [
-          [PINNED_FILTER.id, "Críticas sin enterado", summary.pinned, "danger", "danger"],
-          ["en-atencion", "En atención", summary.inProgress, "clock", "warning"],
-          ["resueltas", "Resueltas", summary.resolved, "check-circle", "success"],
-        ] as const
-      ).map(([id, label, value, icon, tone]) => (
-        <KpiCard
-          key={id}
-          label={label}
-          value={value}
-          period="Ahora"
-          context={filter === id ? "Filtro activo" : "Ver en la lista"}
-          href={filterHref(id)}
-          current={filter === id}
-          icon={icon}
-          tone={tone}
-        />
-      ))}
-    </section>
-  );
-
-  if (initialFailure?.kind === "forbidden" || initialFailure?.kind === "session")
-    return (
-      <PageWidth
-        as="main"
-        id="main-content"
-        className="alert-layout"
-        data-page-ready={String(hydrated)}
-      >
-        <PageHeader eyebrow="Avisos y alertas" title="Centro de alertas" />
-        <ServiceState
-          kind={initialFailure.kind}
-          message={initialFailure.message}
-          correlationId={initialFailure.correlationId}
-        />
-      </PageWidth>
-    );
+  // Pinned alerts lead «Todas», once each. Other filters show exactly their own query.
+  const visible = [
+    ...new Map(
+      (filter === "todas" ? [...pinned, ...items] : items).map((notification) => [
+        notification.id,
+        notification,
+      ]),
+    ).values(),
+  ];
+  const cardFailure =
+    actionFailure && inCard(actionFailure.failure) && selected?.id === actionFailure.notificationId
+      ? actionFailure
+      : null;
+  const denied = failure?.kind === "forbidden" || failure?.kind === "session";
+  const zone = summary?.timeZone === undefined ? timeZone : summary.timeZone;
+  const knownCounts: Partial<Record<FilterId, number>> = summary
+    ? {
+        "criticas-sin-enterado": summary.pinned,
+        "en-atencion": summary.inProgress,
+        resueltas: summary.resolved,
+      }
+    : {};
   return (
     <PageWidth
       as="main"
       id="main-content"
-      className="alert-layout"
+      className="alert-layout ids-layout"
       data-page-ready={String(hydrated)}
     >
       <PageHeader
-        eyebrow="Avisos y alertas"
         title="Centro de alertas"
-        description="«Enterado» confirma que viste la alerta y la desfija, pero no la resuelve. «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada. Fechas en UTC."
+        description="Revisa lo urgente y da seguimiento a cada aviso."
+        meta={
+          <span className="alert-help">
+            {zone ? `Hora de la cuenta: ${zone}` : "Zona horaria no disponible"}
+          </span>
+        }
+        actions={
+          !denied && (
+            <Button
+              variant="secondary"
+              icon="refresh"
+              loading={loading}
+              disabled={!hydrated || busy || !online}
+              onClick={() => void refresh()}
+            >
+              Actualizar avisos
+            </Button>
+          )
+        }
       />
-      {kpis}
       {failure && (
         <ServiceState
           kind={failure.kind}
           message={failure.message}
           correlationId={failure.correlationId}
-          onRetry={
-            failure.kind === "forbidden" || failure.kind === "session"
-              ? undefined
-              : () => void refresh()
-          }
+          onRetry={denied ? undefined : () => void refresh()}
           retryLabel="Reintentar consulta"
         />
       )}
@@ -561,126 +677,163 @@ export function NotificationCenter({
         />
       )}
       <LiveRegion role="status" className="alert-message">
-        {message}
+        {denied ? "" : message}
       </LiveRegion>
-      {/* Busy while a transition (also the implicit read) is in flight; the message is outside. */}
-      <div className="alert-workspace" aria-busy={busy || undefined}>
-        <div className="alert-column">
-          {shownPinned.length > 0 && (
-            <section aria-labelledby="pinned-heading" className="alert-section">
-              <h2 id="pinned-heading">Críticas sin enterado</h2>
-              <ul className="alert-list">
-                {shownPinned.map((notification) => card(notification, `pinned-${notification.id}`))}
-              </ul>
-            </section>
-          )}
-          <section aria-labelledby="all-heading" className="alert-section">
-            <h2 id="all-heading">Alertas</h2>
-            <div role="group" aria-label="Filtrar alertas" className="alert-filters">
-              {FILTERS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={filter === option.id}
-                  disabled={busy}
-                  onClick={() => choose(option.id)}
+      {!denied && (
+        <>
+          <div role="group" aria-label="Filtrar alertas" className="alert-filters">
+            {FILTERS.map((option) => (
+              <Button
+                key={option.id}
+                variant="secondary"
+                aria-pressed={filter === option.id}
+                disabled={!hydrated || busy}
+                onClick={() => choose(option.id)}
+              >
+                {option.label}
+                {knownCounts[option.id] !== undefined && (
+                  <span className="alert-filter-count">{knownCounts[option.id]}</span>
+                )}
+              </Button>
+            ))}
+          </div>
+          <div className="alert-workspace" aria-busy={busy || loading || undefined}>
+            <section aria-labelledby="all-heading" className="alert-section">
+              <div className="alert-list-heading">
+                <h2 id="all-heading">Alertas</h2>
+                <p>
+                  {filterOf(filter).label}
+                  {loading ? " · Actualizando…" : ""}
+                </p>
+              </div>
+              {!failure && !loading && visible.length === 0 ? (
+                <ServiceState
+                  kind="empty"
+                  title={
+                    filter === "todas"
+                      ? "No tienes alertas pendientes."
+                      : "No hay alertas que coincidan con este filtro."
+                  }
+                  message={
+                    filter === "todas"
+                      ? "Las alertas nuevas aparecerán aquí; las críticas quedan fijadas hasta «Enterado»."
+                      : "Elige «Todas» para revisar los demás avisos."
+                  }
                 >
-                  <Icon
-                    name={
-                      option.id === "criticas"
-                        ? "danger"
-                        : option.id === "no-enteradas"
-                          ? "bell"
-                          : option.id === "en-atencion"
-                            ? "clock"
-                            : option.id === "resueltas"
-                              ? "check-circle"
-                              : "list"
-                    }
-                  />{" "}
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            {pinnedFilter && (
-              <p className="alert-active-filter">
-                Filtrando: críticas sin enterado ·{" "}
+                  {filter !== "todas" && (
+                    <Button variant="secondary" onClick={() => choose("todas")}>
+                      Ver todas
+                    </Button>
+                  )}
+                </ServiceState>
+              ) : (
+                <ul className="alert-list">
+                  {visible.map((notification) => {
+                    const current = selected?.id === notification.id;
+                    const priority = ALERT_PRIORITIES[notification.priority];
+                    const status = ALERT_STATUSES[notification.status];
+                    return (
+                      <li
+                        key={notification.id}
+                        className="alert-row"
+                        data-selected={current || undefined}
+                        data-status={notification.status}
+                        aria-labelledby={`alert-title-${notification.id}`}
+                      >
+                        <div className="alert-row-meta">
+                          <StatusTag tone={priority.tone} dimension="Prioridad">
+                            {priority.label}
+                          </StatusTag>
+                          <span className="alert-row-status">{status.label}</span>
+                          {notification.pinned && (
+                            <span className="alert-row-pinned">
+                              <Icon name="pin" size={16} />
+                              Fijada
+                            </span>
+                          )}
+                          {current && (
+                            <span className="alert-row-selected">
+                              <Icon name="check-circle" size={16} />
+                              Seleccionado
+                            </span>
+                          )}
+                        </div>
+                        <h3 id={`alert-title-${notification.id}`}>{notification.title}</h3>
+                        <p className="alert-row-message">{notification.message}</p>
+                        <div className="alert-row-footer">
+                          <time dateTime={notification.occurredAt}>
+                            {formatOperationalDate(notification.occurredAt, zone)}
+                            <span>{formatElapsed(notification.occurredAt, now)}</span>
+                          </time>
+                          <a
+                            className="ids-alert__link"
+                            href={detailHref(
+                              notification.id,
+                              filter,
+                              rowCursors.get(notification.id),
+                            )}
+                            id={rowLinkId(notification.id)}
+                            data-row-link=""
+                            aria-current={current ? "true" : undefined}
+                            aria-controls={wide ? "alert-panel" : undefined}
+                            onClick={(event) => void openDetail(notification, event)}
+                          >
+                            Ver detalle
+                          </a>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {nextCursor && (
                 <Button
-                  variant="tertiary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => choose("todas")}
+                  variant="secondary"
+                  disabled={busy || loading || !online}
+                  onClick={() => void loadMore()}
                 >
-                  Quitar filtro
+                  Cargar más alertas
                 </Button>
-              </p>
+              )}
+            </section>
+            {wide && (
+              <aside id="alert-panel" aria-labelledby="alert-panel-heading" className="alert-panel">
+                <h2 id="alert-panel-heading" ref={panelHeading} tabIndex={-1}>
+                  Detalle del aviso
+                </h2>
+                {selected ? (
+                  <>
+                    <p className="alert-help">
+                      «Enterado» confirma que viste la alerta y la desfija, pero no la resuelve.
+                      «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada.
+                    </p>
+                    <AlertCard
+                      notification={selected}
+                      as="article"
+                      busy={busy || loading}
+                      pending={pending?.id === selected.id ? pending.action : null}
+                      online={online}
+                      failure={cardFailure}
+                      onAction={(n, a) => void act(n, a)}
+                      onRefresh={() => {
+                        setActionFailure(null);
+                        void refresh();
+                      }}
+                      timeZone={zone}
+                      now={now}
+                      open
+                    />
+                  </>
+                ) : (
+                  <p className="alert-panel-empty">
+                    Elige un aviso para ver su detalle y las acciones disponibles.
+                  </p>
+                )}
+              </aside>
             )}
-            {visible.length === 0 ? (
-              <ServiceState
-                kind="empty"
-                title={
-                  filter === "todas"
-                    ? pinned.length > 0
-                      ? "No hay otras alertas."
-                      : "No tienes alertas pendientes."
-                    : "No hay alertas que coincidan con este filtro."
-                }
-                message={
-                  filter === "todas"
-                    ? "Las alertas nuevas aparecerán aquí; las críticas quedan fijadas hasta «Enterado»."
-                    : "Elige «Todas» o «Resueltas» para revisar el historial."
-                }
-              />
-            ) : (
-              <ul className="alert-list">
-                {visible.map((notification) => card(notification, notification.id))}
-              </ul>
-            )}
-            {nextCursor && (
-              <button type="button" disabled={busy} onClick={() => void loadMore()}>
-                <Icon name="refresh" />
-                Cargar más alertas
-              </button>
-            )}
-          </section>
-        </div>
-        {wide && (
-          <aside aria-labelledby="alert-panel-heading" className="alert-panel">
-            <h2 id="alert-panel-heading" ref={panelHeading} tabIndex={-1}>
-              Detalle del aviso
-            </h2>
-            {selected ? (
-              <AlertCard
-                notification={selected}
-                as="article"
-                busy={busy}
-                pending={pending?.id === selected.id ? pending.action : null}
-                online={online}
-                failure={
-                  origin === "panel" && cardFailure?.notificationId === selected.id
-                    ? cardFailure
-                    : null
-                }
-                onAction={(n, a) => {
-                  setOrigin("panel");
-                  void act(n, a);
-                }}
-                onRefresh={() => {
-                  setActionFailure(null);
-                  void refresh();
-                }}
-                open
-              />
-            ) : (
-              <ServiceState
-                kind="empty"
-                title="Elige un aviso para ver su detalle"
-                message="Usa «Ver detalle» en cualquier aviso de la lista."
-              />
-            )}
-          </aside>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </PageWidth>
   );
 }

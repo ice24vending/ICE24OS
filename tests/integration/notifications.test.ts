@@ -299,6 +299,41 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
     await container?.stop();
   });
 
+  it("returns only the active account zone for notification readers, including scoped empty inboxes", async () => {
+    await pool!.query(
+      "update identity.accounts set details=jsonb_build_object('timezone',$2::text) where id=$1",
+      [account, "America/Mexico_City"],
+    );
+    await pool!.query(
+      "update identity.accounts set details=jsonb_build_object('timezone',$2::text) where id=$1",
+      [otherAccount, "America/New_York"],
+    );
+    try {
+      as(operator);
+      permissions = allow("notifications.read");
+      expect(await summary()).toMatchObject({ timeZone: "America/Mexico_City", badge: 0 });
+      as(otherOwner, otherAccount);
+      permissions = allow("notifications.read");
+      expect(await summary()).toMatchObject({ timeZone: "America/New_York", badge: 0 });
+      permissions = [];
+      expect((await call("notifications/summary")).status).toBe(403);
+      as(owner);
+      await pool!.query("update identity.accounts set details='{}' where id=$1", [account]);
+      expect((await summary()).timeZone).toBeNull();
+      await pool!.query(
+        'update identity.accounts set details=\'{"timezone":"Invalid/Zone"}\' where id=$1',
+        [account],
+      );
+      expect((await summary()).timeZone).toBeNull();
+    } finally {
+      await pool!.query(
+        "update identity.accounts set details=jsonb_build_object('timezone',$2::text) where id=$1",
+        [account, "America/Mexico_City"],
+      );
+      as(owner);
+    }
+  });
+
   it("turns a payment failure into a pinned critical alert, once, through outbox and worker", async () => {
     as(owner);
     const eventId = await produce("payment_failed");
@@ -597,18 +632,22 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         await bell.waitFor();
         await bell.click();
         await page.getByRole("heading", { name: "Centro de alertas", exact: true }).waitFor();
-        const pinned = page.getByRole("region", { name: "Críticas sin enterado" });
+        const pinnedCandidate = page
+          .locator(".alert-row", { hasText: "Pago de suscripción rechazado" })
+          .filter({ has: page.locator(".alert-row-pinned") });
+        const pinnedLinkId = await pinnedCandidate
+          .getByRole("link", { name: "Ver detalle", exact: true })
+          .getAttribute("id");
+        expect(pinnedLinkId).toBeTruthy();
+        // Keep the same recipient row after acknowledgement removes its pinned marker.
+        const pinned = page.locator(".alert-row").filter({
+          has: page.locator(`[id="${pinnedLinkId}"]`),
+        });
         await pinned.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
-        // Summary as three KPIs that filter the list (UXD-05).
-        await page
-          .getByRole("link", { name: /^Críticas sin enterado 1 Ahora · Ver en la lista$/u })
-          .waitFor();
-        await page
-          .getByRole("link", { name: /^En atención \d+ Ahora · Ver en la lista$/u })
-          .waitFor();
-        await page
-          .getByRole("link", { name: /^Resueltas \d+ Ahora · Ver en la lista$/u })
-          .waitFor();
+        // One filter set; counts are authorized totals, separate from the loaded page.
+        await page.getByRole("button", { name: /^Críticas sin enterado\s*1$/u }).waitFor();
+        await page.getByRole("button", { name: /^En atención\s*\d+$/u }).waitFor();
+        await page.getByRole("button", { name: /^Resueltas\s*\d+$/u }).waitFor();
         await mkdir("docs/qa/phase-5/evidence", { recursive: true });
         await page.screenshot({
           path: "docs/qa/phase-5/evidence/20261003-f5-11-desktop.png",
@@ -621,33 +660,28 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         await panel.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
         await panel.getByText("Ocurrió", { exact: true }).waitFor();
         expect(new URL(page.url()).pathname).toBe("/notifications");
-        // The status tag reads «Estado: Leída» (never matches «No leída»).
+        // Reading is confirmed by the server; the alert remains pinned until acknowledgement.
         await pinned
-          .locator(".ids-alert__status", { hasText: /^(Estado: )?Leída$/u })
+          .locator(".alert-row-status", { hasText: /^Leída$/u })
           .first()
           .waitFor();
-        expect(await pinned.getByText(/Fijada hasta que marques «Enterado»/u).count()).toBe(1);
-        await pinned.getByRole("button", { name: "Marcar enterado" }).click();
+        expect(await panel.getByText(/Fijada hasta que marques «Enterado»/u).count()).toBe(1);
+        await panel.getByRole("button", { name: "Marcar enterado" }).click();
         await page
           .getByText(/«Pago de suscripción rechazado»: Enterado\. El cambio quedó auditado\./u)
           .waitFor();
-        await page
-          .getByRole("region", { name: "Críticas sin enterado" })
-          .waitFor({ state: "detached" });
-        const card = page
-          .locator(".alert-card", { hasText: "Pago de suscripción rechazado" })
-          .first();
+        await pinned.locator(".alert-row-pinned").waitFor({ state: "detached" });
+        const card = panel.locator(".alert-card", { hasText: "Pago de suscripción rechazado" });
         await card.getByRole("button", { name: "Atender" }).click();
         await page.getByText(/«Pago de suscripción rechazado»: En atención\./u).waitFor();
         const resolve = card.getByRole("button", { name: "Marcar resuelta" });
         await resolve.waitFor();
         expect(await resolve.isDisabled()).toBe(true);
         await card.getByText(/Se podrá resolver cuando la causa esté cerrada/u).waitFor();
-        await page.getByRole("button", { name: "En atención", exact: true }).click();
-        await page.locator(".alert-card").first().waitFor();
-        // The chip reads its dimension first (CriticalAlert, F6-04).
-        expect(await page.locator(".alert-card .ids-alert__status").allTextContents()).toContain(
-          "Estado: En atención",
+        await page.getByRole("button", { name: /^En atención\s*\d+$/u }).click();
+        await page.locator('.alert-row[data-status="in_progress"]').first().waitFor();
+        expect(await page.locator(".alert-row .alert-row-status").allTextContents()).toContain(
+          "En atención",
         );
         await page.setViewportSize({ width: 375, height: 812 });
         expect(

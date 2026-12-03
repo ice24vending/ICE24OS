@@ -133,6 +133,39 @@ describe("CriticalAlert", () => {
     expect(screen.queryByText(/Fijada hasta/u)).toBeNull();
   });
 
+  it("promotes resolution once attention has started, keeping one primary action", async () => {
+    const user = userEvent.setup();
+    const onResolve = vi.fn();
+    const { rerender, container } = render(
+      <CriticalAlert
+        {...alert}
+        status="acknowledged"
+        pinned={false}
+        onAttend={vi.fn()}
+        onResolve={onResolve}
+      />,
+    );
+    expect(container.querySelectorAll(".ids-button--primary")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "Atender" }).classList.contains("ids-button--primary"),
+    ).toBe(true);
+    rerender(
+      <CriticalAlert
+        {...alert}
+        status="in_progress"
+        pinned={false}
+        onAttend={vi.fn()}
+        onResolve={onResolve}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Atender" })).toBeNull();
+    const resolve = screen.getByRole("button", { name: "Marcar resuelta" });
+    expect(container.querySelectorAll(".ids-button--primary")).toHaveLength(1);
+    expect(resolve.classList.contains("ids-button--primary")).toBe(true);
+    await user.click(resolve);
+    expect(onResolve).toHaveBeenCalledWith(4);
+  });
+
   it("orders primary, secondary and links only when the detail has its own route", () => {
     const actions = (props: Partial<CriticalAlertProps>) => {
       const { container } = render(
