@@ -28,11 +28,15 @@ const reads = (page: Page) => {
   return sent;
 };
 
-test.describe("UXD-05 · Avisos", () => {
+test.describe("UXD-18 · Avisos", () => {
   for (const size of [
     { width: 375, zoom: 1 },
+    { width: 390, zoom: 1 },
+    { width: 768, zoom: 1 },
+    { width: 1280, zoom: 1 },
     { width: 1280, zoom: 2 },
     { width: 1440, zoom: 1 },
+    { width: 1920, zoom: 1 },
   ])
     for (const [path, title] of [
       ["/notifications", "Avisos · ICE24 OS"],
@@ -54,7 +58,7 @@ test.describe("UXD-05 · Avisos", () => {
           )
           .toBe(true);
         expect(await seriousViolations(page)).toEqual([]);
-        if (size.width === 375) {
+        if (size.width === 375 || size.width === 390) {
           const small = await page
             .locator("main button:visible, main a:visible")
             .evaluateAll((elements) =>
@@ -74,15 +78,19 @@ test.describe("UXD-05 · Avisos", () => {
     await open(page, "/notifications");
     const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
     await expect(panel).toContainText("Elige un aviso para ver su detalle");
-    await page.getByRole("link", { name: "Ver detalle" }).first().click();
+    expect(sent).toEqual([]);
+    const link = page.getByRole("link", { name: "Ver detalle" }).first();
+    await link.click();
     await expect(page).toHaveURL(/\/notifications$/u);
     await expect(panel.getByRole("heading", { name: "Detalle del aviso" })).toBeFocused();
     await expect(panel).toContainText("Ocurrió");
+    await expect(link).toHaveAttribute("aria-current", "true");
+    await expect(link).toHaveAttribute("aria-controls", (await panel.getAttribute("id"))!);
     // Nothing is marked read until a person opens an unread alert.
     expect(sent.length).toBeLessThanOrEqual(1);
   });
 
-  test("below 1024 px «Ver detalle» opens the route and «Volver» restores filter and focus", async ({
+  test("below 1280 px «Ver detalle» opens the route and «Volver» restores filter and focus", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
@@ -105,23 +113,26 @@ test.describe("UXD-05 · Avisos", () => {
     await expect(page.locator(`[id="${id}"]`)).toBeFocused();
   });
 
-  test("the KPIs filter the list and the active one is current, not only colored", async ({
+  test("one set of six filters preserves the pinned destination and identifies the active filter", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "/notifications", announcement);
-    await page.getByRole("link", { name: /^Críticas sin enterado/u }).click();
+    const filters = page.getByRole("group", { name: "Filtrar alertas" });
+    await expect(filters.getByRole("button")).toHaveCount(6);
+    await filters.getByRole("button", { name: /^Críticas sin enterado(?:\s*\d+)?$/u }).click();
     await expect(page).toHaveURL(/filtro=criticas-sin-enterado/u);
     await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
-    await expect(page.getByRole("link", { name: /^Críticas sin enterado/u })).toHaveAttribute(
-      "aria-current",
+    await expect(
+      filters.getByRole("button", { name: /^Críticas sin enterado(?:\s*\d+)?$/u }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".alert-row")).toHaveCount(1);
+    await filters.getByRole("button", { name: "Todas", exact: true }).click();
+    await expect(page).toHaveURL(/\/notifications$/u);
+    await expect(filters.getByRole("button", { name: "Todas", exact: true })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
-    await expect(page.getByText("Filtrando: críticas sin enterado")).toBeVisible();
-    await expect(page.locator("#pinned-heading")).toHaveCount(0);
-    await page.getByRole("button", { name: "Quitar filtro" }).click();
-    await expect(page).toHaveURL(/\/notifications$/u);
-    await expect(page.locator('main [aria-current="true"]')).toHaveCount(0);
   });
 
   for (const width of [1440, 768])
@@ -130,6 +141,14 @@ test.describe("UXD-05 · Avisos", () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/notifications", announcement);
+      const detailLink = page.getByRole("link", { name: "Ver detalle", exact: true }).first();
+      const detailUrl = new URL((await detailLink.getAttribute("href"))!, page.url()).href;
+      await detailLink.click();
+      // Mobile navigation awaits the explicit read. The list is already hydrated, so its
+      // readiness marker cannot prove that the destination's live region has mounted.
+      if (width < 1280) await expect(page).toHaveURL(detailUrl);
+      await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
+      await expect(page.locator(".alert-card .alert-detail")).toBeVisible();
       const region = page.locator(".alert-message");
       await expect(region).toHaveText("");
       const original = await region.elementHandle();
@@ -145,7 +164,7 @@ test.describe("UXD-05 · Avisos", () => {
       ).toBeTruthy();
     });
 
-  test("a read-only account opens the detail and a rejected read shows no error", async ({
+  test("a read-only account does not read on mount and can explicitly request reading", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
@@ -156,11 +175,11 @@ test.describe("UXD-05 · Avisos", () => {
       demo: { mode: "READ_ONLY" },
     });
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Aviso");
-    // The demo refuses writes in read-only mode; the implicit read fails silently.
+    expect(sent).toEqual([]);
+    await page.getByRole("button", { name: "Marcar leída", exact: true }).click();
+    // A refused read must not pretend that the server recorded it.
     await expect.poll(() => sent.length).toBe(1);
-    await expect(
-      page.locator("main [data-state='error'], main [role='alert']:not(:empty)"),
-    ).toHaveCount(0);
+    await expect(page.locator('.ids-alert[data-status="unread"]')).toBeVisible();
   });
 
   for (const persona of ["technician", "readonly", "admin"] as const)
@@ -168,7 +187,7 @@ test.describe("UXD-05 · Avisos", () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, "/notifications", { id: persona, label: persona, demo: { persona } });
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);
-      await expect(page.getByRole("link", { name: /^En atención/u })).toBeVisible();
+      await expect(page.getByRole("button", { name: /^En atención(?:\s*\d+)?$/u })).toBeVisible();
       await page.goto(detail);
       await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);

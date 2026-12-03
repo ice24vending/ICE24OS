@@ -3,6 +3,8 @@ import {
   NOTIFICATION_EVENT_RULES,
   SYSTEM_ACTOR_ID,
   notificationQuerySchema,
+  notificationSummarySchema,
+  notificationsOpenApi,
   resolveNotificationSchema,
   startNotificationAttentionSchema,
   toPublicNotification,
@@ -41,6 +43,22 @@ const record = (patch: Record<string, unknown> = {}) => ({
 });
 
 describe("notification contracts", () => {
+  it("accepts an explicit account zone without requiring it from an older summary response", () => {
+    const counts = { badge: 0, unread: 0, pinned: 0, acknowledged: 0, inProgress: 0, resolved: 0 };
+    expect(notificationSummarySchema.parse(counts)).toEqual(counts);
+    expect(notificationSummarySchema.parse({ ...counts, timeZone: null }).timeZone).toBeNull();
+    for (const timeZone of ["America/Mexico_City", "America/New_York"])
+      expect(notificationSummarySchema.parse({ ...counts, timeZone }).timeZone).toBe(timeZone);
+    expect(notificationSummarySchema.safeParse({ ...counts, timeZone: "local" }).success).toBe(
+      false,
+    );
+    expect(
+      notificationSummarySchema.safeParse({ ...counts, timeZone: "Invalid/Zone" }).success,
+    ).toBe(false);
+    expect(notificationsOpenApi.summary.properties).toHaveProperty("timeZone");
+    expect(notificationsOpenApi.summary.required).not.toContain("timeZone");
+  });
+
   it("maps internal states and priorities to the API.md enums", () => {
     expect(toPublicNotificationStatus("IN_PROGRESS")).toBe("in_progress");
     expect(toPublicNotificationStatus("UNREAD")).toBe("unread");

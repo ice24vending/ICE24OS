@@ -6,9 +6,13 @@ import { guardDestination } from "../../../../server/account/shell";
 import { UUID, upstreamCorrelation } from "../../../../server/bff/responses";
 import { DestinationDenied } from "../../../../features/navigation/destination-denied";
 import { NotificationDetailScreen } from "../../../../features/notifications/detail-screen";
-import { filterHref, parseFilter } from "../../../../features/notifications/filters";
+import { filterHref, parseCursor, parseFilter } from "../../../../features/notifications/filters";
 import type { FailureKind } from "../../../../components/system-state/failure";
 import "../../../../features/notifications/notifications.css";
+import {
+  loadNotificationTimeZone,
+  notificationRequestTime,
+} from "../../../../server/notifications/time-zone";
 
 // Fixed while loading (a title must exist before the data arrives); the screen then shows
 // «<título del aviso> · ICE24 OS».
@@ -31,7 +35,7 @@ const missing: Loaded = {
 
 /**
  * NOT-002 read. It never marks the alert read: rendering
- * (or a prefetch) has no side effect; the detail screen records the read after mounting.
+ * (or a prefetch) has no side effect; only an explicit user action records the read.
  */
 async function load(id: string): Promise<Loaded> {
   const session = await readBrowserSession();
@@ -77,7 +81,7 @@ export default async function NotificationDetailPage({
   searchParams,
 }: {
   params: Promise<{ notificationId: string }>;
-  searchParams: Promise<{ filtro?: string | string[] }>;
+  searchParams: Promise<{ filtro?: string | string[]; cursor?: string | string[] }>;
 }) {
   const session = await readBrowserSession();
   if (!session) redirect("/?error=expired");
@@ -85,7 +89,11 @@ export default async function NotificationDetailPage({
   const denied = await guardDestination("notifications");
   if (denied) return <DestinationDenied denied={denied} />;
   const { notificationId } = await params;
-  const { notification, failure } = await load(notificationId);
+  const query = await searchParams;
+  const [{ notification, failure }, timeZone] = await Promise.all([
+    load(notificationId),
+    loadNotificationTimeZone(session),
+  ]);
   return (
     <NotificationDetailScreen
       key={`${session.contextId}:${notificationId}`}
@@ -94,7 +102,9 @@ export default async function NotificationDetailPage({
       csrfToken={session.csrfToken}
       initial={notification}
       failure={failure}
-      backHref={filterHref(parseFilter((await searchParams).filtro))}
+      timeZone={timeZone}
+      initialNow={notificationRequestTime()}
+      backHref={filterHref(parseFilter(query.filtro), parseCursor(query.cursor))}
     />
   );
 }

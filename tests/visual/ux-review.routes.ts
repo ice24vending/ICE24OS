@@ -54,6 +54,8 @@ export interface ReviewState {
   readonly steps?: readonly ReviewStep[];
   /** Wait for intentional focus after an interaction before resetting scroll for capture. */
   readonly focusAfterSteps?: string;
+  /** Visible destination after a click that waits for a server mutation before navigating. */
+  readonly readyAfterSteps?: string;
   /** A failed/slow section after the surrounding equipment workspace loads (UXD-00B). */
   readonly equipmentRequestState?: {
     readonly path: string;
@@ -1597,7 +1599,8 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "avisos",
     title: "Centro de avisos",
     path: "/notifications",
-    review: "La alerta crítica fijada y su acción son evidentes; estados de cada aviso.",
+    review:
+      "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",
     states: [normal, readOnly, loading, failing, offline],
   },
   {
@@ -1605,7 +1608,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Avisos · críticas sin enterado",
     path: "/notifications?filtro=criticas-sin-enterado",
     review:
-      "El KPI activo se distingue sin depender del color y «Filtrando: críticas sin enterado · Quitar filtro» explica la vista.",
+      "Críticas sin enterado conserva pinned=true; un único grupo de filtros identifica la selección y permite volver a Todas.",
     states: [
       { id: "normal", label: "Alerta crítica fijada", demo: { maintenance: "alert-announcement" } },
     ],
@@ -1621,6 +1624,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
         id: "normal",
         label: "Primer «Ver detalle» (panel o ruta)",
         steps: [{ click: "Ver detalle", role: "link" }],
+        readyAfterSteps: ".ids-alert__detail",
       },
     ],
   },

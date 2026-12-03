@@ -41,3 +41,26 @@ it("reports unknown capabilities as a failed task query, never as missing permis
   expect(props.data.activities.denied).toBe(false);
   expect(props.data.tasks).toBeNull();
 });
+
+it("passes the notification account zone without querying account configuration", async () => {
+  mocks.call.mockReset();
+  mocks.capabilities = { permissions: ["notifications.read"] };
+  mocks.call.mockImplementation(async (path: string) =>
+    path === "notifications/summary"
+      ? Response.json({
+          badge: 0,
+          unread: 0,
+          pinned: 0,
+          acknowledged: 0,
+          inProgress: 0,
+          resolved: 0,
+          timeZone: "Europe/Madrid",
+        })
+      : new Response(null, { status: 503 }),
+  );
+  const { props } = await SummaryPage();
+  mocks.capabilities = { permissions: ["maintenance.read", "maintenance.orders-read"] };
+  expect(props.notificationTimeZone).toBe("Europe/Madrid");
+  expect(mocks.call.mock.calls.some(([path]) => String(path).startsWith("accounts/"))).toBe(false);
+  expect(mocks.call.mock.calls.some(([path]) => path === "notifications/summary")).toBe(true);
+});

@@ -7,6 +7,7 @@ import { demoStateOf } from "../../../server/demo/session";
 import { loadOperationalSummary } from "../../../features/summary/load-operational-summary";
 import { SummaryScreen } from "../../../features/summary/summary-screen";
 import "../../../features/summary/summary.css";
+import { loadNotificationTimeZone } from "../../../server/notifications/time-zone";
 
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
@@ -20,6 +21,9 @@ export default async function SummaryPage() {
   const shell = await loadAccountShell(session);
   const permissions = shell.capabilities?.permissions ?? null;
   const technician = permissions?.includes("maintenance.orders-execute") ?? false;
+  const notificationTimeZonePromise = permissions?.includes("notifications.read")
+    ? loadNotificationTimeZone(session)
+    : Promise.resolve(null);
   const data = await loadOperationalSummary(
     (path) =>
       callPrivateApi(path, session, { signal: AbortSignal.timeout(10000) }).catch(() => null),
@@ -38,6 +42,7 @@ export default async function SummaryPage() {
       csrfToken={session.csrfToken}
       data={data}
       now={now}
+      notificationTimeZone={await notificationTimeZonePromise}
       maintenanceDisabled={demoStateOf(session)?.maintenance === "disabled"}
       tasksHref={technician ? "/maintenance/work-orders?view=assigned" : "/maintenance?view=list"}
     />

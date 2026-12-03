@@ -1092,7 +1092,10 @@ const GET_ROUTES: readonly [RegExp, Handler][] = [
   [/^admin\/integration-logs$/, read("integration-logs.read", () => page([]))],
   [
     /^notifications\/summary$/,
-    read("notifications.read", (r) => notificationSummary(notifications(r))),
+    read("notifications.read", (r) => ({
+      ...notificationSummary(notifications(r)),
+      timeZone: equipmentAccount(r).details.timezone,
+    })),
   ],
   [
     /^notifications$/,

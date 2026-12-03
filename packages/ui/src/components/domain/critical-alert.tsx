@@ -242,7 +242,13 @@ export function CriticalAlert({
         {canAttend &&
           button("start-attention", "Atender", onAttend, notAcknowledged ? "secondary" : "primary")}
         {canResolve &&
-          button("resolve", "Marcar resuelta", onResolve, "secondary", resolveBlockedReason)}
+          button(
+            "resolve",
+            "Marcar resuelta",
+            onResolve,
+            canAttend ? "secondary" : "primary",
+            resolveBlockedReason,
+          )}
         {detailHref && (
           <a
             className="ids-alert__link"

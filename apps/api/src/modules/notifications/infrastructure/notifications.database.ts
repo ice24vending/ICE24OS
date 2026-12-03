@@ -1,5 +1,6 @@
 import {
   NOTIFICATION_PRIORITY_FILTER,
+  ianaTimeZoneSchema,
   notificationCursorSchema,
   notificationSummarySchema,
   toPublicNotification,
@@ -122,18 +123,21 @@ export class NotificationsDatabase extends NotificationsPort implements OnModule
   }
 
   override async summary(scope: NotificationScope) {
-    const result = await this.pool.query<Record<string, string>>(
+    const result = await this.pool.query<Record<string, string | null>>(
       `select count(*) filter (where r.status='UNREAD' or ${PINNED}) as badge,
          count(*) filter (where r.status='UNREAD') as unread,
          count(*) filter (where ${PINNED}) as pinned,
          count(*) filter (where r.status='ACKNOWLEDGED') as acknowledged,
          count(*) filter (where r.status='IN_PROGRESS') as in_progress,
-         count(*) filter (where r.status='RESOLVED') as resolved
+         count(*) filter (where r.status='RESOLVED') as resolved,
+         (select a.details->>'timezone' from identity.accounts a where a.id=$1::uuid) as time_zone
        ${FROM} where r.account_id=$1::uuid and r.user_id=$2::uuid`,
       [scope.accountId, scope.userId],
     );
     const row = result.rows[0] ?? {};
+    const timeZone = ianaTimeZoneSchema.safeParse(row.time_zone);
     return notificationSummarySchema.parse({
+      timeZone: timeZone.success ? timeZone.data : null,
       badge: Number(row.badge ?? 0),
       unread: Number(row.unread ?? 0),
       pinned: Number(row.pinned ?? 0),

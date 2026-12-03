@@ -1002,7 +1002,16 @@ describe("F5-15 account services UI end to end", () => {
       // Critical alert pinned until «Enterado» (F5-11), opening only marks it read.
       await page.goto(`${origin}/machines`);
       await page.getByRole("link", { name: /1 crítica sin enterado/u }).click();
-      const pinned = page.getByRole("region", { name: "Críticas sin enterado" });
+      const pinnedCandidate = page
+        .locator(".alert-row", { hasText: "Pago de suscripción rechazado" })
+        .filter({ has: page.locator(".alert-row-pinned") });
+      const pinnedLinkId = await pinnedCandidate
+        .getByRole("link", { name: "Ver detalle", exact: true })
+        .getAttribute("id");
+      expect(pinnedLinkId).toBeTruthy();
+      const pinned = page.locator(".alert-row").filter({
+        has: page.locator(`[id="${pinnedLinkId}"]`),
+      });
       await pinned.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
       // From 1280 px «Ver detalle» opens the detail beside the list, without leaving the page.
       await pinned.getByRole("link", { name: "Ver detalle" }).click();
@@ -1010,23 +1019,22 @@ describe("F5-15 account services UI end to end", () => {
       await panel.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
       await panel.getByText("Ocurrió", { exact: true }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/notifications");
-      // The status tag reads «Estado: Leída» (never matches «No leída»).
+      // Reading preserves the pinned row until the server confirms acknowledgement.
       await pinned
-        .locator(".ids-alert__status", { hasText: /^(Estado: )?Leída$/u })
+        .locator(".alert-row-status", { hasText: /^Leída$/u })
         .first()
         .waitFor();
-      await pinned.getByRole("button", { name: "Marcar enterado" }).click();
+      expect(await pinned.locator(".alert-row-pinned").count()).toBe(1);
+      await panel.getByRole("button", { name: "Marcar enterado" }).click();
       await page
         .getByText(/«Pago de suscripción rechazado»: Enterado\. El cambio quedó auditado\./u)
         .waitFor();
-      await page
-        .getByRole("region", { name: "Críticas sin enterado" })
-        .waitFor({ state: "detached" });
+      await pinned.locator(".alert-row-pinned").waitFor({ state: "detached" });
       expect(await audited("NotificationRead", owner.id)).toBe(1);
       expect(await audited("NotificationAcknowledged", owner.id)).toBe(1);
 
       // Another tab changes the alert: the stale click is rejected (412) and the view refreshes.
-      const card = page
+      const card = panel
         .locator(".alert-card", { hasText: "Pago de suscripción rechazado" })
         .first();
       await card.getByRole("button", { name: "Atender" }).waitFor();

@@ -54,6 +54,27 @@ const personas = Object.keys(DEMO_PERSONAS) as DemoPersonaKey[];
 const accounts = Object.keys(DEMO_ACCOUNTS) as DemoAccountKey[];
 const modes = ["ACTIVE", "READ_ONLY", "SUSPENDED"] as const;
 
+describe("UXD-18 notification account time zone", () => {
+  it.each(["owner", "admin", "technician", "readonly"] as const)(
+    "returns the account zone for %s through notifications.read, including an empty inbox",
+    async (persona) => {
+      for (const account of accounts) {
+        const result = await call(
+          "notifications/summary",
+          state({ persona, account, maintenance: "operation-empty" }),
+        );
+        expect(result.status).toBe(200);
+        expect(notificationSummarySchema.parse(result.body)).toMatchObject({
+          timeZone: "America/Mexico_City",
+          badge: 0,
+          unread: 0,
+          pinned: 0,
+        });
+      }
+    },
+  );
+});
+
 describe("UXD-14 opt-in sparse operation demo", () => {
   it.each([
     ["operation-single", 1],

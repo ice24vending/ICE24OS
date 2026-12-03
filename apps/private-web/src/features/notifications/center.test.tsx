@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Notification, NotificationPage } from "@ice24/contracts";
 import { NotificationCenter } from "./center";
+import { FILTERS, type FilterId } from "./filters";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const now = "2026-10-06T12:00:00.000Z";
@@ -31,80 +32,10 @@ const critical: Notification = {
   emailDelivery: { status: "delivered", updatedAt: now },
   audit: { createdAt: now, createdBy: id, updatedAt: now, updatedBy: id, version: 2 },
 };
-const page = (items: Notification[]): NotificationPage => ({
-  items,
-  page: { hasMore: false, nextCursor: null },
-});
-const element = (
-  pinned: Notification[],
-  items: Notification[],
-  failure: { kind: "forbidden" | "error"; message: string } | null = null,
-  initialFilter: "todas" | "criticas-sin-enterado" = "todas",
-) => (
-  <NotificationCenter
-    initialFilter={initialFilter}
-    contextId="c"
-    csrfToken="t"
-    initialSummary={{
-      badge: pinned.length,
-      unread: 0,
-      pinned: pinned.length,
-      acknowledged: 0,
-      inProgress: 0,
-      resolved: 0,
-    }}
-    initialPinned={failure ? null : page(pinned)}
-    initialPage={failure ? null : page(items)}
-    initialFailure={failure}
-  />
-);
-const center = (...args: Parameters<typeof element>) => renderToStaticMarkup(element(...args));
-
-describe("notification center states (F5-11, F5-12)", () => {
-  it("keeps a read critical alert pinned until «Enterado»", () => {
-    const html = center([critical], [critical]);
-    expect(html).toContain("Críticas sin enterado");
-    expect(html).toContain("Fijada hasta que marques «Enterado»");
-    expect(html).toContain(">Marcar enterado</button>");
-    expect(html).toContain("Leída");
-  });
-  it("explains that «Resuelta» waits for the linked condition", () => {
-    const acknowledged = {
-      ...critical,
-      status: "acknowledged" as const,
-      pinned: false,
-      acknowledgedAt: now,
-    };
-    const html = center([], [acknowledged]);
-    // Unavailable but focusable (CriticalAlert, F6-04): the reason is read with the button.
-    const resolve = /<button ([^>]*)>Marcar resuelta<\/button>/u.exec(html)?.[1] ?? "";
-    expect(resolve).toContain('aria-disabled="true"');
-    const reasonId = /aria-describedby="([^"]+)"/u.exec(resolve)?.[1] ?? "";
-    expect(html).toMatch(
-      new RegExp(`id="${reasonId}"[^>]*>Se podrá resolver cuando la causa esté cerrada`, "u"),
-    );
-  });
-  it("shows an empty state that is not mistaken for an error", () => {
-    const html = center([], []);
-    expect(html).toContain("No tienes alertas pendientes.");
-    expect(html).toContain('data-state="empty"');
-    expect(html).not.toContain('role="alert"');
-  });
-  it("shows no alerts without permission and an error with retry otherwise", () => {
-    const forbidden = center([], [], {
-      kind: "forbidden",
-      message: "No tienes permiso para consultar avisos en este contexto.",
-    });
-    expect(forbidden).toContain("Sin permiso");
-    expect(forbidden).not.toContain("Filtrar alertas");
-    const failed = center([], [], { kind: "error", message: "No fue posible cargar las alertas." });
-    expect(failed).toContain(">Reintentar consulta</button>");
-  });
-});
-
 const unreadHigh: Notification = {
   ...critical,
   id: "22222222-2222-4222-8222-222222222222",
+  type: "machine.out_of_service",
   priority: "high",
   title: "Despachadora fuera de servicio",
   status: "unread",
@@ -112,116 +43,515 @@ const unreadHigh: Notification = {
   readAt: null,
   relatedResource: { type: "machine", id },
 };
+const page = (items: Notification[], cursor: string | null = null): NotificationPage => ({
+  items,
+  page: { hasMore: cursor !== null, nextCursor: cursor },
+});
+const element = (
+  items: Notification[],
+  failure: { kind: "forbidden" | "error"; message: string } | null = null,
+  initialFilter: FilterId = "todas",
+  cursor: string | null = null,
+) => (
+  <NotificationCenter
+    initialFilter={initialFilter}
+    contextId="c"
+    csrfToken="t"
+    timeZone="America/Mexico_City"
+    initialNow={Date.parse(now)}
+    initialSummary={{ badge: 1, unread: 1, pinned: 1, acknowledged: 0, inProgress: 0, resolved: 0 }}
+    initialPinned={failure ? null : page(items.filter((item) => item.pinned))}
+    initialPage={failure ? null : page(items, cursor)}
+    initialFailure={failure}
+  />
+);
+const center = (...args: Parameters<typeof element>) => renderToStaticMarkup(element(...args));
 const wideScreen = (matches: boolean) =>
   vi.stubGlobal(
     "matchMedia",
     vi.fn(() => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   );
+const resultFor = (url: string, items: Notification[]) =>
+  url.includes("view=summary")
+    ? { badge: 1, unread: 1, pinned: 1, acknowledged: 0, inProgress: 0, resolved: 0 }
+    : page(url.includes("pinned=true") ? items.filter((item) => item.pinned) : items);
+const filterName = (label: string) => new RegExp(`^${label}(?:\\s*\\d+)?$`, "u");
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState({}, "", "/");
 });
 
-describe("alert center at full width (UXD-05)", () => {
-  it("summarizes with three KPIs that link to their filters", () => {
-    const html = center([critical], [critical]);
-    expect(html).toContain('href="/notifications?filtro=criticas-sin-enterado"');
-    expect(html).toContain('href="/notifications?filtro=en-atencion"');
-    expect(html).toContain('href="/notifications?filtro=resueltas"');
-    expect(html).not.toContain("aria-current");
-  });
-
-  it("names the pinned filter, marks its KPI current and lists those alerts once", () => {
-    const html = center([critical], [critical], null, "criticas-sin-enterado");
-    expect(html).toContain("Filtrando: críticas sin enterado");
-    expect(html).toContain(">Quitar filtro<");
-    expect(html).toMatch(
-      /href="\/notifications\?filtro=criticas-sin-enterado"[^>]*aria-current="true"/u,
-    );
-    expect(html).toContain("Filtro activo");
-    expect(html).not.toContain('id="pinned-heading"');
+describe("notification center states (F5-11, F5-12, UXD-18)", () => {
+  it("keeps a read critical alert pinned without duplicating its row or actions", () => {
+    const html = center([critical]);
+    expect(html).toContain("Fijada");
+    expect(html).toContain("Leída");
     expect(html.match(/Pago de suscripción rechazado/gu)).toHaveLength(1);
+    expect(html).not.toContain(">Marcar enterado</button>");
   });
+  it("shows an empty state that is not mistaken for an error", () => {
+    const html = center([]);
+    expect(html).toContain('data-state="empty"');
+    expect(html).not.toContain('role="alert"');
+  });
+  it("shows no alerts without permission and errors with retry instead of empty data", () => {
+    const forbidden = center([], {
+      kind: "forbidden",
+      message: "No tienes permiso para consultar avisos en este contexto.",
+    });
+    expect(forbidden).toContain("Sin permiso");
+    expect(forbidden).not.toContain("Filtrar alertas");
+    const failed = center([], { kind: "error", message: "No fue posible cargar las alertas." });
+    expect(failed).toContain(">Reintentar consulta</button>");
+    expect(failed).not.toContain('data-state="empty"');
+  });
+});
 
-  it("links «Ver detalle» to its route with a plain anchor, so nothing prefetches or marks it read", () => {
-    const html = center([], [unreadHigh]);
-    expect(html).toMatch(
-      new RegExp(
-        `<a class="ids-alert__link" href="/notifications/${unreadHigh.id}" id="fila-${unreadHigh.id}" data-row-link="">Ver detalle</a>`,
-        "u",
+describe("reliable alert selection and filters (UXD-18)", () => {
+  it("offers six distinct filters once and identifies the active one beyond color", () => {
+    wideScreen(true);
+    render(element([critical], null, "criticas-sin-enterado"));
+    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
+    expect(within(filters).getAllByRole("button")).toHaveLength(6);
+    for (const option of FILTERS)
+      expect(within(filters).getByRole("button", { name: filterName(option.label) })).toBeTruthy();
+    expect(
+      within(filters)
+        .getByRole("button", { name: filterName("Críticas sin enterado") })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getAllByText(critical.title)).toHaveLength(1);
+  });
+  it("keeps a plain detail route with its filter and return-focus anchor on narrow screens", () => {
+    wideScreen(false);
+    render(element([unreadHigh], null, "no-enteradas"));
+    const link = screen.getByRole("link", { name: "Ver detalle" });
+    expect(link.getAttribute("href")).toBe(`/notifications/${unreadHigh.id}?filtro=no-enteradas`);
+    expect(link.getAttribute("id")).toBe(`fila-${unreadHigh.id}`);
+    expect(link.hasAttribute("data-row-link")).toBe(true);
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+  it("does not select or mutate on mounting, focusing or refreshing", async () => {
+    wideScreen(true);
+    const fetchMock = vi.fn(async (url: string) => Response.json(resultFor(url, [unreadHigh])));
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([unreadHigh]));
+    const panel = await screen.findByRole("complementary", { name: "Detalle del aviso" });
+    expect(panel.textContent).toContain("Elige un aviso");
+    const link = screen.getByRole("link", { name: "Ver detalle" });
+    link.focus();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.setup().click(screen.getByRole("button", { name: /Actualizar/u }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(
+      fetchMock.mock.calls.some(([url]) =>
+        /\/(read|acknowledge|start-attention|resolve)$/u.test(url),
       ),
-    );
+    ).toBe(false);
+    expect(link.hasAttribute("aria-current")).toBe(false);
+    expect(panel.textContent).toContain("Elige un aviso");
   });
-
-  it("opens the detail beside the list from 1280 px and marks it read only on that click", async () => {
+  it("selects after a click and confirms reading without acknowledging or unpinning", async () => {
+    wideScreen(true);
+    const unreadCritical = { ...critical, status: "unread" as const, readAt: null };
+    let current: Notification = unreadCritical;
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("/read")) {
+        current = {
+          ...unreadCritical,
+          status: "read",
+          readAt: now,
+          audit: { ...critical.audit, version: 3 },
+        };
+        return Response.json(current);
+      }
+      return Response.json(resultFor(url, [current]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([unreadCritical]));
+    const link = screen.getByRole("link", { name: "Ver detalle" });
+    await userEvent.setup().click(link);
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    await waitFor(() =>
+      expect(panel.querySelector('.ids-alert[data-status="read"]')).not.toBeNull(),
+    );
+    expect(link.getAttribute("aria-current")).toBe("true");
+    expect(link.getAttribute("aria-controls")).toBe(panel.id);
+    expect(document.activeElement?.textContent).toBe("Detalle del aviso");
+    expect(panel.textContent).toContain("Fijada");
+    expect(current.acknowledgedAt).toBeNull();
+    expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))).toHaveLength(1);
+    expect(fetchMock.mock.calls.some(([url]) => url.endsWith("/acknowledge"))).toBe(false);
+  });
+  it("keeps a rejected read unread and the selected detail usable", async () => {
     wideScreen(true);
     const fetchMock = vi.fn(async (url: string) =>
-      Response.json(
-        url.includes("/read")
-          ? { ...unreadHigh, status: "read", readAt: now }
-          : url.includes("view=summary")
-            ? { badge: 1, unread: 1, pinned: 0, acknowledged: 0, inProgress: 0, resolved: 0 }
-            : page([unreadHigh]),
-      ),
+      url.endsWith("/read")
+        ? Response.json(
+            { message: "No disponible", code: "DEPENDENCY_UNAVAILABLE" },
+            { status: 503 },
+          )
+        : Response.json(resultFor(url, [unreadHigh])),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(element([], [unreadHigh]));
-    const panel = await screen.findByRole("complementary", { name: "Detalle del aviso" });
-    expect(panel.textContent).toContain("Elige un aviso para ver su detalle");
-    expect(fetchMock).not.toHaveBeenCalled();
+    render(element([unreadHigh]));
     await userEvent.setup().click(screen.getByRole("link", { name: "Ver detalle" }));
-    expect(document.activeElement?.textContent).toBe("Detalle del aviso");
-    expect(panel.textContent).toContain("Ocurrió");
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
     await waitFor(() =>
       expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))).toHaveLength(1),
     );
+    expect(panel.textContent).toContain("No leída");
+    expect(within(panel).getByRole("button", { name: "Marcar enterado" })).toBeTruthy();
   });
-
-  it("explains a conflict only on the card where the action was used", async () => {
+  it("retains a confirmed transition when the following query fails", async () => {
+    wideScreen(true);
+    const updated: Notification = {
+      ...critical,
+      status: "acknowledged",
+      acknowledgedAt: now,
+      pinned: false,
+      audit: { ...critical.audit, version: critical.audit.version + 1 },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.endsWith("/acknowledge")
+          ? Response.json(updated)
+          : Response.json(
+              { message: "Consulta temporalmente no disponible", code: "DEPENDENCY_UNAVAILABLE" },
+              { status: 503 },
+            ),
+      ),
+    );
+    render(element([critical]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+    await waitFor(() =>
+      expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull(),
+    );
+    await screen.findByRole("button", { name: "Reintentar consulta" });
+    expect(document.querySelector('.alert-row[data-status="acknowledged"]')).not.toBeNull();
+    expect(document.querySelector(".alert-row-pinned")).toBeNull();
+    expect(screen.getByRole("button", { name: "Reintentar consulta" })).toBeTruthy();
+    expect(within(panel).queryByRole("button", { name: "Marcar enterado" })).toBeNull();
+  });
+  it("keeps a conflict beside its detail action with only one recovery message", async () => {
     wideScreen(true);
     const fetchMock = vi.fn(async (url: string) =>
-      url.includes("/start-attention")
+      url.endsWith("/start-attention")
         ? Response.json(
             { message: "El aviso cambió desde que lo consultaste.", code: "PRECONDITION_FAILED" },
             { status: 412 },
           )
-        : url.includes("view=summary")
-          ? Response.json({
-              badge: 1,
-              unread: 0,
-              pinned: 0,
-              acknowledged: 0,
-              inProgress: 0,
-              resolved: 0,
-            })
-          : url.includes("/read")
-            ? Response.json({ ...unreadHigh, status: "read", readAt: now })
-            : Response.json(page(url.includes("pinned=true") ? [] : [unreadHigh])),
+        : Response.json(resultFor(url, [critical])),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(element([], [unreadHigh]));
+    render(element([critical]));
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Ver detalle" }));
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
     const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
-    await waitFor(() => expect(panel.textContent).toContain("Ocurrió"));
-    const list = screen.getAllByRole("list").find((node) => node.classList.contains("alert-list"))!;
-    await waitFor(() =>
-      expect(
-        within(list).getByRole("button", { name: "Atender" }).getAttribute("aria-disabled"),
-      ).not.toBe("true"),
-    );
-    await user.click(within(list).getByRole("button", { name: "Atender" }));
+    await user.click(within(panel).getByRole("button", { name: "Atender" }));
     await screen.findByText("El aviso cambió desde que lo consultaste.");
     expect(screen.getAllByText("El aviso cambió desde que lo consultaste.")).toHaveLength(1);
-    expect(within(panel).queryByText("El aviso cambió desde que lo consultaste.")).toBeNull();
+    expect(within(panel).getByText("El aviso cambió desde que lo consultaste.")).toBeTruthy();
+    expect(document.querySelector(".alert-list")?.textContent).not.toContain(
+      "El aviso cambió desde que lo consultaste.",
+    );
   });
 
-  it("keeps the route below 1280 px: no panel and the link is not intercepted", () => {
-    wideScreen(false);
-    render(element([], [unreadHigh]));
-    expect(screen.queryByRole("complementary")).toBeNull();
-    expect(screen.getByRole("link", { name: "Ver detalle" }).getAttribute("href")).toBe(
-      `/notifications/${unreadHigh.id}`,
+  it("preserves a newer queried version after acknowledging and uses it for the next action", async () => {
+    wideScreen(true);
+    const initial: Notification = {
+      ...critical,
+      conditionOpen: false,
+      audit: { ...critical.audit, version: 1 },
+    };
+    const confirmed: Notification = {
+      ...initial,
+      status: "acknowledged",
+      pinned: false,
+      acknowledgedAt: now,
+      audit: { ...initial.audit, version: 2 },
+    };
+    let current: Notification = {
+      ...confirmed,
+      status: "in_progress",
+      inProgressAt: now,
+      audit: { ...confirmed.audit, version: 3 },
+    };
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/acknowledge")) return Response.json(confirmed);
+      if (url.endsWith("/resolve")) {
+        expect((init?.body as FormData).get("version")).toBe("3");
+        current = {
+          ...current,
+          status: "resolved",
+          resolvedAt: now,
+          audit: { ...current.audit, version: 4 },
+        };
+        return Response.json(current);
+      }
+      return Response.json(resultFor(url, [current]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([initial]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+    await waitFor(() =>
+      expect(panel.querySelector('.ids-alert[data-status="in_progress"]')).not.toBeNull(),
     );
+    const resolve = within(panel).getByRole("button", { name: "Marcar resuelta" });
+    await waitFor(() => expect(resolve.getAttribute("aria-disabled")).not.toBe("true"));
+    await user.click(resolve);
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/resolve"))).toHaveLength(1),
+    );
+    expect(
+      (fetchMock.mock.calls.find(([url]) => url.endsWith("/resolve"))![1]?.body as FormData).get(
+        "version",
+      ),
+    ).toBe("3");
+  });
+
+  it("keeps the newer queried version after opening an unread notice", async () => {
+    wideScreen(true);
+    const initial: Notification = { ...unreadHigh, audit: { ...unreadHigh.audit, version: 1 } };
+    const confirmed: Notification = {
+      ...initial,
+      status: "read",
+      readAt: now,
+      audit: { ...initial.audit, version: 2 },
+    };
+    let current: Notification = {
+      ...confirmed,
+      status: "acknowledged",
+      acknowledgedAt: now,
+      audit: { ...confirmed.audit, version: 3 },
+    };
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/read")) return Response.json(confirmed);
+      if (url.endsWith("/start-attention")) {
+        expect((init?.body as FormData).get("version")).toBe("3");
+        current = {
+          ...current,
+          status: "in_progress",
+          inProgressAt: now,
+          audit: { ...current.audit, version: 4 },
+        };
+        return Response.json(current);
+      }
+      return Response.json(resultFor(url, [current]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([initial]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    await waitFor(() =>
+      expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull(),
+    );
+    const attend = within(panel).getByRole("button", { name: "Atender" });
+    await waitFor(() => expect(attend.getAttribute("aria-disabled")).not.toBe("true"));
+    await user.click(attend);
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/start-attention"))).toHaveLength(
+        1,
+      ),
+    );
+    expect(
+      (
+        fetchMock.mock.calls.find(([url]) => url.endsWith("/start-attention"))![1]?.body as FormData
+      ).get("version"),
+    ).toBe("3");
+  });
+
+  for (const status of [401, 403]) {
+    it(`removes private content when a confirmed action is followed by a ${status} query`, async () => {
+      wideScreen(true);
+      const updated: Notification = {
+        ...critical,
+        status: "acknowledged",
+        pinned: false,
+        acknowledgedAt: now,
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url.endsWith("/acknowledge")
+            ? Response.json(updated)
+            : Response.json(
+                {
+                  message: "Acceso revocado",
+                  code: status === 401 ? "AUTHENTICATION_REQUIRED" : "FORBIDDEN",
+                },
+                { status },
+              ),
+        ),
+      );
+      render(element([critical]));
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+      await screen.findByText("Acceso revocado");
+      expect(screen.queryByRole("complementary", { name: "Detalle del aviso" })).toBeNull();
+      expect(document.body.innerHTML).not.toContain(critical.title);
+      expect(document.body.innerHTML).not.toContain(critical.message);
+      expect(document.querySelector(".alert-message")?.textContent).not.toContain("quedó auditado");
+    });
+
+    it(`removes an earlier private confirmation when refreshing returns ${status}`, async () => {
+      wideScreen(true);
+      let revoked = false;
+      const updated: Notification = {
+        ...critical,
+        status: "acknowledged",
+        pinned: false,
+        acknowledgedAt: now,
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url.endsWith("/acknowledge")) return Response.json(updated);
+          if (revoked)
+            return Response.json(
+              {
+                message: "Acceso revocado",
+                code: status === 401 ? "AUTHENTICATION_REQUIRED" : "FORBIDDEN",
+              },
+              { status },
+            );
+          return Response.json(resultFor(url, [updated]));
+        }),
+      );
+      render(element([critical]));
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
+      await waitFor(() =>
+        expect(document.querySelector(".alert-message")?.textContent).toContain(critical.title),
+      );
+      revoked = true;
+      await user.click(screen.getByRole("button", { name: /Actualizar/u }));
+      await screen.findByText("Acceso revocado");
+      expect(document.body.innerHTML).not.toContain(critical.title);
+      expect(document.body.innerHTML).not.toContain(critical.message);
+      expect(document.querySelector(".alert-message")?.textContent).not.toContain("quedó auditado");
+      expect(screen.queryByRole("group", { name: "Filtrar alertas" })).toBeNull();
+    });
+  }
+  it("explains that resolving waits for the linked condition and keeps the button focusable", async () => {
+    wideScreen(true);
+    render(element([{ ...critical, status: "acknowledged", pinned: false, acknowledgedAt: now }]));
+    await userEvent.setup().click(screen.getByRole("link", { name: "Ver detalle" }));
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const resolve = within(panel).getByRole("button", { name: "Marcar resuelta" });
+    expect(resolve.getAttribute("aria-disabled")).toBe("true");
+    expect(resolve.hasAttribute("disabled")).toBe(false);
+    expect(
+      document.getElementById(resolve.getAttribute("aria-describedby")!)?.textContent,
+    ).toContain("cuando la causa esté cerrada");
+  });
+  it("keeps pinned, critical and unacknowledged queries distinct and clears previous selection", async () => {
+    wideScreen(true);
+    const fetchMock = vi.fn(async (url: string) => Response.json(resultFor(url, [critical])));
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([critical]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Ver detalle" }));
+    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
+    for (const [label, key, value, filter] of [
+      ["Críticas sin enterado", "pinned", "true", "criticas-sin-enterado"],
+      ["Críticas", "priority", "critical", "criticas"],
+      ["No enteradas", "unacknowledged", "true", "no-enteradas"],
+    ] as const) {
+      fetchMock.mockClear();
+      await user.click(within(filters).getByRole("button", { name: filterName(label) }));
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.some(
+            ([url]) => new URL(url, "http://localhost").searchParams.get(key) === value,
+          ),
+        ).toBe(true),
+      );
+      expect(window.location.search).toBe(`?filtro=${filter}`);
+      expect(
+        fetchMock.mock.calls.some(([url]) =>
+          /\/(read|acknowledge|start-attention|resolve)$/u.test(url),
+        ),
+      ).toBe(false);
+      expect(
+        screen.getByRole("complementary", { name: "Detalle del aviso" }).textContent,
+      ).toContain("Elige un aviso");
+    }
+  });
+
+  it("does not replace the current filter with an older response arriving late", async () => {
+    wideScreen(true);
+    const resolved: Notification = {
+      ...unreadHigh,
+      status: "resolved",
+      title: "Evidencia revisada",
+      resolvedAt: now,
+    };
+    let releaseCritical: ((response: Response) => void) | undefined;
+    const fetchMock = vi.fn(async (url: string) => {
+      const params = new URL(url, "http://localhost").searchParams;
+      if (params.get("priority") === "critical")
+        return new Promise<Response>((resolve) => {
+          releaseCritical = resolve;
+        });
+      if (params.get("status") === "resolved") return Response.json(page([resolved]));
+      return Response.json(resultFor(url, [critical]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([critical]));
+    const user = userEvent.setup();
+    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
+    await user.click(within(filters).getByRole("button", { name: filterName("Críticas") }));
+    await waitFor(() => expect(releaseCritical).toBeTypeOf("function"));
+    await user.click(within(filters).getByRole("button", { name: filterName("Resueltas") }));
+    await screen.findByText(resolved.title);
+    await act(async () => {
+      releaseCritical!(Response.json(page([critical])));
+    });
+    expect(window.location.search).toBe("?filtro=resueltas");
+    expect(document.querySelector(".alert-list")?.textContent).toContain(resolved.title);
+    expect(document.querySelector(".alert-list")?.textContent).not.toContain(critical.title);
+  });
+
+  it("keeps loaded pages and their selected detail after refreshing", async () => {
+    wideScreen(true);
+    const second: Notification = { ...unreadHigh, status: "read", readAt: now };
+    const fetchMock = vi.fn(async (url: string) => {
+      const params = new URL(url, "http://localhost").searchParams;
+      if (params.get("cursor") === "second") return Response.json(page([second]));
+      if (params.get("view") === "summary" || params.get("pinned") === "true")
+        return Response.json(resultFor(url, [critical]));
+      return Response.json(page([critical], "second"));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([critical], null, "todas", "second"));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Cargar más alertas" }));
+    await waitFor(() =>
+      expect(screen.getAllByRole("link", { name: "Ver detalle" })).toHaveLength(2),
+    );
+    await user.click(document.getElementById(`fila-${second.id}`)!);
+    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    expect(panel.textContent).toContain(second.title);
+    await user.click(screen.getByRole("button", { name: /Actualizar/u }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => url.includes("cursor=second"))).toHaveLength(2),
+    );
+    expect(screen.getAllByRole("link", { name: "Ver detalle" })).toHaveLength(2);
+    expect(document.getElementById(`fila-${second.id}`)?.getAttribute("aria-current")).toBe("true");
+    expect(panel.textContent).toContain(second.title);
   });
 });

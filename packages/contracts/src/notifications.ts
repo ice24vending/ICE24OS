@@ -5,6 +5,7 @@ import {
   toPublicEmailDeliveryStatus,
 } from "./email.js";
 import { createCursorPageSchema, cursorPageRequestSchema } from "./pagination.js";
+import { ianaTimeZoneSchema } from "./scheduler.js";
 
 const uuid = z.string().uuid();
 const timestamp = z.iso.datetime({ offset: true });
@@ -246,6 +247,8 @@ export const notificationPageSchema = createCursorPageSchema(notificationSchema)
 
 /** Badge and group counters for the active account (additive to API.md). */
 export const notificationSummarySchema = z.object({
+  /** Active account's operational zone; absent on older APIs, null when not configured. */
+  timeZone: ianaTimeZoneSchema.nullable().optional(),
   badge: z.number().int().nonnegative(),
   unread: z.number().int().nonnegative(),
   pinned: z.number().int().nonnegative(),
