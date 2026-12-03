@@ -9,7 +9,8 @@ Diagnóstico de referencia, solo lectura: commit `76dc1267618f462cc5b8ec9d10db14
 rama `codex/revision-jefes-uxd`, `docs/qa/revision-jefes-2026-12/README.md`. Esta entrega
 resuelve las notas 6, 7 y 8, N9 y D; no importa la rama de diagnóstico ni sus matrices.
 
-**Estado de la evidencia:** calidad, compilación e integración aprobadas. La regresión
+**Estado de la evidencia:** la verificación inicial de calidad se rectifica en el
+seguimiento del PR #100, abajo. Compilación e integración aprobadas. La regresión
 oficial dirigida terminó 31/31 sin reintentos sobre el código final. El gate completo
 terminó **4.622 aprobados, nueve intermitentes y un fallo definitivo, exit 1, en 1,0 h**;
 no está aprobado. La galería terminó **2.400 capturas y cero observaciones, exit 0**.
@@ -20,6 +21,29 @@ separados del gate fallido y no demuestran su causa ni una corrección. Código 
 están en `b48bc0fe763222445f0bef6e86b748625c719b61`; documentación y evidencia acompañan
 la entrega en un segundo commit. Permanecen por resolver la estabilidad de las incidencias
 y la aprobación UX antes de integrar.
+
+## Seguimiento del PR #100: variables CSS compartidas
+
+La CI del commit `a9196cbf19991af8f674983f499a2dbd7567d3ce` terminó con **1.499 unitarias
+aprobadas y una fallida**. `tokens.test.ts` solo aceptaba propiedades definidas en
+`tokens.css` o en la misma hoja que las usaba. Rechazó `--shell-sticky-start` y
+`--shell-sticky-end` en `work-orders.css`, aunque UXD-15 las declara en `navigation.css`.
+El fallo se reprodujo localmente: es determinista, no una intermitencia. La afirmación
+anterior de 1.500 unitarias aprobadas no acreditaba el CSS del commit entregado y se retira
+para ese SHA. El log anterior `check-final.log` no debe usarse como validación de ese commit.
+
+La corrección reúne primero las declaraciones de todas las hojas que ya examina el
+validador y después comprueba sus usos. No cambia CSS de producto ni los valores medidos
+por el shell. La prueba de tokens pasa **16/16**; un control negativo temporal confirmó
+que una variable inexistente sigue produciendo un fallo, y el archivo temporal se retiró.
+Logs: `tmp/uxd17/tokens-before-fix.log`, `tokens-negative-probe.log` y `tokens-after-fix.log`.
+
+Sobre el validador corregido y formateado se ejecutó de nuevo **`pnpm check`, exit 0**:
+**199 archivos y 1.500 unitarias aprobadas**, formato, lint, 23 tareas de tipos y las
+comprobaciones de límites, infraestructura, identidad, colores, contraste y catálogo.
+El resultado nuevo está en `tmp/uxd17/check-token-fix-final.log`; no sustituye ni reinterpreta
+el fallo reproducido del commit anterior. No se regeneraron baselines porque no cambia
+la interfaz.
 
 ## Decisiones
 
@@ -111,7 +135,7 @@ existentes.
 | Comprobación                                     | Comando o alcance                                                                                                                                              | Resultado observado                                                                                                                                                                                                                                                                                                                                                        |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dependencias antes de probar la web              | `pnpm turbo run build --filter="@ice24/private-web^..."`                                                                                                       | **Aprobada: cinco paquetes** compilados antes de iniciar las comprobaciones de la web.                                                                                                                                                                                                                                                                                     |
-| Calidad del repositorio                          | `pnpm check`                                                                                                                                                   | **Aprobada, exit 0:** formato, lint, tipos (23 tareas), revisión de tipos, límites de módulos, infraestructura, identidad, colores, contraste y catálogo; **199 archivos y 1.500 pruebas unitarias**. Log: `tmp/uxd17/check-final.log`.                                                                                                                                    |
+| Calidad del repositorio                          | `pnpm check`                                                                                                                                                   | **Corrección del PR #100 aprobada, exit 0:** formato, lint, 23 tareas de tipos y comprobaciones estáticas; **199 archivos y 1.500 unitarias**. Log nuevo: `tmp/uxd17/check-token-fix-final.log`. El resultado anterior se rectifica en el seguimiento del PR.                                                                                                              |
 | Compilación de producción                        | `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329 pnpm build`                                                                                                       | **Aprobada, exit 0: 14/14 tareas** sobre el código final, 22,452 s. Log: `tmp/uxd17/build-final-verified.log`.                                                                                                                                                                                                                                                             |
 | Integración                                      | `ICE24_BROWSER_TESTS=1 pnpm test:integration`                                                                                                                  | **Aprobada, exit 0: 24 archivos y 246 pruebas**, con PostgreSQL aislado y recorridos de navegador; 345,57 s. Log: `tmp/uxd17/integration.log`.                                                                                                                                                                                                                             |
 | Regresión dirigida UXD-17 y controles accesibles | Contenedor oficial; `reliable-work-orders.spec.ts`, `uxd-order-controls.spec.ts` y capturas dirigidas de Lista/Tablero, sin actualizar baselines ni reintentar | **31/31 aprobados sin reintentos**, en 50,6 s, con el carril y la corrección de foco finales: 13 casos de comportamiento, seis de contraste/foco y 12 comparaciones visuales. Log: `tmp/uxd17/verified-targeted.log`. Los tres recorridos compartidos de la pasada oficial anterior también aprobaron.                                                                     |
