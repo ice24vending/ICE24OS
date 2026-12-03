@@ -69,9 +69,11 @@ export function AuditResult({ result }: { result: AuditEvent["result"] }) {
 const readingZoneText = (zone: string | undefined, global: boolean) =>
   global
     ? "Fechas y filtros en UTC (ámbito global ICE24)."
-    : zone
-      ? `Fechas y filtros en la zona de la cuenta: ${timeZoneLabel(zone)} (${zone}).`
-      : "Las fechas usan la zona horaria de cada evento.";
+    : zone === "UTC"
+      ? "Fechas y filtros en UTC."
+      : zone
+        ? `Fechas y filtros en la zona de la cuenta: ${timeZoneLabel(zone)} (${zone}).`
+        : "Las fechas usan la zona horaria de cada evento.";
 const auditColumns = (zone: string | undefined): TableColumn<AuditEvent>[] => [
   {
     id: "event",

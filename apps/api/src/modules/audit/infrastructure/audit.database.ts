@@ -131,8 +131,8 @@ export class AuditDatabase extends AuditPort implements OnModuleDestroy {
       [scope.accountId],
     );
     const zone = ianaTimeZoneSchema.safeParse(result.rows[0]?.zone);
-    // Same operational default as tickets and members when the account has no zone yet.
-    return zone.success ? zone.data : "America/Mexico_City";
+    // UXD-18 policy: never invent CDMX; without an account zone, days are explicit UTC days.
+    return zone.success ? zone.data : "UTC";
   }
   override async list(scope: AuditScope, query: AuditQuery) {
     const timeZone = await this.readingZone(scope, query);

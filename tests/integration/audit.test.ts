@@ -236,6 +236,8 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
       evening,
       firstLocal,
     ]);
+    // UXD-18 policy: an account without a zone reads explicit UTC days, never an invented CDMX.
+    expect((await db!.list(scope(b), { limit: 1 })).timeZone).toBe("UTC");
     // The global ICE24 scope keeps explicit UTC days unless a zone is chosen.
     const global = scope(null);
     expect(await ids({ limit: 10, fromDate: "2026-12-01", toDate: "2026-12-01" }, global)).toEqual({
@@ -622,8 +624,8 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         await page.getByRole("link", { name: "Volver a auditoría" }).click();
         await page.getByLabel("Tipo de evento", { exact: true }).selectOption("FileReadDenied");
         await page.getByLabel("Estado", { exact: true }).selectOption("FAILED");
-        await page.getByLabel("Desde (UTC)", { exact: true }).fill("2026-10-02");
-        await page.getByLabel("Hasta (UTC)", { exact: true }).fill("2026-10-02");
+        await page.getByLabel("Desde", { exact: true }).fill("2026-10-02");
+        await page.getByLabel("Hasta", { exact: true }).fill("2026-10-02");
         await page.getByRole("button", { name: "Aplicar filtros" }).click();
         await page.getByText("1 evento · Página 1", { exact: true }).waitFor();
         expect(await page.locator("tbody tr").count()).toBe(1);
