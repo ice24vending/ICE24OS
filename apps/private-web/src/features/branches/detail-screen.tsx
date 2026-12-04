@@ -74,6 +74,7 @@ function Maintenance({ id, client }: { id: string; client: EquipmentClient }) {
       ) : (
         <Table
           caption="Próximos mantenimientos de la sucursal"
+          captionHidden
           columns={[
             { id: "name", header: "Actividad", cell: (row) => row.name, mobile: "title" },
             { id: "machine", header: "Máquina", cell: (row) => row.machineCode },
@@ -231,6 +232,7 @@ export function BranchDetailScreen({
                   <Card title="Máquinas de la sucursal">
                     <Table
                       caption="Máquinas de la sucursal"
+                      captionHidden
                       rows={detail!.machines}
                       getRowId={(row) => row.id}
                       columns={[

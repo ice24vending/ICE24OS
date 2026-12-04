@@ -8,21 +8,28 @@ export function FilePicker({
   disabled,
   describedBy,
   photo = false,
+  label,
+  name: fieldName,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
   accept?: string | undefined;
   disabled: boolean;
   describedBy?: string | undefined;
   photo?: boolean;
+  /** Visible label; defaults to the Archivos wording. */
+  label?: string | undefined;
+  /** Form field name, for forms that read the file with FormData. */
+  name?: string | undefined;
 }) {
   const id = useId();
   const [name, setName] = useState("");
   return (
     <div className="file-picker">
-      <label htmlFor={id}>{photo ? "Foto de la máquina" : "Archivo a subir"}</label>
+      <label htmlFor={id}>{label ?? (photo ? "Foto de la máquina" : "Archivo a subir")}</label>
       <input
         id={id}
         ref={inputRef}
+        name={fieldName}
         type="file"
         className="ids-visually-hidden"
         tabIndex={-1}

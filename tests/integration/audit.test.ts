@@ -196,6 +196,71 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
       [],
     );
   });
+  it("filters civil days in the account zone and keeps UTC for the global scope (N7)", async () => {
+    const correlationId = randomUUID();
+    await pool!.query(
+      "update identity.accounts set details=jsonb_build_object('timezone','America/Mexico_City') where id=$1",
+      [a],
+    );
+    const at = async (occurredAt: string) => insert({ ...fixture(a), occurredAt, correlationId });
+    const evening = await at("2026-12-01T02:00:00.000000Z"); // 30/11 20:00 CDMX
+    const firstLocal = await at("2026-11-30T06:00:00.000000Z"); // 30/11 00:00 CDMX
+    const nextLocal = await at("2026-12-01T06:00:00.000000Z"); // 01/12 00:00 CDMX
+    const lastMicro = await at("2026-12-01T05:59:59.999999Z"); // 30/11 23:59:59.999999 CDMX
+    const ids = async (query: Parameters<AuditDatabase["list"]>[1], s = scope(a)) => {
+      const page = await db!.list(s, { ...query, correlationId });
+      return { zone: page.timeZone, ids: page.items.map((event) => event.id).sort() };
+    };
+    expect(await ids({ limit: 10, fromDate: "2026-11-30", toDate: "2026-11-30" })).toEqual({
+      zone: "America/Mexico_City",
+      ids: [evening, firstLocal, lastMicro].sort(),
+    });
+    // Month boundary: 01/12 local starts exactly at 06:00 UTC (exclusive end of 30/11).
+    expect((await ids({ limit: 10, fromDate: "2026-12-01" })).ids).toEqual([nextLocal]);
+    // Cursor pagination keeps the civil range and the stable order.
+    const first = await db!.list(scope(a), {
+      limit: 2,
+      correlationId,
+      fromDate: "2026-11-30",
+      toDate: "2026-11-30",
+    });
+    const second = await db!.list(scope(a), {
+      limit: 2,
+      correlationId,
+      fromDate: "2026-11-30",
+      toDate: "2026-11-30",
+      cursor: first.page.nextCursor!,
+    });
+    expect([...first.items, ...second.items].map((event) => event.id)).toEqual([
+      lastMicro,
+      evening,
+      firstLocal,
+    ]);
+    // UXD-18 policy: an account without a zone reads explicit UTC days, never an invented CDMX.
+    expect((await db!.list(scope(b), { limit: 1 })).timeZone).toBe("UTC");
+    // The global ICE24 scope keeps explicit UTC days unless a zone is chosen.
+    const global = scope(null);
+    expect(await ids({ limit: 10, fromDate: "2026-12-01", toDate: "2026-12-01" }, global)).toEqual({
+      zone: "UTC",
+      ids: [evening, lastMicro, nextLocal].sort(),
+    });
+    // A zone with daylight saving time: 08/03/2026 lasts 23 hours in New York.
+    const dst = [
+      await at("2026-03-08T04:59:59.000000Z"), // 07/03 23:59:59 EST
+      await at("2026-03-08T05:00:00.000000Z"), // 08/03 00:00 EST
+      await at("2026-03-09T03:59:59.000000Z"), // 08/03 23:59:59 EDT
+      await at("2026-03-09T04:00:00.000000Z"), // 09/03 00:00 EDT
+    ];
+    expect(
+      (
+        await ids(
+          { limit: 10, fromDate: "2026-03-08", toDate: "2026-03-08", timeZone: "America/New_York" },
+          global,
+        )
+      ).ids,
+    ).toEqual([dst[1], dst[2]].sort());
+  });
+
   it("names the acting user at read time and leaves system actors unnamed", async () => {
     const user = randomUUID(),
       correlationId = randomUUID();
@@ -559,8 +624,8 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         await page.getByRole("link", { name: "Volver a auditoría" }).click();
         await page.getByLabel("Tipo de evento", { exact: true }).selectOption("FileReadDenied");
         await page.getByLabel("Estado", { exact: true }).selectOption("FAILED");
-        await page.getByLabel("Desde (UTC)", { exact: true }).fill("2026-10-02");
-        await page.getByLabel("Hasta (UTC)", { exact: true }).fill("2026-10-02");
+        await page.getByLabel("Desde", { exact: true }).fill("2026-10-02");
+        await page.getByLabel("Hasta", { exact: true }).fill("2026-10-02");
         await page.getByRole("button", { name: "Aplicar filtros" }).click();
         await page.getByText("1 evento · Página 1", { exact: true }).waitFor();
         expect(await page.locator("tbody tr").count()).toBe(1);

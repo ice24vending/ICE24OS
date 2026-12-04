@@ -181,7 +181,6 @@ export function ProfileScreen({
   return (
     <PageWidth
       as="main"
-      variant="reading"
       id="main-content"
       aria-label="Perfil"
       className="profile-screen"
@@ -306,6 +305,7 @@ export function ProfileScreen({
                 </Card>
               </div>
               <Card
+                className="profile-mfa"
                 title="Verificación en dos pasos"
                 description="Agrega una segunda comprobación para proteger tu acceso."
               >
@@ -340,6 +340,7 @@ export function ProfileScreen({
                 )}
               </Card>
               <Card
+                className="profile-sessions"
                 id="profile-sessions"
                 tabIndex={-1}
                 title="Tus sesiones"
@@ -433,7 +434,11 @@ export function ProfileScreen({
                   }
                 />
               </Card>
-              <Card title="Mi actividad reciente" description="Tus últimos 10 eventos personales.">
+              <Card
+                className="profile-activity-card"
+                title="Mi actividad reciente"
+                description="Tus últimos 10 eventos personales."
+              >
                 {data.activity.length ? (
                   <ol className="profile-activity">
                     {data.activity.map((event) => (

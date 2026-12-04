@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { createCursorPageSchema, cursorPageRequestSchema } from "./pagination.js";
+import { ianaTimeZoneSchema } from "./scheduler.js";
+
+/** Calendar day (YYYY-MM-DD) that really exists, e.g. rejects 2026-02-30. */
+const civilDate = z.iso.date();
 
 const uuid = z.string().uuid();
 const timestamp = z.iso.datetime({ offset: true });
@@ -79,13 +83,27 @@ export const auditQuerySchema = cursorPageRequestSchema
     correlationId: uuid.optional(),
     from: timestamp.optional(),
     to: timestamp.optional(),
+    /**
+     * Inclusive civil days. The API converts them to [start, next day's start) in the reading zone:
+     * the account's zone for the account scope; `timeZone` (default UTC) for the global scope.
+     */
+    fromDate: civilDate.optional(),
+    toDate: civilDate.optional(),
+    timeZone: ianaTimeZoneSchema.optional(),
   })
   .strict()
   .refine(
     (value) => !value.from || !value.to || Date.parse(value.from) <= Date.parse(value.to),
     "Invalid date range",
+  )
+  .refine(
+    (value) => !value.fromDate || !value.toDate || value.fromDate <= value.toDate,
+    "Invalid date range",
   );
-export const auditPageSchema = createCursorPageSchema(auditEventSchema);
+/** `timeZone`: zone used to read and filter civil days in this page (absent in older APIs). */
+export const auditPageSchema = createCursorPageSchema(auditEventSchema).extend({
+  timeZone: ianaTimeZoneSchema.optional(),
+});
 export const auditOpenApi = {
   event: z.toJSONSchema(auditEventSchema),
   page: z.toJSONSchema(auditPageSchema),

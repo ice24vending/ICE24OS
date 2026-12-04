@@ -1,7 +1,7 @@
 "use client";
 import { LiveRegion, NavigationTabs, PageHeader, PageWidth } from "@ice24/ui";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   activityInputSchema,
   accountMemberSchema,
@@ -21,6 +21,7 @@ import { UsersTable } from "../users/users-table";
 import { AccountSummary, type AccountRow } from "./account-summary";
 import { TransfersTable, type TransferRow } from "./transfers-table";
 import { MachineList } from "../machines/list-screen";
+import { FilePicker } from "../files/file-picker";
 import { createEquipmentClient } from "./configuration-client";
 import { accountConfigurationMode } from "./configuration-model";
 
@@ -986,11 +987,18 @@ function RequestEditor({
 }) {
   const [files, setFiles] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const documentInput = useRef<HTMLInputElement>(null);
+  const documentId = useId();
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled) return;
     const file = new FormData(event.currentTarget).get("file");
-    if (!(file instanceof File)) return;
+    if (!(file instanceof File) || file.size === 0) {
+      // The hidden native input cannot show its own (browser-language) validation bubble.
+      setMessage("Selecciona un documento o fotografía antes de validarlo.");
+      event.currentTarget.querySelector<HTMLButtonElement>(".file-picker button")?.focus();
+      return;
+    }
     if (file.size > 5_242_880) {
       setMessage("El archivo debe pesar como máximo 5 MiB.");
       return;
@@ -1019,17 +1027,19 @@ function RequestEditor({
   const data = selected?.data ?? {};
   return (
     <>
-      <form onSubmit={upload}>
-        <label>
-          Documento o fotografía (PDF, JPEG o PNG, máximo 5 MiB)
-          <input
-            type="file"
-            name="file"
-            accept="application/pdf,image/jpeg,image/png"
-            required
-            disabled={disabled}
-          />
-        </label>
+      <form onSubmit={upload} className="request-document" noValidate>
+        {/* C: Spanish trigger and chosen name, whatever the browser's UI language. */}
+        <FilePicker
+          inputRef={documentInput}
+          name="file"
+          label="Documento o fotografía"
+          accept="application/pdf,image/jpeg,image/png"
+          disabled={disabled}
+          describedBy={`${documentId}-rules`}
+        />
+        <p id={`${documentId}-rules`} className="file-hint">
+          PDF, JPEG o PNG, máximo 5 MiB.
+        </p>
         <Button icon="shield" variant="primary" type="submit" disabled={disabled}>
           Validar documento
         </Button>

@@ -18,7 +18,8 @@
 }
 .equipment-shell select,
 .equipment-shell textarea,
-.equipment-shell input:not([type="checkbox"]) {
+/* Visually hidden inputs (FilePicker) keep their utility class instead of becoming 100% wide. */
+.equipment-shell input:not([type="checkbox"], .ids-visually-hidden) {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -442,4 +443,60 @@
 .transfer-cancel__error {
   color: var(--color-status-danger-fg);
   margin: 0;
+}
+
+/* N3: in edit mode each activity is a card; its forms and warnings use the card's full width. */
+/* Nothing here sorts and each card labels its values, so the header row would be loose text. */
+.machine-frequencies--editing .ids-table__head {
+  display: none;
+}
+.machine-frequencies--editing tbody {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.machine-frequencies--editing .ids-table__actions > .machine-frequency-actions {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+/* C: Solicitudes reuses the FilePicker of Archivos (Spanish trigger and chosen file name). */
+.request-document,
+.request-document .file-picker {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.request-document {
+  gap: var(--space-3);
+}
+.request-document .file-picker label {
+  font: var(--font-label-md);
+}
+.request-document .file-picker p {
+  overflow-wrap: anywhere;
+}
+
+/* 10: Componentes y frecuencias. Common Select and clear separation between the four blocks;
+   the existing cards, muted labels and semibold values stay as they are. */
+.config-account--components > section + section {
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--size-border-default) solid var(--color-border-subtle);
+}
+.config-account--components > section > h2 {
+  margin-block-end: var(--space-4);
+}
+.config-model-select {
+  max-inline-size: 28rem;
+  margin-block-end: var(--space-5);
+}
+
+/* N12: tablet widths give the configuration tables' content the space of the cell padding, so
+   Usuarios compares whole words and Transferencias shows «Cancelar» without scrolling. */
+@media (width >= 48rem) and (width < 64rem) {
+  .equipment-shell .ids-table__table :is(th, td) {
+    padding-inline: var(--space-3);
+  }
 }

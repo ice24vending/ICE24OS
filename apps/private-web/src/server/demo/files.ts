@@ -6,6 +6,7 @@ import {
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
+import { equipmentAccount } from "./equipment";
 
 export function demoFiles(request: DemoRequest): FileObject[] {
   if (request.state.scenario === "empty") return [];
@@ -49,6 +50,12 @@ export function demoFiles(request: DemoRequest): FileObject[] {
       purpose:
         index === 1 ? "laboratory_analysis_original" : pdf ? "document_original" : "machine_photo",
       relatedResource,
+      relatedResourceName:
+        index === 0
+          ? account.name
+          : index === 1
+            ? account.branches[0]!.name
+            : `${machine.code} · ${machine.name}`,
       visibility: "private",
       status: statuses[index],
       audit: {
@@ -118,6 +125,7 @@ export function demoFilesResponse(
   const last = items.at(-1);
   return Response.json({
     items,
+    timeZone: equipmentAccount(request).details.timezone,
     nextCursor:
       rows.length > items.length && last
         ? Buffer.from(JSON.stringify({ createdAt: last.audit.createdAt, id: last.id })).toString(

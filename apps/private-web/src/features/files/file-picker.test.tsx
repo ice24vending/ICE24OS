@@ -29,3 +29,15 @@ it("keeps the photo picker and its trigger disabled together", () => {
     (screen.getByRole("button", { name: "Seleccionar foto" }) as HTMLButtonElement).disabled,
   ).toBe(true);
 });
+it("C: takes the caller's label and field name so forms read it with FormData", () => {
+  const ref = createRef<HTMLInputElement>();
+  render(
+    <form>
+      <FilePicker inputRef={ref} disabled={false} label="Documento o fotografía" name="file" />
+    </form>,
+  );
+  expect(screen.getByLabelText("Documento o fotografía")).toBe(ref.current);
+  expect(ref.current!.name).toBe("file");
+  expect(screen.getByRole("button", { name: "Seleccionar archivo" })).toBeTruthy();
+  expect(screen.getByText("Ningún archivo seleccionado")).toBeTruthy();
+});

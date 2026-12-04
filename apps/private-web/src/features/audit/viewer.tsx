@@ -41,6 +41,7 @@ import {
   OUTCOMES,
 } from "./labels";
 import { AuditPageContent } from "./page-frame";
+import { timeZoneLabel } from "../profile/model";
 
 export interface InitialFailure {
   kind: FailureKind;
@@ -64,7 +65,16 @@ export function AuditResult({ result }: { result: AuditEvent["result"] }) {
     </StatusTag>
   );
 }
-const columns: TableColumn<AuditEvent>[] = [
+/** Account scope reads in the account's zone; global keeps UTC; detail keeps the event's zone. */
+const readingZoneText = (zone: string | undefined, global: boolean) =>
+  global
+    ? "Fechas y filtros en UTC (ámbito global ICE24)."
+    : zone === "UTC"
+      ? "Fechas y filtros en UTC."
+      : zone
+        ? `Fechas y filtros en la zona de la cuenta: ${timeZoneLabel(zone)} (${zone}).`
+        : "Las fechas usan la zona horaria de cada evento.";
+const auditColumns = (zone: string | undefined): TableColumn<AuditEvent>[] => [
   {
     id: "event",
     header: "Tipo de evento",
@@ -78,10 +88,14 @@ const columns: TableColumn<AuditEvent>[] = [
   },
   {
     id: "date",
-    header: "Fecha local",
+    header: "Fecha",
     cell: (event) => (
-      <time className="audit-date" dateTime={event.occurredAt} title={event.timeZone}>
-        {auditDate(event.occurredAt, event.timeZone, true)}
+      <time
+        className="audit-date"
+        dateTime={event.occurredAt}
+        title={`Zona del evento: ${event.timeZone}`}
+      >
+        {auditDate(event.occurredAt, zone ?? event.timeZone, true)}
       </time>
     ),
   },
@@ -124,6 +138,7 @@ export function AuditViewer({
   const [filters, setFilters] = useState(initialFilters);
   const [errors, setErrors] = useState(initialErrors);
   const [pagination, setPagination] = useState(initialPagination);
+  const [zone, setZone] = useState(initial?.timeZone);
   const active = useRef<AbortController | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const origin = auditLocation(filters, pagination);
@@ -166,6 +181,7 @@ export function AuditViewer({
       const result = auditPageSchema.parse(await response.json());
       if (controller.signal.aborted) return;
       setData(result);
+      setZone(result.timeZone);
       setPagination(nextPagination);
       setFilters(next);
       const location = new URL(auditLocation(next, nextPagination), window.location.origin);
@@ -216,7 +232,11 @@ export function AuditViewer({
         defaultValue={initialFilters[name] ?? ""}
         maxLength={80}
         aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={errors[name] ? `audit-${name}-error` : undefined}
+        aria-describedby={
+          [type === "date" ? "audit-zone" : "", errors[name] ? `audit-${name}-error` : ""]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
       />
       {errors[name] && <small id={`audit-${name}-error`}>{errors[name]}</small>}
     </div>
@@ -271,7 +291,7 @@ export function AuditViewer({
     <AuditPageContent title="Auditoría" ready={ready}>
       <ListLayout
         title="Auditoría"
-        description="Consulta quién hizo cada cambio y su resultado. Las fechas de la lista usan la zona horaria del evento."
+        description="Consulta quién hizo cada cambio y su resultado."
         actions={
           returnTo ? (
             <ButtonLink href={auditReturn(returnTo)} variant="tertiary" icon="chevron-left">
@@ -293,6 +313,9 @@ export function AuditViewer({
               <LiveRegion as="div" role="alert" className="audit-form-errors">
                 {Object.keys(errors).length ? <p>Revisa los filtros indicados.</p> : null}
               </LiveRegion>
+              <p id="audit-zone" className="audit-zone">
+                {readingZoneText(data?.timeZone ?? zone, filters.scope === "global")}
+              </p>
               {field("from", "date")}
               {field("to", "date")}
               {select("operation", EVENT_GROUPS)}
@@ -395,7 +418,7 @@ export function AuditViewer({
             {described && <p className="audit-active-filters">Filtros activos: {described}</p>}
             <Table
               caption="Eventos de auditoría, más recientes primero"
-              columns={columns}
+              columns={auditColumns(data.timeZone)}
               rows={data.items}
               getRowId={(event) => event.id}
               getRowHref={(event) => auditDetailHref(event.id, origin, filters.scope === "global")}

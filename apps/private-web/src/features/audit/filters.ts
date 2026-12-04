@@ -19,8 +19,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const NAME = /^[A-Za-z][A-Za-z0-9_.]{0,79}$/u;
 
 export const FILTER_LABELS: Record<AuditFilterName, string> = {
-  from: "Desde (UTC)",
-  to: "Hasta (UTC)",
+  from: "Desde",
+  to: "Hasta",
   operation: "Tipo de evento",
   actorUserId: "Actor (ID)",
   result: "Estado",
@@ -35,7 +35,8 @@ export const FILTER_LABELS: Record<AuditFilterName, string> = {
 
 /**
  * Validates raw filter values (form or URL) and returns field errors in Spanish plus the clean
- * filters. Dates are whole UTC days; identifiers must be UUIDs. Unknown names are dropped.
+ * filters. Dates are civil days of the reading zone; identifiers must be UUIDs. Unknown names are
+ * dropped.
  */
 export function validateFilters(raw: Record<string, string | undefined>): {
   filters: AuditFilters;
@@ -76,14 +77,15 @@ export function validateFilters(raw: Record<string, string | undefined>): {
   return { filters, errors };
 }
 
-/** BFF query string for validated filters (dates expanded to whole UTC days). */
+/**
+ * BFF query string for validated filters. Days travel as civil dates: the API turns them into UTC
+ * limits of the reading zone (account zone, or UTC in the global scope), DST included.
+ */
 export function toQuery(filters: AuditFilters): string {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
     if (!value) continue;
-    if (name === "from") params.set("from", `${value}T00:00:00.000Z`);
-    else if (name === "to") params.set("to", `${value}T23:59:59.999999Z`);
-    else params.set(name, value);
+    params.set(name === "from" ? "fromDate" : name === "to" ? "toDate" : name, value);
   }
   return params.toString();
 }

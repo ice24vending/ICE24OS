@@ -85,7 +85,8 @@
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: var(--size-touch-target);
-  border: var(--size-border-default) solid var(--color-border-default);
+  /* N4: the control token (4.04:1 on white), as .ids-input; the decorative one was 1.65:1. */
+  border: var(--size-border-default) solid var(--color-border-control);
   border-radius: var(--radius-md);
   background: var(--color-surface-default);
   color: var(--color-text-default);

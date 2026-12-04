@@ -1,5 +1,6 @@
 import {
   fileObjectSchema,
+  ianaTimeZoneSchema,
   toPublicFileStatus,
   toPublicJobStatus,
   type FileObject,
@@ -30,6 +31,20 @@ import {
 
 const iso = (column: string) =>
   `to_char(${column} at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/**
+ * Display name of the bound resource, resolved in the same statement (no N+1) and only inside the
+ * file's own account; null (stripped) when the resource no longer exists.
+ */
+const RESOURCE_NAME = `(case lower(b.entity_type)
+    when 'machine' then (select case when coalesce(nullif(m.data->>'internalName',''), m.machine_code) = m.machine_code
+        then m.machine_code else m.machine_code || ' · ' || (m.data->>'internalName') end
+      from equipment.machines m where m.id = b.entity_id and m.account_id = f.account_id)
+    when 'branch' then (select nullif(br.data->>'name','') from equipment.branches br
+      where br.id = b.entity_id and br.account_id = f.account_id)
+    when 'account' then (select a.name from identity.accounts a
+      where a.id = b.entity_id and a.id = f.account_id)
+  end)`;
 
 /** Translates the SQLSTATEs raised by the files.* functions into domain errors. */
 export function mapFileError(error: unknown): never {
@@ -181,6 +196,7 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
           'sizeBytes', coalesce(v.size_bytes, s.declared_size_bytes),
           'sha256', v.sha256, 'purpose', f.purpose,
           'relatedResource', jsonb_build_object('type', lower(b.entity_type), 'id', b.entity_id),
+          'relatedResourceName', ${RESOURCE_NAME},
           'visibility', 'private', 'status', f.status,
           'audit', jsonb_build_object('createdAt', ${iso("f.created_at")}, 'createdBy', f.created_by,
             'updatedAt', ${iso("f.updated_at")}, 'rowVersion', f.row_version))) as value
@@ -222,6 +238,7 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
         'sizeBytes', coalesce(v.size_bytes, s.declared_size_bytes),
         'sha256', v.sha256, 'purpose', f.purpose,
         'relatedResource', jsonb_build_object('type', lower(b.entity_type), 'id', b.entity_id),
+        'relatedResourceName', ${RESOURCE_NAME},
         'visibility', 'private', 'status', f.status,
         'audit', jsonb_build_object('createdAt', ${iso("f.created_at")}, 'createdBy', f.created_by,
           'updatedAt', ${iso("f.updated_at")}, 'rowVersion', f.row_version))) as value
@@ -241,6 +258,11 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
         limit + 1,
       ],
     );
+    const zone = await this.pool.query<{ zone: string | null }>(
+      "select nullif(details->>'timezone','') as zone from identity.accounts where id=$1::uuid",
+      [scope.accountId],
+    );
+    const timeZone = ianaTimeZoneSchema.safeParse(zone.rows[0]?.zone);
     const items = result.rows
       .slice(0, limit)
       .map(({ value }) =>
@@ -249,6 +271,7 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
     const last = items.at(-1);
     return {
       items,
+      ...(timeZone.success ? { timeZone: timeZone.data } : {}),
       nextCursor:
         result.rows.length > limit && last
           ? Buffer.from(JSON.stringify({ createdAt: last.audit.createdAt, id: last.id })).toString(

@@ -37,7 +37,7 @@ async function branchOptions(session: BrowserSession) {
             {
               type: "branch" as const,
               id: row.id,
-              label: `Sucursal ${typeof row.data?.name === "string" ? row.data.name : row.id.slice(0, 8)}`,
+              label: `Sucursal ${typeof row.data?.name === "string" && row.data.name ? row.data.name : "sin nombre"}`,
             },
           ]
         : [],
@@ -126,12 +126,6 @@ export default async function FilesPage({
     id = query.resourceId,
     fileId = query.fileId;
   const resources: ResourceOption[] = [];
-  if ((type === "branch" || type === "machine") && typeof id === "string" && UUID.test(id))
-    resources.push({
-      type,
-      id,
-      label: `${type === "branch" ? "Sucursal" : "Máquina"} ${id.slice(0, 8)}`,
-    });
   const [branches, linked, listed] = await Promise.all([
     branchOptions(session),
     typeof fileId === "string" && UUID.test(fileId)
@@ -143,6 +137,19 @@ export default async function FilesPage({
         ),
     accountFiles(session),
   ]);
+  if ((type === "branch" || type === "machine") && typeof id === "string" && UUID.test(id)) {
+    // N6: name the linked resource from authorized data; never from a UUID prefix.
+    const known =
+      branches.find((option) => option.id === id)?.label.replace(/^Sucursal /u, "") ??
+      [linked.file, ...(listed.page?.items ?? [])].find(
+        (file) => file?.relatedResource.id === id && file.relatedResourceName,
+      )?.relatedResourceName;
+    resources.push({
+      type,
+      id,
+      label: `${type === "branch" ? "Sucursal" : "Máquina"} ${known ?? "del enlace (nombre no disponible)"}`,
+    });
+  }
   for (const option of branches)
     if (!resources.some((existing) => existing.id === option.id)) resources.push(option);
   return (
@@ -169,6 +176,7 @@ export default async function FilesPage({
         initialFiles={listed.page?.items}
         nextCursor={listed.page?.nextCursor}
         listFailure={listed.failure}
+        timeZone={listed.page?.timeZone}
       />
     </PageWidth>
   );

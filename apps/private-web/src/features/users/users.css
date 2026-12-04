@@ -90,3 +90,10 @@ fieldset.users-stack,
 .users-screen h3 {
   margin-block: var(--space-2) 0;
 }
+/* N12: in the table layout words wrap whole (no «Administr-ador» at 768 px); cards below 48rem
+   keep breaking anywhere so a long email never widens the page at 375 px. */
+@media (width >= 48rem) {
+  .users-tab .ids-table__table :is(td, th, .ids-table__row-link) {
+    overflow-wrap: break-word;
+  }
+}

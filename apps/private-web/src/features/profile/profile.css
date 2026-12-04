@@ -118,3 +118,31 @@
     flex: 1 1 100%;
   }
 }
+
+/* UXD-19 · C: Perfil uses the common frame width. From 70rem of content (1440/1920 px windows)
+   the cards share three tracks in reading order: Datos | Rol | MFA (auxiliary), then Sesiones
+   (three quarters, room for device, date and actions) | Actividad. Narrower widths keep the
+   previous stack, so 390/768 px and 200 % zoom are unchanged. */
+.profile-screen {
+  container: profile / inline-size;
+}
+@container profile (width >= 70rem) {
+  .profile-stack {
+    align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .profile-overview,
+  .profile-sessions {
+    grid-column: span 2;
+  }
+  .profile-overview {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .profile-mfa .ids-button {
+    white-space: normal;
+    text-align: start;
+  }
+  .profile-activity-card .profile-activity li {
+    flex-wrap: wrap;
+  }
+}

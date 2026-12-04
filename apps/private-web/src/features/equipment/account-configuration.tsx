@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Select } from "@ice24/ui";
 import type {
   AccountCatalogPage,
   ApplyModelFrequencyResult,
@@ -296,7 +297,7 @@ export function AccountConfiguration({
   );
   const usedModels = models.filter((model) => inUse.has(model.id));
   return (
-    <div className="config-account">
+    <div className="config-account config-account--components">
       <ModeNotice mode={mode} />
       {failure && <SectionState failure={failure} onRetry={reload} />}
       <section aria-labelledby="config-models">
@@ -308,17 +309,14 @@ export function AccountConfiguration({
             message="Cuando ICE24 active máquinas en tu cuenta podrás configurar sus frecuencias por modelo."
           />
         ) : (
-          <label>
-            Modelo
-            <select value={modelId} onChange={(event) => setModelId(event.target.value)}>
-              <option value="">Selecciona un modelo</option>
-              {usedModels.map((model) => (
-                <option key={model.id} value={model.id}>
-                  {modelName(model)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Modelo"
+            className="config-model-select"
+            placeholder="Selecciona un modelo"
+            value={modelId}
+            onChange={(event) => setModelId(event.target.value)}
+            options={usedModels.map((model) => ({ value: model.id, label: modelName(model) }))}
+          />
         )}
         {modelId && (
           <ModelFrequenciesSection

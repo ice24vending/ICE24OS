@@ -20,6 +20,7 @@ import { ServiceState } from "../../components/system-state/service-state";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { rowLinkId } from "../navigation/return-focus";
+import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import {
   FILTER_KEYS,
@@ -304,6 +305,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
         </div>
         {data?.items.length ? (
           <div ref={table}>
+            {compact && view === "lista" && <CompactListNote items="los tickets" />}
             <Table
               caption="Tickets"
               columns={columns}

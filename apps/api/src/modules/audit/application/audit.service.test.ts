@@ -133,6 +133,10 @@ describe("audit authorization and query validation", () => {
       { from: "2026-02-01T00:00:00Z", to: "2026-01-01T00:00:00Z" },
       { global: true },
       { accountId: "invalid" },
+      { fromDate: "2026-02-30" },
+      { fromDate: "2026-12-02", toDate: "2026-12-01" },
+      { toDate: "2026-12-01T00:00:00Z" },
+      { timeZone: "Mars/Olympus" },
     ]) {
       expect(auditQuerySchema.safeParse(input).success).toBe(false);
     }

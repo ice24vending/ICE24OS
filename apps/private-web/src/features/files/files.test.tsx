@@ -80,9 +80,68 @@ describe("private file states (quarantine, approved, rejected)", () => {
   it("shows metadata but never a storage location or URL", () => {
     const html = card("available");
     expect(html).toContain("2.5 MB");
-    expect(html).toContain("Sucursal 11111111");
     expect(html).not.toMatch(/https?:\/\//u);
     expect(html).not.toContain("quarantine/");
+  });
+  it("N6 names the bound resource, never a shared UUID prefix, with an explicit fallback", () => {
+    const machine = (suffix: string, name?: string): FileObject => ({
+      ...meta("available"),
+      id: `c0000000-0000-4000-8000-00000000000${suffix}`,
+      relatedResource: { type: "machine", id: `c0000000-0000-4000-8000-00000000000${suffix}` },
+      ...(name ? { relatedResourceName: name } : {}),
+    });
+    const files = [
+      machine("1", "ICE24-MTY-0001 · Despachadora Juárez"),
+      machine("2", "ICE24-MTY-0002 · Fábrica Centro"),
+      machine("3"),
+    ];
+    const html = renderToStaticMarkup(
+      <FileTable
+        files={files.map((file) => ({
+          id: file.id,
+          name: file.fileName,
+          status: file.status,
+          jobId: null,
+          meta: file,
+        }))}
+        disabled={false}
+        onRefresh={() => undefined}
+        onDownload={() => undefined}
+        timeZone="America/Mexico_City"
+      />,
+    );
+    expect(html).toContain("Máquina ICE24-MTY-0001 · Despachadora Juárez");
+    expect(html).toContain("Máquina ICE24-MTY-0002 · Fábrica Centro");
+    expect(html).toContain("Máquina no disponible");
+    expect(html).not.toContain("Máquina c0000000");
+    // Full ID stays as technical support data.
+    expect(html).toContain("c0000000-0000-4000-8000-000000000003");
+  });
+  it("N7 shows the upload in the account zone and keeps the UTC instant", () => {
+    const html = renderToStaticMarkup(
+      <FileTable
+        files={[
+          {
+            id,
+            name: "analisis.pdf",
+            status: "available",
+            jobId: null,
+            meta: {
+              ...meta("available"),
+              audit: { ...meta("available").audit, createdAt: "2026-12-01T02:00:00.000Z" },
+            },
+          },
+        ]}
+        disabled={false}
+        onRefresh={() => undefined}
+        onDownload={() => undefined}
+        timeZone="America/Mexico_City"
+      />,
+    );
+    expect(html).toContain("30 nov 2026, 20:00 · Ciudad de México");
+    expect(html).toContain("01/12/26, 02:00 UTC");
+    expect(html).toContain('dateTime="2026-12-01T02:00:00.000Z"');
+    expect(card("available")).toContain("06/10/26, 12:00 UTC");
   });
   it("lists files as table rows with name, link, status and verdict columns", () => {
     const html = card("available");
