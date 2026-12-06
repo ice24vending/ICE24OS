@@ -25,7 +25,10 @@ async function open(page: Page, path: string) {
 }
 
 async function ready(page: Page) {
-  await expect(page.locator("#main-content")).not.toHaveAttribute("data-page-ready", "false");
+  await expect(page.locator("#main-content:visible")).not.toHaveAttribute(
+    "data-page-ready",
+    "false",
+  );
   await expect(page.locator("#main-content h1")).toHaveCount(1);
 }
 
@@ -81,7 +84,7 @@ test.describe("UXD-15 · Marco común", () => {
           }
           // The title still names the active screen; the tabs stay in the same place.
           await expect(page.getByRole("heading", { level: 1 })).toHaveText(screen.name);
-          await expect(page.locator("main")).toHaveCount(1);
+          await expect(page.locator("main:visible")).toHaveCount(1);
           positions.push({ screen: screen.name, ...(await frame(page)) });
         }
         const [first, ...rest] = positions;

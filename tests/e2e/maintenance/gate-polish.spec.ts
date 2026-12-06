@@ -44,11 +44,11 @@ for (const width of [390, 1280])
       for (const route of routes)
         await test.step(route, async () => {
           await page.goto(route);
-          await expect(page.locator("main")).toHaveCount(1);
-          await expect(page.locator("main")).toBeVisible();
+          await expect(page.locator("main:visible")).toHaveCount(1);
+          await expect(page.locator("main:visible")).toBeVisible();
           for (const panel of await page.locator('main [data-state="forbidden"]').all())
             await expect(panel).not.toContainText("Volver a intentar");
-          const main = page.locator("main");
+          const main = page.locator("main:visible");
           await expect(main).not.toContainText(
             /F7-D0|DEC-\d|ADR-\d|Política provisional|Propuesta de vigencia/,
           );

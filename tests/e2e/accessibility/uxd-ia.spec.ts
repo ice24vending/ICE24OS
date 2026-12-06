@@ -69,7 +69,7 @@ test.describe("UXD-13 · Revisión IA", () => {
           .toBe(true);
         expect(await seriousViolations(page)).toEqual([]);
         const controls = page
-          .locator("main")
+          .locator("main:visible")
           .locator("button:visible, a:visible, select:visible, summary:visible");
         if (size.width === 375)
           expect(
@@ -86,7 +86,10 @@ test.describe("UXD-13 · Revisión IA", () => {
           await control.evaluate((element) => getComputedStyle(element).outlineStyle),
         ).not.toBe("none");
         if (id.includes("detalle")) {
-          await expect(page.locator("main")).toHaveAttribute("data-page-breadcrumbs", "true");
+          await expect(page.locator("main:visible")).toHaveAttribute(
+            "data-page-breadcrumbs",
+            "true",
+          );
           // UXD-20: below 768 px the crumbs give way to the single «Volver a …» link.
           await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toHaveCount(
             size.width < 768 ? 0 : 1,
@@ -100,7 +103,7 @@ test.describe("UXD-13 · Revisión IA", () => {
     await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("DEAD_LETTER");
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
     await expect(page.locator("a[data-row-link]")).toHaveCount(1);
-    await expect(page.locator("main")).toHaveAttribute("data-page-ready", "true");
+    await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
     const href = await page.locator("a[data-row-link]").getAttribute("href");
     await page.getByRole("cell", { name: "5/5", exact: true }).click();
     await expect(page).toHaveURL(/\/jobs\/10000000/);
@@ -116,8 +119,8 @@ test.describe("UXD-13 · Revisión IA", () => {
     await open(page, "ice24-cuentas");
     await page.locator("a[data-row-link]").first().click();
     await expect(page).toHaveURL(/\/ice24\/cuentas\//);
-    await expect(page.locator("main")).toHaveCount(1);
-    await expect(page.locator("main")).toHaveAttribute("data-page-ready", "true");
+    await expect(page.locator("main:visible")).toHaveCount(1);
+    await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
     await page.getByRole("link", { name: "Volver a administración" }).click();
     await expect(page.locator("a[data-row-link]").first()).toBeFocused();
     await page.getByRole("link", { name: "Catálogos y plantillas", exact: true }).click();

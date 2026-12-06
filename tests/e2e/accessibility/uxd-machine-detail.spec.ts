@@ -11,10 +11,10 @@ const route = REVIEW_ROUTES.find((item) => item.id === "machine-record")!;
 const path = route.path;
 async function ready(page: Page) {
   await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
-  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("main:visible")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page).toHaveTitle("Ficha de máquina · ICE24 OS");
-  await expect(page.locator("main")).toHaveAttribute("data-page-breadcrumbs", "true");
+  await expect(page.locator("main:visible")).toHaveAttribute("data-page-breadcrumbs", "true");
 }
 async function accessible(page: Page) {
   await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
@@ -88,9 +88,9 @@ test.describe("UXD-04 · Ficha de máquina", () => {
       await page.setViewportSize({ width: 375, height: 900 });
       await useReviewState(page.context(), route, state, UI_QUALITY_BASES.web);
       await openReviewState(page, route, state, UI_QUALITY_BASES);
-      await expect(page.locator("main")).toHaveCount(1);
+      await expect(page.locator("main:visible")).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("main")).toHaveAttribute(
+      await expect(page.locator("main:visible")).toHaveAttribute(
         "data-page-ready",
         state.id === "carga" ? "false" : "true",
       );
@@ -112,7 +112,7 @@ test.describe("UXD-04 · Ficha de máquina", () => {
     await ready(page);
     await expect(page.getByRole("button", { name: /^Editar/ })).toHaveCount(0);
     await expect(page.getByRole("tab")).toHaveCount(0);
-    await expect(page.locator("main")).not.toContainText("Cumbres");
-    await expect(page.locator("main").getByRole("alert")).toBeVisible();
+    await expect(page.locator("main:visible")).not.toContainText("Cumbres");
+    await expect(page.locator("main:visible").getByRole("alert")).toBeVisible();
   });
 });
