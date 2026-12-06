@@ -108,18 +108,15 @@ for (const width of [375, 1440])
         if (width < 768) {
           const toggle = page.getByRole("button", { name: /^Filtros/ });
           await expect(toggle).toBeEnabled();
-          await expect(toggle).toHaveAttribute("aria-expanded", "false");
-          await expect(form).toBeHidden();
-          await toggle.click();
+          if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
           await expect(toggle).toHaveAttribute("aria-expanded", "true");
         }
         await expect(form).toBeVisible();
       }
       await page.goto("/maintenance/work-orders");
       await openFilters();
-      await page.getByLabel("Vista", { exact: true }).selectOption("assigned");
+      await page.getByLabel("Alcance de órdenes", { exact: true }).selectOption("assigned");
       await page.getByLabel("Estado", { exact: true }).selectOption("completed");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/state=completed/);
       const rows = page.getByRole("region", { name: "Órdenes de trabajo" });
       await expect(rows.locator(".ids-table__row--linked").first()).toBeVisible();
@@ -133,7 +130,6 @@ for (const width of [375, 1440])
         .nth(2)
         .getAttribute("value");
       await page.getByLabel("Máquina", { exact: true }).selectOption(machine!);
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(new RegExp(`machineId=${machine}`));
       await expect(rows.locator(".ids-table__row--linked")).toHaveCount(1);
       await openFilters();
@@ -143,18 +139,19 @@ for (const width of [375, 1440])
         .nth(1)
         .getAttribute("value");
       await page.getByLabel("Responsable", { exact: true }).selectOption(technician!);
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(new RegExp(`assigneeId=${technician}`));
       await expect(rows.locator(".ids-table__row--linked")).toHaveCount(1);
       await openFilters();
-      await page.getByLabel("Vista", { exact: true }).selectOption("pending");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
+      await page.getByLabel("Alcance de órdenes", { exact: true }).selectOption("pending");
       await expect(page).toHaveURL(/view=pending/);
       await expect(
         page.getByText("No hay órdenes con estos filtros en tu contexto."),
       ).toBeVisible();
-      await page.getByRole("link", { name: "Limpiar filtros" }).click();
-      await expect(page).toHaveURL(/\/maintenance\/work-orders\?vista=lista$/);
+      await page.getByRole("button", { name: "Limpiar filtros" }).click();
+      await expect(page.getByRole("button", { name: /^Quitar Estado:/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Quitar Máquina:/ })).toHaveCount(0);
+      expect(new URL(page.url()).searchParams.get("vista")).toBe("lista");
+      expect(new URL(page.url()).searchParams.get("view")).toBe("pending");
       await page.getByRole("link", { name: "OT-000001", exact: true }).click();
       await expect(page.getByText("Ticket origen · TKT-000001")).toBeVisible();
       await page.getByRole("link", { name: "Ver reporte original" }).click();

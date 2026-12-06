@@ -12,7 +12,7 @@ import { readBrowserSession } from "../../../server/session/session";
 import { callPrivateApi } from "../../../server/session/supabase-auth";
 import { guardDestination, loadAccountShell } from "../../../server/account/shell";
 import { DestinationDenied } from "../../../features/navigation/destination-denied";
-import { ScheduledScreen } from "../../../features/maintenance/scheduled-screen";
+import { RoutedScheduledScreen } from "../../../features/maintenance/scheduled-screen";
 import "../../../features/maintenance/maintenance.css";
 
 export const metadata = { title: "Mantenimiento" };
@@ -77,8 +77,10 @@ async function MaintenanceContent({
     ? maintenancePageSchema.safeParse(await response.json().catch(() => null))
     : null;
   return (
-    <ScheduledScreen
-      key={query.toString()}
+    <RoutedScheduledScreen
+      key={session.contextId}
+      lockedMachineId={session.focus?.machineId ?? undefined}
+      lockedBranchId={session.focus?.branchId ?? undefined}
       today={requestToday()}
       items={page?.success ? page.data.items : []}
       nextCursor={page?.success ? page.data.nextCursor : null}

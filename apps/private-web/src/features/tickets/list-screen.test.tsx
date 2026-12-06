@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), query: "", canWrite: true }));
@@ -80,9 +80,9 @@ describe("tickets list", () => {
     expect(screen.getByRole("link", { name: /^Abiertos/ }).getAttribute("aria-current")).toBe(
       "true",
     );
-    expect(screen.getByText("Filtro activo", { exact: true })).toBeTruthy();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Quitar filtros" }));
-    expect(mock.push).toHaveBeenCalledWith("/maintenance/tickets", { scroll: false });
+    expect(screen.getByText("Filtro activo · Quitar", { exact: true })).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(mock.replace).toHaveBeenCalledWith("/maintenance/tickets", { scroll: false });
   });
   it("announces only explicit view switches once and hides forbidden creation", async () => {
     render(<TicketsListScreen {...props} permissions={["maintenance.tickets-read"]} />);
@@ -100,7 +100,7 @@ describe("tickets list", () => {
     expect((screen.getByRole("combobox", { name: "Máquina" }) as HTMLSelectElement).value).toBe(
       machineId,
     );
-    expect(screen.getByRole("region", { name: "Filtros activos" }).textContent).toContain(
+    expect(screen.getByRole("group", { name: "Filtros activos" }).textContent).toContain(
       "Máquina: seleccionada",
     );
     expect(screen.getByText("No hay tickets que coincidan con estos filtros.")).toBeTruthy();
@@ -110,5 +110,51 @@ describe("tickets list", () => {
     expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true");
     expect(screen.getByText("Necesitas conexión para consultar los tickets.")).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("holds an inverted date range locally and preserves presentation when it is corrected", async () => {
+    mock.query = "from=2026-11-20&to=2026-11-24&vista=bloques&limit=1&sort=recent";
+    render(<TicketsListScreen {...props} />);
+    await loaded();
+    const from = screen.getByLabelText("Reportado desde");
+    const to = screen.getByLabelText("Reportado hasta");
+    fireEvent.change(to, { target: { value: "2026-11-01" } });
+    expect(mock.replace).not.toHaveBeenCalled();
+    expect(screen.getByText("La fecha inicial debe ser anterior o igual a la final.")).toBeTruthy();
+    fireEvent.change(from, { target: { value: "2026-10-25" } });
+    const query = new URL(mock.replace.mock.lastCall![0], "https://ice24.invalid").searchParams;
+    expect(query.get("from")).toBe("2026-10-25");
+    expect(query.get("to")).toBe("2026-11-01");
+    expect(query.get("vista")).toBe("bloques");
+    expect(query.get("limit")).toBe("1");
+    expect(query.get("sort")).toBe("recent");
+  });
+  it("composes immediate filters and resets pagination without erasing navigation context", async () => {
+    mock.query = "vista=bloques&limit=1&cursor=70000000-0000-4000-8000-000000000384&desde=%2Fhome";
+    render(<TicketsListScreen {...props} />);
+    await loaded();
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Estado" }), "in_progress");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Prioridad" }), "high");
+    const query = new URL(mock.replace.mock.lastCall![0], "https://ice24.invalid").searchParams;
+    expect(query.get("state")).toBe("in_progress");
+    expect(query.get("priority")).toBe("high");
+    expect(query.get("vista")).toBe("bloques");
+    expect(query.get("desde")).toBe("/home");
+    expect(query.has("cursor")).toBe(false);
+  });
+  it("keeps a pending branch and presentation when selecting a KPI", async () => {
+    mock.query = "vista=lista";
+    render(<TicketsListScreen {...props} />);
+    await loaded();
+    const user = userEvent.setup();
+    const branch = screen.getByRole("combobox", { name: "Sucursal" }) as HTMLSelectElement;
+    const branchId = branch.options[1]!.value;
+    await user.selectOptions(branch, branchId);
+    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.click(screen.getByRole("link", { name: /^Abiertos/ }));
+    const query = new URL(mock.replace.mock.lastCall![0], "http://local").searchParams;
+    expect(query.get("branchId")).toBe(branchId);
+    expect(query.get("vista")).toBe("bloques");
+    expect(query.get("metric")).toBe("open");
   });
 });

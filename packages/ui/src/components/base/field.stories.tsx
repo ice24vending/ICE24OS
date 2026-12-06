@@ -77,6 +77,27 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const OpcionesAgrupadas: Story = {
+  name: "Opciones agrupadas",
+  render: () => (
+    <Select
+      label="Tipo de evento"
+      placeholder="Todos los eventos"
+      options={[]}
+      groups={[
+        {
+          label: "Máquinas",
+          options: [
+            { value: "MachineUpdated", label: "Datos actualizados" },
+            { value: "MachineMoved", label: "Cambio de sucursal" },
+          ],
+        },
+        { label: "Mantenimiento", options: [{ value: "TicketCreated", label: "Falla reportada" }] },
+      ]}
+    />
+  ),
+};
+
 export const Estados: Story = {
   render: (args) => (
     <Showcase title="Campos de texto" stack>

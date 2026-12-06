@@ -163,7 +163,6 @@ test.describe("UXD-19 · ajustes integrales", () => {
     await expect(page.getByLabel("Desde")).toHaveAttribute("aria-describedby", /audit-zone/);
     await page.getByLabel("Desde").fill("2026-10-19");
     await page.getByLabel("Hasta").fill("2026-10-19");
-    await page.getByRole("button", { name: "Aplicar filtros" }).click();
     await expect(page).toHaveURL(/from=2026-10-19&to=2026-10-19/);
     const dates = await page.locator(".audit-date").allTextContents();
     for (const date of dates) expect(date).toMatch(/^19\/10\/26/u);

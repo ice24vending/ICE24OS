@@ -247,9 +247,16 @@ export interface SelectOption {
   readonly disabled?: boolean;
 }
 
+export interface SelectOptionGroup {
+  readonly label: string;
+  readonly options: readonly SelectOption[];
+}
+
 export interface SelectProps
   extends FieldProps, Omit<ComponentPropsWithRef<"select">, "children" | keyof FieldProps> {
   readonly options: readonly SelectOption[];
+  /** Native optgroups preserve the structure of larger option catalogs. */
+  readonly groups?: readonly SelectOptionGroup[];
   /** First, empty option ("Selecciona una sucursal"). */
   readonly placeholder?: string;
 }
@@ -270,6 +277,7 @@ export function Select({
   id,
   className,
   options,
+  groups = [],
   placeholder,
   value,
   defaultValue,
@@ -281,7 +289,9 @@ export function Select({
   const field = { label, help, error, required, readOnly, disabled, hideLabel, className };
   if (readOnly) {
     const current = String(value ?? defaultValue ?? "");
-    const chosen = options.find((option) => option.value === current);
+    const chosen = [...options, ...groups.flatMap((group) => group.options)].find(
+      (option) => option.value === current,
+    );
     return (
       <Field {...field} ids={ids}>
         <input
@@ -321,6 +331,15 @@ export function Select({
             <option key={option.value} value={option.value} disabled={option.disabled}>
               {option.label}
             </option>
+          ))}
+          {groups.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.options.map((option) => (
+                <option key={option.value} value={option.value} disabled={option.disabled}>
+                  {option.label}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <Icon name="chevron-down" className="ids-select__chevron" />

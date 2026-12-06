@@ -89,7 +89,7 @@ test.describe("UXD-07 · Tickets", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, `${list.path}?machineId=${machine}`);
     await expect(page.getByRole("combobox", { name: "Máquina", exact: true })).toHaveValue(machine);
-    await expect(page.getByRole("region", { name: "Filtros activos" })).toContainText(
+    await expect(page.getByRole("group", { name: "Filtros activos" })).toContainText(
       "Máquina: ICE24-MTY-0001",
     );
     await page.getByRole("combobox", { name: "Prioridad", exact: true }).selectOption("high");
@@ -106,12 +106,12 @@ test.describe("UXD-07 · Tickets", () => {
         url.searchParams.get("priority") === "high",
     );
     await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
+    const historyLength = await page.evaluate(() => history.length);
     await page.getByRole("link", { name: /^Abiertos/ }).click();
     await expect(page.locator('main a[aria-current="true"]')).toContainText("Filtro activo");
-    await page.getByRole("button", { name: "Quitar filtros", exact: true }).click();
+    await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
     await expect(page).not.toHaveURL(/machineId=|metric=|priority=/);
-    await page.goBack();
-    await expect(page).toHaveURL(/metric=open/);
+    await expect.poll(() => page.evaluate(() => history.length)).toBe(historyLength);
   });
   test("paginates without shrinking KPI and announces a view change once", async ({ page }) => {
     await open(page, `${list.path}?limit=1`);
