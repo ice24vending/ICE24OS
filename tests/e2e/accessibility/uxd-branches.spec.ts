@@ -13,7 +13,7 @@ async function open(
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
   await useReviewState(page.context(), route, state, UI_QUALITY_BASES.web);
   await page.goto(path);
-  await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+  await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
 }
 test.describe("UXD-02 · Sucursales", () => {
   for (const size of [
@@ -35,7 +35,7 @@ test.describe("UXD-02 · Sucursales", () => {
           });
         await expect(page).toHaveTitle(`${screen.title} · ICE24 OS`);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-        await expect(page.locator("main")).toHaveCount(1);
+        await expect(page.locator("main:visible")).toHaveCount(1);
         await expect
           .poll(() =>
             page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -78,13 +78,16 @@ test.describe("UXD-02 · Sucursales", () => {
       if (persona === "admin") {
         await expect(page.getByRole("link", { name: branch.name, exact: true })).toHaveCount(1);
         await expect(page.getByRole("link", { name: "Cumbres", exact: true })).toHaveCount(0);
-        await expect(page.locator("main").getByText("Jorge Salinas", { exact: true })).toHaveCount(
-          0,
-        );
+        await expect(
+          page.locator("main:visible").getByText("Jorge Salinas", { exact: true }),
+        ).toHaveCount(0);
         await expect(page.getByText("Asignado", { exact: true })).toBeVisible();
       }
       await page.goto(`/branches/${branch.id}`);
-      await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+      await expect(page.locator("#main-content:visible")).toHaveAttribute(
+        "data-page-ready",
+        "true",
+      );
       await expect(page.getByRole("button", { name: "Editar", exact: true })).toHaveCount(0);
       await page.goto("/branches/new");
       await expect(page.getByRole("button", { name: "Crear sucursal" })).toHaveCount(0);

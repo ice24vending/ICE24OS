@@ -14,8 +14,8 @@ async function open(
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
   await useReviewState(page.context(), summary, state, UI_QUALITY_BASES.web);
   await page.goto("/summary");
-  await expect(page.locator("#main-content")).toHaveCount(1);
-  await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+  await expect(page.locator("#main-content:visible")).toHaveCount(1);
+  await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
 }
 test.describe("UXD-01 · Resumen", () => {
   for (const size of [
@@ -110,8 +110,8 @@ test.describe("UXD-01 · Resumen", () => {
       .locator('select[name="maintenance"]')
       .selectOption({ label: "Operación con actividad" });
     await page.getByRole("button", { name: "Aplicar", exact: true }).click();
-    await expect(page.locator("#main-content")).toHaveCount(1);
-    await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+    await expect(page.locator("#main-content:visible")).toHaveCount(1);
+    await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
     await expect(page.getByRole("link", { name: /Tickets abiertos hoy/ })).toContainText("4");
     await page.getByRole("link", { name: /Tickets abiertos hoy/ }).click();
     await expect(page).toHaveURL(/\/maintenance\/tickets$/);

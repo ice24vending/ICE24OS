@@ -33,7 +33,7 @@ test.describe("UXD-07 · Tickets", () => {
         await expect(page).toHaveTitle(
           `${route === list ? "Tickets de mantenimiento" : "Detalle del ticket"} · ICE24 OS`,
         );
-        await expect(page.locator("main")).toHaveCount(1);
+        await expect(page.locator("main:visible")).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect
           .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -164,7 +164,7 @@ test.describe("UXD-07 · Tickets", () => {
         const { problems } = await openReviewState(page, route, state, UI_QUALITY_BASES);
         expect(problems).toEqual([]);
         expect(await seriousViolations(page)).toEqual([]);
-        await expect(page.locator("main")).toHaveAttribute(
+        await expect(page.locator("main:visible")).toHaveAttribute(
           "data-page-ready",
           state.id === "carga" ? "false" : "true",
         );

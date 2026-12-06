@@ -26,7 +26,7 @@ async function open(page: Page, path = list.path, state: ReviewState = normal) {
   await page.goto(path);
   await expect(page.locator("#main-content h1")).toBeVisible();
   if (path.startsWith("/plantillas/"))
-    await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+    await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
   await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
   await page.waitForFunction(
     () => !document.querySelector(".ids-list-layout__filters-toggle:disabled"),
@@ -93,8 +93,11 @@ test.describe("UXD-00 · Base común", () => {
     await open(page, `${list.path}&q=MTY&ubicacion=Centro+Monterrey&vista=bloques`);
     await page.locator(`#${linkId}`).click();
     await expect(page).toHaveURL(new RegExp(`/plantillas/detalle/${firstId}`));
-    await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
-    await expect(page.locator("#main-content")).toHaveAttribute("data-page-breadcrumbs", "true");
+    await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
+    await expect(page.locator("#main-content:visible")).toHaveAttribute(
+      "data-page-breadcrumbs",
+      "true",
+    );
     await expect(page.locator(".shell-breadcrumbs")).toBeHidden();
     const back = page.getByRole("link", { name: "Volver a máquinas", exact: true });
     await expect(back).toHaveAttribute("href", /volverA=fila-/);
@@ -133,7 +136,7 @@ test.describe("UXD-00 · Base común", () => {
     await open(page, "/plantillas/detalle?ejemplo=base");
     await rememberRouteAnnouncements(page);
     await page.getByRole("link", { name: "Probar lista y detalle", exact: true }).click();
-    await expect(page.locator("#main-content")).toBeFocused();
+    await expect(page.locator("#main-content:visible")).toBeFocused();
     await expect(page).toHaveTitle("Máquinas · ICE24 OS");
     await expect(page.locator("next-route-announcer")).toHaveCount(1);
     await expect
@@ -148,11 +151,11 @@ test.describe("UXD-00 · Base común", () => {
     await open(page);
     const crumbs = page.locator(".shell-breadcrumbs");
     await expect(crumbs).toBeVisible();
-    await page.locator("#main-content").evaluate((main) => {
+    await page.locator("#main-content:visible").evaluate((main) => {
       main.setAttribute("data-page-breadcrumbs", "true");
     });
     await expect(crumbs).toBeHidden();
-    await page.locator("#main-content").evaluate((main) => {
+    await page.locator("#main-content:visible").evaluate((main) => {
       main.removeAttribute("data-page-breadcrumbs");
     });
     await expect(crumbs).toBeVisible();
@@ -267,7 +270,7 @@ test.describe("UXD-00 · Base común", () => {
         await page.setViewportSize({ width, height: 812 });
         await open(page, `${list.path}&vista=${view}`);
         await page.addStyleTag({ content: `html { zoom: ${zoom}; }` });
-        const layout = await page.locator("#main-content").evaluate((main) => {
+        const layout = await page.locator("#main-content:visible").evaluate((main) => {
           const root = document.documentElement;
           const targets = Array.from(
             main.querySelectorAll<HTMLElement>(".ids-view-switcher label, a[data-row-link]"),
@@ -298,7 +301,7 @@ test.describe("UXD-00 · Base común", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "/summary");
-    const summary = await page.locator("#main-content").boundingBox();
+    const summary = await page.locator("#main-content:visible").boundingBox();
     expect(summary).not.toBeNull();
     for (const path of ["/notifications", "/audit", "/files", "/subscription"]) {
       await page.goto(path);

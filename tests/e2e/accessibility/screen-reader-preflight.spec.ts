@@ -100,7 +100,7 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       await expect(password).toBeFocused();
       await audit(page, info, "authentication-invalid-fields");
       await page.goto("/?error=access");
-      await expect(page.locator("main").getByRole("alert")).toContainText(
+      await expect(page.locator("main:visible").getByRole("alert")).toContainText(
         "No fue posible iniciar sesión",
       );
       await page.keyboard.press("Tab");
@@ -196,7 +196,10 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       expect(await page.evaluate(() => Boolean(document.activeElement?.closest("main")))).toBe(
         true,
       );
-      await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+      await expect(page.locator("#main-content:visible")).toHaveAttribute(
+        "data-page-ready",
+        "true",
+      );
       await expect(page.getByRole("region", { name: "Tablero operativo" })).toBeVisible();
       await expect(
         page.getByRole("table", { name: "Tickets de hoy por estado y prioridad: datos" }),
@@ -230,7 +233,7 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       await page.goto("/plantillas/panel");
       await ready(page);
       // A polite live region must exist before its content changes; insertion alone is unreliable.
-      await expect(page.locator("main").getByRole("status")).toHaveCount(1);
+      await expect(page.locator("main:visible").getByRole("status")).toHaveCount(1);
       await page.getByRole("button", { name: "Marcar enterado", exact: true }).click();
       await expect(
         page.getByRole("status").filter({ hasText: "Alerta marcada como enterada" }),
