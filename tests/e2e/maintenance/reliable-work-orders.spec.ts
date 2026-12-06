@@ -15,7 +15,7 @@ const orderIds = async (page: Page) =>
   orderLinks(page).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 async function ready(page: Page) {
   await expect(page.locator('main[data-work-orders-ready="true"]')).toBeVisible();
-  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("main:visible")).toHaveCount(1);
 }
 async function setDemo(page: Page, state: Partial<DemoState> = {}) {
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));

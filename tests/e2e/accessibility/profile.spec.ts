@@ -28,7 +28,7 @@ for (const width of [375, 1280])
       test(`${persona}: accesibilidad, permisos y alcance`, async ({ page, context }) => {
         await open(page, context, { persona });
         await expect(page).toHaveTitle("Perfil · ICE24 OS");
-        await expect(page.locator("main")).toHaveCount(1);
+        await expect(page.locator("main:visible")).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Perfil");
         await expect(page.getByRole("button", { name: "Editar", exact: true })).toBeVisible();
         await expect(

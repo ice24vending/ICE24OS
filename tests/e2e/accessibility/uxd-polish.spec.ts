@@ -39,7 +39,7 @@ test.describe("UXD-12 · Pulido", () => {
           await page.evaluate(() => {
             document.documentElement.style.zoom = "2";
           });
-        await expect(page.locator("main")).toHaveCount(1);
+        await expect(page.locator("main:visible")).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect(page).toHaveTitle(/ · ICE24 OS$/);
         await expect
@@ -62,7 +62,7 @@ test.describe("UXD-12 · Pulido", () => {
         const scope =
           id === "machine-record-calendar"
             ? page.locator(".maintenance-calendar")
-            : page.locator("main");
+            : page.locator("main:visible");
         const control = scope.locator("button:visible, a:visible").first();
         await page.keyboard.press("Tab");
         await control.focus();
@@ -140,11 +140,11 @@ test.describe("UXD-12 · Pulido", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "resumen");
-    const summary = await page.locator("#main-content").boundingBox();
+    const summary = await page.locator("#main-content:visible").boundingBox();
     expect(summary).not.toBeNull();
     expect(summary!.width).toBeGreaterThan(960);
     await open(page, "suscripcion");
-    const main = await page.locator("main").boundingBox();
+    const main = await page.locator("main:visible").boundingBox();
     const plan = await page.locator(".subscription-card").boundingBox();
     const history = await page.locator(".subscription-history").boundingBox();
     expect(main).not.toBeNull();

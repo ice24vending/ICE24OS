@@ -154,7 +154,7 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
             route.id === "execution-error" ? "Consulta de la ejecución" : "Orden no disponible",
           );
         await checkFrame(page, width);
-        const main = page.locator("#main-content");
+        const main = page.locator("#main-content:visible");
         await expect(main).toHaveClass(/ids-page-width--reading/);
         const contentWidth = await main.evaluate((element) =>
           Math.max(...[...element.children].map((child) => child.getBoundingClientRect().width)),

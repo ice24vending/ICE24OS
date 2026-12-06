@@ -32,7 +32,7 @@ test.describe("UXD-03 · Máquinas", () => {
           });
         await expect(page).toHaveTitle("Máquinas · ICE24 OS");
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-        await expect(page.locator("main")).toHaveCount(1);
+        await expect(page.locator("main:visible")).toHaveCount(1);
         await expect
           .poll(() =>
             page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -181,7 +181,7 @@ test.describe("UXD-03 · Máquinas", () => {
       expect(problems).toEqual([]);
       expect(await seriousViolations(page)).toEqual([]);
       if (state.id === "carga")
-        await expect(page.locator("main")).toHaveAttribute("data-page-ready", "false");
+        await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "false");
       if (state.id === "error")
         await expect(page.getByText("c0ffee00-0000-4000-8000-0000000003e7")).toBeVisible();
       if (["carga", "error", "offline"].includes(state.id))

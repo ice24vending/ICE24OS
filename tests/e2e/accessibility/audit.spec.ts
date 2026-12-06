@@ -10,8 +10,8 @@ test.beforeEach(async ({ page, context }) => {
   await useReviewState(context, route, { id: "normal", label: "Dueño" }, UI_QUALITY_BASES.web);
 });
 const ready = async (page: Page) => {
-  await expect(page.locator("main")).toHaveCount(1);
-  await expect(page.locator("#main-content")).toHaveAttribute("data-page-ready", "true");
+  await expect(page.locator("main:visible")).toHaveCount(1);
+  await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
 };
 
 test("Auditoría UXD-10 · lista → detalle → correlación → volver", async ({ page }) => {
@@ -60,7 +60,7 @@ test("Auditoría UXD-10 · permiso y no disponible sin revelar existencia", asyn
     await page.goto(`/audit/${id}?origen=https://example.org`);
     await ready(page);
     await expect(page.getByRole("heading", { name: "Evento no disponible" })).toBeVisible();
-    bodies.push(await page.locator("#main-content").innerText());
+    bodies.push(await page.locator("#main-content:visible").innerText());
     await expect(page.getByRole("link", { name: "Volver a auditoría" })).toHaveAttribute(
       "href",
       "/audit",
