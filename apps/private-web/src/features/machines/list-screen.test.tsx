@@ -31,7 +31,8 @@ afterEach(() => {
 describe("machine list", () => {
   it("shows seven sortable columns, linked rows, textual states and no embedded editing", () => {
     render(<MachineList {...props} />);
-    expect(screen.getAllByRole("columnheader")).toHaveLength(7);
+    // Seven data columns plus the row destination (›).
+    expect(screen.getAllByRole("columnheader")).toHaveLength(8);
     for (const name of [
       "Folio",
       "Nombre",
@@ -42,9 +43,10 @@ describe("machine list", () => {
       "Tickets abiertos",
     ])
       expect(screen.getByRole("button", { name: new RegExp(name) })).toBeTruthy();
-    expect(screen.getByRole("link", { name: rows[0]!.machine_code }).getAttribute("href")).toBe(
-      `/machines/${rows[0]!.id}`,
-    );
+    const link = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
+    expect(link.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
+    expect(link.id).toBe(`fila-${rows[0]!.id}`);
+    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
     expect(screen.getByText("Fuera de servicio", { selector: ".ids-tag" })).toBeTruthy();
     expect(screen.getByText("Sin registro")).toBeTruthy();
     expect(screen.queryByText("Ver / editar")).toBeNull();
@@ -58,9 +60,11 @@ describe("machine list", () => {
     await user.click(screen.getByRole("radio", { name: "Bloques" }));
     expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Máquinas en bloques" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: rows[0]!.name }).getAttribute("href")).toBe(
-      `/machines/${rows[0]!.id}`,
-    );
+    const card = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
+    expect(card.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
+    expect(card.id).toBe(`fila-${rows[0]!.id}`);
+    // One link per card: the visible «Ver máquina» action, not also the title.
+    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
     view.unmount();
     render(<MachineList {...props} />);
     expect((screen.getByRole("radio", { name: "Bloques" }) as HTMLInputElement).checked).toBe(true);
@@ -79,6 +83,15 @@ describe("machine list", () => {
     expect(navigation.replace).toHaveBeenLastCalledWith(
       expect.stringContaining("estado=available&vista=bloques"),
       { scroll: false },
+    );
+  });
+  it("opens rows and cards with the list as read, without navigation markers", () => {
+    navigation.query = `q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc&volverA=fila-x&desde=%2Fotro`;
+    render(<MachineList {...props} />);
+    const href = screen.getAllByRole("link")[0]!.getAttribute("href")!;
+    const from = new URL(href, "http://local").searchParams.get("desde")!;
+    expect(from).toBe(
+      `/machines?q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc`,
     );
   });
   it("separates loading, failed, offline and successful empty states", async () => {

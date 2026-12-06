@@ -26,6 +26,10 @@ export interface DialogProps {
   /** `alertdialog` for confirmations of sensitive actions (UI_UX §13.7). */
   readonly role?: "dialog" | "alertdialog";
   readonly size?: "sm" | "md" | "lg";
+  /** `side`: a full-height panel at the end edge, full width on mobile (Panel «tarea», UXD-20). */
+  readonly placement?: "center" | "side";
+  /** Next to the close button, e.g. «Abrir página» of a Panel. */
+  readonly headerActions?: ReactNode;
   /** Element focused on open; defaults to the first focusable element of the content. */
   readonly initialFocusRef?: RefObject<HTMLElement | null>;
   /**
@@ -51,6 +55,8 @@ export function Dialog({
   footer,
   role = "dialog",
   size = "md",
+  placement = "center",
+  headerActions,
   initialFocusRef,
   dismissible = true,
   closeLabel = "Cerrar",
@@ -125,7 +131,10 @@ export function Dialog({
   };
 
   return createPortal(
-    <div className="ids-dialog-layer" onMouseDown={backdrop}>
+    <div
+      className={cx("ids-dialog-layer", placement === "side" && "ids-dialog-layer--side")}
+      onMouseDown={backdrop}
+    >
       <div
         ref={panel}
         role={role}
@@ -133,13 +142,19 @@ export function Dialog({
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-description` : undefined}
         tabIndex={-1}
-        className={cx("ids-dialog", `ids-dialog--${size}`, className)}
+        className={cx(
+          "ids-dialog",
+          `ids-dialog--${size}`,
+          placement === "side" && "ids-dialog--side",
+          className,
+        )}
         onKeyDown={keyDown}
       >
         <header className="ids-dialog__header">
           <h2 id={`${id}-title`} className="ids-dialog__title">
             {title}
           </h2>
+          {headerActions}
           {dismissible && (
             <IconButton
               icon="close"

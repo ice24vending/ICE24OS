@@ -43,10 +43,15 @@ export interface TableProps<Row> {
   readonly getRowId: (row: Row) => string;
   /** Text that names a row in its checkbox and actions ("ICE24-000145"). */
   readonly getRowLabel?: ((row: Row) => string) | undefined;
-  /** Opt-in detail link in the first data cell. That cell must return non-interactive content. */
-  readonly getRowHref?: ((row: Row) => string) | undefined;
+  /** Opt-in detail link in the first data cell (undefined: that row has no destination). That cell must return non-interactive content. */
+  readonly getRowHref?: ((row: Row) => string | undefined) | undefined;
   /** Stable link ID for returning focus from the detail page. */
   readonly getRowLinkId?: ((row: Row) => string) | undefined;
+  /**
+   * Visible action of a linked row shown as a card («Ver máquina»). The row keeps one link: it moves
+   * from the first cell to the row's end, named «{label} {row label}», with the › in the table.
+   */
+  readonly rowLinkLabel?: string | undefined;
   /** Controlled sort. Without it the table sorts by itself. */
   readonly sort?: TableSort | null | undefined;
   readonly defaultSort?: TableSort | undefined;
@@ -117,6 +122,7 @@ export function Table<Row>({
   getRowLabel,
   getRowHref,
   getRowLinkId,
+  rowLinkLabel,
   sort,
   defaultSort,
   onSortChange,
@@ -165,7 +171,8 @@ export function Table<Row>({
 
   const ids = sorted.map(getRowId);
   const selectedCount = ids.filter((rowId) => selection.has(rowId)).length;
-  const span = columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0);
+  const linked = getRowHref !== undefined;
+  const span = columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0) + (linked ? 1 : 0);
   const showRows = !loading && !error && sorted.length > 0;
   const label = (row: Row) => getRowLabel?.(row) ?? getRowId(row);
 
@@ -248,6 +255,11 @@ export function Table<Row>({
                   <span className="ids-visually-hidden">Acciones</span>
                 </th>
               )}
+              {linked && (
+                <th role="columnheader" scope="col" className="ids-table__go">
+                  <span className="ids-visually-hidden">Detalle</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody role="rowgroup">
@@ -326,7 +338,7 @@ export function Table<Row>({
                         )}
                       >
                         <span className="ids-table__value">
-                          {index === 0 && rowHref ? (
+                          {index === 0 && rowHref && !rowLinkLabel ? (
                             <a
                               href={rowHref}
                               id={getRowLinkId?.(row)}
@@ -344,6 +356,26 @@ export function Table<Row>({
                     {rowActions && (
                       <td role="cell" className="ids-table__actions">
                         {rowActions(row)}
+                      </td>
+                    )}
+                    {linked && (
+                      <td role="cell" className="ids-table__go">
+                        {rowHref && rowLinkLabel ? (
+                          <a
+                            href={rowHref}
+                            id={getRowLinkId?.(row)}
+                            data-row-link
+                            className="ids-table__row-link ids-table__go-link"
+                          >
+                            <span className="ids-table__go-label">{rowLinkLabel}</span>
+                            <span className="ids-visually-hidden"> {label(row)}</span>
+                            <Icon name="chevron-right" size={20} className="ids-table__chevron" />
+                          </a>
+                        ) : (
+                          rowHref && (
+                            <Icon name="chevron-right" size={20} className="ids-table__chevron" />
+                          )
+                        )}
                       </td>
                     )}
                   </tr>

@@ -436,6 +436,10 @@
     gap: var(--space-4);
   }
 
+  .ids-detail-layout__crumbs--with-back {
+    display: none;
+  }
+
   .ids-page-header__actions,
   .ids-page-header__actions > * {
     width: 100%;

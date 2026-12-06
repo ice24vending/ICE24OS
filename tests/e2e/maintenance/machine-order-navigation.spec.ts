@@ -162,11 +162,14 @@ for (const width of [375, 1440])
         "Tickets",
       );
       await expect(page.getByText("Reporte origen de OT-000001")).toBeVisible();
-      await expect(
-        page
-          .getByRole("navigation", { name: "Ruta de navegación" })
-          .locator('[aria-current="page"]'),
-      ).toHaveText("TKT-000001");
+      // UXD-20: below 768 px the crumbs give way to the single «Volver a …» link.
+      if (width >= 768)
+        await expect(
+          page
+            .getByRole("navigation", { name: "Ruta de navegación" })
+            .locator('[aria-current="page"]'),
+        ).toHaveText("TKT-000001");
+      else await expect(page.getByRole("link", { name: "Volver a OT-000001" })).toBeVisible();
       await page.getByRole("link", { name: "Volver a OT-000001" }).click();
       await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText(
         "Órdenes",

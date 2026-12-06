@@ -61,7 +61,14 @@ export function DetailLayout({
     : [...tabs];
   return (
     <div className={cx("ids-layout ids-detail-layout", className)}>
-      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+      {breadcrumbs && (
+        <Breadcrumbs
+          items={breadcrumbs}
+          // Compact navigation (UXD-20): on mobile the crumbs collapse to a back link, which would
+          // repeat the explicit «Volver a …»; only that one stays.
+          className={cx((backHref || backLink) && "ids-detail-layout__crumbs--with-back")}
+        />
+      )}
       <PageHeader
         eyebrow={identifier}
         title={title}

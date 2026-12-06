@@ -5,7 +5,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoAxeViolations } from "./axe.test-utils.js";
-import { ViewSwitcher, type CollectionView } from "./view-switcher.js";
+import { SegmentedControl, ViewSwitcher, type CollectionView } from "./view-switcher.js";
 
 afterEach(cleanup);
 
@@ -97,5 +97,43 @@ describe("ViewSwitcher", () => {
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe(
       "Vista de tablero.",
     );
+  });
+
+  it("draws any exclusive choice as segments with native radio semantics and wrapping arrows", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const options = [
+      { value: "timeline", label: "Movimientos" },
+      { value: "location", label: "Ubicación" },
+      { value: "audit", label: "Auditoría" },
+    ] as const;
+    function History() {
+      const [value, setValue] = useState<string>("timeline");
+      return (
+        <SegmentedControl
+          label="Tipo de historial"
+          options={options}
+          value={value}
+          onChange={(next) => {
+            change(next);
+            setValue(next);
+          }}
+        />
+      );
+    }
+    const { container } = render(<History />);
+    const group = screen.getByRole("radiogroup", { name: "Tipo de historial" });
+    expect(group.classList.contains("ids-segmented")).toBe(true);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Movimientos" }));
+    await user.keyboard("{ArrowLeft}");
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Auditoría" }));
+    await user.keyboard("{ArrowRight}");
+    expect((screen.getByRole("radio", { name: "Movimientos" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+    await user.click(screen.getByRole("radio", { name: "Movimientos" }));
+    expect(change.mock.calls).toEqual([["audit"], ["timeline"]]);
+    await expectNoAxeViolations(container);
   });
 });

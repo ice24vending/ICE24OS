@@ -2,6 +2,10 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+const search = vi.hoisted(() => ({ query: "" }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(search.query),
+}));
 import { demoApiResponse, DemoRequest, equipmentWorkspace } from "../../server/demo/api";
 import { defaultDemoState, type DemoState } from "../../server/demo/state";
 import { DEMO_ACCOUNTS } from "../../server/demo/fixtures";
@@ -14,6 +18,7 @@ import { machineAccessSchema, machinePermissions, recordDate } from "./detail-mo
 
 afterEach(() => {
   cleanup();
+  search.query = "";
   vi.unstubAllGlobals();
 });
 const id = DEMO_ACCOUNTS.polar.machines[0]!.id;
@@ -93,6 +98,32 @@ describe("UXD-04 single machine detail", () => {
     await screen.findByRole("table", { name: "Registros de la máquina" });
     expect(calls.some((call) => call.path.startsWith("audit-events?machineId=" + id))).toBe(true);
     expect(screen.queryByText(/Cambio de correo/)).toBeNull();
+  });
+  it("returns to the list it came from, and only to the machine list", async () => {
+    const list =
+      "/machines?q=centro&sucursalFiltro=b1&estado=available&orden=next&direccion=desc&vista=bloques";
+    search.query = new URLSearchParams({ desde: list }).toString();
+    open(defaultDemoState(), "OW");
+    const back = await screen.findByRole("link", { name: "Volver a Máquinas" });
+    const url = new URL(back.getAttribute("href")!, "http://local");
+    expect(
+      url.pathname +
+        "?" +
+        new URLSearchParams([...url.searchParams].filter(([k]) => k !== "volverA")),
+    ).toBe(list);
+    expect(url.searchParams.get("volverA")).toBe(`fila-${id}`);
+    expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe(list);
+    cleanup();
+    for (const from of ["https://evil.test/machines", "/branches?q=x"]) {
+      search.query = new URLSearchParams({ desde: from }).toString();
+      open(defaultDemoState(), "OW");
+      const link = await screen.findByRole("link", { name: "Volver a Máquinas" });
+      expect(link.getAttribute("href")).toBe(`/machines?volverA=fila-${id}`);
+      cleanup();
+    }
+  });
+  it("shows the installation as a civil day, never shifted by the zone", () => {
+    expect(recordDate("2026-06-07")).toBe("7 jun 2026");
   });
   it.each([
     ["technician", "TC"],

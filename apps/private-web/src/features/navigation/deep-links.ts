@@ -65,6 +65,15 @@ export const FROM_PARAM = "desde";
 
 export const backHref = (from: unknown, fallback: string): string => nextPath(from) ?? fallback;
 
+/**
+ * Origin limited to one list (its path plus any query), so «Volver a {lista}» never sends the
+ * viewer elsewhere. A missing, external or foreign origin falls back to the list itself.
+ */
+export function listBackHref(from: unknown, list: string): string {
+  const path = nextPath(from);
+  return path !== null && new URL(path, "http://ice24.invalid").pathname === list ? path : list;
+}
+
 /** `href` with the current page as its origin, for «Regresar» on the next screen. */
 export function withOrigin(href: string, origin: string): string {
   const url = new URL(href, "http://ice24.invalid");

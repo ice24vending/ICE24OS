@@ -230,7 +230,7 @@ export const FilasConDetalle: Story = {
     docs: {
       description: {
         story:
-          "La primera celda de datos contiene un enlace real. Un clic simple en el resto de la fila abre el mismo destino; los controles y la selección de texto conservan su comportamiento. El enlace admite menú contextual y modificadores. getRowLinkId permite devolver el foco al volver desde el detalle.",
+          "La primera celda de datos contiene un enlace real y la fila muestra › al final (UXD-20), con el mismo resaltado al pasar el mouse o al enfocar el enlace. Sin botón «Ver» por fila. Un clic simple en el resto de la fila abre el mismo destino; los controles y la selección de texto conservan su comportamiento. El enlace admite menú contextual y modificadores. getRowLinkId permite devolver el foco al volver desde el detalle.",
       },
     },
   },
@@ -249,6 +249,36 @@ export const BloquesConDetalle: Story = {
       view="bloques"
     />
   ),
+};
+
+export const AccionVerEnTarjetas: Story = {
+  name: "Acción «Ver …» en tarjetas",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-6)" }}>
+      {(["lista", "bloques"] as const).map((view) => (
+        <Table
+          key={view}
+          caption={view === "lista" ? "Como tabla" : "Como tarjetas"}
+          columns={COLUMNS}
+          rows={ROWS.slice(0, 3)}
+          getRowId={(row) => row.code}
+          getRowLabel={(row) => row.code}
+          getRowHref={(row) => `/plantillas/detalle/${row.code}`}
+          getRowLinkId={(row) => `accion-${view}-${row.code}`}
+          rowLinkLabel="Ver máquina"
+          view={view}
+        />
+      ))}
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con rowLinkLabel, el único enlace de la fila pasa al final: en la tabla se ve como ›, en tarjetas como botón «Ver máquina». Su nombre accesible incluye el registro («Ver máquina M-001») y conserva getRowLinkId para devolver el foco. Sin enlaces anidados ni dos paradas de teclado al mismo destino.",
+      },
+    },
+  },
 };
 
 function MatrixTable(props: Partial<Parameters<typeof Table<MachineRow>>[0]>) {

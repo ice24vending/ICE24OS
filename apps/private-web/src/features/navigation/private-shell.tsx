@@ -13,7 +13,7 @@ import {
 } from "./offline-presentation";
 import { NotificationBell } from "../notifications/bell";
 import { focusPageWhenReady } from "./page-focus";
-import { RETURN_FOCUS_PARAM } from "./return-focus";
+import { rememberListPosition, RETURN_FOCUS_PARAM } from "./return-focus";
 import {
   breadcrumbsFor,
   bottomDestinations,
@@ -150,6 +150,16 @@ function PrivateShellView({
       root.style.removeProperty("--shell-sticky-start");
       root.style.removeProperty("--shell-sticky-end");
     };
+  }, []);
+
+  // Following a row link remembers where the list was read, for its explicit return (UXD-20).
+  useEffect(() => {
+    const remember = (event: MouseEvent) => {
+      const link = event.target instanceof Element && event.target.closest("a[data-row-link]");
+      if (link instanceof HTMLAnchorElement) rememberListPosition(link);
+    };
+    document.addEventListener("click", remember, true);
+    return () => document.removeEventListener("click", remember, true);
   }, []);
 
   // The shell owns navigation focus. An explicit return wins over the usual main target.

@@ -1,15 +1,82 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveReturnFocus, rowLinkId, ReturnLink, withReturnFocus } from "./return-focus";
+import {
+  listOrigin,
+  rememberListPosition,
+  resolveReturnFocus,
+  rowLinkId,
+  ReturnLink,
+  withReturnFocus,
+} from "./return-focus";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 
 describe("return focus", () => {
+  it("carries the list as origin without navigation markers that would pile up", () => {
+    expect(
+      listOrigin("/machines", "q=centro&volverA=fila-m1&desde=%2Fmachines&vista=bloques"),
+    ).toBe("/machines?q=centro&vista=bloques");
+    expect(listOrigin("/machines", "")).toBe("/machines");
+  });
+
+  it("restores the saved reading position of the same list before focusing the row", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+    render(
+      <main>
+        <h1>Máquinas</h1>
+        <a id="fila-m1" data-row-link href="/machines/m1">
+          Centro
+        </a>
+      </main>,
+    );
+    const link = screen.getByRole("link", { name: "Centro" });
+    const top = vi.spyOn(link, "getBoundingClientRect");
+    link.scrollIntoView = vi.fn();
+    const focus = vi.spyOn(link, "focus");
+    window.history.replaceState(null, "", "/machines?q=c");
+    // The row sat 300 px from the top; on return the list renders it at 900 px.
+    top.mockReturnValue({ top: 300 } as DOMRect);
+    rememberListPosition(link as HTMLAnchorElement);
+    window.history.replaceState(null, "", "/machines?q=c&volverA=fila-m1");
+    top.mockReturnValue({ top: 900 } as DOMRect);
+    expect(resolveReturnFocus(screen.getByRole("main"))).toBe(true);
+    expect(scrollBy).toHaveBeenCalledWith({ top: 600, behavior: "instant" });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    while (frames.length) frames.shift()!(0);
+    expect(scrollBy).toHaveBeenCalledTimes(2);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it("ignores a position saved for another list state or another row", () => {
+    const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+    render(
+      <main>
+        <h1>Máquinas</h1>
+        <a id="fila-m1" data-row-link href="/machines/m1">
+          Centro
+        </a>
+      </main>,
+    );
+    window.history.replaceState(null, "", "/machines?q=otro");
+    rememberListPosition(screen.getByRole("link", { name: "Centro" }) as HTMLAnchorElement);
+    window.history.replaceState(null, "", "/machines?q=c&volverA=fila-m1");
+    resolveReturnFocus(screen.getByRole("main"));
+    expect(scrollBy).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Centro" }));
+  });
+
   it("keeps filters, pagination and view in a real return link", () => {
     render(
       <ReturnLink
