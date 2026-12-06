@@ -28,7 +28,7 @@ export function withReturnFocus(href: string, linkId: string): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-const POSITION_KEY = "ice24.return-position";
+const RETURN_POSITION_ITEM = "ice24.return-position";
 
 /**
  * Reading position of a list when one of its row links is followed (the shell listens for it):
@@ -40,7 +40,7 @@ export function rememberListPosition(link: HTMLAnchorElement) {
   try {
     const path = `${window.location.pathname}${window.location.search}`;
     const y = link.getBoundingClientRect().top;
-    sessionStorage.setItem(POSITION_KEY, JSON.stringify({ linkId: link.id, path, y }));
+    sessionStorage.setItem(RETURN_POSITION_ITEM, JSON.stringify({ linkId: link.id, path, y }));
   } catch {
     // Without storage the return still focuses the row; only the exact position is lost.
   }
@@ -48,8 +48,8 @@ export function rememberListPosition(link: HTMLAnchorElement) {
 
 function takeListPosition(linkId: string, path: string): number | null {
   try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(POSITION_KEY) ?? "null");
-    sessionStorage.removeItem(POSITION_KEY);
+    const saved: unknown = JSON.parse(sessionStorage.getItem(RETURN_POSITION_ITEM) ?? "null");
+    sessionStorage.removeItem(RETURN_POSITION_ITEM);
     if (typeof saved !== "object" || saved === null) return null;
     const { linkId: id, path: from, y } = saved as Record<string, unknown>;
     return id === linkId && from === path && typeof y === "number" ? y : null;
