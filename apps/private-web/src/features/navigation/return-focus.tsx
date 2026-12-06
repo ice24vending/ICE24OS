@@ -101,7 +101,18 @@ export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): b
     window.scrollBy({ top: link.getBoundingClientRect().top - saved, behavior: "instant" });
   place();
   link.focus({ preventScroll: true });
-  // Lists may still reflow (cards at narrow widths) during the next frames.
+  // Slow devices keep reflowing the list (cards, folded filters) after the first frames: keep the
+  // row anchored while main resizes, for a second at most or until the person takes over.
+  const observer = typeof ResizeObserver === "function" ? new ResizeObserver(() => place()) : null;
+  observer?.observe(main);
+  const release = () => {
+    observer?.disconnect();
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"])
+      window.removeEventListener(type, release);
+  };
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"])
+    window.addEventListener(type, release, { passive: true });
+  window.setTimeout(release, 1000);
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       if (!link.isConnected) return;

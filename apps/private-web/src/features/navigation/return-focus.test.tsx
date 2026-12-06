@@ -59,6 +59,45 @@ describe("return focus", () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it("keeps the row anchored while the list reflows, until the person takes over", () => {
+    let reflow: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          reflow = callback;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 0);
+    const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+    render(
+      <main>
+        <a id="fila-m1" data-row-link href="/machines/m1">
+          Centro
+        </a>
+      </main>,
+    );
+    const link = screen.getByRole("link", { name: "Centro" });
+    const top = vi.spyOn(link, "getBoundingClientRect");
+    window.history.replaceState(null, "", "/machines?q=c");
+    top.mockReturnValue({ top: 300 } as DOMRect);
+    rememberListPosition(link as HTMLAnchorElement);
+    window.history.replaceState(null, "", "/machines?q=c&volverA=fila-m1");
+    top.mockReturnValue({ top: 300 } as DOMRect);
+    resolveReturnFocus(screen.getByRole("main"));
+    // A late reflow pushes the row 154 px down: it is put back.
+    top.mockReturnValue({ top: 454 } as DOMRect);
+    reflow();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 154, behavior: "instant" });
+    window.dispatchEvent(new Event("wheel"));
+    expect(disconnect).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it("ignores a position saved for another list state or another row", () => {
     const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
     render(
