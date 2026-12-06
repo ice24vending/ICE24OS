@@ -1,0 +1,2 @@
+# Falso positivo: nombre de un dato de sessionStorage, no un secreto (renombrado en 0f52d08).
+9b40d833a17c5dee7104328e1fea908c2386482e:apps/private-web/src/features/navigation/return-focus.tsx:generic-api-key:31
