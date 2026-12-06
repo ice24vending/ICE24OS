@@ -90,7 +90,12 @@ test.describe("UXD-13 · Revisión IA", () => {
             "data-page-breadcrumbs",
             "true",
           );
-          await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toHaveCount(1);
+          // UXD-20: below 768 px the crumbs give way to the single «Volver a …» link.
+          await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toHaveCount(
+            size.width < 768 ? 0 : 1,
+          );
+          if (size.width < 768)
+            await expect(page.getByRole("link", { name: /^Volver a / }).first()).toBeVisible();
         }
       });
   test("trabajos conserva filtros y devuelve el foco a la fila", async ({ page }) => {

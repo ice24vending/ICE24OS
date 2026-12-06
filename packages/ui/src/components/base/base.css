@@ -1817,36 +1817,74 @@ th[aria-sort] .ids-table__sort {
   max-width: 100%;
 }
 
-.ids-view-switcher .ids-radio-group__options {
+/* UXD-20: exclusive choices look like segments (NavigationTabs' language); radios stay native. */
+.ids-segmented {
+  max-width: 100%;
+}
+
+.ids-segmented .ids-radio-group__options {
   display: inline-flex;
   max-width: 100%;
   flex-wrap: wrap;
-  gap: 0;
+  gap: var(--space-1);
   padding: var(--space-1);
   border: var(--size-border-default) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  background: var(--color-surface-default);
+  background: var(--color-surface-subtle);
 }
 
-.ids-view-switcher .ids-choice__row {
-  padding-inline: var(--space-3);
+.ids-segmented .ids-choice__row {
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
   font: var(--font-label-md);
 }
 
-.ids-view-switcher .ids-radio:has(input:checked) .ids-choice__row {
-  background: var(--color-surface-selected);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
+/* A segment label is one or two short words: never split inside a word. */
+.ids-segmented .ids-choice__label {
+  white-space: nowrap;
 }
 
-.ids-view-switcher .ids-radio:has(input:focus-visible) .ids-choice__row {
+.ids-segmented .ids-choice__row:hover {
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+}
+
+/* The native input covers the whole segment (focus, clicks, pointer targets); no dot is drawn. */
+.ids-segmented .ids-choice__row {
+  position: relative;
+}
+
+.ids-segmented .ids-choice__control {
+  position: absolute;
+  inset: 0;
+}
+
+.ids-segmented .ids-radio__dot {
+  display: none;
+}
+
+/* Selected: raised surface plus a bar, so the choice does not depend on color alone. */
+.ids-segmented .ids-radio:has(input:checked) .ids-choice__row {
+  background: var(--color-surface-default);
+  box-shadow: inset 0 -3px var(--color-border-selected);
+  color: var(--color-text-default);
+}
+
+.ids-segmented .ids-radio:has(input:focus-visible) .ids-choice__row {
   outline: var(--size-focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--size-focus-ring-offset);
 }
 
-.ids-view-switcher .ids-choice__input:focus-visible + .ids-radio__dot {
-  outline: none;
+@media (width < 48rem) {
+  .ids-segmented .ids-radio-group__options {
+    display: flex;
+  }
+
+  .ids-segmented .ids-radio {
+    flex: 1 1 40%;
+  }
 }
 
 .ids-table__row--linked {
@@ -1864,6 +1902,128 @@ th[aria-sort] .ids-table__sort {
 .ids-table__row-link:focus-visible {
   outline: var(--size-focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--size-focus-ring-offset);
+}
+
+/* UXD-20: a row with a destination always shows › and answers to keyboard focus like to hover. */
+.ids-table__row--linked:has(a[data-row-link]:focus-visible) td {
+  background: var(--color-surface-brand-subtle);
+}
+
+.ids-table__table .ids-table__go {
+  width: calc(var(--size-touch-target) + var(--space-2));
+  padding-inline: 0 var(--space-3);
+  text-align: end;
+}
+
+.ids-table__chevron {
+  display: block;
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+}
+
+.ids-table__row--linked:is(:hover, :has(a[data-row-link]:focus-visible)) .ids-table__chevron {
+  color: var(--color-text-brand);
+}
+
+.ids-table__go-link {
+  justify-content: flex-end;
+  min-width: var(--size-touch-target);
+  color: inherit;
+}
+
+/* In the table the row's name says where it goes; the action text is for assistive technology. */
+.ids-table__go-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* As cards: a plain › would float without meaning, and an explicit action becomes a button. */
+.ids-table--blocks .ids-table__head th.ids-table__go,
+.ids-table--blocks .ids-table__table td.ids-table__go:not(:has(a)) {
+  display: none;
+}
+
+.ids-table--blocks .ids-table__table td.ids-table__go {
+  display: flex;
+  width: auto;
+  padding: var(--space-3) 0 0;
+  border-top: var(--size-border-default) solid var(--color-border-subtle);
+}
+
+.ids-table--blocks .ids-table__go-link,
+.ids-table--blocks .ids-table__go-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.ids-table--blocks .ids-table__go-link {
+  min-height: var(--size-touch-target);
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: var(--size-border-default) solid var(--color-action-secondary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-fg);
+  font: var(--font-label-md);
+  text-decoration: none;
+}
+
+.ids-table--blocks .ids-table__go-link:hover {
+  background: var(--color-action-secondary-bg-hover);
+}
+
+.ids-table--blocks .ids-table__go-link .ids-table__chevron {
+  margin: 0;
+  color: inherit;
+}
+
+@media (width < 48rem) {
+  .ids-table--responsive .ids-table__head th.ids-table__go,
+  .ids-table--responsive .ids-table__table td.ids-table__go:not(:has(a)) {
+    display: none;
+  }
+
+  .ids-table--responsive .ids-table__table td.ids-table__go {
+    display: flex;
+    width: auto;
+    padding: var(--space-3) 0 0;
+    border-top: var(--size-border-default) solid var(--color-border-subtle);
+  }
+
+  .ids-table--responsive .ids-table__go-link,
+  .ids-table--responsive .ids-table__go-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .ids-table--responsive .ids-table__go-link {
+    min-height: var(--size-touch-target);
+    flex: 1;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: var(--size-border-default) solid var(--color-action-secondary-border);
+    border-radius: var(--radius-md);
+    background: var(--color-action-secondary-bg);
+    color: var(--color-action-secondary-fg);
+    font: var(--font-label-md);
+    text-decoration: none;
+  }
+
+  .ids-table--responsive .ids-table__go-link .ids-table__chevron {
+    margin: 0;
+    color: inherit;
+  }
 }
 
 /* Explicit blocks reuse the existing table cells, selection and sort controls at every width. */
@@ -2067,4 +2227,95 @@ th[aria-sort] .ids-table__sort {
   .ids-navigation-tabs :is(a, button) {
     flex: 1 1 40%;
   }
+}
+
+/* ---------------------------------------------------------------- Panel (UXD-20) */
+
+/* Task panel and narrow consultation panel: a modal sheet at the end edge, full width on mobile. */
+.ids-dialog-layer--side {
+  padding: 0;
+  place-items: stretch end;
+}
+
+.ids-dialog--side {
+  width: min(32rem, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+.ids-dialog--side .ids-dialog__body {
+  flex: 1;
+}
+
+@media (width < 48rem) {
+  .ids-dialog-layer--side {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .ids-dialog--side {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* Consultation panel: the host gives it a column; it stays in view under the sticky top bar. */
+.ids-panel {
+  position: sticky;
+  display: flex;
+  max-height: calc(100dvh - var(--shell-sticky-start, 0px) - var(--space-8));
+  flex-direction: column;
+  overflow: auto;
+  inset-block-start: calc(var(--shell-sticky-start, 0px) + var(--space-4));
+  border: var(--size-border-default) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-default);
+}
+
+.ids-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.ids-panel__title {
+  margin: 0;
+  flex: 1;
+  color: var(--color-text-brand);
+  font: var(--font-heading-3);
+}
+
+.ids-panel__title:focus {
+  outline: none;
+}
+
+.ids-panel__title:focus-visible {
+  outline: var(--size-focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--size-focus-ring-offset);
+}
+
+.ids-panel__description {
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-5);
+  color: var(--color-text-muted);
+  font: var(--font-body-md);
+}
+
+.ids-panel__body {
+  padding: var(--space-4) var(--space-5);
+  font: var(--font-body-md);
+}
+
+.ids-panel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: var(--size-border-default) solid var(--color-border-subtle);
 }

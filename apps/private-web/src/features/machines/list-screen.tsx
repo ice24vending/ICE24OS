@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { MachineOverview } from "@ice24/contracts";
 import {
   Button,
+  ButtonLink,
   Card,
   ListLayout,
   PageWidth,
@@ -18,7 +19,8 @@ import {
 import { ServiceState } from "../../components/system-state/service-state";
 import type { Failure } from "../../components/system-state/failure";
 import { useViewPreference } from "../navigation/use-view-preference";
-import { rowLinkId } from "../navigation/return-focus";
+import { withOrigin } from "../navigation/deep-links";
+import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { machineRows, maintenanceDate, OPERATION } from "./model";
 
@@ -60,8 +62,6 @@ const columns: TableColumn<MachineOverview>[] = [
     numeric: true,
   },
 ];
-// UXD-04 owns this destination. The existing ?machineId entry remains independently available.
-const href = (row: MachineOverview) => `/machines/${row.id}`;
 
 export function MachineList({
   rows,
@@ -92,6 +92,10 @@ export function MachineList({
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
   };
   const visible = machineRows(rows, query, branch, state, sort);
+  // Table rows and cards open the same record carrying the list as read: search, filters, order,
+  // view and any other list context. The existing ?machineId entry remains independently available.
+  const origin = listOrigin("/machines", params.toString());
+  const href = (row: MachineOverview) => withOrigin(`/machines/${row.id}`, origin);
   const branches = [...new Map(rows.map((row) => [row.branch_id, row.branchName])).entries()].sort(
     (a, b) => a[1].localeCompare(b[1], "es-MX"),
   );
@@ -210,8 +214,10 @@ export function MachineList({
               columns={columns}
               rows={visible}
               getRowId={(row) => row.id}
+              getRowLabel={(row) => row.name}
               getRowHref={href}
               getRowLinkId={(row) => rowLinkId(row.id)}
+              rowLinkLabel="Ver máquina"
               view={compact ? "bloques" : "lista"}
               sort={sort}
               sortMode="server"
@@ -230,12 +236,20 @@ export function MachineList({
                 as="article"
                 key={row.id}
                 icon="machine"
-                title={
-                  <a id={rowLinkId(row.id)} data-row-link href={href(row)}>
-                    {row.name}
-                  </a>
-                }
+                title={row.name}
                 description={row.machine_code}
+                footer={
+                  // The card's only link: a visible action, named with the machine for readers.
+                  <ButtonLink
+                    id={rowLinkId(row.id)}
+                    data-row-link
+                    href={href(row)}
+                    variant="secondary"
+                    fullWidth
+                  >
+                    Ver máquina<span className="ids-visually-hidden"> {row.name}</span>
+                  </ButtonLink>
+                }
               >
                 <div className="machines-stack">
                   <p>{row.branchName}</p>

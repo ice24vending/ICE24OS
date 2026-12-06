@@ -54,6 +54,60 @@ export const RutaPropia: Story = {
   ),
 };
 
+export const NavegacionCompacta: Story = {
+  name: "Navegación compacta",
+  globals: MOBILE,
+  render: () => (
+    <DetailLayout
+      title="Despachadora Centro"
+      identifier="ICE24-MTY-0001"
+      breadcrumbs={[
+        { label: "Máquinas", href: "/plantillas/lista?ubicacion=Centro" },
+        { label: "Despachadora Centro" },
+      ]}
+      backHref="/plantillas/lista?ubicacion=Centro&volverA=fila-m1"
+      backLabel="Volver a Máquinas"
+      summary={<p>En móvil queda un solo «Volver a Máquinas»: las migas no lo repiten.</p>}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "UXD-20: un solo «Volver a …» arriba, que regresa con los filtros, la vista y la posición. Las migas se conservan en tableta y escritorio; en móvil se ocultan cuando hay retorno explícito. El folio sigue junto al título.",
+      },
+    },
+  },
+};
+
+export const FichaAdaptable: Story = {
+  name: "Ficha adaptable",
+  render: () => (
+    <DetailLayout
+      title="Despachadora Centro"
+      identifier="ICE24-MTY-0001"
+      backHref="/plantillas/lista?volverA=fila-m1"
+      backLabel="Volver a Máquinas"
+      summary={
+        <>
+          <p>Condición: disponible.</p>
+          <p>Próximo mantenimiento: 12 dic 2026.</p>
+          <p>Tickets abiertos: 1.</p>
+        </>
+      }
+      aside={<p>Datos del registro y próximos eventos.</p>}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Las fichas de datos usan el ancho completo (PageWidth «full»): el resumen se reparte en columnas según el espacio y el panel lateral se apila por debajo de 1024 px. Formularios y texto corrido siguen en PageWidth «reading»; no se ensancha globalmente.",
+      },
+    },
+  },
+};
+
 export const ModoLectura: Story = {
   name: "Modo lectura",
   render: () => <DetailSample readOnly />,

@@ -120,6 +120,60 @@ describe("Table", () => {
     expect(navigate).toHaveBeenCalledTimes(2);
   });
 
+  it("shows a decorative › only on rows with a destination and keeps one link per row", async () => {
+    const { container } = render(
+      <Table
+        caption="Registros"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.code}
+        getRowHref={(row) => (row.code === "M-010" ? undefined : `/plantillas/detalle/${row.code}`)}
+      />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Detalle" })).toBeTruthy();
+    const rows = screen.getAllByRole("row").slice(1);
+    const chevrons = rows.map((row) => row.querySelectorAll(".ids-table__chevron").length);
+    expect(chevrons).toEqual([1, 1, 0]);
+    expect(rows.map((row) => within(row).queryAllByRole("link").length)).toEqual([1, 1, 0]);
+    expect(container.querySelector(".ids-table__chevron")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it("moves the only link to a named row action for cards, without a second stop", async () => {
+    const props = {
+      caption: "Registros",
+      columns: COLUMNS,
+      rows: ROWS.slice(0, 2),
+      getRowId: (row: Machine) => row.code,
+      getRowLabel: (row: Machine) => `Máquina ${row.code}`,
+      getRowHref: (row: Machine) => `/plantillas/detalle/${row.code}`,
+      getRowLinkId: (row: Machine) => `fila-${row.code}`,
+      rowLinkLabel: "Ver máquina",
+    };
+    const { container, rerender } = render(<Table {...props} view="lista" />);
+    const link = screen.getByRole("link", { name: "Ver máquina Máquina M-002" });
+    expect(link.id).toBe("fila-M-002");
+    expect(link.closest("td")?.classList.contains("ids-table__go")).toBe(true);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    // The first cell is plain text again: no nested or duplicated link to the same record.
+    expect(within(screen.getAllByRole("row")[1]!).getAllByRole("cell")[0]?.querySelector("a")).toBe(
+      null,
+    );
+    const navigate = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", navigate);
+    fireEvent.click(screen.getByText("Sucursal B"));
+    expect(navigate).toHaveBeenCalledOnce();
+    // One keyboard stop per row: the action link itself.
+    expect(link.closest("tr")!.querySelectorAll("a, button, input, [tabindex]")).toHaveLength(1);
+    link.focus();
+    rerender(<Table {...props} view="bloques" />);
+    expect(screen.getByRole("link", { name: "Ver máquina Máquina M-002" })).toBe(link);
+    expect(document.activeElement).toBe(link);
+    await expectNoAxeViolations(container);
+  });
+
   it("keeps linked rows and sort controls mounted while switching to blocks", async () => {
     const props = {
       caption: "Registros",

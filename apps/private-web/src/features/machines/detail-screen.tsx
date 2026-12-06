@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ButtonLink, Card, DetailLayout, MachineTriad, StatusTag } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
@@ -9,7 +10,9 @@ import {
   MachineComponentsPanel,
   MachineFrequenciesPanel,
 } from "../equipment/machine-configuration";
+import { FROM_PARAM, listBackHref } from "../navigation/deep-links";
 import { ReturnLink, rowLinkId } from "../navigation/return-focus";
+import { formatCivilDate, formatOperationalDate } from "../shared/operational-time";
 import { MachineAdministration } from "./machine-administration";
 import { MachineActivity } from "./machine-activity";
 import { OPERATION } from "./model";
@@ -20,7 +23,6 @@ import {
   machineTransferSchema,
   machinePermissions,
   PUBLICATION,
-  recordDate,
   type MachineDetail,
 } from "./detail-model";
 
@@ -39,6 +41,8 @@ export function MachineDetailScreen({
 }) {
   const client = useMemo(() => createEquipmentClient(contextId, csrfToken), [contextId, csrfToken]);
   const { canWrite, online, syncMode } = useAccountAccess();
+  // «Volver a Máquinas» returns to the list exactly as it was read (UXD-20 pilot).
+  const back = listBackHref(useSearchParams().get(FROM_PARAM), "/machines");
   const ref = useRef<HTMLDivElement>(null);
   const initialFocus = useRef(false);
   const load = useCallback(async () => {
@@ -139,8 +143,8 @@ export function MachineDetailScreen({
         title={name}
         identifier={machine?.machine_code}
         description={machine?.branchName ?? "Sin registro de sucursal"}
-        breadcrumbs={[{ label: "Máquinas", href: "/machines" }, { label: name }]}
-        backLink={<ReturnLink href="/machines" linkId={rowLinkId(id)} listName="Máquinas" />}
+        breadcrumbs={[{ label: "Máquinas", href: back }, { label: name }]}
+        backLink={<ReturnLink href={back} linkId={rowLinkId(id)} listName="Máquinas" />}
         statuses={
           machine && (
             <StatusTag
@@ -197,7 +201,7 @@ export function MachineDetailScreen({
                             ["Marca", machine.data.commercialBrand],
                             ["Modelo", machine.modelName],
                             ["Número de serie", machine.data.serialNumber],
-                            ["Instalación", recordDate(machine.installed_at)],
+                            ["Instalación", formatCivilDate(machine.installed_at)],
                           ].map(([label, value]) => (
                             <div key={label}>
                               <dt>{label}</dt>
@@ -271,7 +275,9 @@ export function MachineDetailScreen({
 function Condition({ machine }: { machine: MachineDetail }) {
   const dates = machine.conditionDates;
   const date = (value: string | null | undefined) => (
-    <span className="machine-detail__date">{recordDate(value, machine.timezone ?? undefined)}</span>
+    <span className="machine-detail__date">
+      {formatOperationalDate(value ?? null, machine.timezone ?? null, { dateOnly: true })}
+    </span>
   );
   return (
     <Card title="Condición">

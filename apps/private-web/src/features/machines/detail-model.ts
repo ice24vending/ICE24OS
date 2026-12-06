@@ -12,6 +12,7 @@ export type {
   MachineTransfer,
 } from "@ice24/contracts";
 import { machineConfigurationMode, type ConfigurationMode } from "../equipment/configuration-model";
+import { formatCivilDate, formatOperationalDate } from "../shared/operational-time";
 
 export function machinePermissions(
   machine: MachineDetail,
@@ -41,12 +42,12 @@ export function machinePermissions(
     assign: active && permissions.includes("maintenance.orders-assign"),
   };
 }
+/** Day of a record: civil dates keep their day; instants use the zone given (shared helper). */
 export function recordDate(value: string | null | undefined, timezone = "America/Mexico_City") {
   if (!value || Number.isNaN(Date.parse(value))) return "Sin registro";
-  return new Intl.DateTimeFormat("es-MX", {
-    dateStyle: "medium",
-    timeZone: value.length === 10 ? "UTC" : timezone,
-  }).format(new Date(value));
+  return value.length === 10
+    ? formatCivilDate(value)
+    : formatOperationalDate(value, timezone, { dateOnly: true });
 }
 export const PUBLICATION = {
   private: "Privada",

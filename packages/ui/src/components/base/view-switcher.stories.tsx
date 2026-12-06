@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
 import { componentDocs, na, StateMatrix } from "../../stories/catalog-kit.js";
-import { ViewSwitcher, type CollectionView } from "./view-switcher.js";
+import { SegmentedControl, ViewSwitcher, type CollectionView } from "./view-switcher.js";
 
 function Example({
   disabled = false,
@@ -43,6 +43,40 @@ type Story = StoryObj;
 
 export const Normal: Story = { render: () => <Example /> };
 export const Bloques: Story = { render: () => <Example initial="bloques" /> };
+const HISTORY = [
+  { value: "timeline", label: "Movimientos" },
+  { value: "location", label: "Ubicación" },
+  { value: "ownership", label: "Propiedad" },
+  { value: "maintenance", label: "Mantenimientos" },
+  { value: "tickets", label: "Tickets" },
+  { value: "audit", label: "Auditoría" },
+] as const;
+
+function HistoryExample() {
+  const [value, setValue] = useState<string>("timeline");
+  return (
+    <SegmentedControl
+      label="Tipo de historial"
+      options={HISTORY}
+      value={value}
+      onChange={setValue}
+    />
+  );
+}
+
+export const SegmentadoGenerico: Story = {
+  name: "Control segmentado (historial)",
+  render: () => <HistoryExample />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "SegmentedControl es la base del alternador: cualquier elección exclusiva con radios nativos y aspecto segmentado. Preparado para el historial de la máquina (UXD-22); no sustituye a NavigationTabs ni a filtros múltiples.",
+      },
+    },
+  },
+};
+
 export const MatrizDeEstados: Story = {
   name: "Matriz de estados",
   render: () => (

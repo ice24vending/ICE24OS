@@ -10,6 +10,7 @@ import {
   contextLocation,
   decideLink,
   linkContext,
+  listBackHref,
   loginLocation,
   nextPath,
   shareableLink,
@@ -94,6 +95,22 @@ describe("deep links (F6-11)", () => {
     const from = new URL(href, "http://web.test").searchParams.get("desde");
     expect(backHref(from, "/plantillas/lista")).toBe("/plantillas/lista?q=M&pagina=2");
     expect(backHref("https://evil.test", "/plantillas/lista")).toBe("/plantillas/lista");
+  });
+
+  it("returns only to the named list, keeping its query; anything else falls back to it", () => {
+    const list = "/machines?q=centro&sucursalFiltro=b1&estado=available&orden=next&direccion=desc";
+    expect(listBackHref(list, "/machines")).toBe(list);
+    expect(listBackHref("/machines", "/machines")).toBe("/machines");
+    for (const from of [
+      null,
+      "",
+      "https://evil.test/machines",
+      "//evil.test",
+      "/branches?q=x",
+      "/machines/m1",
+      "/access/context",
+    ])
+      expect(listBackHref(from, "/machines")).toBe("/machines");
   });
 });
 

@@ -48,7 +48,8 @@ describe("tickets list", () => {
     render(<TicketsListScreen {...props} />);
     expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("false");
     await loaded();
-    expect(screen.getAllByRole("columnheader")).toHaveLength(9);
+    // Nine data columns plus the row destination (›, UXD-20).
+    expect(screen.getAllByRole("columnheader")).toHaveLength(10);
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByRole("link", { name: /^Abiertos/ }).textContent).not.toContain("Abiertos1");
     const next = new URL(

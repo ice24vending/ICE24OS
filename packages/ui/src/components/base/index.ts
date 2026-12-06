@@ -7,6 +7,7 @@ export * from "./dialog.js";
 export * from "./field.js";
 export * from "./icon.js";
 export * from "./navigation.js";
+export * from "./panel.js";
 export { cx, type StatusTone } from "./shared.js";
 export * from "./table.js";
 export * from "./tabs.js";

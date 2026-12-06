@@ -148,6 +148,17 @@ describe("DetailLayout", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
+  it("marks breadcrumbs as collapsible on mobile only when an explicit return exists", () => {
+    const crumbs = [{ label: "Máquinas", href: "/machines" }, { label: "Centro" }];
+    const { rerender } = render(
+      <DetailLayout title="Centro" breadcrumbs={crumbs} backHref="/machines?q=centro" />,
+    );
+    const nav = () => screen.getByRole("navigation", { name: "Ruta de navegación" });
+    expect(nav().classList.contains("ids-detail-layout__crumbs--with-back")).toBe(true);
+    rerender(<DetailLayout title="Centro" breadcrumbs={crumbs} />);
+    expect(nav().classList.contains("ids-detail-layout__crumbs--with-back")).toBe(false);
+  });
+
   it("lets the host supply its router link instead of duplicating the return action", () => {
     render(
       <DetailLayout
