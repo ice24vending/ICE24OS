@@ -445,15 +445,18 @@
   margin: 0;
 }
 
-/* N3: in edit mode each activity is a card; its forms and warnings use the card's full width. */
+/* N3: each activity is a card; its forms and warnings use the card's full width. */
 /* Nothing here sorts and each card labels its values, so the header row would be loose text. */
-.machine-frequencies--editing .ids-table__head {
+.machine-frequencies.ids-table--view.ids-table--responsive .ids-table__head {
   display: none;
 }
-.machine-frequencies--editing tbody {
+/* The shared block rule outweighs its own grid; same correction as Tickets. */
+.machine-frequencies.ids-table--blocks tbody {
+  display: grid;
+  gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 }
-.machine-frequencies--editing .ids-table__actions > .machine-frequency-actions {
+.machine-frequencies .ids-table__actions > .machine-frequency-actions {
   display: grid;
   flex: 1 1 100%;
   gap: var(--space-3);

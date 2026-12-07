@@ -26,7 +26,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
   }) => {
     await open(page, `/machines/${machine.id}`, 768);
     await page.getByRole("tab", { name: "Frecuencias y alertas", exact: true }).click();
-    const cards = page.locator(".machine-frequencies--editing .ids-table__row");
+    const cards = page.locator(".machine-frequencies .ids-table__row");
     await expect(cards.first()).toBeVisible();
     const sizes = await cards.evaluateAll((rows) =>
       rows.map((row) => ({

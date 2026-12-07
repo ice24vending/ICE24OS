@@ -24,7 +24,7 @@ it("starts tasks alongside machines, alerts and the maintenance summary before a
     return new Response(null, { status: 503 });
   });
   const page = SummaryPage();
-  await vi.waitFor(() => expect(mocks.call).toHaveBeenCalledTimes(4));
+  await vi.waitFor(() => expect(mocks.call).toHaveBeenCalledTimes(5));
   const paths = mocks.call.mock.calls.map(([path]) => String(path));
   expect(paths).toContain("machines?limit=100");
   expect(paths.some((path) => path.startsWith("maintenance/activities?"))).toBe(true);

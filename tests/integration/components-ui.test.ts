@@ -757,7 +757,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await updated
           .getByRole("row", { name: /Limpieza/ })
           .getByRole("cell")
-          .nth(2)
+          .nth(3)
           .filter({ hasText: /10 días/ })
           .waitFor();
         expect(await updated.getByRole("row", { name: /Limpieza/ }).textContent()).not.toContain(
@@ -779,7 +779,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await restored
           .getByRole("row", { name: /Limpieza/ })
           .getByRole("cell")
-          .nth(1)
+          .nth(2)
           .filter({ hasText: /7 días/ })
           .waitFor();
         await restored
@@ -947,7 +947,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await page.getByText("Fábrica (plantilla del modelo)").first().waitFor();
         expect(await page.locator("summary", { hasText: "Agregar componente" }).count()).toBe(0);
         await tab(page, "Frecuencias y alertas");
-        await page.getByRole("columnheader", { name: "Frecuencia de fábrica" }).first().waitFor();
+        await page.getByRole("table", { name: "Frecuencias de la máquina" }).waitFor();
         expect(await page.locator("summary", { hasText: "Cambiar frecuencia" }).count()).toBe(0);
         expect(await page.locator("summary", { hasText: "Restablecer" }).count()).toBe(0);
         await page.screenshot({ path: "tmp/f4-22-technician-desktop.png", fullPage: true });

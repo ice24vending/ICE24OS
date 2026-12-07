@@ -10,12 +10,20 @@ import { ForbiddenException, Injectable, type OnModuleDestroy } from "@nestjs/co
 import { Pool } from "pg";
 import type { SecurityRequest } from "../../../common/security/security-request.js";
 
-/** F7-D05 provisional. Time-derived states are projections; no job rewrites historical rows. */
+/**
+ * F7-D05, revised by UXD-22 (5e.7): «Próxima» only from the configured notice (`alert_at`); without
+ * one there is no invented window. Time-derived states are projections; no job rewrites rows.
+ */
 export const maintenanceStateSql = `case when status<>'pending' then status
   when due_at<=now() and criticality='critical' then 'critical'
   when due_at<=now() then 'overdue'
-  when coalesce(alert_at,due_at-interval '7 days')<=now() then 'upcoming'
+  when alert_at<=now() then 'upcoming'
   else 'scheduled' end`;
+/** Open work by due date, including what is already in progress. Shared by list and totals. */
+export const maintenanceDueSql = {
+  overdue: "(status in ('pending','in_progress') and due_at<=now())",
+  upcoming: "(status in ('pending','in_progress') and due_at>now() and alert_at<=now())",
+} as const;
 
 export function maintenanceWhere(subject: AuthorizationSubject, query: MaintenanceQuery) {
   const values: unknown[] = [
@@ -33,6 +41,7 @@ export function maintenanceWhere(subject: AuthorizationSubject, query: Maintenan
     return `$${values.length}`;
   };
   if (query.state) clauses.push(`(${maintenanceStateSql})=${bind(query.state)}`);
+  if (query.due) clauses.push(maintenanceDueSql[query.due]);
   if (query.branchId) clauses.push(`branch_id=${bind(query.branchId)}::uuid`);
   if (query.machineId) clauses.push(`machine_id=${bind(query.machineId)}::uuid`);
   if (query.assigneeId)
@@ -101,7 +110,7 @@ export class MaintenanceStore implements OnModuleDestroy {
       machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,criticality,
       (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",assignee_name as "assigneeName",row_version as "rowVersion",
       to_char(due_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "dueAt",
-      to_char(coalesce(alert_at,due_at-interval '7 days') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
+      to_char(alert_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
       from ${MAINTENANCE_READ_VIEW} where ${where.sql} order by id limit $${where.values.length}`,
         where.values,
       )
@@ -126,7 +135,12 @@ export class MaintenanceStore implements OnModuleDestroy {
   async summary(request: SecurityRequest, input: unknown) {
     const subject = this.subject(request);
     const query = maintenanceQuerySchema.parse(input);
-    const where = maintenanceWhere(subject, { ...query, period: undefined, state: undefined });
+    const where = maintenanceWhere(subject, {
+      ...query,
+      period: undefined,
+      state: undefined,
+      due: undefined,
+    });
     // The KPI is a future pending count; list periods also include overdue work and in-range history.
     where.sql +=
       " and status='pending' and due_at>now() and (due_at at time zone timezone)<=(now() at time zone timezone)+interval '7 days'";

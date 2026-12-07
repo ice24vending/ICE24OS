@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -16,8 +16,8 @@ describe("branch list", () => {
     render(
       <BranchList rows={[branch]} canCreate refresh={vi.fn()} loading={false} updatedAt="12:00" />,
     );
-    const link = screen.getByRole("link", { name: "Centro Monterrey" });
-    expect(link.getAttribute("href")).toContain("origen=%2Fbranches%3Fq%3Dcentro");
+    const link = screen.getByRole("link", { name: "Ver sucursal Centro Monterrey" });
+    expect(link.getAttribute("href")).toContain("desde=%2Fbranches%3Fq%3Dcentro");
     expect(link.id).toBe(`fila-${branch.id}`);
     expect(screen.getByRole("link", { name: "Nueva sucursal" })).toBeTruthy();
   });
@@ -34,6 +34,11 @@ describe("branch list", () => {
     expect(screen.queryByRole("link", { name: "Nueva sucursal" })).toBeNull();
     await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
     expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
-    expect(screen.getByRole("region", { name: "Sucursales en bloques" })).toBeTruthy();
+    const blocks = screen.getByRole("region", { name: "Sucursales en bloques" });
+    // One visible action per block, named with its branch.
+    expect(within(blocks).getAllByRole("link")).toHaveLength(1);
+    expect(within(blocks).getByRole("link", { name: "Ver sucursal Centro Monterrey" }).id).toBe(
+      `fila-${branch.id}`,
+    );
   });
 });

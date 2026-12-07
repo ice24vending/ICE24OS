@@ -20,6 +20,7 @@ describe("Phase 4 input boundaries", () => {
       lastMaintenanceAt: null,
       nextMaintenanceAt: "2026-11-22T18:00:00.000Z",
       openTickets: 0,
+      timezone: "America/Mexico_City",
     };
     expect(machineOverviewSchema.parse(row)).toEqual(row);
     for (const patch of [

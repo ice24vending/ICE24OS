@@ -1,14 +1,17 @@
 import {
   apiErrorSchema,
+  machineAttentionSchema,
   maintenancePageSchema,
   notificationPageSchema,
   ticketPageSchema,
   workOrderPageSchema,
+  type MachineAttention,
   type Notification,
   type Ticket,
   type ScheduledActivity,
   type WorkOrder,
 } from "@ice24/contracts";
+import { maintenanceDueMatches } from "@ice24/domain";
 import { toSummaryMachines, type SummaryMachine } from "./machines";
 import { maintenanceTasks } from "./maintenance-tasks";
 
@@ -104,8 +107,9 @@ export function operationalCounts(
         Date.parse(a.dueAt) > now &&
         Date.parse(a.dueAt) <= now + 7 * 86400000,
     ) ?? null;
+  // Includes work already in progress past its date, as the totals per machine do (UXD-22).
   const overdue =
-    activities?.filter((a) => a.state === "overdue" || a.state === "critical") ?? null;
+    activities?.filter((a) => maintenanceDueMatches(a, "overdue", new Date(now))) ?? null;
   const assignees = new Map<string, { label: string; value: number }>();
   orders?.filter(activeOrder).forEach((order) => {
     const row = assignees.get(order.assigneeId) ?? { label: order.assigneeName, value: 0 };
@@ -149,31 +153,40 @@ export async function loadOperationalSummary(
     data: null,
     denied: options.permissions !== null,
   });
-  const [machineRows, branches, alerts, tickets, activities, orders] = await Promise.all([
-    readSummaryList(call, "machines", arrayPage),
-    readSummaryList(call, "branches", arrayPage),
-    can("notifications.read")
-      ? readSummaryList(call, "notifications", parseSummaryAlerts)
-      : skipped<Notification>(),
-    can("maintenance.tickets-read")
-      ? readSummaryList(call, "tickets", (v) => ticketPageSchema.parse(v), filters)
-      : skipped<Ticket>(),
-    can("maintenance.read")
-      ? readSummaryList(
-          call,
-          "maintenance/activities",
-          (v) => maintenancePageSchema.parse(v),
-          activityFilters,
-        )
-      : skipped<ScheduledActivity>(),
-    can("maintenance.orders-read")
-      ? readSummaryList(call, "work-orders", (v) => workOrderPageSchema.parse(v), orderFilters)
-      : skipped<WorkOrder>(),
-  ]);
-  const inFocus = (row: Record<string, unknown>) =>
+  const [machineRows, branches, alerts, tickets, activities, orders, attention] = await Promise.all(
+    [
+      readSummaryList(call, "machines", arrayPage),
+      readSummaryList(call, "branches", arrayPage),
+      can("notifications.read")
+        ? readSummaryList(call, "notifications", parseSummaryAlerts)
+        : skipped<Notification>(),
+      can("maintenance.tickets-read")
+        ? readSummaryList(call, "tickets", (v) => ticketPageSchema.parse(v), filters)
+        : skipped<Ticket>(),
+      can("maintenance.read")
+        ? readSummaryList(
+            call,
+            "maintenance/activities",
+            (v) => maintenancePageSchema.parse(v),
+            activityFilters,
+          )
+        : skipped<ScheduledActivity>(),
+      can("maintenance.orders-read")
+        ? readSummaryList(call, "work-orders", (v) => workOrderPageSchema.parse(v), orderFilters)
+        : skipped<WorkOrder>(),
+      can("maintenance.read") || can("maintenance.tickets-read")
+        ? readSummaryList(call, "machines/attention", (v) => ({
+            items: machineAttentionSchema.array().parse(v),
+            nextCursor: null,
+          }))
+        : skipped<MachineAttention>(),
+    ],
+  );
+  const inFocus = (row: { id?: unknown; branch_id?: unknown }) =>
     (!options.machineId || row.id === options.machineId) &&
     (!options.branchId || row.branch_id === options.branchId);
   const scopedMachines = machineRows.data?.filter(inFocus) ?? null;
+  if (attention.data) attention.data = attention.data.filter(inFocus);
   const machineIds = new Set(scopedMachines?.map((m) => m.id));
   if (tickets.data && (options.branchId || options.machineId))
     tickets.data = scopedMachines ? tickets.data.filter((t) => machineIds.has(t.machineId)) : null;
@@ -198,6 +211,7 @@ export async function loadOperationalSummary(
     tickets,
     activities,
     orders,
+    attention,
     tasks,
   };
 }

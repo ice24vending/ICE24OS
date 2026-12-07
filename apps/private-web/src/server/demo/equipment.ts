@@ -10,6 +10,7 @@ import type {
   ModelFrequency,
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
+import { demoActivities } from "./scheduled-maintenance";
 import { DEMO_ACCOUNTS, DEMO_MODELS, at, demoIds, demoUserId, type DemoMachine } from "./fixtures";
 
 const indexOf = (machine: DemoMachine) => Number.parseInt(machine.id.slice(-12), 16);
@@ -411,6 +412,18 @@ export function equipmentModelFrequencies(request: DemoRequest, modelId: string)
 }
 
 export function equipmentSchedules(request: DemoRequest, machine: DemoMachine) {
+  const activities = demoActivities(request).filter((row) => row.machineId === machine.id);
+  // The earliest open activity with that name; a machine without activities has nothing scheduled.
+  const scheduleDates = (name: string) => {
+    const next = activities
+      .filter((row) => row.name === name && !["completed", "cancelled"].includes(row.state))
+      .sort((a, b) => a.dueAt!.localeCompare(b.dueAt!))[0];
+    return {
+      due_at: next?.dueAt ?? (activities.length ? at(request.now, 18) : null),
+      alert_at: next?.alertAt ?? null,
+      status: next?.state === "in_progress" ? "in_progress" : "pending",
+    };
+  };
   return equipmentFrequencies(request, machine).items.map((item, index) => {
     const templateActivity: ActivityDefinition = {
       code: item.activityCode,
@@ -455,8 +468,7 @@ export function equipmentSchedules(request: DemoRequest, machine: DemoMachine) {
           timezone: "America/Mexico_City",
         },
       },
-      due_at: at(request.now, [-3, 1, 7, 18][index]!),
-      status: index === 0 ? "completed" : "pending",
+      ...scheduleDates(item.activityName),
       created_at: at(request.now, -20),
       generation_key: `demo-${machine.id}-${item.activityCode}`,
     };

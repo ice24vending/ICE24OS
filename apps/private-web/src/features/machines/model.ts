@@ -56,9 +56,7 @@ export function machineRows(
       return comparison * (sort.direction === "descending" ? -1 : 1) || a.id.localeCompare(b.id);
     });
 }
-// shortcut: the overview contract carries no zone yet, so the list keeps the operation's zone;
-// extend MachineOverview with the account/branch zone when UXD-22 widens the machine contracts.
-const LIST_ZONE = "America/Mexico_City";
-export function maintenanceDate(value: string | null, empty: string) {
-  return value ? formatOperationalDate(value, LIST_ZONE, { dateOnly: true }) : empty;
+/** Maintenance day in the branch's own zone. */
+export function maintenanceDate(value: string | null, timezone: string, empty: string) {
+  return value ? formatOperationalDate(value, timezone, { dateOnly: true }) : empty;
 }

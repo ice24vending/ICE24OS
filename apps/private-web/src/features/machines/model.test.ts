@@ -37,8 +37,10 @@ describe("machine list filters and ordering", () => {
     ).toEqual([2, 12]);
     expect(rows).toEqual(before);
   });
-  it("formats dates in Mexico City and preserves unknown dates", () => {
-    expect(maintenanceDate(null, "Sin registro")).toBe("Sin registro");
-    expect(maintenanceDate("2026-11-22T02:00:00Z", "")).toMatch(/^21 nov/);
+  it("formats dates in the branch's zone and preserves unknown dates", () => {
+    expect(maintenanceDate(null, "America/Mexico_City", "Sin registro")).toBe("Sin registro");
+    expect(maintenanceDate("2026-11-22T02:00:00Z", "America/Mexico_City", "")).toMatch(/^21 nov/);
+    expect(maintenanceDate("2026-11-22T05:30:00Z", "America/Cancun", "")).toMatch(/^22 nov/);
+    expect(maintenanceDate("2026-11-22T05:30:00Z", "America/Mexico_City", "")).toMatch(/^21 nov/);
   });
 });

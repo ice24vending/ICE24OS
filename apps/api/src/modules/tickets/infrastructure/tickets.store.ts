@@ -46,16 +46,18 @@ const scopeValues = (s: AuthorizationSubject) => [
 const scoped =
   "t.account_id=$1 and ($2::boolean or t.branch_id=any($3::uuid[]) or t.machine_id=any($4::uuid[]))";
 
+/** What the reader sees: the linked order (`w`), when there is one, decides over the ticket. */
+export const ticketDisplayState = `case when w.state in ('completed','corrected') then 'completed'
+    when w.state='cancelled' then 'cancelled'
+    when w.state in ('in_progress','with_observations','nonconforming') then 'in_progress'
+    else t.state end`;
 // Enrich reads only. Original command/replay payloads and field-app packages stay unchanged.
 const readSelection = `${selection}, t.branch_id as "branchId",
   coalesce(b.data->>'name','Sucursal sin nombre') as "branchName",
   reporter.person as "reportedBy",
   case when w.id is not null then jsonb_build_object('id',w.assignee_id,'name',w.assignee_name) end as "assignedTo",
   w.folio as "workOrderFolio",
-  case when w.state in ('completed','corrected') then 'completed'
-    when w.state='cancelled' then 'cancelled'
-    when w.state in ('in_progress','with_observations','nonconforming') then 'in_progress'
-    else t.state end as "displayState",
+  ${ticketDisplayState} as "displayState",
   to_char(resolution.at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "resolvedAt"`;
 const readJoins = `
   left join equipment.branches b on b.id=t.branch_id and b.account_id=t.account_id

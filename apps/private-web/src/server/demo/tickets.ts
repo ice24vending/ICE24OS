@@ -27,7 +27,8 @@ const day = (value: string | number) =>
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(value));
-const open = (ticket: Ticket) => ["pending_assignment", "in_progress"].includes(ticket.state);
+export const isOpenDemoTicket = (ticket: Ticket) =>
+  ["pending_assignment", "in_progress"].includes(ticket.state);
 const scenarios = [
   {
     system: "Refrigeración",
@@ -228,10 +229,10 @@ export function demoTicketsResponse(
         (!query.from || day(ticket.createdAt) >= query.from) &&
         (!query.to || day(ticket.createdAt) <= query.to) &&
         (!query.metric ||
-          (query.metric === "open" && open(ticket)) ||
-          (query.metric === "unassigned" && open(ticket) && !ticket.workOrderId) ||
+          (query.metric === "open" && isOpenDemoTicket(ticket)) ||
+          (query.metric === "unassigned" && isOpenDemoTicket(ticket) && !ticket.workOrderId) ||
           (query.metric === "highPriority" &&
-            open(ticket) &&
+            isOpenDemoTicket(ticket) &&
             ["high", "critical"].includes(ticket.priority)) ||
           (query.metric === "resolvedToday" && resolvedToday(ticket))),
     );
@@ -263,10 +264,11 @@ export function demoTicketsResponse(
             : null,
         total: filtered.length,
         summary: {
-          open: rows.filter(open).length,
-          unassigned: rows.filter((t) => open(t) && !t.workOrderId).length,
-          highPriority: rows.filter((t) => open(t) && ["high", "critical"].includes(t.priority))
-            .length,
+          open: rows.filter(isOpenDemoTicket).length,
+          unassigned: rows.filter((t) => isOpenDemoTicket(t) && !t.workOrderId).length,
+          highPriority: rows.filter(
+            (t) => isOpenDemoTicket(t) && ["high", "critical"].includes(t.priority),
+          ).length,
           resolvedToday: rows.filter(resolvedToday).length,
           timeZone: zone,
           asOf: new Date(request.now).toISOString(),

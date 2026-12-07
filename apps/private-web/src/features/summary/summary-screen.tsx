@@ -21,6 +21,9 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { AlertCard, useAlertActions } from "../notifications/center";
 import { request, toFailure, type Failure } from "../../components/system-state/failure";
 import { ServiceState } from "../../components/system-state/service-state";
+import { withOrigin } from "../navigation/deep-links";
+import { rowLinkId } from "../navigation/return-focus";
+import { attentionGroups, MachinesAttention } from "./attention";
 import type { MaintenanceTask } from "./maintenance-tasks";
 import type { SummaryMachine } from "./machines";
 import {
@@ -83,10 +86,10 @@ const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
     header: "Actividad",
     mobile: "title",
     cell: (t) => (
-      <a href={t.href}>
+      <>
         {t.label}
         <span className="ids-visually-hidden">, {t.machine}</span>
-      </a>
+      </>
     ),
   },
   { id: "machine", header: "Máquina", cell: (t) => t.machine },
@@ -170,6 +173,8 @@ export function SummaryScreen({
   const available = machines?.filter((m) => m.status === "available").length ?? 0;
   const branches = new Set(machines?.map((m) => m.branch)).size;
 
+  const groups = attentionGroups(data.attention.data ?? []);
+  const listed = new Set([...groups.urgent, ...groups.upcoming].map((row) => row.id));
   const counts = operationalCounts(
     machines,
     data.tickets.data,
@@ -262,6 +267,7 @@ export function SummaryScreen({
     data.tickets,
     data.activities,
     data.orders,
+    data.attention,
   ].find((source) => source.data === null && !source.denied);
 
   const cardFailure =
@@ -351,13 +357,14 @@ export function SummaryScreen({
             )}
           </>
         )}
+        {!data.attention.denied && <MachinesAttention rows={data.attention.data} />}
         <div className="summary-screen__charts" role="region" aria-label="Tablero operativo">
           <OperationalChart
             title="Estado operativo de máquinas"
             variant="stacked"
             summary={
               machines
-                ? `${total - available} de ${total} máquinas necesitan atención`
+                ? `${total - available} de ${total} máquinas no están disponibles`
                 : "No fue posible consultar las máquinas"
             }
             items={
@@ -467,6 +474,7 @@ export function SummaryScreen({
                 rows={maintenanceTasks}
                 getRowId={(t) => t.id}
                 getRowLabel={(t) => t.label}
+                getRowHref={(t) => t.href}
               />
               <ButtonLink icon="list" variant="tertiary" href={tasksHref}>
                 Ver todas las tareas
@@ -508,7 +516,11 @@ export function SummaryScreen({
               columns={COLUMNS}
               rows={machines.slice(0, QUICK_VIEW_ROWS)}
               getRowId={(m) => m.id}
-              getRowLabel={(m) => m.code}
+              getRowLabel={(m) => m.name}
+              getRowHref={(m) => withOrigin(`/machines/${m.id}`, "/summary")}
+              // One element per ID: a machine already listed above keeps the return focus there.
+              getRowLinkId={(m) => (listed.has(m.id) ? `vista-${m.id}` : rowLinkId(m.id))}
+              rowLinkLabel="Ver máquina"
             />
           )}
         </Card>

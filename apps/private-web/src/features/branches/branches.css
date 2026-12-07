@@ -37,6 +37,16 @@
 .branches-data {
   margin: 0;
 }
+/* Tags hug their text inside a card. */
+.branches-grid .branches-stack {
+  justify-items: start;
+}
+.branches-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
 .branches-data dt {
   font: var(--font-label-md);
   color: var(--color-text-muted);
@@ -64,6 +74,10 @@
 .branches-table {
   min-inline-size: 0;
 }
+/* Whole words in the narrower column; a long code may still wrap at its hyphens. */
+.branches-columns .ids-table :is(td, th) {
+  overflow-wrap: break-word;
+}
 @media (min-width: 768px) {
   .branches-grid,
   .branches-fields,
@@ -74,5 +88,11 @@
 @media (min-width: 1280px) {
   .branches-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Below this the machine table would be too narrow for its codes. */
+@media (min-width: 1440px) {
+  .branches-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }

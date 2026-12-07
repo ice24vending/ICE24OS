@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Table, StatusTag } from "@ice24/ui";
 import { recordDate } from "../machines/detail-model";
+import { formatOperationalDate } from "../shared/operational-time";
+import { nextSchedule, scheduleState, type MachineSchedule } from "./schedule-state";
 import {
   createAccountCatalogEntrySchema,
   updateMachineComponentSchema,
@@ -610,31 +612,30 @@ export function MachineFrequenciesPanel({
   machineId,
   client,
   mode,
+  timezone,
 }: {
   machineId: string;
   client: EquipmentClient;
   mode: ConfigurationMode;
+  timezone: string | null;
 }) {
   const load = useCallback(
     async () =>
       Promise.all([
         client.get<MachineFrequencies>(`machines/${machineId}/frequencies`),
         client.get<MachineComponents>(`machines/${machineId}/components`),
-        client.get<
-          {
-            activity_code: string;
-            component_catalog_id?: string | null;
-            due_at: string | null;
-            status: string;
-          }[]
-        >(`machines/${machineId}/schedules`),
+        client.get<MachineSchedule[]>(`machines/${machineId}/schedules`),
+        // One clock for every row, read with the data.
+        Date.now(),
       ]),
     [client, machineId],
   );
   const { data, failure, reload } = useResource(load);
   const { ask, dialog } = useWarrantyQuestion();
   if (!data) return <SectionState failure={failure} onRetry={reload} />;
-  const [frequencies, components, schedules] = data;
+  const [frequencies, components, schedules, now] = data;
+  const next = (item: EffectiveFrequency) =>
+    nextSchedule(schedules, item.activityCode, item.componentCatalogId);
   const editing = mode === "edit";
   const names = new Map(
     components.current.map((row) => [row.componentCatalogId, row.component?.name ?? null]),
@@ -692,6 +693,14 @@ export function MachineFrequenciesPanel({
                     ),
                   },
                   {
+                    id: "state",
+                    header: "Estado",
+                    cell: (item) => {
+                      const state = scheduleState(next(item), now);
+                      return <StatusTag tone={state.tone}>{state.label}</StatusTag>;
+                    },
+                  },
+                  {
                     id: "factory",
                     header: "Frecuencia de fábrica",
                     cell: (item) => (
@@ -726,18 +735,12 @@ export function MachineFrequenciesPanel({
                   },
                   {
                     id: "next",
-                    header: "Próxima fecha",
+                    header: "Vencimiento",
                     cell: (item) => {
-                      const next = schedules
-                        .filter(
-                          (row) =>
-                            row.activity_code === item.activityCode &&
-                            (row.component_catalog_id ?? null) === item.componentCatalogId &&
-                            ["pending", "in_progress"].includes(row.status) &&
-                            row.due_at,
-                        )
-                        .sort((a, b) => a.due_at!.localeCompare(b.due_at!))[0]?.due_at;
-                      return next ? recordDate(next) : "Sin programar";
+                      const due = next(item)?.due_at;
+                      return due
+                        ? formatOperationalDate(due, timezone, { dateOnly: true })
+                        : "Sin programar";
                     },
                   },
                   {
@@ -746,10 +749,10 @@ export function MachineFrequenciesPanel({
                     cell: (item) => formatFrequency(item.alertLead, "Sin aviso anticipado"),
                   },
                 ]}
-                /* N3: editing turns each activity into a card whose forms and warranty warning
-                   span its full width instead of a ~54 px last column at 768 px. */
-                view={editing ? "bloques" : "lista"}
-                className={editing ? "machine-frequencies--editing" : undefined}
+                /* N3: one card per activity; six columns split words, and editing needs the full
+                   width for its forms and warranty warning. */
+                view="bloques"
+                className="machine-frequencies"
                 getRowLabel={(item) => item.activityName}
                 rowActions={
                   editing

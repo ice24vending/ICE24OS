@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { maintenancePageSchema } from "@ice24/contracts";
-import { Button, Card } from "@ice24/ui";
+import { Card, SegmentedControl } from "@ice24/ui";
 import { MachineHistory } from "../equipment/machine-history";
 import { useResource } from "../equipment/machine-configuration";
 import { SectionState } from "../equipment/configuration-ui";
@@ -15,11 +15,13 @@ export function MachineActivity({
   calendar = false,
   permissions,
   contextId = "",
+  timezone,
 }: {
   machineId: string;
   client: EquipmentClient;
   calendar?: boolean;
   contextId?: string;
+  timezone?: string | null | undefined;
   permissions: ReturnType<typeof machinePermissions>;
 }) {
   const [path, setPath] = useState("timeline");
@@ -27,35 +29,34 @@ export function MachineActivity({
   const [attempt, setAttempt] = useState(0);
   if (calendar)
     return permissions.maintenance ? (
-      <MachineCalendar machineId={machineId} client={client} canAssign={permissions.assign} />
+      <MachineCalendar
+        machineId={machineId}
+        client={client}
+        canAssign={permissions.assign}
+        timezone={timezone ?? "America/Mexico_City"}
+      />
     ) : (
       <p>Tu rol no permite consultar el calendario de mantenimiento.</p>
     );
-  const tabs = [
-    ["timeline", "Movimientos"],
-    ["location-history", "Ubicación"],
-    ["ownership-history", "Propiedad"],
-    ...(permissions.maintenance ? [["maintenance", "Mantenimientos"]] : []),
-    ...(permissions.tickets ? [["tickets", "Tickets"]] : []),
-    ...(permissions.audit ? [["audit", "Auditoría"]] : []),
+  const options = [
+    { value: "timeline", label: "Movimientos" },
+    { value: "location-history", label: "Ubicación" },
+    { value: "ownership-history", label: "Propiedad" },
+    ...(permissions.maintenance ? [{ value: "maintenance", label: "Mantenimientos" }] : []),
+    ...(permissions.tickets ? [{ value: "tickets", label: "Tickets" }] : []),
+    ...(permissions.audit ? [{ value: "audit", label: "Auditoría" }] : []),
   ];
   return (
     <Card title="Historial">
-      <div role="group" aria-label="Tipo de historial" className="config-actions">
-        {tabs.map(([id, label]) => (
-          <Button
-            key={id}
-            variant="secondary"
-            aria-pressed={path === id}
-            onClick={() => {
-              setPath(id!);
-              setCursor(undefined);
-            }}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Tipo de historial"
+        options={options}
+        value={path}
+        onChange={(next) => {
+          setPath(next);
+          setCursor(undefined);
+        }}
+      />
       <MachineHistory
         key={`${path}:${cursor}:${attempt}`}
         machineId={machineId}
@@ -73,10 +74,12 @@ function MachineCalendar({
   machineId,
   client,
   canAssign,
+  timezone,
 }: {
   machineId: string;
   client: EquipmentClient;
   canAssign: boolean;
+  timezone: string;
 }) {
   const load = useCallback(
     async () =>
@@ -92,7 +95,7 @@ function MachineCalendar({
       <MaintenanceCalendar
         items={data.items.filter((row) => row.machineId === machineId)}
         today={new Intl.DateTimeFormat("en-CA", {
-          timeZone: "America/Mexico_City",
+          timeZone: timezone,
           year: "numeric",
           month: "2-digit",
           day: "2-digit",

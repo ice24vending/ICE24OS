@@ -1015,10 +1015,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
             templateVersion,
             JSON.stringify(definition),
             source.activity?.due_at ?? null,
-            source.activity?.alert_at ??
-              (source.activity?.due_at
-                ? new Date(source.activity.due_at.getTime() - 7 * 86400000)
-                : null),
+            source.activity?.alert_at ?? null,
           ],
         );
         if (source.ticket)

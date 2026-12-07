@@ -38,7 +38,7 @@ import { demoTicketsResponse } from "./tickets";
 import { demoWorkOrdersResponse } from "./work-orders";
 import { demoOfflineResponse } from "./offline-orders";
 import { demoBranchesResponse } from "./branches";
-import { machineOverview } from "./machines";
+import { machineAttention, machineOverview, machinesAttention } from "./machines";
 import { demoMachineDetailResponse } from "./machine-detail";
 import { demoProfile, demoProfileResponse } from "./profile";
 import { demoFilesResponse } from "./files";
@@ -1131,6 +1131,8 @@ const GET_ROUTES: readonly [RegExp, Handler][] = [
   [/^branches$/, read("equipment.read", branchRows)],
   [/^machines$/, read("equipment.read", machineRows)],
   [/^machines\/overview$/, read("equipment.read", machineOverview)],
+  [/^machines\/attention$/, read("equipment.read", machinesAttention)],
+  [/^machines\/([0-9a-f-]{36})\/attention$/, machineRead(machineAttention)],
   [/^machines\/([0-9a-f-]{36})$/, machineRead(equipmentMachine)],
   [/^machines\/([0-9a-f-]{36})\/components$/, machineRead(equipmentComponents)],
   [/^machines\/([0-9a-f-]{36})\/frequencies$/, machineRead(equipmentFrequencies)],

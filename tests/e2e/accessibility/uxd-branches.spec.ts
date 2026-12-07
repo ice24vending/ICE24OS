@@ -63,10 +63,12 @@ test.describe("UXD-02 · Sucursales", () => {
       "Vista de bloques.",
     );
     await expect(page.getByText("Vista de bloques.", { exact: true })).toHaveCount(1);
-    await page.getByRole("link", { name: branch.name, exact: true }).click();
+    await page.getByRole("link", { name: `Ver sucursal ${branch.name}`, exact: true }).click();
     await page.getByRole("link", { name: "Volver a Sucursales" }).click();
     await expect(page).toHaveURL(/q=Centro.*vista=bloques/);
-    await expect(page.getByRole("link", { name: branch.name, exact: true })).toBeFocused();
+    await expect(
+      page.getByRole("link", { name: `Ver sucursal ${branch.name}`, exact: true }),
+    ).toBeFocused();
     await expect(page).not.toHaveURL(/volverA=/);
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toBeEmpty();
   });
@@ -76,8 +78,12 @@ test.describe("UXD-02 · Sucursales", () => {
       await open(page, "/branches", state);
       await expect(page.getByRole("link", { name: "Nueva sucursal" })).toHaveCount(0);
       if (persona === "admin") {
-        await expect(page.getByRole("link", { name: branch.name, exact: true })).toHaveCount(1);
-        await expect(page.getByRole("link", { name: "Cumbres", exact: true })).toHaveCount(0);
+        await expect(
+          page.getByRole("link", { name: `Ver sucursal ${branch.name}`, exact: true }),
+        ).toHaveCount(1);
+        await expect(
+          page.getByRole("link", { name: "Ver sucursal Cumbres", exact: true }),
+        ).toHaveCount(0);
         await expect(
           page.locator("main:visible").getByText("Jorge Salinas", { exact: true }),
         ).toHaveCount(0);

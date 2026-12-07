@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AuthorizationSubject } from "@ice24/authorization";
 import { maintenanceQuerySchema } from "@ice24/contracts";
-import { maintenancePeriodMatches } from "@ice24/domain";
+import { maintenanceDueMatches, maintenancePeriodMatches } from "@ice24/domain";
 import {
   maintenanceWhere,
   maintenanceStateSql,
@@ -130,6 +130,37 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
             .sort();
           expect(actual, `${period ?? "all"}/${state ?? "all"}`).toEqual(expected);
         }
+      }
+      // UXD-22: «Próxima» needs a configured notice; without one no window is invented.
+      expect(projected.some((row) => row.state === "upcoming")).toBe(false);
+      await pool.query(
+        "update activities set alert_at=due_at-interval '3 days' where criticality='normal' and machine_id=$1",
+        [machine],
+      );
+      const noticed = rows.map((row) => ({
+        ...row,
+        state: row.status === "pending" ? "scheduled" : row.status,
+        alertAt:
+          row.criticality === "normal"
+            ? new Date(Date.parse(row.dueAt) - 3 * 86400000).toISOString()
+            : null,
+      }));
+      for (const due of ["overdue", "upcoming"] as const) {
+        const where = maintenanceWhere(subject, maintenanceQuerySchema.parse({ due }));
+        expect(
+          (
+            await pool.query(
+              `select id from activities where ${freeze(where.sql)} order by id`,
+              where.values,
+            )
+          ).rows.map((row: { id: string }) => row.id),
+          due,
+        ).toEqual(
+          noticed
+            .filter((row) => maintenanceDueMatches(row, due, now))
+            .map((row) => row.id)
+            .sort(),
+        );
       }
       for (const filter of [
         { branchId: randomUUID() },

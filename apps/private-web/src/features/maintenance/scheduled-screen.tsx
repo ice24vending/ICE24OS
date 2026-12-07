@@ -106,6 +106,10 @@ export function RoutedScheduledScreen(props: ScheduledScreenProps) {
     />
   );
 }
+const DUE_LABELS: Record<string, string> = {
+  overdue: "Vencidas",
+  upcoming: "Próximas a vencer",
+};
 const PERIOD_LABELS: Record<string, string> = {
   today: "Hoy",
   next7days: "Próximos 7 días",
@@ -209,7 +213,16 @@ export function ScheduledScreen({
   };
   const clearFilters = () => {
     const next = new URLSearchParams(query);
-    for (const key of ["state", "machineId", "branchId", "assigneeId", "period", "from", "to"])
+    for (const key of [
+      "state",
+      "due",
+      "machineId",
+      "branchId",
+      "assigneeId",
+      "period",
+      "from",
+      "to",
+    ])
       next.delete(key);
     setRange({ source: dateSource, period: "", from: "", to: "" });
     setRangeError(undefined);
@@ -230,6 +243,10 @@ export function ScheduledScreen({
             label: `Estado: ${MAINTENANCE_LABELS[query.get("state") as keyof typeof MAINTENANCE_LABELS]}`,
           },
         ]
+      : []),
+    // Comes from a machine's totals; it has no field of its own and is removed here.
+    ...(query.get("due")
+      ? [{ id: "due", label: `Vencimiento: ${DUE_LABELS[query.get("due")!]}` }]
       : []),
     ...(query.get("machineId") && !lockedMachineId
       ? [
@@ -411,7 +428,7 @@ export function ScheduledScreen({
         <p className="maintenance-summary">
           {items.length} actividades en esta página ·{" "}
           {items.filter((item) => item.state === "critical" || item.state === "overdue").length}{" "}
-          requieren atención.{" "}
+          vencidas sin iniciar.{" "}
           {activeFilters > 0 &&
             `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
           {filters.period === "custom"
