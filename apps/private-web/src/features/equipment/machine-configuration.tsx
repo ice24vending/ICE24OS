@@ -749,10 +749,10 @@ export function MachineFrequenciesPanel({
                     cell: (item) => formatFrequency(item.alertLead, "Sin aviso anticipado"),
                   },
                 ]}
-                /* N3: editing turns each activity into a card whose forms and warranty warning
-                   span its full width instead of a ~54 px last column at 768 px. */
-                view={editing ? "bloques" : "lista"}
-                className={editing ? "machine-frequencies--editing" : undefined}
+                /* N3: one card per activity; six columns split words, and editing needs the full
+                   width for its forms and warranty warning. */
+                view="bloques"
+                className="machine-frequencies"
                 getRowLabel={(item) => item.activityName}
                 rowActions={
                   editing

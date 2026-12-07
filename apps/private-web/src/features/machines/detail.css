@@ -60,6 +60,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.machine-detail .ids-segmented {
+  margin-block-end: var(--space-4);
+}
 .machine-detail__facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

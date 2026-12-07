@@ -74,6 +74,10 @@
 .branches-table {
   min-inline-size: 0;
 }
+/* Whole words in the narrower column; a long code may still wrap at its hyphens. */
+.branches-columns .ids-table :is(td, th) {
+  overflow-wrap: break-word;
+}
 @media (min-width: 768px) {
   .branches-grid,
   .branches-fields,
@@ -82,10 +86,13 @@
   }
 }
 @media (min-width: 1280px) {
-  .branches-columns {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
   .branches-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Below this the machine table would be too narrow for its codes. */
+@media (min-width: 1440px) {
+  .branches-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
