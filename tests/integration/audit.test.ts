@@ -605,6 +605,9 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         const page = await client.newPage();
         await page.goto(`${origin}/audit`);
         await page.getByRole("heading", { name: "Auditoría", exact: true }).waitFor();
+        await page
+          .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
+          .waitFor();
         await page.getByRole("button", { name: "Siguiente", exact: true }).click();
         await page.getByText("Página 2", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Anterior", exact: true }).click();
@@ -622,6 +625,10 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
           fullPage: true,
         });
         await page.getByRole("link", { name: "Volver a auditoría" }).click();
+        // The persistent frame may still describe the ready detail while the list hydrates.
+        await page
+          .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
+          .waitFor();
         await page.getByLabel("Tipo de evento", { exact: true }).selectOption("FileReadDenied");
         await page.getByLabel("Estado", { exact: true }).selectOption("FAILED");
         await page.getByLabel("Desde", { exact: true }).fill("2026-10-02");
@@ -669,6 +676,9 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
           .click();
         expect(await page.locator(".audit-detail").textContent()).toContain(b);
         await page.getByRole("link", { name: "Volver a auditoría" }).click();
+        await page
+          .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
+          .waitFor();
         await page.getByRole("button", { name: /^Filtros/ }).click();
         await page.route("**/api/audit?**", (route) =>
           route.fulfill({

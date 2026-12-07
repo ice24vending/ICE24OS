@@ -147,6 +147,13 @@ No se modifican tolerancias, reintentos, comprobaciones de accesibilidad ni work
 El bloque UI 1/4 de la primera ejecución terminó con sus 1180 casos aprobados. Los resultados
 de la nueva ejecución completa se consultan en el [PR #105](https://github.com/ice24vending/ICE24OS/pull/105).
 
+La segunda ejecución de integración aprobó 248 de 249 casos y detectó una carrera del
+test de Auditoría al volver del detalle: el primer selector cambiaba antes de hidratarse la
+lista. Se reprodujo la misma pérdida de `operation` con CPU limitada a 6×. Esperar el
+`main` visible de «Auditoría» con `data-page-ready=true` conservó las cuatro ediciones
+consecutivas y aprobó los 11 casos del archivo bajo esa misma limitación. La instrumentación
+de CPU se usa sólo para el diagnóstico; no se incorpora al test ni se alteran tiempos límite.
+
 ## Estado del espacio de trabajo
 
 Se conservan fuera de esta entrega los cambios locales previos de `next-env.d.ts`, `public/sw.js`,
