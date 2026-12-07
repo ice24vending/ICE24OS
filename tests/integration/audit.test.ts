@@ -626,12 +626,19 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         await page.getByLabel("Estado", { exact: true }).selectOption("FAILED");
         await page.getByLabel("Desde", { exact: true }).fill("2026-10-02");
         await page.getByLabel("Hasta", { exact: true }).fill("2026-10-02");
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.waitForURL(
+          (url) =>
+            url.searchParams.get("operation") === "FileReadDenied" &&
+            url.searchParams.get("result") === "FAILED" &&
+            url.searchParams.get("from") === "2026-10-02" &&
+            url.searchParams.get("to") === "2026-10-02",
+        );
+        expect(await page.getByRole("button", { name: "Aplicar filtros" }).count()).toBe(0);
         await page.getByText("1 evento · Página 1", { exact: true }).waitFor();
         expect(await page.locator("tbody tr").count()).toBe(1);
         await page.getByText("Filtros avanzados por identificador", { exact: true }).click();
         await page.getByLabel("Actor (ID)", { exact: true }).fill(randomUUID());
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.getByLabel("Actor (ID)", { exact: true }).press("Enter");
         await page
           .getByText("No hay eventos que coincidan con los filtros.", { exact: true })
           .waitFor();
@@ -650,7 +657,11 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
         await page.getByLabel("Ámbito", { exact: true }).selectOption("global");
         await page.getByLabel("Cuenta (ID, opcional)", { exact: true }).fill(b);
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.getByLabel("Cuenta (ID, opcional)", { exact: true }).press("Enter");
+        await page.waitForURL(
+          (url) =>
+            url.searchParams.get("scope") === "global" && url.searchParams.get("accountId") === b,
+        );
         await page.locator("#main-content [data-row-link]").first().waitFor();
         await page
           .getByRole("link", { name: /Ver detalle de/ })
@@ -666,7 +677,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
             body: JSON.stringify({ message: "Servicio temporalmente no disponible." }),
           }),
         );
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.getByLabel("Estado", { exact: true }).selectOption("SUCCESS");
         // Next.js also renders an empty role="alert" route announcer; target the viewer error.
         await page
           .getByRole("alert")
@@ -677,7 +688,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         await page.getByRole("button", { name: "Reintentar" }).click();
         await page.locator("tbody tr").first().waitFor();
         await login(randomUUID());
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.getByLabel("Estado", { exact: true }).selectOption("");
         await page
           .getByText("El contexto cambió en otra pestaña. Recarga esta página.", { exact: true })
           .waitFor();

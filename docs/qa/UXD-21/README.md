@@ -126,6 +126,27 @@ panel plegado; formato de los dos archivos de Auditoría aprobado.
   la [captura final de 1440 px](./img/uxd21-tickets-filtros-ancho--1440.png) y su
   [registro de revisión](./img/uxd21-tickets-width-review.json).
 
+## Seguimiento de CI del PR #105
+
+La primera ejecución completa detectó dos omisiones de la selección local:
+
+- Cuatro casos de integración todavía intentaban pulsar «Aplicar filtros». Se actualizan
+  `audit.test.ts`, `jobs.test.ts` y `ui-services.test.ts` para cambiar filtros, confirmar texto
+  con Enter cuando corresponde y esperar la URL o los resultados de la consulta. Se conservan
+  las comprobaciones de aislamiento, errores, reintentos y sesión/contexto vencidos.
+- Faltaban 49 referencias visuales: 25 capturas del marco UXD-14 (Sucursales, Máquinas,
+  Auditoría, Trabajos y Mantenimiento, en cinco anchos) y 24 capturas de seis variantes
+  (descarga de ruta, órdenes filtradas, seguimiento en lista/tablero, retorno a lista y matriz
+  de actividades programadas, en cuatro anchos). La comparación conserva datos y acciones;
+  los cambios corresponden al panel, sus fichas y los selectores ya adoptados.
+
+Las 49 referencias se regeneraron en el contenedor oficial y sus 49 casos aprobaron.
+Los tres archivos de integración aprobaron sus 30 pruebas con Chromium y PostgreSQL.
+La comprobación de tipos de revisión también aprobó.
+No se modifican tolerancias, reintentos, comprobaciones de accesibilidad ni workflows.
+El bloque UI 1/4 de la primera ejecución terminó con sus 1180 casos aprobados. Los resultados
+de la nueva ejecución completa se consultan en el [PR #105](https://github.com/ice24vending/ICE24OS/pull/105).
+
 ## Estado del espacio de trabajo
 
 Se conservan fuera de esta entrega los cambios locales previos de `next-env.d.ts`, `public/sw.js`,

@@ -1161,7 +1161,7 @@ describe("F5-15 account services UI end to end", () => {
       await page.goto(`${origin}/jobs`);
       await page.getByRole("heading", { name: "Centro de trabajos", exact: true }).waitFor();
       await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("DEAD_LETTER");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
+      await page.waitForURL((url) => url.searchParams.get("status") === "DEAD_LETTER");
       await page.getByText("2 trabajos · Página 1", { exact: true }).waitFor();
       await page.locator("a[data-row-link]").first().click();
       await page.getByRole("heading", { name: "Detalle del trabajo", exact: true }).waitFor();
@@ -1325,7 +1325,7 @@ describe("F5-15 account services UI end to end", () => {
           });
         else await route.continue();
       });
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
+      await page.getByLabel("Estado", { exact: true }).selectOption("SUCCESS");
       const failed = page.getByRole("alert").filter({ hasText: "Folio para soporte" });
       await failed.getByText(correlation).waitFor();
       expect(await failed.getAttribute("data-state")).toBe("error");
@@ -1342,7 +1342,7 @@ describe("F5-15 account services UI end to end", () => {
           body: JSON.stringify({ message: "Tu sesión expiró.", code: "AUTHENTICATION_REQUIRED" }),
         }),
       );
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
+      await page.getByLabel("Estado", { exact: true }).selectOption("");
       const expired = page.locator('[data-state="session"]');
       // After signing in, back to this same page (F6-11).
       const signIn = new URL(
