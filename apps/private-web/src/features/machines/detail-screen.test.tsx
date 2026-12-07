@@ -94,12 +94,12 @@ describe("UXD-04 single machine detail", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Frecuencias y alertas" }));
     await screen.findByRole("table", { name: "Frecuencias de la máquina" });
     await userEvent.click(screen.getByRole("tab", { name: "Historial" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Auditoría" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "Auditoría" }));
     await screen.findByRole("table", { name: "Registros de la máquina" });
     expect(calls.some((call) => call.path.startsWith("audit-events?machineId=" + id))).toBe(true);
     expect(screen.queryByText(/Cambio de correo/)).toBeNull();
   });
-  it("returns to the list it came from, and only to the machine list", async () => {
+  it("returns to the list it came from, never to a foreign or external origin", async () => {
     const list =
       "/machines?q=centro&sucursalFiltro=b1&estado=available&orden=next&direccion=desc&vista=bloques";
     search.query = new URLSearchParams({ desde: list }).toString();
@@ -122,6 +122,39 @@ describe("UXD-04 single machine detail", () => {
       cleanup();
     }
   });
+  it.each([
+    ["/summary", "Volver a Resumen"],
+    [
+      "/branches/a0000000-0000-4000-8000-000000000001?desde=%2Fbranches%3Fq%3Dcentro",
+      "Volver a la sucursal",
+    ],
+  ])("returns to %s when it was opened from there", async (from, name) => {
+    search.query = new URLSearchParams({ desde: from }).toString();
+    open(defaultDemoState(), "OW");
+    const url = new URL(
+      (await screen.findByRole("link", { name })).getAttribute("href")!,
+      "http://local",
+    );
+    expect(url.searchParams.get("volverA")).toBe(`fila-${id}`);
+    url.searchParams.delete("volverA");
+    expect(url.pathname + url.search).toBe(from);
+    expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe("/machines");
+  });
+  it("links each total to its exact list and opens the requested section", async () => {
+    search.query = "apartado=frequencies";
+    open(defaultDemoState(), "OW");
+    const overdue = await screen.findByRole("link", { name: /^Actividades vencidas 3/ });
+    expect(overdue.getAttribute("href")).toBe(`/maintenance?view=list&machineId=${id}&due=overdue`);
+    expect(screen.getByRole("link", { name: /^Próximas a vencer 1/ }).getAttribute("href")).toBe(
+      `/maintenance?view=list&machineId=${id}&due=upcoming`,
+    );
+    expect(screen.getByRole("link", { name: /^Tickets abiertos 1/ }).getAttribute("href")).toBe(
+      `/maintenance/tickets?machineId=${id}&metric=open`,
+    );
+    expect(
+      screen.getByRole("tab", { name: "Frecuencias y alertas" }).getAttribute("aria-selected"),
+    ).toBe("true");
+  });
   it("shows the installation as a civil day, never shifted by the zone", () => {
     expect(recordDate("2026-06-07")).toBe("7 jun 2026");
   });
@@ -141,7 +174,7 @@ describe("UXD-04 single machine detail", () => {
     ).toBe(role === "OP");
     expect(screen.queryByText("Crear componente propio", { selector: "summary" })).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: "Historial" }));
-    expect(Boolean(screen.queryByRole("button", { name: "Auditoría" }))).toBe(role === "AU");
+    expect(Boolean(screen.queryByRole("radio", { name: "Auditoría" }))).toBe(role === "AU");
   });
   it("keeps MFA requirements and submits inline metadata with row_version", async () => {
     const state = defaultDemoState();

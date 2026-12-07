@@ -20,7 +20,8 @@ import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
-import { rowLinkId } from "../navigation/return-focus";
+import { withOrigin } from "../navigation/deep-links";
+import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
@@ -93,10 +94,8 @@ export function BranchList({
     observer.observe(element);
     return () => observer.disconnect();
   }, [view, loading, failure, visible.length]);
-  const back = new URLSearchParams(params);
-  back.delete("volverA");
-  const origin = `/branches${back.size ? `?${back}` : ""}`;
-  const href = (row: BranchOverview) => `/branches/${row.id}?origen=${encodeURIComponent(origin)}`;
+  const origin = listOrigin("/branches", params.toString());
+  const href = (row: BranchOverview) => withOrigin(`/branches/${row.id}`, origin);
   const filterChips = [
     ...(query
       ? [
@@ -137,11 +136,7 @@ export function BranchList({
               Actualizar datos
             </Button>
             {canCreate && (
-              <ButtonLink
-                variant="primary"
-                icon="plus"
-                href={`/branches/new?origen=${encodeURIComponent(origin)}`}
-              >
+              <ButtonLink variant="primary" icon="plus" href={withOrigin("/branches/new", origin)}>
                 Nueva sucursal
               </ButtonLink>
             )}
@@ -209,7 +204,9 @@ export function BranchList({
               rows={visible}
               getRowId={(row) => row.id}
               getRowHref={href}
+              getRowLabel={(row) => row.data.name}
               getRowLinkId={(row) => rowLinkId(row.id)}
+              rowLinkLabel="Ver sucursal"
               sort={sort}
               sortMode="server"
               onSortChange={(next) =>
@@ -226,19 +223,28 @@ export function BranchList({
               <Card
                 as="article"
                 key={row.id}
-                title={
-                  <a id={rowLinkId(row.id)} data-row-link href={href(row)}>
-                    {row.data.name}
-                  </a>
-                }
+                title={row.data.name}
                 description={address(row)}
                 icon="building"
+                footer={
+                  <ButtonLink
+                    id={rowLinkId(row.id)}
+                    data-row-link
+                    href={href(row)}
+                    variant="secondary"
+                    fullWidth
+                  >
+                    Ver sucursal<span className="ids-visually-hidden"> {row.data.name}</span>
+                  </ButtonLink>
+                }
               >
                 <div className="branches-stack">
                   <BranchStatus row={row} />
                   <p>Código: {row.data.code || "Sin capturar"}</p>
                   <p>Responsable: {row.responsible}</p>
-                  <strong>{machineTotal(row)} máquinas</strong>
+                  <strong>
+                    {machineTotal(row)} {machineTotal(row) === 1 ? "máquina" : "máquinas"}
+                  </strong>
                   <ul className="branches-counts">
                     {Object.entries(row.machineCounts).map(([state, count]) => (
                       <li key={state}>

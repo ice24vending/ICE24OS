@@ -1012,7 +1012,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
         label: name,
         steps: [
           { click: "Historial", role: "tab" },
-          { click: name, role: "button" },
+          { click: name, role: "radio" },
         ],
       }),
     ),
@@ -1559,7 +1559,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Resumen de la cuenta",
     path: "/summary",
     review:
-      "Tablero operativo: cuatro indicadores enlazados, gráficas con tablas equivalentes, tareas por urgencia y vista rápida de máquinas; sin totales parciales.",
+      "Tablero operativo: cuatro indicadores enlazados, gráficas con tablas equivalentes, máquinas que requieren atención (Urgentes/Próximas), tareas por urgencia y vista rápida enlazada; sin totales parciales.",
     states: [
       { ...normal, demo: { maintenance: "operation" } },
       {

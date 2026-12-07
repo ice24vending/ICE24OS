@@ -213,6 +213,21 @@ it("shows unavailable responsible selection without exposing its UUID", () => {
   expect(screen.queryByText(person)).toBeNull();
 });
 
+it("shows the due filter of a machine total as a removable chip", () => {
+  const onFiltersChange = vi.fn();
+  render(
+    <ScheduledScreen
+      today="2026-12-06"
+      items={[]}
+      filters={{ limit: 50, due: "overdue" }}
+      calendar={false}
+      nextCursor={null}
+      onFiltersChange={onFiltersChange}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Quitar Vencimiento: Vencidas" }));
+  expect(onFiltersChange.mock.calls[0]![0].has("due")).toBe(false);
+});
 it("keeps an unfinished range while applying another filter and can clear a range without chips", () => {
   const change = vi.fn();
   const view = render(<ScheduledScreen {...props} onFiltersChange={change} />);

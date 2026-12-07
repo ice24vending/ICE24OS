@@ -4,11 +4,67 @@ import {
   maintenanceSummarySchema,
   type ScheduledActivity,
 } from "@ice24/contracts";
-import { maintenancePeriodMatches, isUpcomingMaintenance } from "@ice24/domain";
+import {
+  isUpcomingMaintenance,
+  maintenanceDueMatches,
+  maintenancePeriodMatches,
+} from "@ice24/domain";
 import { isOperationScenario, operationActivities } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
 import { DEMO_PERSONAS } from "./personas";
+
+/** Which of the six activities each machine has, so the machines differ from one another. */
+const plans = [
+  [0, 1, 2, 3, 4, 5],
+  [3, 4],
+  [0, 3, 4],
+  [1, 3, 4, 5],
+  [],
+  [3, 4],
+  [0, 3, 4],
+  [1, 3, 4],
+];
+/** One dataset for the lists, the machine totals, the machine list and the frequencies. */
+export function demoActivities(request: DemoRequest): ScheduledActivity[] {
+  if (request.state.maintenance === "empty") return [];
+  if (isOperationScenario(request.state)) return operationActivities(request);
+  const states = [
+    "upcoming",
+    "overdue",
+    "critical",
+    "completed",
+    "scheduled",
+    "in_progress",
+  ] as const;
+  return request.machines
+    .filter((m) =>
+      request.can(
+        "maintenance.read",
+        request.subject.machineIds.has(m.id) ? { machineId: m.id } : { branchId: m.branchId },
+      ),
+    )
+    .flatMap((m) => {
+      const index = request.account.machines.indexOf(m);
+      return plans[index % plans.length]!.map((n) => ({
+        id: demoIds.job(500 + index * 10 + n),
+        machineId: m.id,
+        branchId: m.branchId,
+        machineCode: m.code,
+        machineName: m.name,
+        branchName: request.account.branches.find((b) => b.id === m.branchId)!.name,
+        activityCode: `MNT-${n + 1}`,
+        name: n % 2 ? "Limpiar condensador" : "Revisar filtro de agua",
+        state: states[n]!,
+        dueAt: new Date(request.now + [2, -2, -8, -1, 20, 0][n]! * 86400000).toISOString(),
+        alertAt: new Date(request.now + ([2, -2, -8, -1, 20, 0][n]! - 7) * 86400000).toISOString(),
+        timezone: "America/Mexico_City",
+        assigneeId: n === 5 ? demoUserId("technician") : null,
+        assigneeName: n === 5 ? DEMO_PERSONAS.technician.displayName : null,
+        rowVersion: 1,
+      }));
+    });
+}
 
 export function demoMaintenanceResponse(
   request: DemoRequest,
@@ -35,42 +91,7 @@ export function demoMaintenanceResponse(
   const parsed = maintenanceQuerySchema.safeParse(Object.fromEntries(params));
   if (!parsed.success) return json({ message: "Filtros inválidos" }, 400);
   const query = parsed.data;
-  const states = [
-    "upcoming",
-    "overdue",
-    "critical",
-    "completed",
-    "scheduled",
-    "in_progress",
-  ] as const;
-  let rows: ScheduledActivity[] = request.machines
-    .filter((m) =>
-      request.can(
-        "maintenance.read",
-        request.subject.machineIds.has(m.id) ? { machineId: m.id } : { branchId: m.branchId },
-      ),
-    )
-    .flatMap((m, index) =>
-      states.map((state, n) => ({
-        id: demoIds.job(500 + index * 10 + n),
-        machineId: m.id,
-        branchId: m.branchId,
-        machineCode: m.code,
-        machineName: m.name,
-        branchName: request.account.branches.find((b) => b.id === m.branchId)!.name,
-        activityCode: `MNT-${n + 1}`,
-        name: n % 2 ? "Limpiar condensador" : "Revisar filtro de agua",
-        state,
-        dueAt: new Date(request.now + [2, -2, -8, -1, 20, 0][n]! * 86400000).toISOString(),
-        alertAt: new Date(request.now + ([2, -2, -8, -1, 20, 0][n]! - 7) * 86400000).toISOString(),
-        timezone: "America/Mexico_City",
-        assigneeId: n === 5 ? demoUserId("technician") : null,
-        assigneeName: n === 5 ? DEMO_PERSONAS.technician.displayName : null,
-        rowVersion: 1,
-      })),
-    );
-  if (isOperationScenario(request.state)) rows = operationActivities(request);
-  if (request.state.maintenance === "empty") rows = [];
+  let rows = demoActivities(request);
   const assignees = [
     ...new Map(
       rows.flatMap((row) =>
@@ -102,6 +123,7 @@ export function demoMaintenanceResponse(
     .filter(
       (row) =>
         (!query.state || row.state === query.state) &&
+        maintenanceDueMatches(row, query.due, new Date(request.now)) &&
         maintenancePeriodMatches(row, query, new Date(request.now)) &&
         (!query.cursor || row.id > query.cursor),
     )

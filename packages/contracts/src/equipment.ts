@@ -94,8 +94,31 @@ export const machineOverviewSchema = z.strictObject({
   lastMaintenanceAt: z.iso.datetime().nullable(),
   nextMaintenanceAt: z.iso.datetime().nullable(),
   openTickets: z.number().int().nonnegative(),
+  timezone: z.string(),
 });
 export type MachineOverview = z.infer<typeof machineOverviewSchema>;
+/**
+ * Complete per-machine totals (UXD-22). Each one equals its destination list: activities with
+ * `due`, tickets with `metric`. `null` means the reader may not consult that source, never zero.
+ */
+export const machineAttentionSchema = z.strictObject({
+  id,
+  machine_code: z.string(),
+  name: z.string(),
+  branch_id: id,
+  branchName: z.string(),
+  timezone: z.string(),
+  overdue: z.number().int().nonnegative().nullable(),
+  upcoming: z.number().int().nonnegative().nullable(),
+  /** Earliest due date among the overdue and among the upcoming activities. */
+  overdueSince: z.iso.datetime().nullable(),
+  nextDueAt: z.iso.datetime().nullable(),
+  openTickets: z.number().int().nonnegative().nullable(),
+  /** Open tickets of high or critical priority. */
+  urgentTickets: z.number().int().nonnegative().nullable(),
+});
+export type MachineAttention = z.infer<typeof machineAttentionSchema>;
+export const machineAttentionOpenApi = z.toJSONSchema(machineAttentionSchema);
 export const catalogInputSchema = z.strictObject({
   code: z.string().regex(/^[A-Z0-9_-]{2,40}$/),
   name,

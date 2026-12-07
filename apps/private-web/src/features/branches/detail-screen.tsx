@@ -6,12 +6,24 @@ import { Button, Card, DetailLayout, PageWidth, StatusTag, Table } from "@ice24/
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
 import type { EquipmentClient } from "../equipment/configuration-client";
+import { SECTION_PARAM } from "../machines/detail-model";
+import { FROM_PARAM, withOrigin } from "../navigation/deep-links";
+import { timeZoneLabel } from "../profile/model";
+import { formatOperationalDate } from "../shared/operational-time";
 import { ReturnLink, rowLinkId } from "../navigation/return-focus";
 import { BranchForm } from "./branch-form";
 import { BranchStatus } from "./list-screen";
 import { branchReturn, OPERATION } from "./model";
 
-function Maintenance({ id, client }: { id: string; client: EquipmentClient }) {
+function Maintenance({
+  id,
+  client,
+  machineHref,
+}: {
+  id: string;
+  client: EquipmentClient;
+  machineHref: (machineId: string, section?: string) => string;
+}) {
   const [rows, setRows] = useState<ScheduledActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<Failure>();
@@ -81,17 +93,15 @@ function Maintenance({ id, client }: { id: string; client: EquipmentClient }) {
             {
               id: "date",
               header: "Fecha prevista",
-              cell: (row) =>
-                row.dueAt
-                  ? new Intl.DateTimeFormat("es-MX", {
-                      dateStyle: "medium",
-                      timeZone: row.timezone,
-                    }).format(new Date(row.dueAt))
-                  : "Sin fecha",
+              // The list only keeps rows with a future date.
+              cell: (row) => formatOperationalDate(row.dueAt, row.timezone, { dateOnly: true }),
             },
           ]}
           rows={rows}
           getRowId={(row) => row.id}
+          getRowHref={(row) => machineHref(row.machineId, "calendar")}
+          getRowLabel={(row) => `${row.machineName}: ${row.name}`}
+          rowLinkLabel="Ver máquina"
         />
       )}
     </Card>
@@ -116,7 +126,14 @@ export function BranchDetailScreen({
 }) {
   const params = useSearchParams();
   const router = useRouter();
-  const back = branchReturn(params.get("origen"));
+  // `origen` is the name this link used before UXD-22; saved links keep working.
+  const back = branchReturn(params.get(FROM_PARAM) ?? params.get("origen"));
+  // Machines return to this branch, which in turn still knows its own list.
+  const machineHref = (machineId: string, section?: string) =>
+    withOrigin(
+      `/machines/${machineId}${section ? `?${SECTION_PARAM}=${section}` : ""}`,
+      withOrigin(`/branches/${detail?.branch.id}`, back),
+    );
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState("");
   const editButton = useRef<HTMLButtonElement>(null);
@@ -141,7 +158,7 @@ export function BranchDetailScreen({
   return (
     <PageWidth
       as="main"
-      variant="reading"
+      variant={create || editing ? "reading" : "full"}
       id="main-content"
       aria-label={title}
       className="branches-screen"
@@ -192,14 +209,13 @@ export function BranchDetailScreen({
                 onSaved={(row) => {
                   setSaved("Sucursal guardada correctamente.");
                   if (!create) closeEditor();
-                  if (create)
-                    router.replace(`/branches/${row.id}?origen=${encodeURIComponent(back)}`);
+                  if (create) router.replace(withOrigin(`/branches/${row.id}`, back));
                   else refresh();
                 }}
               />
             ) : (
               branch && (
-                <>
+                <div className="branches-columns">
                   <Card title="Datos de la sucursal">
                     <dl className="branches-data">
                       {Object.entries({
@@ -208,7 +224,7 @@ export function BranchDetailScreen({
                         Dirección: branch.data.address,
                         Ciudad: branch.data.city,
                         "Entidad federativa": branch.data.state,
-                        "Zona horaria": branch.data.timezone,
+                        "Zona horaria": timeZoneLabel(branch.data.timezone),
                         Responsable: branch.responsible,
                         "Teléfono público": branch.data.publicPhone,
                         "Horario de atención": branch.data.schedule,
@@ -229,55 +245,61 @@ export function BranchDetailScreen({
                       ))}
                     </dl>
                   </Card>
-                  <Card title="Máquinas de la sucursal">
-                    <Table
-                      caption="Máquinas de la sucursal"
-                      captionHidden
-                      rows={detail!.machines}
-                      getRowId={(row) => row.id}
-                      columns={[
-                        {
-                          id: "code",
-                          header: "Código",
-                          cell: (row) => row.machine_code,
-                          mobile: "title",
-                          sortValue: (row) => row.machine_code,
-                        },
-                        {
-                          id: "name",
-                          header: "Nombre",
-                          cell: (row) => row.internal_name,
-                          sortValue: (row) => row.internal_name,
-                        },
-                        {
-                          id: "status",
-                          header: "Estado operativo",
-                          cell: (row) => (
-                            <StatusTag tone={OPERATION[row.operational_status]?.tone ?? "nodata"}>
-                              {(
-                                {
-                                  available: "Disponible",
-                                  off: "Apagada",
-                                  maintenance: "En mantenimiento",
-                                  out_of_service: "Fuera de servicio",
-                                  suspended: "Suspendida",
-                                } as Record<string, string>
-                              )[row.operational_status] ?? "Sin clasificar"}
-                            </StatusTag>
-                          ),
-                        },
-                      ]}
-                      empty={
-                        <ServiceState
-                          kind="empty"
-                          title="Sin máquinas"
-                          message="Todavía no hay máquinas asignadas a esta sucursal."
-                        />
-                      }
-                    />
-                  </Card>
-                  <Maintenance id={branch.id} client={client} />
-                </>
+                  <div className="branches-stack">
+                    <Card title="Máquinas de la sucursal">
+                      <Table
+                        caption="Máquinas de la sucursal"
+                        captionHidden
+                        rows={detail!.machines}
+                        getRowId={(row) => row.id}
+                        getRowHref={(row) => machineHref(row.id)}
+                        getRowLabel={(row) => row.internal_name}
+                        getRowLinkId={(row) => rowLinkId(row.id)}
+                        rowLinkLabel="Ver máquina"
+                        columns={[
+                          {
+                            id: "code",
+                            header: "Código",
+                            cell: (row) => row.machine_code,
+                            mobile: "title",
+                            sortValue: (row) => row.machine_code,
+                          },
+                          {
+                            id: "name",
+                            header: "Nombre",
+                            cell: (row) => row.internal_name,
+                            sortValue: (row) => row.internal_name,
+                          },
+                          {
+                            id: "status",
+                            header: "Estado operativo",
+                            cell: (row) => (
+                              <StatusTag tone={OPERATION[row.operational_status]?.tone ?? "nodata"}>
+                                {(
+                                  {
+                                    available: "Disponible",
+                                    off: "Apagada",
+                                    maintenance: "En mantenimiento",
+                                    out_of_service: "Fuera de servicio",
+                                    suspended: "Suspendida",
+                                  } as Record<string, string>
+                                )[row.operational_status] ?? "Sin clasificar"}
+                              </StatusTag>
+                            ),
+                          },
+                        ]}
+                        empty={
+                          <ServiceState
+                            kind="empty"
+                            title="Sin máquinas"
+                            message="Todavía no hay máquinas asignadas a esta sucursal."
+                          />
+                        }
+                      />
+                    </Card>
+                    <Maintenance id={branch.id} client={client} machineHref={machineHref} />
+                  </div>
+                </div>
               )
             )}
           </div>

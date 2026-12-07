@@ -36,6 +36,30 @@
   font: var(--font-body-sm);
   margin-block-start: var(--space-2);
 }
+.machine-detail__totals,
+.machine-detail__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+/* Text fields keep a readable length on the full-width record. */
+.machine-detail__form {
+  max-inline-size: var(--ids-page-reading-width);
+}
+@media (width >= 48rem) {
+  .machine-detail__totals {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+@media (width >= 80rem) {
+  .machine-detail__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .machine-detail__facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

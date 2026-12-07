@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ButtonLink, Card, DetailLayout, MachineTriad, StatusTag } from "@ice24/ui";
+import { machineAttentionSchema, type MachineAttention } from "@ice24/contracts";
+import { ButtonLink, Card, DetailLayout, KpiCard, MachineTriad, StatusTag } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
 import { useAccountAccess } from "../account-shell/access-provider";
@@ -10,7 +11,7 @@ import {
   MachineComponentsPanel,
   MachineFrequenciesPanel,
 } from "../equipment/machine-configuration";
-import { FROM_PARAM, listBackHref } from "../navigation/deep-links";
+import { FROM_PARAM } from "../navigation/deep-links";
 import { ReturnLink, rowLinkId } from "../navigation/return-focus";
 import { formatCivilDate, formatOperationalDate } from "../shared/operational-time";
 import { MachineAdministration } from "./machine-administration";
@@ -22,7 +23,9 @@ import {
   machineDetailSchema,
   machineTransferSchema,
   machinePermissions,
+  machineReturn,
   PUBLICATION,
+  SECTION_PARAM,
   type MachineDetail,
 } from "./detail-model";
 
@@ -41,14 +44,20 @@ export function MachineDetailScreen({
 }) {
   const client = useMemo(() => createEquipmentClient(contextId, csrfToken), [contextId, csrfToken]);
   const { canWrite, online, syncMode } = useAccountAccess();
-  // «Volver a Máquinas» returns to the list exactly as it was read (UXD-20 pilot).
-  const back = listBackHref(useSearchParams().get(FROM_PARAM), "/machines");
+  // «Volver a …» returns to the list, branch or summary exactly as it was read (UXD-20, UXD-22).
+  const params = useSearchParams();
+  const back = machineReturn(params.get(FROM_PARAM));
   const ref = useRef<HTMLDivElement>(null);
   const initialFocus = useRef(false);
   const load = useCallback(async () => {
-    const [machine, access] = await Promise.all([
+    const [machine, access, attention] = await Promise.all([
       client.get(`machines/${id}/status`).then(machineDetailSchema.parse),
       client.get("equipment-workspace").then(machineAccessSchema.parse),
+      // The totals are a complement: without them the record still opens, with «Sin datos».
+      client
+        .get(`machines/${id}/attention`)
+        .then(machineAttentionSchema.parse)
+        .catch(() => null),
     ]);
     const [branches, transfers] =
       access.accountWide || access.canManage
@@ -62,6 +71,7 @@ export function MachineDetailScreen({
     return {
       machine,
       access,
+      attention,
       branches,
       transfers: transfers.filter((row) => row.machine_id === id),
     };
@@ -143,8 +153,11 @@ export function MachineDetailScreen({
         title={name}
         identifier={machine?.machine_code}
         description={machine?.branchName ?? "Sin registro de sucursal"}
-        breadcrumbs={[{ label: "Máquinas", href: back }, { label: name }]}
-        backLink={<ReturnLink href={back} linkId={rowLinkId(id)} listName="Máquinas" />}
+        breadcrumbs={[
+          { label: "Máquinas", href: back.name === "Máquinas" ? back.href : "/machines" },
+          { label: name },
+        ]}
+        backLink={<ReturnLink href={back.href} linkId={rowLinkId(id)} listName={back.name} />}
         statuses={
           machine && (
             <StatusTag
@@ -184,7 +197,21 @@ export function MachineDetailScreen({
           )
         }
         status={state}
-        summary={machine && <Condition machine={machine} />}
+        summary={
+          machine &&
+          access && (
+            <>
+              <Totals
+                id={id}
+                totals={data?.attention ?? null}
+                maintenance={access.maintenance}
+                tickets={access.tickets}
+              />
+              <Condition machine={machine} />
+            </>
+          )
+        }
+        defaultTab={params.get(SECTION_PARAM) ?? undefined}
         tabsLabel="Secciones de la máquina"
         tabs={
           machine && data && access
@@ -193,7 +220,7 @@ export function MachineDetailScreen({
                   id: "summary",
                   label: "Resumen",
                   content: (
-                    <>
+                    <div className="machine-detail__columns">
                       <Card title="Datos generales">
                         <dl className="machine-detail__facts">
                           {[
@@ -220,7 +247,7 @@ export function MachineDetailScreen({
                         client={client}
                         refresh={refresh}
                       />
-                    </>
+                    </div>
                   ),
                 },
                 {
@@ -243,6 +270,7 @@ export function MachineDetailScreen({
                       machineId={id}
                       client={client}
                       mode={access.frequencies}
+                      timezone={machine.timezone ?? null}
                     />
                   ),
                 },
@@ -250,7 +278,13 @@ export function MachineDetailScreen({
                   id: "calendar",
                   label: "Calendario",
                   content: (
-                    <MachineActivity machineId={id} client={client} calendar permissions={access} />
+                    <MachineActivity
+                      machineId={id}
+                      client={client}
+                      calendar
+                      permissions={access}
+                      timezone={machine.timezone}
+                    />
                   ),
                 },
               ]
@@ -272,10 +306,71 @@ export function MachineDetailScreen({
   );
 }
 
+/** Each total opens its own list, filtered to exactly those records. */
+function Totals({
+  id,
+  totals,
+  maintenance,
+  tickets,
+}: {
+  id: string;
+  totals: MachineAttention | null;
+  maintenance: boolean;
+  tickets: boolean;
+}) {
+  if (!maintenance && !tickets) return null;
+  const day = (value: string | null | undefined, prefix: string) =>
+    value && totals
+      ? `${prefix} ${formatOperationalDate(value, totals.timezone, { dateOnly: true })}`
+      : undefined;
+  return (
+    <div className="machine-detail__totals">
+      {maintenance && (
+        <>
+          <KpiCard
+            label="Actividades vencidas"
+            href={`/maintenance?view=list&machineId=${id}&due=overdue`}
+            value={totals?.overdue ?? null}
+            period="Ahora"
+            context={day(totals?.overdueSince, "la más antigua venció el")}
+            icon="warning"
+            tone={totals?.overdue ? "danger" : "nodata"}
+          />
+          <KpiCard
+            label="Próximas a vencer"
+            href={`/maintenance?view=list&machineId=${id}&due=upcoming`}
+            value={totals?.upcoming ?? null}
+            period="Según su aviso"
+            context={day(totals?.nextDueAt, "la primera vence el")}
+            icon="calendar"
+            tone={totals?.upcoming ? "warning" : "nodata"}
+          />
+        </>
+      )}
+      {tickets && (
+        <KpiCard
+          label="Tickets abiertos"
+          href={`/maintenance/tickets?machineId=${id}&metric=open`}
+          value={totals?.openTickets ?? null}
+          period="Ahora"
+          context={
+            totals?.urgentTickets
+              ? `${totals.urgentTickets} de prioridad alta o crítica`
+              : undefined
+          }
+          icon="inbox"
+          tone={totals?.urgentTickets ? "danger" : totals?.openTickets ? "warning" : "nodata"}
+        />
+      )}
+    </div>
+  );
+}
+
 function Condition({ machine }: { machine: MachineDetail }) {
   const dates = machine.conditionDates;
   const date = (value: string | null | undefined) => (
     <span className="machine-detail__date">
+      Último cambio:{" "}
       {formatOperationalDate(value ?? null, machine.timezone ?? null, { dateOnly: true })}
     </span>
   );

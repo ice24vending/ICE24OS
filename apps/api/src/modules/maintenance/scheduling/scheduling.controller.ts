@@ -42,6 +42,12 @@ export class MaintenanceController {
     required: false,
     enum: ["scheduled", "upcoming", "overdue", "critical", "in_progress", "completed", "cancelled"],
   })
+  @ApiQuery({
+    name: "due",
+    required: false,
+    enum: ["overdue", "upcoming"],
+    description: "Open work already due, or inside its configured notice and not due yet",
+  })
   @ApiQuery({ name: "machineId", required: false })
   @ApiQuery({ name: "branchId", required: false })
   @ApiQuery({ name: "assigneeId", required: false })

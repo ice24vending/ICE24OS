@@ -37,6 +37,16 @@
 .branches-data {
   margin: 0;
 }
+/* Tags hug their text inside a card. */
+.branches-grid .branches-stack {
+  justify-items: start;
+}
+.branches-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
 .branches-data dt {
   font: var(--font-label-md);
   color: var(--color-text-muted);
@@ -72,6 +82,9 @@
   }
 }
 @media (min-width: 1280px) {
+  .branches-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
   .branches-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

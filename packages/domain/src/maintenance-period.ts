@@ -62,6 +62,20 @@ export function maintenancePeriodMatches(
   }
 }
 
+/** Mirrors maintenanceDueSql in the API: open work already due, or inside its configured notice. */
+export function maintenanceDueMatches(
+  row: { dueAt: string | null; alertAt: string | null; state: string },
+  due: "overdue" | "upcoming" | undefined,
+  now: Date,
+): boolean {
+  if (!due) return true;
+  if (!row.dueAt || !(isPendingMaintenance(row.state) || row.state === "in_progress")) return false;
+  const pastDue = new Date(row.dueAt) <= now;
+  return due === "overdue"
+    ? pastDue
+    : !pastDue && row.alertAt !== null && new Date(row.alertAt) <= now;
+}
+
 /** KPI counts only pending future activities, never the backlog added to a relative list. */
 export function isUpcomingMaintenance(row: PeriodActivity, now: Date): boolean {
   return (

@@ -12,6 +12,7 @@ export type {
   MachineTransfer,
 } from "@ice24/contracts";
 import { machineConfigurationMode, type ConfigurationMode } from "../equipment/configuration-model";
+import { listBackHref, nextPath } from "../navigation/deep-links";
 import { formatCivilDate, formatOperationalDate } from "../shared/operational-time";
 
 export function machinePermissions(
@@ -41,6 +42,18 @@ export function machinePermissions(
     audit: permissions.includes("audit.read"),
     assign: active && permissions.includes("maintenance.orders-assign"),
   };
+}
+/** Section of the record a link can open directly (`?apartado=frequencies`). */
+export const SECTION_PARAM = "apartado";
+
+/** The record opens from the list, the summary or a branch, and returns there; nowhere else. */
+export function machineReturn(from: unknown): { href: string; name: string } {
+  const path = nextPath(from);
+  const pathname = path && new URL(path, "http://ice24.invalid").pathname;
+  if (path && pathname === "/summary") return { href: path, name: "Resumen" };
+  if (path && pathname && /^\/branches\/[0-9a-f-]{36}$/.test(pathname))
+    return { href: path, name: "la sucursal" };
+  return { href: listBackHref(from, "/machines"), name: "Máquinas" };
 }
 /** Day of a record: civil dates keep their day; instants use the zone given (shared helper). */
 export function recordDate(value: string | null | undefined, timezone = "America/Mexico_City") {

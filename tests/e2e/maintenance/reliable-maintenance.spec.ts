@@ -22,7 +22,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         },
       ]);
     });
-    test("retains eight overdue activities, filters across views and reveals assignment with Tab", async ({
+    test("retains overdue activities, filters across views and reveals assignment with Tab", async ({
       page,
     }) => {
       await page.goto("/maintenance?view=list&state=overdue&period=next7days");
@@ -30,7 +30,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "data-page-ready",
         "true",
       );
-      await expect(page.locator(".maintenance-summary")).toContainText("8 actividades");
+      await expect(page.locator(".maintenance-summary")).toContainText("3 actividades");
       const filters = page.getByRole("button", { name: "Filtros (2)", exact: true });
       if (width < 768) await expect(filters).toBeVisible();
       const firstMachine = page
@@ -67,7 +67,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(page).toHaveURL(/view=calendar/);
       expect(new URL(page.url()).searchParams.get("state")).toBe("overdue");
       expect(new URL(page.url()).searchParams.get("period")).toBe("next7days");
-      await expect(page.locator(".maintenance-summary")).toContainText("8 actividades");
+      await expect(page.locator(".maintenance-summary")).toContainText("3 actividades");
       expect(await seriousViolations(page)).toEqual([]);
       await page.getByRole("link", { name: "Lista", exact: true }).click();
       await assign.focus();
@@ -130,7 +130,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(page.getByRole("option", { name: "Ana Torres", exact: true })).toHaveCount(1);
       expect(await seriousViolations(page)).toEqual([]);
       await clear.click();
-      await expect(page.locator(".maintenance-summary")).toContainText("48 actividades");
+      await expect(page.locator(".maintenance-summary")).toContainText("23 actividades");
     });
   });
 }

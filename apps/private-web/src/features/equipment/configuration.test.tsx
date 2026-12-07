@@ -259,7 +259,12 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/components`]: { body: components },
     });
     const { container } = render(
-      <MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />,
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
     );
     expect(screen.getByRole("status")).toHaveProperty(
       "textContent",
@@ -282,7 +287,12 @@ describe("Frecuencias y alertas", () => {
     });
     const user = userEvent.setup();
     const { container } = render(
-      <MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />,
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
     );
     await user.click(
       await screen.findByText("Cambiar frecuencia de Limpieza sanitaria", { selector: "summary" }),
@@ -326,7 +336,14 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/components`]: { body: components },
     });
     const user = userEvent.setup();
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     await user.click(
       await screen.findByText("Cambiar frecuencia de Limpieza sanitaria", { selector: "summary" }),
     );
@@ -362,7 +379,14 @@ describe("Frecuencias y alertas", () => {
       ],
     });
     const user = userEvent.setup();
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     await user.click(
       await screen.findByText("Cambiar frecuencia de Limpieza sanitaria", { selector: "summary" }),
     );
@@ -406,7 +430,14 @@ describe("Frecuencias y alertas", () => {
       },
     });
     const user = userEvent.setup();
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     await user.click(
       await screen.findByText("Restablecer valor de fábrica de Limpieza sanitaria", {
         selector: "summary",
@@ -444,7 +475,14 @@ describe("Frecuencias y alertas", () => {
       [`POST machines/${MACHINE}/frequency-overrides/reset`]: { body: { closed: [] } },
     });
     const user = userEvent.setup();
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     expect(
       await screen.findByRole("heading", { name: "Componente propio: Filtro UV" }),
     ).toBeTruthy();
@@ -476,7 +514,12 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/components`]: { body: components },
     });
     const { container } = render(
-      <MachineFrequenciesPanel machineId={MACHINE} client={client} mode="role-read-only" />,
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="role-read-only"
+      />,
     );
     expect(await screen.findByText(/Modo consulta: tu rol puede ver/)).toBeTruthy();
     expect(screen.queryByText(/Cambiar frecuencia/)).toBeNull();
@@ -491,7 +534,12 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/components`]: { body: components },
     });
     render(
-      <MachineFrequenciesPanel machineId={MACHINE} client={client} mode="account-read-only" />,
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="account-read-only"
+      />,
     );
     expect(await screen.findByText(/La cuenta está en modo lectura/)).toBeTruthy();
     expect(screen.queryByText(/Cambiar frecuencia/)).toBeNull();
@@ -502,7 +550,14 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/frequencies`]: { body: frequencies([]) },
       [`machines/${MACHINE}/components`]: { body: components },
     });
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     expect(
       await screen.findByRole("heading", { name: "Sin frecuencias configurables" }),
     ).toBeTruthy();
@@ -516,7 +571,14 @@ describe("Frecuencias y alertas", () => {
       [`machines/${MACHINE}/components`]: { body: components },
     });
     const user = userEvent.setup();
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
       expect.stringContaining("No fue posible completar la consulta"),
@@ -533,7 +595,14 @@ describe("Frecuencias y alertas", () => {
       },
       [`machines/${MACHINE}/components`]: { body: components },
     });
-    render(<MachineFrequenciesPanel machineId={MACHINE} client={client} mode="edit" />);
+    render(
+      <MachineFrequenciesPanel
+        machineId={MACHINE}
+        timezone="America/Mexico_City"
+        client={client}
+        mode="edit"
+      />,
+    );
     expect(await screen.findByRole("heading", { name: "Sin permiso" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });

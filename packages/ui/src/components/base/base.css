@@ -833,6 +833,8 @@
 }
 
 .ids-card__footer {
+  /* Cards stretched to the same height in a grid keep their actions on one line. */
+  margin-block-start: auto;
   padding: var(--space-4) var(--space-6);
   border-top: var(--size-border-default) solid var(--color-border-subtle);
   color: var(--color-text-muted);

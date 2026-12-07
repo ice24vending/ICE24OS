@@ -4,8 +4,11 @@ import {
   moveInputSchema,
   operationalInputSchema,
   transitionInputSchema,
+  type MachineAttention,
   type MachineOverview,
 } from "@ice24/contracts";
+import { authorize } from "@ice24/authorization";
+import { MAINTENANCE_READ_VIEW } from "@ice24/database";
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import type { SecurityRequest } from "../../common/security/security-request.js";
@@ -20,6 +23,8 @@ import {
   type Operation,
   type RecordRow,
 } from "./equipment.database.js";
+import { maintenanceDueSql } from "../maintenance/scheduling/scheduling.store.js";
+import { ticketDisplayState } from "../tickets/infrastructure/tickets.store.js";
 import { listMachineComponents } from "./machine-components.store.js";
 import { listMachineFrequencies } from "./frequency-overrides.store.js";
 
@@ -76,7 +81,8 @@ export class MachinesStore {
           ) p) as "nextMaintenanceAt",
           (select count(*)::int from maintenance.tickets t
             where t.account_id=m.account_id and t.machine_id=m.id
-              and t.state in ('pending_assignment','in_progress')) as "openTickets"
+              and t.state in ('pending_assignment','in_progress')) as "openTickets",
+          coalesce(nullif(b.data->>'timezone',''),'America/Mexico_City') as timezone
         from visible m join equipment.branches b on b.id=m.branch_id and b.account_id=m.account_id
         order by m.created_at desc,m.id`,
           [
@@ -87,6 +93,79 @@ export class MachinesStore {
           ],
         )
       ).rows;
+    });
+  }
+  /**
+   * Complete totals per machine. Same scope and conditions as `maintenance/activities?due=` and
+   * `tickets?metric=`, so each figure equals its list. Without `id`, only machines that need
+   * attention; with it, that machine even when every total is zero.
+   */
+  attention(request: SecurityRequest, id?: string) {
+    return this.db.run(request, "machines-attention", null, false, async (client, op) => {
+      if (id)
+        scope(
+          op,
+          await one(client, "select * from equipment.machines where id=$1", [id]),
+          "machine",
+        );
+      const can = (permission: string) =>
+        authorize(op.subject, {
+          accountId: op.accountId,
+          permission,
+          classification: "CONFIDENTIAL",
+          operation: "READ",
+        }).allowed;
+      const rows = (
+        await client.query<MachineAttention>(
+          `
+        with activities as (
+          select machine_id,count(*) filter (where ${maintenanceDueSql.overdue})::int as overdue,
+            count(*) filter (where ${maintenanceDueSql.upcoming})::int as upcoming,
+            min(due_at) filter (where ${maintenanceDueSql.overdue}) as overdue_since,
+            min(due_at) filter (where ${maintenanceDueSql.upcoming}) as next_due
+          from ${MAINTENANCE_READ_VIEW}
+          where $5::boolean and account_id=$1::uuid and ($2::boolean or branch_id=any($3::uuid[]) or machine_id=any($4::uuid[]))
+            and ($7::uuid is null or machine_id=$7)
+          group by machine_id
+        ), open_tickets as (
+          select t.machine_id,count(*)::int as total,
+            count(*) filter (where t.priority in ('high','critical'))::int as urgent
+          from maintenance.tickets t
+          left join maintenance.work_orders w on w.id=t.work_order_id and w.account_id=t.account_id
+          where $6::boolean and t.account_id=$1::uuid
+            and ($2::boolean or t.branch_id=any($3::uuid[]) or t.machine_id=any($4::uuid[]))
+            and ($7::uuid is null or t.machine_id=$7)
+            and (${ticketDisplayState}) in ('pending_assignment','in_progress')
+          group by t.machine_id
+        )
+        select m.id,m.machine_code,coalesce(nullif(m.data->>'internalName',''),m.machine_code) as name,
+          m.branch_id,coalesce(nullif(b.data->>'name',''),'Sin nombre') as "branchName",
+          coalesce(nullif(b.data->>'timezone',''),'America/Mexico_City') as timezone,
+          case when $5::boolean then coalesce(a.overdue,0) end as overdue,
+          case when $5::boolean then coalesce(a.upcoming,0) end as upcoming,
+          to_char(a.overdue_since at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "overdueSince",
+          to_char(a.next_due at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "nextDueAt",
+          case when $6::boolean then coalesce(t.total,0) end as "openTickets",
+          case when $6::boolean then coalesce(t.urgent,0) end as "urgentTickets"
+        from equipment.machines m
+        join equipment.branches b on b.id=m.branch_id and b.account_id=m.account_id
+        left join activities a on a.machine_id=m.id
+        left join open_tickets t on t.machine_id=m.id
+        where m.account_id=$1::uuid and ($2::boolean or m.branch_id=any($3::uuid[]) or m.id=any($4::uuid[]))
+          and (m.id=$7::uuid or ($7::uuid is null and (a.overdue>0 or a.upcoming>0 or t.urgent>0)))
+        order by least(a.overdue_since,a.next_due) nulls last,m.machine_code,m.id`,
+          [
+            op.accountId,
+            op.subject.accountWide,
+            [...op.subject.branchIds],
+            [...op.subject.machineIds],
+            can("maintenance.read"),
+            can("maintenance.tickets-read"),
+            id ?? null,
+          ],
+        )
+      ).rows;
+      return id ? rows[0]! : rows;
     });
   }
   list(request: SecurityRequest) {
@@ -189,7 +268,8 @@ export class MachinesStore {
       if (section === "schedules")
         return (
           await client.query(
-            "select * from equipment.scheduled_activities where machine_id=$1 order by due_at nulls last,id limit 500",
+            // Open activities first: a long history must never push the next date out of the limit.
+            "select * from equipment.scheduled_activities where machine_id=$1 order by (status in ('pending','in_progress')) desc,due_at nulls last,id limit 500",
             [id],
           )
         ).rows;

@@ -46,13 +46,13 @@ const columns: TableColumn<MachineOverview>[] = [
   {
     id: "last",
     header: "Último mantenimiento",
-    cell: (row) => maintenanceDate(row.lastMaintenanceAt, "Sin registro"),
+    cell: (row) => maintenanceDate(row.lastMaintenanceAt, row.timezone, "Sin registro"),
     sortable: true,
   },
   {
     id: "next",
     header: "Próximo mantenimiento",
-    cell: (row) => maintenanceDate(row.nextMaintenanceAt, "Sin programar"),
+    cell: (row) => maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin programar"),
     sortable: true,
   },
   {
@@ -288,7 +288,8 @@ export function MachineList({
                   <p>{row.branchName}</p>
                   <MachineStatus row={row} />
                   <p>
-                    Próximo mantenimiento: {maintenanceDate(row.nextMaintenanceAt, "Sin programar")}
+                    Próximo mantenimiento:{" "}
+                    {maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin programar")}
                   </p>
                   <p>Tickets abiertos: {row.openTickets}</p>
                 </div>

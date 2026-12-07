@@ -25,6 +25,8 @@ export interface DetailLayoutProps {
   /** A global state (SystemState) that replaces summary, tabs and aside. */
   readonly status?: ReactNode;
   readonly tabsLabel?: string;
+  /** Tab open at first, for links to one section; the first tab when missing or unknown. */
+  readonly defaultTab?: string | undefined;
   /** «Regresar» to where the viewer came from (F6-11); see PageHeader. */
   readonly backHref?: string | undefined;
   readonly backLabel?: string | undefined;
@@ -49,6 +51,7 @@ export function DetailLayout({
   aside,
   status,
   tabsLabel = "Secciones del registro",
+  defaultTab,
   backHref,
   backLabel,
   backLink,
@@ -94,7 +97,13 @@ export function DetailLayout({
                 {summary}
               </section>
             )}
-            {items.length > 0 && <Tabs label={tabsLabel} items={items} />}
+            {items.length > 0 && (
+              <Tabs
+                label={tabsLabel}
+                items={items}
+                defaultValue={(items.find((item) => item.id === defaultTab) ?? items[0])!.id}
+              />
+            )}
           </div>
           {aside && (
             <aside aria-label="Datos del registro" className="ids-detail-layout__aside">

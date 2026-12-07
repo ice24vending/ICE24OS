@@ -15,7 +15,17 @@ afterEach(() => {
 it("shows details immediately and offers no editing without permission", async () => {
   render(
     <BranchDetailScreen
-      detail={{ branch, machines: [] }}
+      detail={{
+        branch,
+        machines: [
+          {
+            id: "60000000-0000-4000-8000-000000000001",
+            machine_code: "ICE24-001",
+            internal_name: "Despachadora Centro",
+            operational_status: "available",
+          },
+        ],
+      }}
       create={false}
       canEdit={false}
       loading={false}
@@ -29,6 +39,14 @@ it("shows details immediately and offers no editing without permission", async (
   expect(screen.getByRole("link", { name: "Volver a Sucursales" }).getAttribute("href")).toContain(
     "volverA=fila-",
   );
+  // A machine opens its record and can come back to this branch, which keeps its own list.
+  const machine = new URL(
+    screen.getByRole("link", { name: "Ver máquina Despachadora Centro" }).getAttribute("href")!,
+    "http://local",
+  );
+  expect(machine.pathname).toBe("/machines/60000000-0000-4000-8000-000000000001");
+  expect(machine.searchParams.get("desde")).toBe(`/branches/${branch.id}?desde=%2Fbranches`);
+  expect(screen.queryByText(branch.data.timezone)).toBeNull();
   expect(await screen.findByText("Sin mantenimientos próximos")).toBeTruthy();
   // N10: the card title is the only visible heading; the table keeps its accessible name.
   const machines = screen.getByRole("table", { name: "Máquinas de la sucursal" });

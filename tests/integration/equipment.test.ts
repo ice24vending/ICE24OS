@@ -30,7 +30,7 @@ import {
 import { InputValidationFilter } from "../../apps/api/src/common/security/input-validation.filter.js";
 import { processScheduleBatch } from "../../apps/worker/src/processors/scheduling.js";
 import type { SecurityRequest } from "../../apps/api/src/common/security/security-request.js";
-import { machineOverviewSchema } from "@ice24/contracts";
+import { machineAttentionSchema, machineOverviewSchema } from "@ice24/contracts";
 
 describe("Phase 4 transactional lifecycle and isolation", () => {
   let container: StartedPostgreSqlContainer;
@@ -1148,6 +1148,59 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
           openTickets: 2,
         });
     }
+    // UXD-22: full totals per machine, scoped like the lists. Sanitation, undated and closed
+    // work, and future work without a configured notice, never count.
+    for (const [n, status, due, notice, category] of [
+      [1, "pending", "2 days", "-1 day", "maintenance"],
+      [2, "in_progress", "-2 days", null, "maintenance"],
+      [3, "pending", "3 days", null, "maintenance"],
+      [4, "completed", "-4 days", null, "maintenance"],
+      [5, "pending", "-5 days", null, "sanitation"],
+      [6, "pending", null, null, "maintenance"],
+    ])
+      await pool.query(
+        `insert into equipment.scheduled_activities(machine_id,template_id,activity_code,definition,due_at,alert_at,status,generation_key)
+        values($1,$2,$3,$4,now()+$5::interval,now()+$6::interval,$7,'uxd22')`,
+        [ids[1], template.id, `UXD-${n}`, JSON.stringify({ category }), due, notice, status],
+      );
+    await pool.query(
+      `insert into maintenance.tickets(account_id,branch_id,machine_id,machine_code,folio,system_id,system_name,priority,description)
+      values($1,$2,$3,'UXD03-1','TKT-UXD22-HIGH',$4,'Refrigeración','high','Reporte urgente de prueba')`,
+      [a, branch1, ids[1], system.id],
+    );
+    const totals = { overdue: 1, upcoming: 1, openTickets: 3, urgentTickets: 1 };
+    for (const actor of ["ownerA", "branchAdmin"]) {
+      const list = machineAttentionSchema.array().parse(await machines.attention(req(actor)));
+      expect(list.find((row) => row.id === ids[1])).toMatchObject(totals);
+      expect(list.some((row) => row.id === ids[2])).toBe(false);
+      expect(await machines.attention(req(actor), ids[1])).toMatchObject(totals);
+    }
+    expect(await machines.attention(req("ownerA"), ids[2])).toMatchObject({
+      overdue: 0,
+      upcoming: 0,
+      overdueSince: null,
+      openTickets: 2,
+      urgentTickets: 0,
+    });
+    for (const actor of ["ownerB", "scoped"]) {
+      const list = machineAttentionSchema.array().parse(await machines.attention(req(actor)));
+      expect(list.some((row) => row.id === ids[1])).toBe(false);
+      await expect(machines.attention(req(actor), ids[1])).rejects.toThrow();
+    }
+    // Without the source permission the total is unknown, never zero.
+    await pool.query(
+      `insert into authz.membership_permission_overrides(membership_id,permission_id,effect,reason)
+      select c.membership_id,p.id,'DENY','Prueba de permiso explícito' from identity.context_sessions c
+      cross join authz.permissions p where c.id=$1 and p.code in ('maintenance.read','maintenance.tickets-read')`,
+      [actors.get("reader")!.context],
+    );
+    expect(await machines.attention(req("reader"), ids[0])).toMatchObject({
+      overdue: null,
+      upcoming: null,
+      openTickets: null,
+      urgentTickets: null,
+    });
+    expect(await machines.attention(req("reader"))).toEqual([]);
     await pool.query("update identity.accounts set access_mode='READ_ONLY' where id=$1", [a]);
     expect((await machines.overview(req("ownerA"))).length).toBeGreaterThan(0);
     await pool.query("update identity.accounts set access_mode='ACTIVE' where id=$1", [a]);

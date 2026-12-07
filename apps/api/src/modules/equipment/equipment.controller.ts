@@ -18,7 +18,7 @@ import {
   ApiResponse,
   type ApiResponseSchemaHost,
 } from "@nestjs/swagger";
-import { machineConditionDatesOpenApi } from "@ice24/contracts";
+import { machineAttentionOpenApi, machineConditionDatesOpenApi } from "@ice24/contracts";
 import { AuthenticationGuard } from "../../common/security/authentication.guard.js";
 import { ApiAccountWriteProtection } from "../../common/authorization/account-write.openapi.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
@@ -176,6 +176,29 @@ export class EquipmentController {
   }
   @Get("machines/overview") machinesOverview(@Req() r: SecurityRequest) {
     return this.machines.overview(r);
+  }
+  @Get("machines/attention")
+  @ApiOperation({
+    summary: "Machines with overdue or upcoming maintenance or urgent tickets, with full totals",
+  })
+  @ApiResponse({
+    status: 200,
+    schema: {
+      type: "array",
+      items: machineAttentionOpenApi,
+    } as ApiResponseSchemaHost["schema"],
+  })
+  machinesAttention(@Req() r: SecurityRequest) {
+    return this.machines.attention(r);
+  }
+  @Get("machines/:id/attention")
+  @ApiOperation({ summary: "Maintenance and ticket totals of one machine" })
+  @ApiResponse({
+    status: 200,
+    schema: machineAttentionOpenApi as ApiResponseSchemaHost["schema"],
+  })
+  machineAttention(@Req() r: SecurityRequest, @Param("id", ParseUUIDPipe) id: string) {
+    return this.machines.attention(r, id);
   }
   @Get("machines/:id") machine(@Req() r: SecurityRequest, @Param("id", ParseUUIDPipe) id: string) {
     return this.machines.detail(r, id);

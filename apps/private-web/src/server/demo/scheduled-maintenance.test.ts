@@ -46,7 +46,7 @@ describe("F7 maintenance demo matches authorized contracts", () => {
     );
     expect(overdue.items.length).toBeGreaterThan(0);
   });
-  it("N1 retains the same eight overdue records when the seven-day filter is added", async () => {
+  it("N1 retains the same overdue records when the seven-day filter is added", async () => {
     const state = defaultDemoState();
     const read = async (query: string) =>
       maintenancePageSchema.parse(
@@ -60,7 +60,7 @@ describe("F7 maintenance demo matches authorized contracts", () => {
         ).json(),
       );
     const all = await read("state=overdue");
-    expect(all.items).toHaveLength(8);
+    expect(all.items).toHaveLength(3);
     for (const period of ["today", "next7days", "next30days", "month"])
       expect((await read(`state=overdue&period=${period}`)).items).toEqual(all.items);
     const machine = all.items[0]!.machineId;
@@ -82,7 +82,7 @@ describe("F7 maintenance demo matches authorized contracts", () => {
     expect(empty.items).toEqual([]);
     expect(empty.assignees).toEqual(first.assignees);
     const assigned = await read(`assigneeId=${demoUserId("technician")}`);
-    expect(assigned.items).toHaveLength(8);
+    expect(assigned.items).toHaveLength(2);
     expect(assigned.items.every((item) => item.assigneeName === "Ana Torres")).toBe(true);
     expect((await read("assigneeId=unassigned")).items.every((item) => !item.assigneeId)).toBe(
       true,

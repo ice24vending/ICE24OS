@@ -38,9 +38,15 @@ export const maintenancePeriodSchema = z.enum([
   "month",
   "custom",
 ]);
+export const maintenanceDueSchema = z.enum(["overdue", "upcoming"]);
 export const maintenanceQuerySchema = z
   .object({
     state: maintenanceStateSchema.optional(),
+    /**
+     * Open work (pending or in progress) by due date, the set behind the per-machine counts:
+     * `overdue` is already due; `upcoming` entered its configured notice and is not due yet.
+     */
+    due: maintenanceDueSchema.optional(),
     machineId: z.uuid().optional(),
     branchId: z.uuid().optional(),
     assigneeId: z.union([z.uuid(), z.literal("unassigned")]).optional(),
