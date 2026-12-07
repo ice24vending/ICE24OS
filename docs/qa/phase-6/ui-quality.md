@@ -2,7 +2,11 @@
 
 TASK-F6-12. Workflow `.github/workflows/ui-quality.yml`, job **`ui-quality`**. Corre en cada PR y en cada push a `main`.
 
-La suite corre en cuatro jobs `UI tests (1/4)` a `UI tests (4/4)` mediante el sharding de Playwright. La galería, Storybook y los recorridos se generan en `ux-artifacts`, con presupuesto independiente. El check obligatorio `ui-quality` agrega ambos resultados y falla si alguno falla, se omite o se cancela. No se reduce la cobertura ni se modifica la tolerancia visual. Cada grupo conserva su reporte `playwright-report-1` a `playwright-report-4`, incluso tras un fallo; los pasos tienen límites que dejan margen para subir evidencia.
+La suite corre en ocho jobs `UI tests (…)`: `maintenance`, `accessibility-1` a `accessibility-4` y `visual-1` a `visual-3`. Playwright reparte por número de pruebas, no por duración; por eso los proyectos lentos y rápidos se dividen por separado. `scripts/ui-quality/workflow.test.ts` falla si un proyecto o un grupo queda fuera del workflow. No se reduce la cobertura ni se modifica la tolerancia visual. Cada job conserva su reporte `playwright-report-<grupo>`, incluso tras un fallo.
+
+La galería, Storybook y los recorridos se generan en `ux-artifacts`. En CI la galería se arma con las baselines aprobadas (`UX_SNAPSHOTS_FROM_BASELINES=1`), que las pruebas visuales de esa misma ejecución comparan con la aplicación; no se vuelven a fotografiar las pantallas. Si una prueba visual falla, la galería muestra la versión aprobada y la versión nueva está en el reporte. En local, `pnpm ux:snapshots` sigue capturando la aplicación.
+
+Un PR que sólo cambia documentación (`docs/`, `context/` o un `.md` de la raíz) omite las pruebas de UI y los artefactos. El check obligatorio `ui-quality` agrega los resultados y falla si alguno falla, se cancela o se omite por otra razón. En `main` siempre corre todo.
 
 ## Qué revisa
 
@@ -49,7 +53,7 @@ El comando reescribe `tests/visual/__screenshots__` con las capturas nuevas, gen
 
 ## Cómo leer un diff visual
 
-1. En el PR › **Checks** › **UI quality** › **Summary** › **Artifacts**, descargar `playwright-report-1` a `playwright-report-4` según el grupo que falló y descomprimirlo. En ejecuciones anteriores al reparto, el artefacto se llama `playwright-report`.
+1. En el PR › **Checks** › **UI quality** › **Summary** › **Artifacts**, descargar el `playwright-report-<grupo>` del grupo que falló y descomprimirlo. En ejecuciones anteriores al reparto, el artefacto se llama `playwright-report`.
 2. Abrirlo: `pnpm exec playwright show-report <carpeta>`, o servir la carpeta y abrir `index.html`.
 3. Las pruebas que fallaron aparecen arriba, en rojo. El nombre dice la pantalla, el estado y el tamaño (por ejemplo, «Escritorio 1280 › Plantilla · Lista · Con datos»).
 4. Al abrir una, la sección **Image mismatch** tiene cuatro vistas:

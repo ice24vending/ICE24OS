@@ -17,12 +17,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A PR that only touches documentation cannot change a screen. Pushes to main always run
+  # everything: they may cancel the run of an earlier push that did change code.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ui: ${{ steps.scope.outputs.ui }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: scope
+        shell: bash
+        run: |
+          ui=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # HEAD is the PR merged into its base. Without renames, code moved into docs/ counts.
+            files=$(git -c core.quotepath=off diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            if [ -n "$files" ] && ! grep -qvE '^(docs|context)/|^[^/]+\.md$' <<< "$files"; then ui=false; fi
+          fi
+          echo "ui=$ui" | tee -a "$GITHUB_OUTPUT"
+
   ui-tests:
-    name: UI tests (${{ matrix.shard }}/4)
+    needs: changes
+    if: ${{ needs.changes.outputs.ui == 'true' }}
+    name: UI tests (${{ matrix.group }})
     strategy:
       fail-fast: false
+      # Playwright shards by number of tests, not by duration, so slow and fast projects are
+      # sharded apart. Every project must be here (scripts/ui-quality/workflow.test.ts).
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { group: maintenance, args: --project=maintenance-offline --project=maintenance }
+          - { group: accessibility-1, args: --project=accessibility --shard=1/4 }
+          - { group: accessibility-2, args: --project=accessibility --shard=2/4 }
+          - { group: accessibility-3, args: --project=accessibility --shard=3/4 }
+          - { group: accessibility-4, args: --project=accessibility --shard=4/4 }
+          - { group: visual-1, args: --project=visual --shard=1/3 }
+          - { group: visual-2, args: --project=visual --shard=2/3 }
+          - { group: visual-3, args: --project=visual --shard=3/3 }
     runs-on: ubuntu-latest
     # The same image renders the baselines locally (`pnpm test:ui:update`), so pixels match.
     container:
@@ -45,19 +80,20 @@ jobs:
       # Workspace packages that the private web and Storybook import from dist.
       - run: pnpm --filter "./packages/**" run build
       - run: pnpm storybook:build
-      - run: pnpm test:ui -- --shard=${{ matrix.shard }}/4
-        # With 3 shards the first one passed 50 minutes; 4 keep each well under the step limit.
+      - run: pnpm test:ui -- ${{ matrix.args }}
         # Keep 10 minutes within the job budget for setup and evidence upload.
         timeout-minutes: 50
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.group }}
           path: playwright-report/
           if-no-files-found: warn
           retention-days: 30
 
   ux-artifacts:
+    needs: changes
+    if: ${{ needs.changes.outputs.ui == 'true' }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble
@@ -78,9 +114,11 @@ jobs:
       - run: pnpm --filter "./packages/**" run build
       - run: pnpm storybook:build
       - run: pnpm ux:snapshots
-        timeout-minutes: 40
+        timeout-minutes: 10
         env:
           UX_SNAPSHOTS_SKIP_STORYBOOK_BUILD: "1"
+          # The visual tests of this same run already compare every screen with these images.
+          UX_SNAPSHOTS_FROM_BASELINES: "1"
       - run: pnpm ux:walkthroughs
         if: ${{ !cancelled() }}
         timeout-minutes: 10
@@ -106,17 +144,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Preserve the required check name. Failed, skipped or cancelled dependencies must fail it.
+  # Preserve the required check name. Failed, skipped or cancelled dependencies must fail it;
+  # skipped is accepted only when `changes` succeeded and found a documentation-only PR.
   ui-quality:
-    needs: [ui-tests, ux-artifacts]
+    needs: [changes, ui-tests, ux-artifacts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require tests and UX evidence
         env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          UI: ${{ needs.changes.outputs.ui }}
           TEST_RESULT: ${{ needs.ui-tests.result }}
           ARTIFACT_RESULT: ${{ needs.ux-artifacts.result }}
         run: |
-          test "$TEST_RESULT" = success
-          test "$ARTIFACT_RESULT" = success
+          test "$CHANGES_RESULT" = success
+          expected=success
+          if [ "$UI" = false ]; then expected=skipped; fi
+          test "$TEST_RESULT" = "$expected"
+          test "$ARTIFACT_RESULT" = "$expected"

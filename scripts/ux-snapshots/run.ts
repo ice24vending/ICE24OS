@@ -7,9 +7,12 @@
  * Routes with `storybook` (design-system foundations) are captured from the static Storybook:
  * the script runs `pnpm storybook:build` and serves storybook-static/ locally. Set
  * UX_SNAPSHOTS_SKIP_STORYBOOK_BUILD=1 to reuse an existing build (CI builds it just before).
+ *
+ * UX_SNAPSHOTS_FROM_BASELINES=1 (CI) copies the approved baselines of the visual regression
+ * instead of capturing the same screens again; a screen without a baseline fails.
  */
 import { spawn, execFileSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, sep } from "node:path";
@@ -26,12 +29,19 @@ import {
   storybookStories,
   useReviewState,
 } from "../../tests/visual/review-page";
-import { matrixRoutes, REVIEW_ROUTES, REVIEW_VIEWPORTS } from "../../tests/visual/ux-review.routes";
+import {
+  matrixRoutes,
+  REVIEW_ROUTES,
+  REVIEW_VIEWPORTS,
+  type ReviewRoute,
+} from "../../tests/visual/ux-review.routes";
 import { renderGallery, type Capture } from "./gallery";
 
 const ROOT = join(import.meta.dirname, "../..");
 const OUT = join(ROOT, "docs/qa/phase-6/ux-review");
 const IMG = join(OUT, "img");
+const BASELINES = join(ROOT, "tests/visual/__screenshots__");
+const FROM_BASELINES = process.env.UX_SNAPSHOTS_FROM_BASELINES === "1";
 const PORT = Number(process.env.UX_SNAPSHOTS_PORT ?? 3100);
 // `localhost`, not 127.0.0.1: `next dev` reports request URLs as localhost, so the BFF's Origin
 // check (CSRF) only accepts writes from that host. Template conflict captures send one (F6-10).
@@ -149,16 +159,27 @@ async function waitForServer(timeoutMs = 180_000) {
   throw new Error(`The private web did not answer at ${BASE} within ${timeoutMs / 1000} s`);
 }
 
-async function main() {
-  rmSync(IMG, { recursive: true, force: true });
-  mkdirSync(IMG, { recursive: true });
-  const nextEnv = readFileSync(NEXT_ENV, "utf8");
-  const storybook = REVIEW_ROUTES.some((route) => route.storybook)
-    ? await startStorybook()
-    : undefined;
-  const routes = storybook
-    ? [...REVIEW_ROUTES, ...matrixRoutes(storybookStories(join(STORYBOOK_DIR, "index.json")))]
-    : REVIEW_ROUTES;
+function copyBaselines(routes: readonly ReviewRoute[]): Capture[] {
+  return REVIEW_VIEWPORTS.flatMap((viewport) =>
+    routes.flatMap((route) =>
+      route.states.map((state) => {
+        const file = `${route.id}--${state.id}--${viewport.id}.png`;
+        const found = existsSync(join(BASELINES, file));
+        if (found) copyFileSync(join(BASELINES, file), join(IMG, file));
+        return {
+          route: route.id,
+          state: state.id,
+          viewport: viewport.id,
+          file,
+          status: null,
+          problems: found ? [] : ["Falta la captura de referencia."],
+        };
+      }),
+    ),
+  );
+}
+
+async function capture(routes: readonly ReviewRoute[], nextEnv: string): Promise<Capture[]> {
   const server = startServer();
   const browser = await chromium.launch();
   const captures: Capture[] = [];
@@ -206,6 +227,24 @@ async function main() {
   } finally {
     await browser.close();
     stopServer(server, nextEnv);
+  }
+  return captures;
+}
+
+async function main() {
+  rmSync(IMG, { recursive: true, force: true });
+  mkdirSync(IMG, { recursive: true });
+  const nextEnv = readFileSync(NEXT_ENV, "utf8");
+  const storybook = REVIEW_ROUTES.some((route) => route.storybook)
+    ? await startStorybook()
+    : undefined;
+  const routes = storybook
+    ? [...REVIEW_ROUTES, ...matrixRoutes(storybookStories(join(STORYBOOK_DIR, "index.json")))]
+    : REVIEW_ROUTES;
+  let captures: Capture[];
+  try {
+    captures = FROM_BASELINES ? copyBaselines(routes) : await capture(routes, nextEnv);
+  } finally {
     storybook?.close();
   }
   let commit = "sin git";
