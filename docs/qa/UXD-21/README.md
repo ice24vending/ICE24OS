@@ -154,6 +154,12 @@ lista. Se reprodujo la misma pérdida de `operation` con CPU limitada a 6×. Esp
 consecutivas y aprobó los 11 casos del archivo bajo esa misma limitación. La instrumentación
 de CPU se usa sólo para el diagnóstico; no se incorpora al test ni se alteran tiempos límite.
 
+La misma condición se comprobó en la entrada a Trabajos: sin esperar hidratación se reprodujo
+la URL sin el estado seleccionado. Las entradas y retornos de Auditoría/Trabajos en los tres
+archivos de integración esperan ahora la lista visible e hidratada antes de filtrar, navegar
+por filas o medir accesibilidad. Los 30 casos aprobaron con las entradas afectadas probadas
+bajo CPU 6×; los selectores de captura de Archivos y las aserciones de resultados se conservan.
+
 La captura móvil de retorno a la lista también exponía una carrera de preparación: el
 `ResizeObserver` y los dos frames de restauración podían desplazar la página después de
 normalizarla para la captura. Se reprodujo en cuatro de cinco intentos móviles. El helper

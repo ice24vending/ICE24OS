@@ -1160,6 +1160,9 @@ describe("F5-15 account services UI end to end", () => {
       const { page, context } = await pageAs(support);
       await page.goto(`${origin}/jobs`);
       await page.getByRole("heading", { name: "Centro de trabajos", exact: true }).waitFor();
+      await page
+        .locator('#main-content:visible[aria-label="Centro de trabajos"][data-page-ready="true"]')
+        .waitFor();
       await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("DEAD_LETTER");
       await page.waitForURL((url) => url.searchParams.get("status") === "DEAD_LETTER");
       await page.getByText("2 trabajos · Página 1", { exact: true }).waitFor();
@@ -1200,6 +1203,9 @@ describe("F5-15 account services UI end to end", () => {
 
       // The other job is retried from another session while this one has it open: refused.
       await page.getByRole("link", { name: "Volver a trabajos" }).click();
+      await page
+        .locator('#main-content:visible[aria-label="Centro de trabajos"][data-page-ready="true"]')
+        .waitFor();
       await page.locator("a[data-row-link]").first().click();
       await page.getByText(other.id).waitFor();
       const version = (
@@ -1238,11 +1244,17 @@ describe("F5-15 account services UI end to end", () => {
 
       // The diagnosis link opens the audit viewer already filtered by that correlation.
       await page.goto(`${origin}/audit?correlationId=${job.correlation_id}`);
+      await page
+        .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
+        .waitFor();
       expect(await page.getByLabel("Correlación", { exact: true }).inputValue()).toBe(
         job.correlation_id,
       );
       await accessibility(page);
       await page.goto(`${origin}/jobs`);
+      await page
+        .locator('#main-content:visible[aria-label="Centro de trabajos"][data-page-ready="true"]')
+        .waitFor();
       await reflows(page);
       await page.screenshot({ path: `${EVIDENCE}/20261006-f5-15-jobs-mobile.png`, fullPage: true });
       await context.close();
@@ -1309,6 +1321,9 @@ describe("F5-15 account services UI end to end", () => {
       // Error with support reference and a retry that sends one new read, never a write.
       await page.goto(`${origin}/audit`);
       await page.getByRole("heading", { name: "Auditoría", exact: true }).waitFor();
+      await page
+        .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
+        .waitFor();
       const correlation = randomUUID();
       let reads = 0;
       await page.route("**/api/audit?**", async (route) => {
