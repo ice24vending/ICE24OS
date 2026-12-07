@@ -154,6 +154,16 @@ lista. Se reprodujo la misma pérdida de `operation` con CPU limitada a 6×. Esp
 consecutivas y aprobó los 11 casos del archivo bajo esa misma limitación. La instrumentación
 de CPU se usa sólo para el diagnóstico; no se incorpora al test ni se alteran tiempos límite.
 
+La captura móvil de retorno a la lista también exponía una carrera de preparación: el
+`ResizeObserver` y los dos frames de restauración podían desplazar la página después de
+normalizarla para la captura. Se reprodujo en cuatro de cinco intentos móviles. El helper
+espera esos frames, toma el control mediante un evento real de rueda y comprueba scroll cero
+antes de capturar. La única referencia que cambia es la móvil; el PNG regenerado localmente
+coincide por SHA-256 con la imagen de CI tomada en scroll cero. Datos, foco de retorno y
+comprobaciones permanecen; no se modifica el código de la aplicación.
+La comparación posterior, sin actualizar referencias, aprobó 40 de 40 casos: diez repeticiones
+por cada uno de los cuatro anchos, sin reintentos fallidos.
+
 ## Estado del espacio de trabajo
 
 Se conservan fuera de esta entrega los cambios locales previos de `next-env.d.ts`, `public/sw.js`,
