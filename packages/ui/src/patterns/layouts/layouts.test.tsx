@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "../../components/base/button.js";
@@ -57,6 +58,89 @@ describe("PageHeader", () => {
 });
 
 describe("FilterPanel", () => {
+  function AppliedFilters({ desktop = false }: { desktop?: boolean }) {
+    const [selected, setSelected] = useState(["Estado: Abierta", "Sucursal: Centro"]);
+    return (
+      <>
+        {desktop && <style>{".ids-list-layout__filters-toggle { display: none; }"}</style>}
+        <FilterPanel
+          activeFilters={99}
+          chips={selected.map((label) => ({
+            id: label,
+            label,
+            onRemove: () => setSelected((items) => items.filter((item) => item !== label)),
+          }))}
+          onClear={() => setSelected([])}
+        >
+          <input aria-label="Buscar" />
+        </FilterPanel>
+      </>
+    );
+  }
+
+  it("keeps removable applied filters outside the folded fields and derives their count", async () => {
+    render(<AppliedFilters />);
+    const group = screen.getByRole("group", { name: "Filtros" });
+    const first = screen.getByRole("button", { name: "Quitar Estado: Abierta" });
+    const second = screen.getByRole("button", { name: "Quitar Sucursal: Centro" });
+    expect(group.contains(first)).toBe(false);
+    expect(screen.getByRole("button", { name: "Filtros (2)" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+    await userEvent.click(first);
+    expect(document.activeElement).toBe(second);
+    expect(screen.getByRole("button", { name: "Filtros (1)" })).toBeTruthy();
+    await userEvent.click(second);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.queryByRole("group", { name: "Filtros activos" })).toBeNull();
+  });
+
+  it("returns focus to a visible field when clearing every chip on desktop", async () => {
+    render(<AppliedFilters desktop />);
+    await userEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Buscar" }));
+    expect(screen.queryByRole("button", { name: /^Quitar / })).toBeNull();
+  });
+
+  it("does not steal focus when a delayed removal finishes after the user moved on", async () => {
+    const remove = vi.fn();
+    const { rerender } = render(
+      <FilterPanel chips={[{ id: "state", label: "Estado: Abierta", onRemove: remove }]}>
+        <input aria-label="Buscar" />
+      </FilterPanel>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Quitar Estado: Abierta" }));
+    const field = screen.getByRole("textbox", { name: "Buscar" });
+    field.focus();
+    rerender(
+      <FilterPanel chips={[]}>
+        <input aria-label="Buscar" />
+      </FilterPanel>,
+    );
+    expect(document.activeElement).toBe(field);
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores focus only after an asynchronous clear actually removes the applied filters", async () => {
+    const clear = vi.fn();
+    const chips = [{ id: "state", label: "Estado: Abierta", onRemove: vi.fn() }];
+    const { rerender } = render(
+      <FilterPanel chips={chips} onClear={clear}>
+        <input aria-label="Buscar" />
+      </FilterPanel>,
+    );
+    const button = screen.getByRole("button", { name: "Limpiar filtros" });
+    await userEvent.click(button);
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(button);
+    rerender(
+      <FilterPanel chips={[]} onClear={clear}>
+        <input aria-label="Buscar" />
+      </FilterPanel>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filtros" }));
+  });
+
   it("is the same folding filter group a screen can use outside ListLayout", async () => {
     render(
       <FilterPanel activeFilters={1} label="Filtros de órdenes">
@@ -83,6 +167,25 @@ describe("FilterPanel", () => {
 });
 
 describe("ListLayout", () => {
+  it("exposes applied chips and clearing through the same filter panel", async () => {
+    const remove = vi.fn(),
+      clear = vi.fn();
+    render(
+      <ListLayout
+        title="Máquinas"
+        filters={<input aria-label="Buscar" />}
+        filterChips={[{ id: "state", label: "Estado: Disponible", onRemove: remove }]}
+        onClearFilters={clear}
+      >
+        <p>Resultados</p>
+      </ListLayout>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Quitar Estado: Disponible" }));
+    await userEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(clear).toHaveBeenCalledTimes(1);
+  });
+
   it("folds the filters behind a toggle that says how many are active", async () => {
     render(
       <ListLayout

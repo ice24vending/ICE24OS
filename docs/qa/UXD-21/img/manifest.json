@@ -1,0 +1,353 @@
+[
+  {
+    "filename": "uxd21-maquinas-3-filtros--360.png",
+    "path": "/machines?vista=lista&orden=next&direccion=desc&q=ICE24&sucursalFiltro=b0000000-0000-4000-8000-000000000001&estado=available",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Máquinas",
+    "filters": "Búsqueda: ICE24Sucursal: Centro MonterreyEstado: DisponibleLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-maquinas-3-filtros--1920.png",
+    "path": "/machines?vista=lista&orden=next&direccion=desc&q=ICE24&sucursalFiltro=b0000000-0000-4000-8000-000000000001&estado=available",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Máquinas",
+    "filters": "Búsqueda: ICE24Sucursal: Centro MonterreyEstado: DisponibleLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-tickets-kpi-filtros--360.png",
+    "path": "/maintenance/tickets?metric=open&machineId=c0000000-0000-4000-8000-000000000001&vista=lista&sort=recent",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Tickets de mantenimiento",
+    "filters": "Máquina: ICE24-MTY-0001Indicador: AbiertosLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-tickets-kpi-filtros--1280.png",
+    "path": "/maintenance/tickets?metric=open&machineId=c0000000-0000-4000-8000-000000000001&vista=lista&sort=recent",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Tickets de mantenimiento",
+    "filters": "Máquina: ICE24-MTY-0001Indicador: AbiertosLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-auditoria-filtros-global--360.png",
+    "path": "/audit?scope=global&result=SUCCESS&from=2026-10-01",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Auditoría",
+    "filters": "Estado: CorrectoDesde: 2026-10-01Limpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-auditoria-filtros-global--1920.png",
+    "path": "/audit?scope=global&result=SUCCESS&from=2026-10-01",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Auditoría",
+    "filters": "Estado: CorrectoDesde: 2026-10-01Limpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-calendario-filtros--768.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-lista-filtros--768.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "overflow": [
+      {
+        "tag": "TABLE",
+        "class": "ids-table__table",
+        "text": "Actividades de mantenimiento del contexto activoMáquinaActiv"
+      },
+      {
+        "tag": "CAPTION",
+        "class": "ids-table__caption",
+        "text": "Actividades de mantenimiento del contexto activo"
+      },
+      {
+        "tag": "THEAD",
+        "class": "ids-table__head",
+        "text": "MáquinaActividadVencimiento localEstadoResponsableOrden"
+      },
+      {
+        "tag": "TR",
+        "class": "",
+        "text": "MáquinaActividadVencimiento localEstadoResponsableOrden"
+      },
+      {
+        "tag": "TH",
+        "class": "",
+        "text": "Orden"
+      },
+      {
+        "tag": "TBODY",
+        "class": "",
+        "text": "ICE24-MTY-0001 · Despachadora JuárezSucursal: Centro Monterr"
+      },
+      {
+        "tag": "TR",
+        "class": "ids-table__row",
+        "text": "ICE24-MTY-0001 · Despachadora JuárezSucursal: Centro Monterr"
+      },
+      {
+        "tag": "TD",
+        "class": "",
+        "text": "Asignar técnico"
+      },
+      {
+        "tag": "SPAN",
+        "class": "ids-table__value",
+        "text": "Asignar técnico"
+      },
+      {
+        "tag": "A",
+        "class": "ids-button ids-button--secondary ids-button--md",
+        "text": "Asignar técnico"
+      },
+      {
+        "tag": "svg",
+        "class": {},
+        "text": ""
+      },
+      {
+        "tag": "circle",
+        "class": {},
+        "text": ""
+      }
+    ]
+  },
+  {
+    "filename": "uxd21-ordenes-filtros--768.png",
+    "path": "/maintenance/work-orders?view=assigned&vista=bloques&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Órdenes de trabajo",
+    "filters": "Estado: VencidoLimpiar filtros",
+    "expanded": "false",
+    "overflow": [
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "Próximas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "Próximas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "Próximas · 0 órdenes"
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "text": "· 0 órdenes"
+      },
+      {
+        "tag": "P",
+        "class": "work-order-board__empty",
+        "text": "Sin órdenes"
+      },
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "Programadas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "Programadas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "Programadas · 0 órdenes"
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "text": "· 0 órdenes"
+      },
+      {
+        "tag": "P",
+        "class": "work-order-board__empty",
+        "text": "Sin órdenes"
+      },
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "En atención · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "En atención · 0 órdenesSin órdenes"
+      }
+    ]
+  },
+  {
+    "filename": "uxd21-trabajos-filtros--768.png",
+    "path": "/jobs?status=FAILED",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Centro de trabajos",
+    "filters": "Estado: FallidoLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-calendario-filtros--1280.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-lista-filtros--1280.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  },
+  {
+    "filename": "uxd21-ordenes-filtros--1280.png",
+    "path": "/maintenance/work-orders?view=assigned&vista=bloques&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Órdenes de trabajo",
+    "filters": "Estado: VencidoLimpiar filtros",
+    "expanded": "false",
+    "overflow": [
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "Programadas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "Programadas · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "Programadas · 0 órdenes"
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "text": "· 0 órdenes"
+      },
+      {
+        "tag": "P",
+        "class": "work-order-board__empty",
+        "text": "Sin órdenes"
+      },
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "En atención · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "En atención · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "En atención · 0 órdenes"
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "text": "· 0 órdenes"
+      },
+      {
+        "tag": "P",
+        "class": "work-order-board__empty",
+        "text": "Sin órdenes"
+      },
+      {
+        "tag": "LI",
+        "class": "work-order-board__column",
+        "text": "Revisión y seguimiento · 0 órdenesSin órdenes"
+      },
+      {
+        "tag": "SECTION",
+        "class": "",
+        "text": "Revisión y seguimiento · 0 órdenesSin órdenes"
+      }
+    ]
+  },
+  {
+    "filename": "uxd21-trabajos-filtros--1280.png",
+    "path": "/jobs?status=FAILED",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Centro de trabajos",
+    "filters": "Estado: FallidoLimpiar filtros",
+    "expanded": "false",
+    "overflow": []
+  }
+]

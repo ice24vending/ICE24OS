@@ -5,6 +5,7 @@ export * from "./card.js";
 export * from "./choice.js";
 export * from "./dialog.js";
 export * from "./field.js";
+export * from "./filter-text-field.js";
 export * from "./icon.js";
 export * from "./navigation.js";
 export * from "./panel.js";

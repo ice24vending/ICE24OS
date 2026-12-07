@@ -185,16 +185,17 @@ test.describe("Forms", () => {
     page,
   }) => {
     await open(page, "/audit");
-    // Network idle can precede hydration: a disabled button cannot receive focus.
+    // Advanced text filters submit with Enter without moving focus to an Apply button.
     await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
-    const apply = page.getByRole("button", { name: "Aplicar filtros" });
-    await expect(apply).toBeEnabled();
-    await apply.focus();
-    await expect(apply).toBeFocused();
+    await page.getByText("Filtros avanzados por identificador", { exact: true }).click();
+    const correlation = page.getByLabel("Correlación", { exact: true });
+    await correlation.fill("11111111-1111-4111-8111-111111111111");
+    await expect(correlation).toBeFocused();
     const stop = await focused(page);
     expect(stop.outline).not.toBe("none");
     await page.keyboard.press("Enter");
-    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/correlation=11111111-1111-4111-8111-111111111111/);
+    await expect(correlation).toBeFocused();
     await expect(page.getByRole("heading", { level: 1, name: "Auditoría" })).toBeVisible();
   });
 });

@@ -537,12 +537,16 @@ describe("F5-07 job registry, job center and audited DLQ retry", () => {
         await page.goto(`${origin}/jobs`);
         await page.getByRole("heading", { name: "Centro de trabajos", exact: true }).waitFor();
         await page
+          .locator('#main-content:visible[aria-label="Centro de trabajos"][data-page-ready="true"]')
+          .waitFor();
+        await page
           .getByRole("heading", { name: "Actualizaciones de operación", exact: true })
           .waitFor();
         await page
           .getByRole("combobox", { name: "Estado", exact: true })
           .selectOption("DEAD_LETTER");
-        await page.getByRole("button", { name: "Aplicar filtros" }).click();
+        await page.waitForURL((url) => url.searchParams.get("status") === "DEAD_LETTER");
+        expect(await page.getByRole("button", { name: "Aplicar filtros" }).count()).toBe(0);
         await page.getByText(/^\d+ trabajos · Página 1$/u).waitFor();
         const rows = page.locator("tbody tr");
         expect(await rows.count()).toBeGreaterThanOrEqual(1);

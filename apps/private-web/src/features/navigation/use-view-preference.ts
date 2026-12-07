@@ -26,7 +26,11 @@ function subscribe(listener: () => void) {
 }
 
 /** URL wins over storage; hydration and restoring a preference never produce announcements. */
-export function useViewPreference(screen: string, enabled = true) {
+export function useViewPreference(
+  screen: string,
+  enabled = true,
+  changeQuery?: (values: Record<string, string>) => void,
+) {
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
@@ -52,10 +56,14 @@ export function useViewPreference(screen: string, enabled = true) {
   // Materialize a saved view into the shareable URL without filling browser history.
   useEffect(() => {
     if (!enabled || explicit !== null || stored === "lista" || pending !== null) return;
+    if (changeQuery) {
+      changeQuery({ vista: stored });
+      return;
+    }
     const next = new URLSearchParams(query);
     next.set("vista", stored);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [enabled, explicit, pathname, query, router, stored, pending]);
+  }, [enabled, explicit, pathname, query, router, stored, pending, changeQuery]);
 
   const changeView = (value: ListView) => {
     if (!enabled || value === view) return;
@@ -69,7 +77,8 @@ export function useViewPreference(screen: string, enabled = true) {
       // The URL remains the source of truth when storage is unavailable.
     }
     window.dispatchEvent(new Event(changed));
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    if (changeQuery) changeQuery({ vista: value });
+    else router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
   return { view, changeView };
 }

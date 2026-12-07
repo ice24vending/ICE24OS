@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { BranchOverview, BranchDetail } from "@ice24/contracts";
 import {
   Button,
@@ -11,7 +11,7 @@ import {
   Select,
   StatusTag,
   Table,
-  TextField,
+  FilterTextField,
   ViewSwitcher,
   type TableColumn,
   type TableSort,
@@ -23,6 +23,7 @@ import { createEquipmentClient } from "../equipment/configuration-client";
 import { rowLinkId } from "../navigation/return-focus";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { useFilterQuery } from "../navigation/use-filter-query";
 import { BranchDetailScreen } from "./detail-screen";
 import { address, branchRows, machineTotal, OPERATION } from "./model";
 
@@ -69,12 +70,13 @@ export function BranchList({
   failure?: Failure | undefined;
 }) {
   const params = useSearchParams();
-  const router = useRouter();
-  const { view, changeView } = useViewPreference("branches");
+  const change = useFilterQuery("/branches");
+  const { view, changeView } = useViewPreference("branches", true, change);
   const tableContainer = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   const query = params.get("q") ?? "";
   const state = params.get("estado") ?? "";
+  const [filterReset, setFilterReset] = useState(0);
   const sort: TableSort = {
     columnId: params.get("orden") ?? "name",
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
@@ -95,14 +97,29 @@ export function BranchList({
   back.delete("volverA");
   const origin = `/branches${back.size ? `?${back}` : ""}`;
   const href = (row: BranchOverview) => `/branches/${row.id}?origen=${encodeURIComponent(origin)}`;
-  const change = (values: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    next.delete("volverA");
-    Object.entries(values).forEach(([key, value]) =>
-      value ? next.set(key, value) : next.delete(key),
-    );
-    router.replace(`/branches?${next}`, { scroll: false });
-  };
+  const filterChips = [
+    ...(query
+      ? [
+          {
+            id: "q",
+            label: `Búsqueda: ${query}`,
+            onRemove: () => {
+              setFilterReset((value) => value + 1);
+              change({ q: "" });
+            },
+          },
+        ]
+      : []),
+    ...(state
+      ? [
+          {
+            id: "state",
+            label: `Estado: ${state === "active" ? "Activas" : "Archivadas"}`,
+            onRemove: () => change({ estado: "" }),
+          },
+        ]
+      : []),
+  ];
   return (
     <PageWidth
       as="main"
@@ -132,11 +149,12 @@ export function BranchList({
         }
         filters={
           <>
-            <TextField
+            <FilterTextField
+              resetKey={filterReset}
               label="Buscar sucursales"
               type="search"
               value={query}
-              onChange={(event) => change({ q: event.target.value })}
+              onValueChange={(value) => change({ q: value })}
               placeholder="Nombre, código o ciudad"
             />
             <Select
@@ -151,7 +169,11 @@ export function BranchList({
             />
           </>
         }
-        activeFilters={Number(Boolean(query)) + Number(Boolean(state))}
+        filterChips={filterChips}
+        onClearFilters={() => {
+          setFilterReset((value) => value + 1);
+          change({ q: "", estado: "" });
+        }}
         status={
           loading ? (
             <ServiceState kind="loading" skeleton="list" />

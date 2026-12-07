@@ -101,7 +101,7 @@ test.describe("UXD-13 · Revisión IA", () => {
   test("trabajos conserva filtros y devuelve el foco a la fila", async ({ page }) => {
     await open(page, "trabajos");
     await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("DEAD_LETTER");
-    await page.getByRole("button", { name: "Aplicar filtros" }).click();
+    await expect(page).toHaveURL(/status=DEAD_LETTER/);
     await expect(page.locator("a[data-row-link]")).toHaveCount(1);
     await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
     const href = await page.locator("a[data-row-link]").getAttribute("href");

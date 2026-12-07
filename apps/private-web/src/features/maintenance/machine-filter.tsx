@@ -17,26 +17,40 @@ const serverReady = () => false;
 export function MaintenanceMachineFilter({
   options,
   defaultValue = "",
+  value: controlledValue,
+  onValueChange,
+  readOnly = false,
 }: {
   options: readonly MachineFilterOption[];
   defaultValue?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  readOnly?: boolean;
 }) {
   const id = useId();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const [value, setValue] = useState(defaultValue);
+  const [localValue, setValue] = useState(defaultValue);
+  const value = controlledValue ?? localValue;
   const label =
     options.find((option) => option.value === value)?.label ??
     (value ? "Máquina no disponible" : "");
   const [text, setText] = useState(label);
+  const [previousValue, setPreviousValue] = useState(value);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  if (previousValue !== value) {
+    setPreviousValue(value);
+    setText(label);
+  }
   const matches = options.filter(
     (option) => !text || text === label || normalize(option.label).includes(normalize(text)),
   );
   const choose = (option?: MachineFilterOption) => {
+    if (readOnly) return;
     setValue(option?.value ?? "");
+    onValueChange?.(option?.value ?? "");
     setText(option?.label ?? "");
     setOpen(false);
     setActive(-1);
@@ -60,8 +74,10 @@ export function MaintenanceMachineFilter({
         }
         autoComplete="off"
         disabled={!ready}
+        readOnly={readOnly}
         value={text}
         onFocus={() => {
+          if (readOnly) return;
           setOpen(true);
           setActive(-1);
         }}
@@ -74,9 +90,13 @@ export function MaintenanceMachineFilter({
           setText(event.target.value);
           setOpen(true);
           setActive(-1);
-          if (!event.target.value) setValue("");
+          if (!event.target.value) {
+            setValue("");
+            onValueChange?.("");
+          }
         }}
         onKeyDown={(event) => {
+          if (readOnly) return;
           if (event.key === "Escape") {
             event.preventDefault();
             setOpen(false);
@@ -106,7 +126,7 @@ export function MaintenanceMachineFilter({
           }
         }}
       />
-      {value && (
+      {value && !readOnly && (
         <IconButton
           type="button"
           variant="tertiary"

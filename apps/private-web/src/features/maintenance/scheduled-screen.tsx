@@ -1,11 +1,13 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Button,
   ButtonLink,
   Banner,
   DateField,
   ListLayout,
+  LiveRegion,
   PageWidth,
   Select,
   StatusTag,
@@ -82,7 +84,35 @@ export interface ScheduledScreenProps {
   failure?: SystemStateKind | undefined;
   correlationId?: string | undefined;
   readOnly?: boolean;
+  lockedMachineId?: string | undefined;
+  lockedBranchId?: string | undefined;
+  queryString?: string;
+  onFiltersChange?: (query: URLSearchParams) => void;
+  filtering?: boolean;
 }
+/** Keep the Next router outside the component catalog. */
+export function RoutedScheduledScreen(props: ScheduledScreenProps) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [filtering, startTransition] = useTransition();
+  return (
+    <ScheduledScreen
+      {...props}
+      queryString={params.toString()}
+      filtering={filtering}
+      onFiltersChange={(query) =>
+        startTransition(() => router.replace(`/maintenance?${query}`, { scroll: false }))
+      }
+    />
+  );
+}
+const PERIOD_LABELS: Record<string, string> = {
+  today: "Hoy",
+  next7days: "Próximos 7 días",
+  next30days: "Próximos 30 días",
+  month: "Este mes",
+  custom: "Rango personalizado",
+};
 export function ScheduledScreen({
   items,
   filters,
@@ -98,45 +128,170 @@ export function ScheduledScreen({
   canAssign,
   canReadMachines = false,
   today,
+  lockedMachineId,
+  lockedBranchId,
+  queryString,
+  onFiltersChange,
+  filtering = false,
 }: ScheduledScreenProps) {
   const { online } = useAccountAccess();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
-  const [period, setPeriod] = useState(filters.period ?? "");
+  const appliedQuery = new URLSearchParams(queryString);
+  for (const key of Object.keys(maintenanceQuerySchema.shape)) appliedQuery.delete(key);
+  for (const [key, value] of Object.entries(filters))
+    if (value !== undefined) appliedQuery.set(key, String(value));
+  appliedQuery.set("view", calendar ? "calendar" : "list");
+  const source = appliedQuery.toString();
+  const [pending, setPending] = useState({ source, query: source });
+  if (pending.source !== source) setPending({ source, query: source });
+  const query = new URLSearchParams(pending.source === source ? pending.query : source);
+  const dateSource = `${filters.period ?? ""}:${filters.from ?? ""}:${filters.to ?? ""}`;
+  const [range, setRange] = useState({
+    source: dateSource,
+    period: filters.period ?? "",
+    from: filters.from ?? "",
+    to: filters.to ?? "",
+  });
   const [rangeError, setRangeError] = useState(validationError);
-  const activeFilters = [
-    filters.state,
-    filters.machineId,
-    filters.branchId,
-    filters.assigneeId,
-    filters.period,
-  ].filter(Boolean).length;
-  const clearHref = `/maintenance?view=${calendar ? "calendar" : "list"}`;
+  if (range.source !== dateSource) {
+    setRange({
+      source: dateSource,
+      period: filters.period ?? "",
+      from: filters.from ?? "",
+      to: filters.to ?? "",
+    });
+    setRangeError(validationError);
+  }
+  const machines = machineOptions ?? [
+    ...new Map(
+      items.map((r) => [
+        r.machineId,
+        { value: r.machineId, label: `${r.machineCode} · ${r.machineName}` },
+      ]),
+    ).values(),
+  ];
+  const branches = branchOptions ?? [
+    ...new Map(items.map((r) => [r.branchId, { value: r.branchId, label: r.branchName }])).values(),
+  ];
+  const apply = (next: URLSearchParams) => {
+    next.delete("cursor");
+    if (lockedMachineId) next.set("machineId", lockedMachineId);
+    if (lockedBranchId) next.set("branchId", lockedBranchId);
+    setPending({ source, query: next.toString() });
+    if (next.toString() !== query.toString()) onFiltersChange?.(next);
+  };
+  const changeFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(query);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    apply(next);
+  };
+  const changeRange = (patch: Partial<Pick<typeof range, "period" | "from" | "to">>) => {
+    const nextRange = { ...range, ...patch };
+    setRange(nextRange);
+    setRangeError(undefined);
+    // Choosing custom is a request for two date inputs, not a request for an incomplete range.
+    if (nextRange.period === "custom" && (!nextRange.from || !nextRange.to)) return;
+    const next = new URLSearchParams(query);
+    for (const key of ["period", "from", "to"]) next.delete(key);
+    if (nextRange.period) next.set("period", nextRange.period);
+    if (nextRange.period === "custom") {
+      next.set("from", nextRange.from);
+      next.set("to", nextRange.to);
+    }
+    next.delete("cursor");
+    const parsed = maintenanceQuerySchema.safeParse(Object.fromEntries(next));
+    if (!parsed.success) {
+      setRangeError(parsed.error.issues[0]?.message ?? "Revisa el rango de fechas.");
+      return;
+    }
+    apply(next);
+  };
+  const clearFilters = () => {
+    const next = new URLSearchParams(query);
+    for (const key of ["state", "machineId", "branchId", "assigneeId", "period", "from", "to"])
+      next.delete(key);
+    setRange({ source: dateSource, period: "", from: "", to: "" });
+    setRangeError(undefined);
+    apply(next);
+  };
   const people = [...assigneeOptions];
   if (
-    filters.assigneeId &&
-    filters.assigneeId !== "unassigned" &&
-    !people.some((person) => person.value === filters.assigneeId)
+    query.get("assigneeId") &&
+    query.get("assigneeId") !== "unassigned" &&
+    !people.some((person) => person.value === query.get("assigneeId"))
   )
-    people.push({ value: filters.assigneeId, label: "Responsable no disponible" });
+    people.push({ value: query.get("assigneeId")!, label: "Responsable no disponible" });
+  const chips = [
+    ...(query.get("state")
+      ? [
+          {
+            id: "state",
+            label: `Estado: ${MAINTENANCE_LABELS[query.get("state") as keyof typeof MAINTENANCE_LABELS]}`,
+          },
+        ]
+      : []),
+    ...(query.get("machineId") && !lockedMachineId
+      ? [
+          {
+            id: "machineId",
+            label: `Máquina: ${machines.find((option) => option.value === query.get("machineId"))?.label ?? "Máquina seleccionada"}`,
+          },
+        ]
+      : []),
+    ...(query.get("branchId") && !lockedBranchId
+      ? [
+          {
+            id: "branchId",
+            label: `Sucursal: ${branches.find((option) => option.value === query.get("branchId"))?.label ?? "Sucursal seleccionada"}`,
+          },
+        ]
+      : []),
+    ...(query.get("assigneeId")
+      ? [
+          {
+            id: "assigneeId",
+            label: `Responsable: ${query.get("assigneeId") === "unassigned" ? "Sin asignar" : (people.find((option) => option.value === query.get("assigneeId"))?.label ?? "Responsable no disponible")}`,
+          },
+        ]
+      : []),
+    ...(query.get("period")
+      ? [
+          {
+            id: "period",
+            label: `Periodo: ${query.get("period") === "custom" ? `${query.get("from")} al ${query.get("to")}` : PERIOD_LABELS[query.get("period")!]}`,
+          },
+        ]
+      : []),
+  ].map((chip) => ({
+    ...chip,
+    onRemove: () =>
+      chip.id === "period"
+        ? changeRange({ period: "", from: "", to: "" })
+        : changeFilter(chip.id, ""),
+  }));
+  const activeFilters = chips.length;
   if (!online) failure = "offline";
-  const query = new URLSearchParams(
-    Object.entries(filters)
-      .filter(([, value]) => value !== undefined)
-      .map(([key, value]) => [key, String(value)]),
-  );
-  query.delete("cursor");
-  const href = (view: string) => `/maintenance?${query}&view=${view}`;
+  const href = (view: string) => {
+    const next = new URLSearchParams(query);
+    next.delete("cursor");
+    next.set("view", view);
+    return `/maintenance?${next}`;
+  };
   return (
     <PageWidth
       as="main"
       id="main-content"
       className="maintenance-screen"
+      aria-busy={filtering || undefined}
       data-page-ready={ready ? "true" : undefined}
     >
       <ListLayout
         title={calendar ? "Calendario de mantenimiento" : "Actividades programadas"}
         description="Consulta las actividades y sus fechas locales en cada sucursal."
         activeFilters={activeFilters}
+        filterChips={chips}
+        onClearFilters={clearFilters}
         navigation={
           <MaintenanceNavigation
             current={calendar ? "calendar" : "list"}
@@ -146,21 +301,12 @@ export function ScheduledScreen({
         }
         filters={
           <form
-            action="/maintenance"
-            method="get"
             className="maintenance-filters"
             aria-label="Filtrar mantenimiento"
+            aria-busy={filtering}
             onSubmit={(event) => {
-              const data = Object.fromEntries(
-                [...new FormData(event.currentTarget)].filter(
-                  ([key, value]) => key !== "view" && value !== "",
-                ),
-              );
-              const parsed = maintenanceQuerySchema.safeParse(data);
-              if (!parsed.success) {
-                event.preventDefault();
-                setRangeError(parsed.error.issues[0]?.message ?? "Revisa los filtros.");
-              } else setRangeError(undefined);
+              event.preventDefault();
+              changeRange({});
             }}
           >
             <input type="hidden" name="view" value={calendar ? "calendar" : "list"} />
@@ -168,42 +314,35 @@ export function ScheduledScreen({
             <Select
               label="Estado"
               name="state"
-              defaultValue={filters.state ?? ""}
+              disabled={!ready}
+              value={query.get("state") ?? ""}
+              onChange={(event) => changeFilter("state", event.target.value)}
               options={[
                 { value: "", label: "Todos los estados" },
                 ...Object.entries(MAINTENANCE_LABELS).map(([value, label]) => ({ value, label })),
               ]}
             />
             <MaintenanceMachineFilter
-              defaultValue={filters.machineId ?? ""}
-              options={
-                machineOptions ?? [
-                  ...new Map(
-                    items.map((r) => [
-                      r.machineId,
-                      { value: r.machineId, label: `${r.machineCode} · ${r.machineName}` },
-                    ]),
-                  ).values(),
-                ]
-              }
+              value={query.get("machineId") ?? ""}
+              onValueChange={(value) => changeFilter("machineId", value)}
+              readOnly={Boolean(lockedMachineId)}
+              options={machines}
             />
             <Select
               label="Sucursal"
               name="branchId"
-              defaultValue={filters.branchId ?? ""}
-              options={[
-                { value: "", label: "Todas las sucursales" },
-                ...(branchOptions ?? [
-                  ...new Map(
-                    items.map((r) => [r.branchId, { value: r.branchId, label: r.branchName }]),
-                  ).values(),
-                ]),
-              ]}
+              disabled={!ready}
+              readOnly={Boolean(lockedBranchId)}
+              value={query.get("branchId") ?? ""}
+              onChange={(event) => changeFilter("branchId", event.target.value)}
+              options={[{ value: "", label: "Todas las sucursales" }, ...branches]}
             />
             <Select
               label="Responsable"
               name="assigneeId"
-              defaultValue={filters.assigneeId ?? ""}
+              disabled={!ready}
+              value={query.get("assigneeId") ?? ""}
+              onChange={(event) => changeFilter("assigneeId", event.target.value)}
               options={[
                 { value: "", label: "Todos" },
                 { value: "unassigned", label: "Sin asignar" },
@@ -214,11 +353,8 @@ export function ScheduledScreen({
               label="Periodo"
               name="period"
               disabled={!ready}
-              value={period}
-              onChange={(event) => {
-                setPeriod(event.target.value);
-                setRangeError(undefined);
-              }}
+              value={range.period}
+              onChange={(event) => changeRange({ period: event.target.value })}
               options={[
                 { value: "", label: "Todas las fechas" },
                 { value: "today", label: "Hoy" },
@@ -228,36 +364,45 @@ export function ScheduledScreen({
                 { value: "custom", label: "Rango personalizado" },
               ]}
             />
-            {period === "custom" && (
+            {range.period === "custom" && (
               <>
                 <DateField
                   name="from"
                   label="Desde"
-                  defaultValue={filters.from ?? ""}
+                  value={range.from}
+                  onChange={(event) => changeRange({ from: event.target.value })}
                   required
                   help="Fecha local de cada sucursal"
                 />
                 <DateField
                   name="to"
                   label="Hasta"
-                  defaultValue={filters.to ?? ""}
+                  value={range.to}
+                  onChange={(event) => changeRange({ to: event.target.value })}
                   required
                   help="Incluye todo el día final"
                   error={rangeError}
                 />
               </>
             )}
-            <div className="maintenance-filters__actions">
-              <Button type="submit" variant="secondary" icon="filter" disabled={!ready}>
-                Aplicar filtros
-              </Button>
-              <ButtonLink variant="tertiary" icon="close" href={clearHref}>
+            {range.period === "custom" && chips.length === 0 && (
+              <Button variant="tertiary" icon="close" onClick={clearFilters}>
                 Limpiar filtros
-              </ButtonLink>
-            </div>
+              </Button>
+            )}
           </form>
         }
       >
+        <LiveRegion>
+          {filtering
+            ? "Actualizando actividades…"
+            : range.period === "custom" && (!range.from || !range.to)
+              ? "Elige ambas fechas para aplicar el rango."
+              : ""}
+        </LiveRegion>
+        {(lockedMachineId || lockedBranchId) && (
+          <p>La sucursal o máquina está fijada por el contexto activo.</p>
+        )}
         {rangeError && (
           <Banner tone="danger" title="Revisa el rango de fechas" role="alert">
             {rangeError}
@@ -290,7 +435,7 @@ export function ScheduledScreen({
               </ButtonLink>
             }
           />
-        ) : rangeError ? null : !items.length ? (
+        ) : validationError ? null : !items.length ? (
           <SystemState
             kind="empty"
             message={
@@ -300,9 +445,9 @@ export function ScheduledScreen({
             }
             action={
               activeFilters > 0 ? (
-                <ButtonLink variant="secondary" icon="close" href={clearHref}>
+                <Button variant="secondary" icon="close" onClick={clearFilters}>
                   Limpiar filtros
-                </ButtonLink>
+                </Button>
               ) : undefined
             }
           />

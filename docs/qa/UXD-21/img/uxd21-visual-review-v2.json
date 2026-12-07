@@ -1,0 +1,470 @@
+[
+  {
+    "filename": "uxd21-tickets-kpi-filtros--1280.png",
+    "path": "/maintenance/tickets?metric=open&machineId=c0000000-0000-4000-8000-000000000001&vista=lista&sort=recent",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Tickets de mantenimiento",
+    "filters": "Máquina: ICE24-MTY-0001Indicador: AbiertosLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-auditoria-filtros-global--360.png",
+    "path": "/audit?scope=global&result=SUCCESS&from=2026-10-01",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Auditoría",
+    "filters": "Estado: CorrectoDesde: 2026-10-01Limpiar filtros",
+    "expanded": "false",
+    "auditZone": {
+      "text": "Fechas y filtros en UTC (ámbito global ICE24).",
+      "visible": true
+    },
+    "groups": [
+      "Máquinas",
+      "Mantenimiento",
+      "Archivos",
+      "Usuarios",
+      "Suscripción",
+      "Otros eventos",
+      "Máquinas",
+      "Mantenimiento",
+      "Archivos",
+      "Usuarios",
+      "Suscripción",
+      "Otros eventos"
+    ],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-auditoria-filtros-global--1920.png",
+    "path": "/audit?scope=global&result=SUCCESS&from=2026-10-01",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Auditoría",
+    "filters": "Estado: CorrectoDesde: 2026-10-01Limpiar filtros",
+    "expanded": "false",
+    "auditZone": {
+      "text": "Fechas y filtros en UTC (ámbito global ICE24).",
+      "visible": true
+    },
+    "groups": [
+      "Máquinas",
+      "Mantenimiento",
+      "Archivos",
+      "Usuarios",
+      "Suscripción",
+      "Otros eventos",
+      "Máquinas",
+      "Mantenimiento",
+      "Archivos",
+      "Usuarios",
+      "Suscripción",
+      "Otros eventos"
+    ],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-calendario-filtros--360.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-lista-filtros--360.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-calendario-filtros--768.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-lista-filtros--768.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-calendario-filtros--1280.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-lista-filtros--1280.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-calendario-filtros--1920.png",
+    "path": "/maintenance?view=calendar&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Calendario de mantenimiento",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-lista-filtros--1920.png",
+    "path": "/maintenance?view=list&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Actividades programadas",
+    "filters": "Estado: VencidaLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-ordenes-filtros--768.png",
+    "path": "/maintenance/work-orders?view=assigned&vista=bloques&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "title": "Órdenes de trabajo",
+    "filters": "Estado: VencidoLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-ordenes-filtros--1280.png",
+    "path": "/maintenance/work-orders?view=assigned&vista=bloques&state=overdue",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "title": "Órdenes de trabajo",
+    "filters": "Estado: VencidoLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": {
+      "border": "0px",
+      "padding": "0px"
+    }
+  },
+  {
+    "filename": "uxd21-sucursales-filtros--360.png",
+    "path": "/branches?q=Centro&estado=active&vista=lista",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Sucursales",
+    "filters": "Búsqueda: CentroEstado: ActivasLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-trabajos-filtros--360.png",
+    "path": "/jobs?status=FAILED",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Centro de trabajos",
+    "filters": "Estado: FallidoLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-plantilla-lista-filtros--360.png",
+    "path": "/plantillas/lista?ejemplo=base&q=MTY&vista=lista",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "title": "Máquinas",
+    "filters": "Búsqueda: MTYLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sucursales-filtros--1920.png",
+    "path": "/branches?q=Centro&estado=active&vista=lista",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Sucursales",
+    "filters": "Búsqueda: CentroEstado: ActivasLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-trabajos-filtros--1920.png",
+    "path": "/jobs?status=FAILED",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Centro de trabajos",
+    "filters": "Estado: FallidoLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-plantilla-lista-filtros--1920.png",
+    "path": "/plantillas/lista?ejemplo=base&q=MTY&vista=lista",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "title": "Máquinas",
+    "filters": "Búsqueda: MTYLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-select-agrupado--360.png",
+    "path": "base-campos-de-formulario--opciones-agrupadas",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "auditZone": null,
+    "groups": ["Máquinas", "Mantenimiento"],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-panel-chips--360.png",
+    "path": "layouts-lista--panel-de-filtros",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "filters": "Estado: AbiertaBúsqueda: CentroLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-busqueda-pausa--360.png",
+    "path": "base-búsqueda-con-pausa--normal",
+    "status": 200,
+    "problems": [],
+    "viewport": 360,
+    "documentWidth": 360,
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-select-agrupado--768.png",
+    "path": "base-campos-de-formulario--opciones-agrupadas",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "auditZone": null,
+    "groups": ["Máquinas", "Mantenimiento"],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-panel-chips--768.png",
+    "path": "layouts-lista--panel-de-filtros",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "filters": "Estado: AbiertaBúsqueda: CentroLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-busqueda-pausa--768.png",
+    "path": "base-búsqueda-con-pausa--normal",
+    "status": 200,
+    "problems": [],
+    "viewport": 768,
+    "documentWidth": 768,
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-select-agrupado--1280.png",
+    "path": "base-campos-de-formulario--opciones-agrupadas",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "auditZone": null,
+    "groups": ["Máquinas", "Mantenimiento"],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-panel-chips--1280.png",
+    "path": "layouts-lista--panel-de-filtros",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "filters": "Estado: AbiertaBúsqueda: CentroLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-busqueda-pausa--1280.png",
+    "path": "base-búsqueda-con-pausa--normal",
+    "status": 200,
+    "problems": [],
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-select-agrupado--1920.png",
+    "path": "base-campos-de-formulario--opciones-agrupadas",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "auditZone": null,
+    "groups": ["Máquinas", "Mantenimiento"],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-panel-chips--1920.png",
+    "path": "layouts-lista--panel-de-filtros",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "filters": "Estado: AbiertaBúsqueda: CentroLimpiar filtros",
+    "expanded": "false",
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  },
+  {
+    "filename": "uxd21-sb-busqueda-pausa--1920.png",
+    "path": "base-búsqueda-con-pausa--normal",
+    "status": 200,
+    "problems": [],
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "auditZone": null,
+    "groups": [],
+    "filterFormStyle": null
+  }
+]
