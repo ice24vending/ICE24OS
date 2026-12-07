@@ -69,12 +69,10 @@ for (const width of [375, 768, 1280, 1440]) {
       }
       await expect(page.getByLabel("Periodo", { exact: true })).toBeVisible();
       await page.getByLabel("Periodo", { exact: true }).selectOption("next7days");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/period=next7days/);
-      if (width === 375) await toggle.click();
+      if (width === 375) await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await page.getByLabel("Periodo", { exact: true }).selectOption("");
       await page.getByLabel("Estado", { exact: true }).selectOption("overdue");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/state=overdue/);
       await expect(page.locator(".ids-tag").filter({ hasText: "Vencida" }).first()).toBeVisible();
       await page.reload();

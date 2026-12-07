@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), query: "" }));
@@ -27,8 +27,71 @@ afterEach(() => {
   localStorage.clear();
   navigation.query = "";
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 describe("machine list", () => {
+  it("debounces search, submits Enter immediately, and clears pending text with the filters", () => {
+    vi.useFakeTimers();
+    navigation.query =
+      "estado=available&vista=lista&orden=next&direccion=desc&sucursal=global&cursor=old";
+    render(<MachineList {...props} />);
+    const search = screen.getByRole("searchbox", { name: "Buscar máquinas" });
+    search.focus();
+    fireEvent.change(search, { target: { value: "Juarez" } });
+    expect(navigation.replace).not.toHaveBeenCalled();
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(search);
+    fireEvent.change(search, { target: { value: "Juarez nueva" } });
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(navigation.replace).toHaveBeenCalledTimes(2);
+    const query = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
+    expect(query.has("q")).toBe(false);
+    expect(query.has("estado")).toBe(false);
+    expect(query.has("cursor")).toBe(false);
+    expect(query.get("orden")).toBe("next");
+    expect(query.get("direccion")).toBe("desc");
+    expect(query.get("vista")).toBe("lista");
+    expect(query.get("sucursal")).toBe("global");
+    expect((search as HTMLInputElement).value).toBe("");
+  });
+  it("does not resurrect filters from a previous visit after returning with browser Back", async () => {
+    navigation.query = "vista=lista";
+    const view = render(<MachineList {...props} />);
+    const user = userEvent.setup();
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Estado operativo" }),
+      "available",
+    );
+    navigation.query = "vista=lista&estado=available";
+    view.rerender(<MachineList {...props} />);
+    navigation.query = "vista=lista";
+    view.rerender(<MachineList {...props} />);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Sucursal" }),
+      rows[0]!.branch_id,
+    );
+    const query = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
+    expect(query.get("sucursalFiltro")).toBe(rows[0]!.branch_id);
+    expect(query.has("estado")).toBe(false);
+  });
+  it("removing the search chip cancels a newer draft before navigation has committed", () => {
+    vi.useFakeTimers();
+    navigation.query = "q=Juarez&vista=lista";
+    render(<MachineList {...props} />);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar máquinas" }), {
+      target: { value: "Juarez nueva" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Quitar Búsqueda: Juarez" }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).toHaveBeenCalledWith("/machines?vista=lista", { scroll: false });
+  });
   it("shows seven sortable columns, linked rows, textual states and no embedded editing", () => {
     render(<MachineList {...props} />);
     // Seven data columns plus the row destination (›).
@@ -80,10 +143,28 @@ describe("machine list", () => {
       { scroll: false },
     );
     await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(navigation.replace).toHaveBeenLastCalledWith(
-      expect.stringContaining("estado=available&vista=bloques"),
-      { scroll: false },
+    const next = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
+    expect(next.get("estado")).toBe("available");
+    expect(next.get("vista")).toBe("bloques");
+    expect(next.get("orden")).toBe("tickets");
+  });
+  it("composes filter and presentation changes while the previous URL is still pending", async () => {
+    navigation.query = "vista=lista";
+    render(<MachineList {...props} />);
+    const user = userEvent.setup();
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Estado operativo" }),
+      "out_of_service",
     );
+    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Sucursal" }),
+      rows[0]!.branch_id,
+    );
+    const next = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
+    expect(next.get("estado")).toBe("out_of_service");
+    expect(next.get("vista")).toBe("bloques");
+    expect(next.get("sucursalFiltro")).toBe(rows[0]!.branch_id);
   });
   it("opens rows and cards with the list as read, without navigation markers", () => {
     navigation.query = `q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc&volverA=fila-x&desde=%2Fotro`;

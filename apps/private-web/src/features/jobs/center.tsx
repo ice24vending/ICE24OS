@@ -1,18 +1,27 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Button,
-  ButtonLink,
   Card,
   JobStatus as JobStatusTag,
   ListLayout,
   PageWidth,
+  Select,
   Table,
   type TableColumn,
 } from "@ice24/ui";
-import type { AsyncJob, JobPage, JobStatus, QueueOverview } from "@ice24/contracts";
-import type { FailureKind } from "../../components/system-state/failure";
+import {
+  jobPageSchema,
+  jobQuerySchema,
+  queueOverviewSchema,
+  type AsyncJob,
+  type JobPage,
+  type JobStatus,
+  type QueueOverview,
+} from "@ice24/contracts";
+import { request, toFailure, type FailureKind } from "../../components/system-state/failure";
 import { ServiceState } from "../../components/system-state/service-state";
+import { useAccountAccess } from "../account-shell/access-provider";
 import { rowLinkId } from "../navigation/return-focus";
 import { withOrigin } from "../navigation/deep-links";
 import { jobName, jobDate, jobTypes, queueName, statusLabels } from "./model";
@@ -39,9 +48,10 @@ const columns: TableColumn<AsyncJob>[] = [
   },
 ];
 export function JobCenter({
-  initialPage: data,
-  initialOverview: overview,
-  initialFailure: failure,
+  contextId,
+  initialPage,
+  initialOverview,
+  initialFailure,
   initialQuery = "limit=25",
 }: {
   contextId: string;
@@ -58,13 +68,113 @@ export function JobCenter({
     () => true,
     () => false,
   );
-  const query = new URLSearchParams(initialQuery);
+  const { online } = useAccountAccess();
+  const [data, setData] = useState(initialPage);
+  const [overview, setOverview] = useState(initialOverview);
+  const [failure, setFailure] = useState(initialFailure);
+  const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState(() => new URLSearchParams(initialQuery));
+  const active = useRef<AbortController | null>(null);
   const origin = "/jobs?" + query.toString();
   const next = new URLSearchParams(query);
   if (data?.page.nextCursor) next.set("cursor", data.page.nextCursor);
   useEffect(() => {
     document.title = "Centro de trabajos · ICE24 OS";
+    const restore = () => window.location.reload();
+    window.addEventListener("popstate", restore);
+    return () => {
+      active.current?.abort();
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
+  const load = useCallback(
+    async (nextQuery: URLSearchParams, refreshOverview = false) => {
+      active.current?.abort();
+      const controller = new AbortController();
+      active.current = controller;
+      const checked = jobQuerySchema.safeParse(Object.fromEntries(nextQuery));
+      if (!checked.success) {
+        setFailure({ kind: "error", message: "Revisa los filtros del centro de trabajos." });
+        setBusy(false);
+        return;
+      }
+      setQuery(nextQuery);
+      setBusy(true);
+      setFailure(null);
+      setData(null);
+      const options = {
+        cache: "no-store" as const,
+        headers: { "x-ice24-workspace-context": contextId },
+        signal: controller.signal,
+      };
+      try {
+        const [response, overviewResponse] = await Promise.all([
+          request(`/api/jobs?${nextQuery}`, options, "No fue posible consultar los trabajos."),
+          refreshOverview
+            ? request(
+                "/api/jobs?view=overview",
+                options,
+                "No fue posible actualizar el resumen.",
+              ).catch(() => null)
+            : null,
+        ]);
+        const result = jobPageSchema.parse(await response.json());
+        const refreshed = overviewResponse
+          ? queueOverviewSchema.parse(await overviewResponse.json())
+          : null;
+        if (controller.signal.aborted) return;
+        setData(result);
+        if (refreshed) setOverview(refreshed);
+        window.history.replaceState(window.history.state, "", `/jobs?${nextQuery}`);
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          const nextFailure = toFailure(cause, "No fue posible consultar los trabajos.");
+          setFailure(nextFailure);
+          if (nextFailure.kind === "forbidden" || nextFailure.kind === "session") setOverview(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    },
+    [contextId],
+  );
+  const changeFilter = useCallback(
+    (name: string, value: string) => {
+      const nextQuery = new URLSearchParams(query);
+      if (value) nextQuery.set(name, value);
+      else nextQuery.delete(name);
+      nextQuery.delete("cursor");
+      void load(nextQuery);
+    },
+    [query, load],
+  );
+  function clearFilters() {
+    const nextQuery = new URLSearchParams(query);
+    for (const key of ["status", "type", "queue", "accountId", "from", "to", "cursor"])
+      nextQuery.delete(key);
+    void load(nextQuery);
+  }
+  const chips = [...query]
+    .filter(
+      ([key, value]) =>
+        value && ["status", "type", "queue", "accountId", "from", "to"].includes(key),
+    )
+    .map(([key, value]) => ({
+      id: key,
+      label:
+        key === "status"
+          ? `Estado: ${statusLabels[value as JobStatus]}`
+          : key === "type"
+            ? `Tipo: ${jobTypes[value] ?? "Proceso de operación"}`
+            : key === "queue"
+              ? `Proceso: ${queueName(value)}`
+              : key === "accountId"
+                ? "Cuenta seleccionada"
+                : `${key === "from" ? "Desde" : "Hasta"}: ${jobDate(value)}`,
+      // FilterPanel calls this only from a click handler, never while rendering the chips.
+      // eslint-disable-next-line react-hooks/refs
+      onRemove: () => changeFilter(key, ""),
+    }));
   const denied = failure?.kind === "forbidden" || failure?.kind === "session";
   return (
     <PageWidth
@@ -79,7 +189,12 @@ export function JobCenter({
         description="Consulta los procesos automáticos y revisa los que necesitan atención. Fechas en hora del centro de México."
         actions={
           !denied && (
-            <Button variant="secondary" icon="refresh" onClick={() => window.location.reload()}>
+            <Button
+              variant="secondary"
+              icon="refresh"
+              disabled={busy || !online}
+              onClick={() => void load(query, true)}
+            >
               Actualizar datos
             </Button>
           )
@@ -139,64 +254,60 @@ export function JobCenter({
             </section>
           )
         }
-        activeFilters={["status", "type", "queue"].filter((key) => query.has(key)).length}
+        activeFilters={chips.length}
+        filterChips={denied ? [] : chips}
+        onClearFilters={clearFilters}
         filters={
           !denied && (
             <form
-              action="/jobs"
-              method="get"
+              onSubmit={(event) => event.preventDefault()}
               className="job-filters"
               aria-label="Filtros de trabajos"
             >
-              <label>
-                Estado
-                <select name="status" defaultValue={query.get("status") ?? ""}>
-                  <option value="">Todos los estados</option>
-                  {(Object.keys(statusLabels) as JobStatus[]).map((status) => (
-                    <option key={status} value={status}>
-                      {statusLabels[status]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Tipo de trabajo
-                <select name="type" defaultValue={query.get("type") ?? ""}>
-                  <option value="">Todos los tipos</option>
-                  {Object.entries(jobTypes).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Proceso
-                <select name="queue" defaultValue={query.get("queue") ?? ""}>
-                  <option value="">Todos los procesos</option>
-                  {overview?.queues.map((queue) => (
-                    <option key={queue.queue} value={queue.queue}>
-                      {queueName(queue.queue)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="job-actions">
-                <Button type="submit" icon="filter">
-                  Aplicar filtros
-                </Button>
-                <ButtonLink href="/jobs" variant="tertiary">
-                  Limpiar filtros
-                </ButtonLink>
-              </div>
+              <Select
+                label="Estado"
+                name="status"
+                value={query.get("status") ?? ""}
+                onChange={(event) => changeFilter("status", event.target.value)}
+                placeholder="Todos los estados"
+                options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))}
+              />
+              <Select
+                label="Tipo de trabajo"
+                name="type"
+                value={query.get("type") ?? ""}
+                onChange={(event) => changeFilter("type", event.target.value)}
+                placeholder="Todos los tipos"
+                options={[
+                  ...(query.has("type") && !jobTypes[query.get("type")!]
+                    ? [{ value: query.get("type")!, label: "Proceso de operación" }]
+                    : []),
+                  ...Object.entries(jobTypes).map(([value, label]) => ({ value, label })),
+                ]}
+              />
+              <Select
+                label="Proceso"
+                name="queue"
+                value={query.get("queue") ?? ""}
+                onChange={(event) => changeFilter("queue", event.target.value)}
+                placeholder="Todos los procesos"
+                options={[
+                  ...new Set([
+                    ...(overview?.queues.map((queue) => queue.queue) ?? []),
+                    ...(query.get("queue") ? [query.get("queue")!] : []),
+                  ]),
+                ].map((value) => ({ value, label: queueName(value) }))}
+              />
             </form>
           )
         }
         status={
-          failure ? (
+          busy ? (
+            <ServiceState kind="loading" title="Cargando trabajos…" />
+          ) : failure ? (
             <ServiceState
               {...failure}
-              onRetry={denied ? undefined : () => window.location.reload()}
+              onRetry={denied ? undefined : () => void load(query)}
               retryLabel="Reintentar consulta"
             />
           ) : !data?.items.length ? (
@@ -211,17 +322,14 @@ export function JobCenter({
           data && (
             <nav aria-label="Paginación de trabajos" className="job-actions">
               {query.has("cursor") && (
-                <ButtonLink
-                  href={
-                    "/jobs?" +
-                    new URLSearchParams([...query].filter(([key]) => key !== "cursor")).toString()
-                  }
-                >
+                <Button disabled={busy || !online} onClick={() => changeFilter("cursor", "")}>
                   Primera página
-                </ButtonLink>
+                </Button>
               )}
               {data.page.hasMore && (
-                <ButtonLink href={"/jobs?" + next.toString()}>Siguiente</ButtonLink>
+                <Button disabled={busy || !online} onClick={() => void load(next)}>
+                  Siguiente
+                </Button>
               )}
             </nav>
           )

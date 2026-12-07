@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { MachineOverview } from "@ice24/contracts";
 import {
   Button,
@@ -11,7 +11,7 @@ import {
   Select,
   StatusTag,
   Table,
-  TextField,
+  FilterTextField,
   ViewSwitcher,
   type TableColumn,
   type TableSort,
@@ -19,6 +19,7 @@ import {
 import { ServiceState } from "../../components/system-state/service-state";
 import type { Failure } from "../../components/system-state/failure";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { useFilterQuery } from "../navigation/use-filter-query";
 import { withOrigin } from "../navigation/deep-links";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { CompactListNote } from "../navigation/compact-list-note";
@@ -81,12 +82,13 @@ export function MachineList({
   banner?: ReactNode;
 }) {
   const params = useSearchParams();
-  const router = useRouter();
-  const { view, changeView } = useViewPreference("machines");
+  const update = useFilterQuery("/machines");
+  const { view, changeView } = useViewPreference("machines", true, update);
   const query = params.get("q") ?? "";
   // `sucursal` belongs to the shell's context-switch deep links, not to list filtering.
   const branch = params.get("sucursalFiltro") ?? "";
   const state = params.get("estado") ?? "";
+  const [filterReset, setFilterReset] = useState(0);
   const sort: TableSort = {
     columnId: params.get("orden") ?? "folio",
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
@@ -113,14 +115,40 @@ export function MachineList({
     observer.observe(element);
     return () => observer.disconnect();
   }, [view, loading, failure, visible.length]);
-  const change = (values: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    next.delete("machineId");
-    Object.entries(values).forEach(([key, value]) =>
-      value ? next.set(key, value) : next.delete(key),
-    );
-    router.replace(`/machines?${next}`, { scroll: false });
-  };
+  const change = (values: Record<string, string>) =>
+    update(values, ["machineId", "cursor", "volverA"]);
+  const filterChips = [
+    ...(query
+      ? [
+          {
+            id: "q",
+            label: `Búsqueda: ${query}`,
+            onRemove: () => {
+              setFilterReset((value) => value + 1);
+              change({ q: "" });
+            },
+          },
+        ]
+      : []),
+    ...(branch
+      ? [
+          {
+            id: "branch",
+            label: `Sucursal: ${branches.find(([id]) => id === branch)?.[1] ?? "seleccionada"}`,
+            onRemove: () => change({ sucursalFiltro: "" }),
+          },
+        ]
+      : []),
+    ...(state
+      ? [
+          {
+            id: "state",
+            label: `Estado: ${OPERATION[state as keyof typeof OPERATION]?.label ?? state}`,
+            onRemove: () => change({ estado: "" }),
+          },
+        ]
+      : []),
+  ];
   return (
     <PageWidth
       as="main"
@@ -147,11 +175,12 @@ export function MachineList({
         banner={banner}
         filters={
           <>
-            <TextField
+            <FilterTextField
+              resetKey={filterReset}
               label="Buscar máquinas"
               type="search"
               value={query}
-              onChange={(event) => change({ q: event.target.value })}
+              onValueChange={(value) => change({ q: value })}
               placeholder="Folio, serie o nombre"
             />
             <Select
@@ -177,7 +206,11 @@ export function MachineList({
             />
           </>
         }
-        activeFilters={Number(Boolean(query)) + Number(Boolean(branch)) + Number(Boolean(state))}
+        filterChips={filterChips}
+        onClearFilters={() => {
+          setFilterReset((value) => value + 1);
+          change({ q: "", sucursalFiltro: "", estado: "" });
+        }}
         status={
           loading ? (
             <ServiceState kind="loading" skeleton="list" />

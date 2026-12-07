@@ -111,6 +111,13 @@
   gap: var(--space-3);
 }
 
+.ids-list-layout__filters {
+  padding: var(--space-4);
+  border: var(--size-border-default) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-default);
+}
+
 .ids-list-layout__filters-toggle {
   display: none;
 }
@@ -125,6 +132,43 @@
 .ids-list-layout__filter-fields > * {
   flex: 1 1 12rem;
   max-width: 20rem;
+}
+
+/* Applied filters remain outside the field group folded on mobile. */
+.ids-list-layout__applied-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin-block-start: var(--space-3);
+}
+
+.ids-list-layout__applied-filters > .ids-button {
+  min-height: var(--size-touch-target);
+}
+
+.ids-list-layout__filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ids-list-layout__filter-chips > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ids-list-layout__filter-chip {
+  min-height: var(--size-touch-target);
+  max-width: 100%;
+  background: var(--color-surface-selected);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
 /* ---------------------------------------------------------------- Detail */

@@ -107,7 +107,8 @@ for (const width of [375, 640])
       "none",
     );
     await dropdown.selectOption("FREQUENCY_OVERRIDE_CREATED");
-    await page.getByRole("button", { name: "Aplicar filtros" }).click();
+    await expect(dropdown).toBeFocused();
+    await expect(page.getByRole("button", { name: "Aplicar filtros" })).toHaveCount(0);
     await expect(page.locator("#main-content [data-row-link]")).toHaveCount(1);
     expect(await seriousViolations(page)).toEqual([]);
     expect(

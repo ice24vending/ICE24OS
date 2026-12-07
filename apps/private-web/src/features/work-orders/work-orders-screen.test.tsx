@@ -3,14 +3,19 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import type { WorkOrderDetail } from "@ice24/contracts";
 import { demoOrderDefinition } from "../../server/demo/work-order-fixtures";
-import { WorkOrdersScreen } from "./work-orders-screen";
+import { RoutedWorkOrdersScreen, WorkOrdersScreen } from "./work-orders-screen";
 
+const navigation = vi.hoisted(() => ({ replace: vi.fn(), query: "" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/maintenance/work-orders",
-  useRouter: () => ({ replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: navigation.replace }),
+  useSearchParams: () => new URLSearchParams(navigation.query),
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  navigation.replace.mockReset();
+  navigation.query = "";
+});
 const detail: WorkOrderDetail = {
   order: {
     id: "order-1",
@@ -42,7 +47,7 @@ const detail: WorkOrderDetail = {
 };
 it("shows filters on first load without an active filter", () => {
   render(<WorkOrdersScreen mode="list" contextId="context" csrfToken="csrf" items={[]} />);
-  expect(screen.getByRole("button", { name: "Filtros (1)" }).getAttribute("aria-expanded")).toBe(
+  expect(screen.getByRole("button", { name: "Filtros" }).getAttribute("aria-expanded")).toBe(
     "false",
   );
   expect(screen.getByRole("group", { name: "Filtros" })).toBeTruthy();
@@ -182,8 +187,9 @@ it("counts only visible records and reveals cancelled orders independently of fo
   ).toBeTruthy();
 });
 
-it("keeps effective filters separate from drafts and preserves view, context and page size", () => {
+it("applies changes immediately while preserving scope, presentation, context and page size", () => {
   const machineId = detail.order.machineId;
+  const change = vi.fn();
   render(
     <WorkOrdersScreen
       mode="list"
@@ -193,41 +199,179 @@ it("keeps effective filters separate from drafts and preserves view, context and
       collectionView="bloques"
       lockedMachineId={machineId}
       filters={{ view: "assigned", machineId, state: "scheduled", limit: "4" }}
+      queryString="context=active&cursor=old-page"
+      onFiltersChange={change}
       nextCursor="next-id"
     />,
   );
-  const summary = document.querySelector(".work-order-filter-summary")!;
-  expect(summary.textContent).toContain("Estado: Programado");
+  expect(screen.getByRole("button", { name: "Quitar Estado: Programado" })).toBeTruthy();
   fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
     target: { value: "completed" },
   });
-  expect(summary.textContent).toContain("Estado: Programado");
-  expect(summary.textContent).not.toContain("Completado");
-  expect(screen.getByText(/Cambios sin aplicar/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Quitar Estado: Completado" })).toBeTruthy();
+  expect(screen.queryByText(/Cambios sin aplicar/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Aplicar filtros" })).toBeNull();
+  expect(screen.getByRole("combobox", { name: "Alcance de órdenes" })).toBeTruthy();
+  expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
+    context: "active",
+    vista: "bloques",
+    view: "assigned",
+    machineId,
+    state: "completed",
+    limit: "4",
+  });
   const form = screen.getByRole("form", { name: "Filtrar órdenes" }) as HTMLFormElement;
   const data = new FormData(form);
   expect(data.get("vista")).toBe("bloques");
   expect(data.get("limit")).toBe("4");
   expect(data.get("state")).toBe("completed");
   expect(data.get("machineId")).toBe(machineId);
-  const clear = new URL(
-    screen.getByRole("link", { name: "Limpiar filtros" }).getAttribute("href")!,
-    "http://localhost",
-  );
-  expect(Object.fromEntries(clear.searchParams)).toEqual({ vista: "bloques", machineId });
   const next = new URL(
     screen.getByRole("link", { name: "Siguiente página" }).getAttribute("href")!,
     "http://localhost",
   );
   expect(Object.fromEntries(next.searchParams)).toEqual({
     vista: "bloques",
+    context: "active",
     view: "assigned",
     machineId,
-    state: "scheduled",
+    state: "completed",
     limit: "4",
     cursor: "next-id",
   });
+  fireEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+  expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
+    context: "active",
+    vista: "bloques",
+    view: "assigned",
+    machineId,
+    limit: "4",
+  });
 });
+
+it("composes rapid changes and removes one filter without clearing the other", () => {
+  const change = vi.fn();
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={[detail.order]}
+      filters={{ view: "assigned", limit: "4", cursor: "old" }}
+      onFiltersChange={change}
+    />,
+  );
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "completed" },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: "Máquina" }), {
+    target: { value: detail.order.machineId },
+  });
+  expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
+    view: "assigned",
+    limit: "4",
+    vista: "lista",
+    state: "completed",
+    machineId: detail.order.machineId,
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Quitar Estado: Completado" }));
+  expect(change.mock.calls.at(-1)![0].get("machineId")).toBe(detail.order.machineId);
+  expect(change.mock.calls.at(-1)![0].has("state")).toBe(false);
+});
+
+it("uses router.replace without scrolling and keeps focus as server filters update", () => {
+  navigation.query = "view=assigned&vista=lista&context=active";
+  const base = {
+    mode: "list" as const,
+    contextId: "context",
+    csrfToken: "csrf",
+    items: [detail.order],
+  };
+  const view = render(<RoutedWorkOrdersScreen {...base} filters={{ view: "assigned" }} />);
+  const state = screen.getByRole("combobox", { name: "Estado" });
+  state.focus();
+  fireEvent.change(state, { target: { value: "completed" } });
+  const [href, options] = navigation.replace.mock.calls.at(-1)!;
+  expect(options).toEqual({ scroll: false });
+  expect(new URL(href, "http://test").searchParams.get("state")).toBe("completed");
+  navigation.query = new URL(href, "http://test").search;
+  view.rerender(
+    <RoutedWorkOrdersScreen {...base} filters={{ view: "assigned", state: "completed" }} />,
+  );
+  expect(screen.getByRole("combobox", { name: "Estado" })).toBe(state);
+  expect(document.activeElement).toBe(state);
+});
+
+it("restores URL filters through A to B to A without retaining an old pending selection", () => {
+  const change = vi.fn();
+  const base = {
+    mode: "list" as const,
+    contextId: "context",
+    csrfToken: "csrf",
+    items: [detail.order],
+    onFiltersChange: change,
+  };
+  const view = render(<WorkOrdersScreen {...base} filters={{ view: "assigned" }} />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "completed" },
+  });
+  view.rerender(<WorkOrdersScreen {...base} filters={{ view: "assigned", state: "completed" }} />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Máquina" }), {
+    target: { value: detail.order.machineId },
+  });
+  view.rerender(<WorkOrdersScreen {...base} filters={{ view: "assigned" }} />);
+  expect(screen.getByRole("combobox", { name: "Estado" })).toHaveProperty("value", "");
+  expect(screen.getByRole("combobox", { name: "Máquina" })).toHaveProperty("value", "");
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "overdue" },
+  });
+  expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
+    view: "assigned",
+    vista: "lista",
+    state: "overdue",
+  });
+});
+
+it.each(["filter-first", "view-first"])(
+  "composes filters and presentation before the URL commits (%s)",
+  (sequence) => {
+    navigation.query = "view=assigned&vista=lista&limit=4&context=active&cursor=old";
+    render(
+      <RoutedWorkOrdersScreen
+        mode="list"
+        contextId="context"
+        csrfToken="csrf"
+        items={[detail.order]}
+        filters={{ view: "assigned", limit: "4", cursor: "old" }}
+      />,
+    );
+    const selectState = () =>
+      fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+        target: { value: "completed" },
+      });
+    const selectView = () => fireEvent.click(screen.getByRole("radio", { name: "Tablero" }));
+    if (sequence === "filter-first") {
+      selectState();
+      selectView();
+    } else {
+      selectView();
+      expect(
+        new URL(navigation.replace.mock.calls.at(-1)![0], "http://test").searchParams.get("cursor"),
+      ).toBe("old");
+      selectState();
+    }
+    const [href, options] = navigation.replace.mock.calls.at(-1)!;
+    expect(Object.fromEntries(new URL(href, "http://test").searchParams)).toEqual({
+      view: "assigned",
+      vista: "bloques",
+      limit: "4",
+      context: "active",
+      state: "completed",
+    });
+    expect(options).toEqual({ scroll: false });
+    expect(screen.getByRole("combobox", { name: "Estado" })).toHaveProperty("value", "completed");
+  },
+);
 
 it("leaves a forbidden list for the summary instead of retrying the forbidden route", () => {
   render(<WorkOrdersScreen mode="list" failure="forbidden" contextId="context" csrfToken="csrf" />);

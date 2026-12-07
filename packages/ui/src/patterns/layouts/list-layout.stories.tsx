@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
 import { MOBILE } from "../../components/base/stories-kit.js";
 import { componentDocs } from "../../stories/catalog-kit.js";
@@ -6,6 +7,7 @@ import { FilterPanel, ListLayout } from "./list-layout.js";
 import { Button } from "../../components/base/button.js";
 import { NavigationTabs } from "../../components/base/tabs.js";
 import { Select } from "../../components/base/field.js";
+import { FilterTextField } from "../../components/base/filter-text-field.js";
 import { PageHeader } from "./page-header.js";
 import { LayoutMatrix, ListSample } from "./stories-kit.js";
 
@@ -22,7 +24,7 @@ const meta = {
           use: ["Catálogos y registros con filtros: máquinas, órdenes, documentos, auditoría."],
           avoid: [
             "Una sola entidad (usa DetailLayout).",
-            "Ocultar filtros activos en móvil: el botón dice cuántos hay.",
+            "Ocultar filtros activos en móvil: las fichas quitables permanecen visibles al plegar los campos.",
             "Mover las pestañas de sección según el título: van en `navigation`, arriba del título.",
           ],
           accessibility: [
@@ -99,12 +101,36 @@ export const PestanasDeSeccion: Story = {
 };
 
 /** The ListLayout filters on their own, for screens with another body (UXD-15). */
-const filterPanel = () => (
-  <FilterPanel activeFilters={1}>
-    <Select label="Estado" options={[{ value: "", label: "Todos los estados" }]} />
-    <Select label="Sucursal" options={[{ value: "", label: "Todas las sucursales" }]} />
-  </FilterPanel>
-);
+function FilterExample() {
+  const [state, setState] = useState("open");
+  const [query, setQuery] = useState("Centro");
+  const [resetKey, reset] = useState(0);
+  return (
+    <FilterPanel
+      chips={[
+        ...(state ? [{ id: "state", label: "Estado: Abierta", onRemove: () => setState("") }] : []),
+        ...(query ? [{ id: "q", label: `Búsqueda: ${query}`, onRemove: () => setQuery("") }] : []),
+      ]}
+      onClear={() => {
+        setState("");
+        setQuery("");
+        reset((current) => current + 1);
+      }}
+    >
+      <Select
+        label="Estado"
+        value={state}
+        onChange={(event) => setState(event.target.value)}
+        options={[
+          { value: "", label: "Todos los estados" },
+          { value: "open", label: "Abierta" },
+        ]}
+      />
+      <FilterTextField label="Buscar" value={query} resetKey={resetKey} onValueChange={setQuery} />
+    </FilterPanel>
+  );
+}
+const filterPanel = () => <FilterExample />;
 
 export const PanelDeFiltros: Story = { name: "Panel de filtros", render: filterPanel };
 

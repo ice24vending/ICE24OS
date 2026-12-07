@@ -64,7 +64,9 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         true,
       );
       await page.getByRole("link", { name: "Calendario", exact: true }).click();
-      await expect(page).toHaveURL(/state=overdue.*period=next7days.*view=calendar/);
+      await expect(page).toHaveURL(/view=calendar/);
+      expect(new URL(page.url()).searchParams.get("state")).toBe("overdue");
+      expect(new URL(page.url()).searchParams.get("period")).toBe("next7days");
       await expect(page.locator(".maintenance-summary")).toContainText("8 actividades");
       expect(await seriousViolations(page)).toEqual([]);
       await page.getByRole("link", { name: "Lista", exact: true }).click();
@@ -96,20 +98,19 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       expect(await seriousViolations(page)).toEqual([]);
       await machine.press("ArrowDown");
       await machine.press("Enter");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/machineId=c0000000-0000-4000-8000-000000000001/);
       await expect(page.locator(".maintenance-summary")).toContainText("6 actividades");
       await expand();
       await expect(machine).toHaveValue(/Juárez/);
       await page.getByRole("combobox", { name: "Periodo", exact: true }).selectOption("custom");
       await page.getByLabel("Desde", { exact: false }).fill("2026-10-22");
+      expect(new URL(page.url()).searchParams.has("from")).toBe(false);
       await page.getByLabel("Hasta", { exact: false }).fill("2026-10-20");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
+      expect(new URL(page.url()).searchParams.has("from")).toBe(false);
       await expect(page.getByRole("alert", { name: "Revisa el rango de fechas" })).toContainText(
         "igual o posterior",
       );
       await page.getByLabel("Desde", { exact: false }).fill("2026-10-20");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/period=custom.*from=2026-10-20.*to=2026-10-20/);
       await expect(page.locator(".maintenance-summary")).toContainText(
         "excluye atrasos fuera del rango",
@@ -120,7 +121,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(
         page.getByText("No hay actividades con estos filtros en tu contexto."),
       ).toBeVisible();
-      const clear = page.getByRole("link", { name: "Limpiar filtros", exact: true }).last();
+      const clear = page.getByRole("button", { name: "Limpiar filtros", exact: true }).last();
       await expect(clear).toBeVisible();
       await expand();
       await expect(page.getByRole("combobox", { name: "Responsable", exact: true })).toHaveValue(

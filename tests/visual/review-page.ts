@@ -121,6 +121,23 @@ async function alignEquipmentTab(page: Page, route: ReviewRoute) {
   });
 }
 
+async function takeOverReturnScroll(page: Page) {
+  const waitForFrames = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
+  // Return focus queues two positioning frames and keeps anchoring the row on resize.
+  // Let those frames finish, then use the same real wheel takeover as a person scrolling.
+  await waitForFrames();
+  // Upward movement also stays at zero if the compositor applies it after normalization.
+  await page.mouse.wheel(0, -1);
+  // wheel() does not wait for scrolling; finish its paint before normalizing the capture.
+  await waitForFrames();
+}
+
 export async function openReviewState(
   page: Page,
   route: ReviewRoute,
@@ -290,11 +307,14 @@ export async function openReviewState(
         (selector) => document.activeElement?.matches(selector),
         state.focusAfterSteps,
       );
+    if (route.id === "base-comun-retorno") await takeOverReturnScroll(page);
     if (state.steps?.length || state.focusAfterSteps)
       await page.evaluate(() => {
         (document.activeElement as HTMLElement | null)?.blur();
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       });
+    if (route.id === "base-comun-retorno")
+      await page.waitForFunction(() => window.scrollX === 0 && window.scrollY === 0);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const status = response?.status() ?? null;

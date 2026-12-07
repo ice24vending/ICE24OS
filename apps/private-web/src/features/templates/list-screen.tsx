@@ -1,6 +1,6 @@
 "use client";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useSyncExternalStore } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   Button,
   ButtonLink,
@@ -13,7 +13,7 @@ import {
   Select,
   StatusTag,
   Table,
-  TextField,
+  FilterTextField,
   ViewSwitcher,
   type TableColumn,
 } from "@ice24/ui";
@@ -22,6 +22,7 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { useFilterQuery } from "../navigation/use-filter-query";
 import { OPERATION, useTemplateStatus, type TemplateData, type TemplateMachine } from "./shared";
 
 const PAGE_SIZE = 4;
@@ -64,26 +65,18 @@ const COLUMNS: readonly TableColumn<TemplateMachine>[] = [
  */
 export function ListScreen({ data }: { data: TemplateData }) {
   const { canWrite, blockedText } = useAccountAccess();
-  const router = useRouter();
   const pathname = usePathname();
+  const update = useFilterQuery(pathname);
   const params = useSearchParams();
   const baseExample = params.get("ejemplo") === "base";
   const hydrated = useSyncExternalStore(noHydrationChanges, clientReady, serverReady);
   const Main = baseExample ? PageWidth : "main";
-  const { view, changeView } = useViewPreference("plantillas/lista", baseExample);
+  const { view, changeView } = useViewPreference("plantillas/lista", baseExample, update);
   const search = params.get("q") ?? "";
   const branch = params.get("ubicacion") ?? "";
+  const [filterReset, setFilterReset] = useState(0);
   const page = Math.max(1, Number.parseInt(params.get("pagina") ?? "1", 10) || 1);
-  // Replace, not push: typing a filter must not fill the history; the origin stays one entry.
-  const update = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    for (const [name, value] of Object.entries(changes))
-      if (value && value !== "1") next.set(name, value);
-      else next.delete(name);
-    const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
-  const setPage = (value: number) => update({ pagina: String(value) });
+  const setPage = (value: number) => update({ pagina: value === 1 ? "" : String(value) });
   const here = `${pathname}${params.size ? `?${params.toString()}` : ""}`;
   const branches = [...new Set(data.machines.map((m) => m.branch))];
   const rows = useMemo(() => {
@@ -97,7 +90,10 @@ export function ListScreen({ data }: { data: TemplateData }) {
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount); // A shared link may name a page that no longer exists.
   const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const clear = () => update({ q: "", ubicacion: "", pagina: "" });
+  const clear = () => {
+    setFilterReset((value) => value + 1);
+    update({ q: "", ubicacion: "", pagina: "" });
+  };
   const request = baseExample ? undefined : canWrite ? (
     <ButtonLink href={withOrigin("/plantillas/asistente", here)} icon="plus" variant="primary">
       Solicitar alta
@@ -138,11 +134,12 @@ export function ListScreen({ data }: { data: TemplateData }) {
         }
         filters={
           <>
-            <TextField
+            <FilterTextField
+              resetKey={filterReset}
               label="Buscar"
               placeholder="Código o nombre"
               value={search}
-              onChange={(event) => update({ q: event.target.value, pagina: "" })}
+              onValueChange={(value) => update({ q: value, pagina: "" })}
             />
             <Select
               label="Sucursal"
@@ -153,7 +150,30 @@ export function ListScreen({ data }: { data: TemplateData }) {
             />
           </>
         }
-        activeFilters={(search ? 1 : 0) + (branch ? 1 : 0)}
+        filterChips={[
+          ...(search
+            ? [
+                {
+                  id: "q",
+                  label: `Búsqueda: ${search}`,
+                  onRemove: () => {
+                    setFilterReset((value) => value + 1);
+                    update({ q: "", pagina: "" });
+                  },
+                },
+              ]
+            : []),
+          ...(branch
+            ? [
+                {
+                  id: "branch",
+                  label: `Sucursal: ${branch}`,
+                  onRemove: () => update({ ubicacion: "", pagina: "" }),
+                },
+              ]
+            : []),
+        ]}
+        onClearFilters={clear}
         banner={data.readOnly ? <ReadOnlyIndicator /> : undefined}
         status={status}
         pagination={

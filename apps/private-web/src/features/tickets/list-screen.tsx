@@ -1,12 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ticketPageSchema, type Ticket, type TicketPage } from "@ice24/contracts";
+import {
+  ticketPageSchema,
+  ticketQuerySchema,
+  type Ticket,
+  type TicketPage,
+} from "@ice24/contracts";
 import {
   Button,
   ButtonLink,
-  Card,
+  DateField,
+  Icon,
   ListLayout,
   PageWidth,
   Select,
@@ -22,6 +28,7 @@ import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { rowLinkId } from "../navigation/return-focus";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { useFilterQuery } from "../navigation/use-filter-query";
 import {
   FILTER_KEYS,
   LIST_PATH,
@@ -38,9 +45,9 @@ import {
 
 export function TicketsListScreen({ contextId, permissions, demoOffline = false }: TicketsAccess) {
   const params = useSearchParams();
-  const router = useRouter();
+  const change = useFilterQuery(LIST_PATH);
   const { online, canWrite } = useAccountAccess();
-  const { view, changeView } = useViewPreference("tickets");
+  const { view, changeView } = useViewPreference("tickets", true, change);
   const listParams = new URLSearchParams(params);
   // Preserve bookmarked legacy UUID pages; new web visits use the recent order explicitly.
   if (!listParams.has("sort") && !listParams.has("cursor")) listParams.set("sort", "recent");
@@ -92,10 +99,34 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
     setPending(true);
     setAttempt((value) => value + 1);
   };
-  const change = (values: Record<string, string>) =>
-    router.push(changeFilters(new URLSearchParams(params), values), { scroll: false });
   const active = FILTER_KEYS.filter((key) => params.get(key));
-  const clear = () => change(Object.fromEntries(FILTER_KEYS.map((key) => [key, ""])));
+  const dateSource = `${params.get("from") ?? ""}|${params.get("to") ?? ""}`;
+  const [dates, setDates] = useState({
+    source: dateSource,
+    from: params.get("from") ?? "",
+    to: params.get("to") ?? "",
+  });
+  if (dates.source !== dateSource)
+    setDates({ source: dateSource, from: params.get("from") ?? "", to: params.get("to") ?? "" });
+  const rangeError =
+    dates.from && dates.to && dates.from > dates.to
+      ? "La fecha inicial debe ser anterior o igual a la final."
+      : undefined;
+  const changeDate = (key: "from" | "to", value: string, incomplete: boolean) => {
+    const next = { ...dates, [key]: value };
+    setDates(next);
+    // Tickets supports open-ended dates; an incomplete native input or inverted range never navigates.
+    if (
+      !incomplete &&
+      ticketQuerySchema.safeParse({ from: next.from || undefined, to: next.to || undefined })
+        .success
+    )
+      change({ from: next.from, to: next.to });
+  };
+  const clear = () => {
+    setDates({ source: dateSource, from: "", to: "" });
+    change(Object.fromEntries(FILTER_KEYS.map((key) => [key, ""])));
+  };
   const columns: TableColumn<Ticket>[] = [
     { id: "folio", header: "Folio", mobile: "title", mono: true, cell: (row) => row.folio },
     { id: "machine", header: "Máquina", cell: (row) => row.machineCode },
@@ -128,6 +159,15 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
   const selectedMachine = params.get("machineId");
   const machineName = filterOptions?.machines.find((item) => item.id === selectedMachine)?.name;
   const metric = params.get("metric");
+  const filterLabels: Record<(typeof FILTER_KEYS)[number], string> = {
+    state: `Estado: ${TICKET_STATES[params.get("state") as keyof typeof TICKET_STATES]?.label ?? params.get("state")}`,
+    priority: `Prioridad: ${PRIORITIES[params.get("priority") as keyof typeof PRIORITIES]?.label ?? params.get("priority")}`,
+    branchId: `Sucursal: ${filterOptions?.branches.find((item) => item.id === params.get("branchId"))?.name ?? "seleccionada"}`,
+    machineId: `Máquina: ${machineName ?? "seleccionada"}`,
+    from: `Desde: ${params.get("from")}`,
+    to: `Hasta: ${params.get("to")}`,
+    metric: `Indicador: ${METRICS[metric as keyof typeof METRICS] ?? metric}`,
+  };
   return (
     <PageWidth
       as="main"
@@ -156,24 +196,40 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
           <div className="uxd-tickets__overview">
             <section aria-label="Resumen de tickets" className="uxd-tickets__metrics">
               {Object.entries(METRICS).map(([key, label]) => (
-                <Card as="div" key={key} padding="md">
-                  <Link
-                    href={changeFilters(new URLSearchParams(params), {
-                      metric: metric === key ? "" : key,
-                      state: "",
-                      priority: "",
-                    })}
-                    scroll={false}
-                    aria-current={metric === key ? "true" : undefined}
-                    className="uxd-tickets__metric"
-                  >
-                    <span>{label}</span>
-                    <strong>
-                      {loading ? "…" : (data?.summary?.[key as keyof typeof METRICS] ?? "—")}
-                    </strong>
-                    <span>{metric === key ? "Filtro activo" : "Ver tickets"}</span>
-                  </Link>
-                </Card>
+                <Link
+                  key={key}
+                  href={changeFilters(new URLSearchParams(params), {
+                    metric: metric === key ? "" : key,
+                    state: "",
+                    priority: "",
+                  })}
+                  scroll={false}
+                  replace
+                  onClick={(event) => {
+                    if (
+                      event.defaultPrevented ||
+                      event.button !== 0 ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.altKey ||
+                      event.shiftKey
+                    )
+                      return;
+                    event.preventDefault();
+                    change({ metric: metric === key ? "" : key, state: "", priority: "" });
+                  }}
+                  aria-current={metric === key ? "true" : undefined}
+                  className="uxd-tickets__metric"
+                >
+                  <span>{label}</span>
+                  <strong>
+                    {loading ? "…" : (data?.summary?.[key as keyof typeof METRICS] ?? "—")}
+                  </strong>
+                  <span className="uxd-tickets__metric-action">
+                    {metric === key ? "Filtro activo · Quitar" : "Ver tickets"}
+                    <Icon name={metric === key ? "close" : "chevron-right"} size={20} />
+                  </span>
+                </Link>
               ))}
             </section>
             <p className="uxd-tickets__hint">
@@ -236,41 +292,36 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
                   .map((item) => ({ value: item.id, label: item.name })),
               ]}
             />
-            <label className="uxd-tickets__date">
-              Reportado desde
-              <input
-                type="date"
-                value={params.get("from") ?? ""}
-                onChange={(event) => change({ from: event.target.value })}
-              />
-            </label>
-            <label className="uxd-tickets__date">
-              Reportado hasta
-              <input
-                type="date"
-                value={params.get("to") ?? ""}
-                onChange={(event) => change({ to: event.target.value })}
-              />
-            </label>
+            <DateField
+              label="Reportado desde"
+              help={null}
+              value={dates.from}
+              onChange={(event) =>
+                changeDate("from", event.target.value, event.target.validity.badInput)
+              }
+            />
+            <DateField
+              label="Reportado hasta"
+              help={null}
+              value={dates.to}
+              error={rangeError}
+              onChange={(event) =>
+                changeDate("to", event.target.value, event.target.validity.badInput)
+              }
+            />
+            {rangeError && active.length === 0 && (
+              <Button variant="tertiary" onClick={clear}>
+                Limpiar filtros
+              </Button>
+            )}
           </>
         }
-        activeFilters={active.length}
-        banner={
-          active.length > 0 && (
-            <div className="uxd-tickets__toolbar" role="region" aria-label="Filtros activos">
-              <p>
-                {selectedMachine && `Máquina: ${machineName ?? "seleccionada"} · `}
-                {metric && METRICS[metric as keyof typeof METRICS]
-                  ? `${METRICS[metric as keyof typeof METRICS]} · `
-                  : ""}
-                {active.length} {active.length === 1 ? "filtro activo" : "filtros activos"}
-              </p>
-              <Button variant="tertiary" onClick={clear}>
-                Quitar filtros
-              </Button>
-            </div>
-          )
-        }
+        filterChips={active.map((key) => ({
+          id: key,
+          label: filterLabels[key],
+          onRemove: () => change({ [key]: "" }),
+        }))}
+        onClearFilters={clear}
         status={
           loading ? (
             <ServiceState kind="loading" title="Cargando tickets" skeleton="list" />

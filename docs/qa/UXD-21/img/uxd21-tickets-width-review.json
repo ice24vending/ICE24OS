@@ -1,0 +1,51 @@
+{
+  "reviewedOn": "2026-12-06",
+  "filename": "uxd21-tickets-filtros-ancho--1440.png",
+  "path": "/maintenance/tickets",
+  "source": "tests/visual/__screenshots__/tickets-list--normal--escritorio-amplio.png",
+  "provenance": "Baseline regenerada por la ejecución focalizada de Tickets; inspección visual manual de las imágenes finales, sin otra suite ni servidor.",
+  "reviewedViewports": [
+    {
+      "source": "tests/visual/__screenshots__/tickets-list--normal--tableta.png",
+      "viewport": 768,
+      "imageWidth": 768,
+      "imageHeight": 2485,
+      "sha256": "9eba6956e6d92ba1ad5bf15e4ed9202dbf79fc663ef3915afceb79899efb9064",
+      "filterRows": 3,
+      "filterColumns": 2,
+      "priorityLabel": "Todas las prioridades",
+      "priorityLabelFullyVisible": true,
+      "visualRegressionFound": false
+    },
+    {
+      "source": "tests/visual/__screenshots__/tickets-list--normal--escritorio.png",
+      "viewport": 1280,
+      "imageWidth": 1280,
+      "imageHeight": 1638,
+      "sha256": "6656eff7d387ede62f237613e4b02e0a6e73908d4ec3b8207c7b2f4ecb5107ba",
+      "filterRows": 2,
+      "filterColumns": 4,
+      "priorityLabel": "Todas las prioridades",
+      "priorityLabelFullyVisible": true,
+      "visualRegressionFound": false
+    },
+    {
+      "source": "tests/visual/__screenshots__/tickets-list--normal--escritorio-amplio.png",
+      "viewport": 1440,
+      "imageWidth": 1440,
+      "imageHeight": 1566,
+      "sha256": "6cf6f83b92069293c1b1a86de49fd1853ef3fb635bd406afeb7d8f4d4deb155e",
+      "filterRows": 2,
+      "filterColumns": 4,
+      "priorityLabel": "Todas las prioridades",
+      "priorityLabelFullyVisible": true,
+      "visualRegressionFound": false
+    }
+  ],
+  "notes": [
+    "1440 px: prioridad completa; cuatro selectores en primera fila y ambas fechas en segunda, sin crecimiento de altura respecto de la referencia UXD-21 anterior al ajuste.",
+    "1280 px: conserva cuatro selectores y dos fechas; registros, indicadores y acciones sin cambios observados.",
+    "768 px: dos columnas y tres filas; una fila adicional mejora la legibilidad de campos largos. Se conserva el breakpoint >=48rem por decisión final.",
+    "Las tres imágenes conservan ocho tickets y los indicadores 5 abiertos, 2 sin asignar, 3 de alta prioridad y 2 resueltos hoy."
+  ]
+}

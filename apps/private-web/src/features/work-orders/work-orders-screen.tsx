@@ -5,7 +5,8 @@ import { DownloadOrder } from "../sync/download-order";
 import { DownloadRoute } from "../sync/download-route";
 import { DownloadedOrders } from "../sync/downloaded-orders";
 import { ReleaseOrder } from "../sync/release-order";
-import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Button,
   ButtonLink,
@@ -28,6 +29,7 @@ import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
 import { ORDER_LABELS, WorkOrdersCollection, byAttention } from "./work-orders-collection";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { useFilterQuery } from "../navigation/use-filter-query";
 const ACTION_LABELS = {
   notify: "Marcar próximo",
   expire: "Marcar vencido",
@@ -58,11 +60,37 @@ export interface WorkOrdersScreenProps {
   lockedMachineId?: string | undefined;
   readOnly?: boolean;
   failure?: SystemStateKind | undefined;
+  queryString?: string;
+  onFiltersChange?: (query: URLSearchParams) => void;
+  filtering?: boolean;
 }
 /** Keep router preference outside the presentational screen used by the catalog. */
 export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
-  const { view, changeView } = useViewPreference("work-orders", props.mode === "list");
-  return <WorkOrdersScreen {...props} collectionView={view} onViewChange={changeView} />;
+  const changeQuery = useFilterQuery("/maintenance/work-orders");
+  const { view, changeView } = useViewPreference("work-orders", props.mode === "list", (values) =>
+    changeQuery(values, []),
+  );
+  const params = useSearchParams();
+  const [filtering, startTransition] = useTransition();
+  return (
+    <WorkOrdersScreen
+      {...props}
+      collectionView={view}
+      onViewChange={changeView}
+      queryString={params.toString()}
+      filtering={filtering}
+      onFiltersChange={(query) =>
+        startTransition(() =>
+          changeQuery({
+            ...Object.fromEntries(query),
+            state: query.get("state") ?? "",
+            machineId: query.get("machineId") ?? "",
+            assigneeId: query.get("assigneeId") ?? "",
+          }),
+        )
+      }
+    />
+  );
 }
 export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"] }) {
   return (
@@ -85,8 +113,6 @@ export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"
 }
 export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const access = useAccountAccess();
-  const [filtering, setFiltering] = useState(false);
-  const [filterDraft, setFilterDraft] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
   const [showCancelled, setShowCancelled] = useState(false);
   const [localView, setLocalView] = useState<CollectionView>("lista");
@@ -160,15 +186,48 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       setBusy(false);
     }
   }
-  const filterQuery = new URLSearchParams(props.filters);
-  filterQuery.delete("cursor");
-  filterQuery.set("vista", collectionView);
   const defaultView = props.canDownloadRoute ? "assigned" : "pending";
-  const appliedView = props.filters?.view ?? defaultView;
-  const viewLabels: Record<string, string> = {
-    assigned: "Asignadas",
-    pending: "Pendientes de iniciar",
-    downloaded: "Descargadas",
+  const appliedQuery = new URLSearchParams(props.queryString);
+  for (const key of ["view", "state", "machineId", "assigneeId", "cursor", "limit"])
+    appliedQuery.delete(key);
+  for (const [key, value] of Object.entries(props.filters ?? {}))
+    if (value) appliedQuery.set(key, value);
+  appliedQuery.set("view", props.filters?.view ?? defaultView);
+  appliedQuery.set("vista", collectionView);
+  if (props.lockedMachineId) appliedQuery.set("machineId", props.lockedMachineId);
+  // Presentation can change while filters are still in flight; it must not reset their values.
+  const sourceQuery = new URLSearchParams(appliedQuery);
+  sourceQuery.delete("vista");
+  const source = `${props.contextId}:${sourceQuery}`;
+  const [pendingFilters, setPendingFilters] = useState({ source, query: appliedQuery.toString() });
+  if (pendingFilters.source !== source) {
+    setPendingFilters({ source, query: appliedQuery.toString() });
+    setVisibleCount(20);
+  }
+  const filterQuery = new URLSearchParams(
+    pendingFilters.source === source ? pendingFilters.query : appliedQuery,
+  );
+  filterQuery.set("vista", collectionView);
+  const appliedView = filterQuery.get("view") ?? defaultView;
+  const applyFilters = (next: URLSearchParams) => {
+    next.delete("cursor");
+    next.set("vista", collectionView);
+    if (props.lockedMachineId) next.set("machineId", props.lockedMachineId);
+    setPendingFilters({ source, query: next.toString() });
+    setVisibleCount(20);
+    props.onFiltersChange?.(next);
+  };
+  const changeFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(filterQuery);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    applyFilters(next);
+  };
+  const clearFilters = () => {
+    const next = new URLSearchParams(filterQuery);
+    for (const key of ["state", "machineId", ...(!props.canDownloadRoute ? ["assigneeId"] : [])])
+      next.delete(key);
+    applyFilters(next);
   };
   const machineOptions = props.machineOptions ?? [
     ...new Map(
@@ -192,25 +251,32 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       ]),
     ).values(),
   ];
-  const appliedFilters = [
-    `Vista: ${viewLabels[appliedView]}`,
-    ...(props.filters?.state
-      ? [`Estado: ${ORDER_LABELS[props.filters.state as keyof typeof ORDER_LABELS]}`]
-      : []),
-    ...(props.filters?.machineId
+  const filterChips = [
+    ...(filterQuery.get("state")
       ? [
-          `Máquina: ${machineOptions.find((option) => option.value === props.filters?.machineId)?.label ?? "Máquina seleccionada"}`,
+          {
+            id: "state",
+            label: `Estado: ${ORDER_LABELS[filterQuery.get("state") as keyof typeof ORDER_LABELS]}`,
+          },
         ]
       : []),
-    ...(!props.canDownloadRoute && props.filters?.assigneeId
+    ...(filterQuery.get("machineId") && !props.lockedMachineId
       ? [
-          `Responsable: ${assigneeOptions.find((option) => option.value === props.filters?.assigneeId)?.label ?? "Responsable seleccionado"}`,
+          {
+            id: "machineId",
+            label: `Máquina: ${machineOptions.find((option) => option.value === filterQuery.get("machineId"))?.label ?? "Máquina seleccionada"}`,
+          },
         ]
       : []),
-  ];
-  const clearQuery = new URLSearchParams({ vista: collectionView });
-  if (props.lockedMachineId) clearQuery.set("machineId", props.lockedMachineId);
-  const clearHref = `/maintenance/work-orders?${clearQuery}`;
+    ...(!props.canDownloadRoute && filterQuery.get("assigneeId")
+      ? [
+          {
+            id: "assigneeId",
+            label: `Responsable: ${assigneeOptions.find((option) => option.value === filterQuery.get("assigneeId"))?.label ?? "Responsable seleccionado"}`,
+          },
+        ]
+      : []),
+  ].map((chip) => ({ ...chip, onRemove: () => changeFilter(chip.id, "") }));
   const loadedItems = props.items ?? [];
   const visibleItems = [...loadedItems].sort(byAttention).slice(0, visibleCount);
   const shownCount = visibleItems.filter(
@@ -247,6 +313,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       variant={props.mode === "list" ? "full" : "reading"}
       id="main-content"
       className={`ids-layout work-orders-screen${props.mode === "list" ? "" : " tickets-screen"}`}
+      aria-busy={props.mode === "list" ? props.filtering || undefined : undefined}
       data-work-orders-ready={ready ? "true" : "false"}
     >
       <PageHeader
@@ -592,36 +659,23 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 csrfToken={props.csrfToken}
               />
             )}
-          <FilterPanel activeFilters={appliedFilters.length}>
+          <FilterPanel chips={filterChips} onClear={clearFilters}>
             <form
-              key={new URLSearchParams(props.filters).toString()}
-              method="get"
-              action="/maintenance/work-orders"
               className="maintenance-filters work-order-filters"
               aria-label="Filtrar órdenes"
-              aria-busy={!ready || filtering}
-              onSubmit={() => setFiltering(true)}
-              onChange={(event) => {
-                const fields = new FormData(event.currentTarget);
-                setFilterDraft(
-                  ["view", "state", "machineId", "assigneeId"].some(
-                    (key) =>
-                      fields.has(key) &&
-                      String(fields.get(key) ?? "") !==
-                        (props.filters?.[key] ?? (key === "view" ? defaultView : "")),
-                  ),
-                );
-              }}
+              aria-busy={!ready || props.filtering}
+              onSubmit={(event) => event.preventDefault()}
             >
               <input type="hidden" name="vista" value={collectionView} />
               {props.filters?.limit && (
                 <input type="hidden" name="limit" value={props.filters.limit} />
               )}
               <Select
-                label="Vista"
+                label="Alcance de órdenes"
                 disabled={!ready}
                 name="view"
-                defaultValue={appliedView}
+                value={appliedView}
+                onChange={(event) => changeFilter("view", event.target.value)}
                 options={[
                   { value: "assigned", label: "Asignadas" },
                   { value: "pending", label: "Pendientes de iniciar" },
@@ -632,7 +686,8 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 label="Estado"
                 disabled={!ready}
                 name="state"
-                defaultValue={props.filters?.state ?? ""}
+                value={filterQuery.get("state") ?? ""}
+                onChange={(event) => changeFilter("state", event.target.value)}
                 options={[
                   { value: "", label: "Todos" },
                   ...Object.entries(ORDER_LABELS).map(([value, label]) => ({ value, label })),
@@ -643,7 +698,8 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 disabled={!ready}
                 name="machineId"
                 readOnly={!!props.lockedMachineId}
-                defaultValue={props.filters?.machineId ?? ""}
+                value={filterQuery.get("machineId") ?? ""}
+                onChange={(event) => changeFilter("machineId", event.target.value)}
                 options={[{ value: "", label: "Todas" }, ...machineOptions]}
               />
               {!props.canDownloadRoute && (
@@ -651,42 +707,37 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   label="Responsable"
                   disabled={!ready}
                   name="assigneeId"
-                  defaultValue={props.filters?.assigneeId ?? ""}
+                  value={filterQuery.get("assigneeId") ?? ""}
+                  onChange={(event) => changeFilter("assigneeId", event.target.value)}
                   options={[
                     { value: "", label: "Todos" },
-                    ...(props.filters?.assigneeId &&
+                    ...(filterQuery.get("assigneeId") &&
                     !(props.items ?? []).some(
-                      (item) => item.assigneeId === props.filters?.assigneeId,
+                      (item) => item.assigneeId === filterQuery.get("assigneeId"),
                     )
-                      ? [{ value: props.filters.assigneeId, label: "Responsable seleccionado" }]
+                      ? [
+                          {
+                            value: filterQuery.get("assigneeId")!,
+                            label: "Responsable seleccionado",
+                          },
+                        ]
                       : []),
                     ...assigneeOptions,
                   ]}
                 />
               )}
-              <Button icon="filter" variant="secondary" type="submit" disabled={!ready}>
-                Aplicar filtros
-              </Button>
             </form>
           </FilterPanel>
           <div className="work-order-filter-summary">
-            <p>Filtros aplicados: {appliedFilters.join(" · ")}.</p>
             {props.lockedMachineId && (
               <p>
                 La máquina está fijada por el contexto activo; cámbiala desde el selector de
                 contexto.
               </p>
             )}
-            <ButtonLink icon="close" variant="tertiary" href={clearHref}>
-              Limpiar filtros
-            </ButtonLink>
           </div>
           <LiveRegion className="work-order-filter-status">
-            {filtering
-              ? "Aplicando filtros…"
-              : filterDraft
-                ? "Cambios sin aplicar. Pulsa Aplicar filtros para actualizar las órdenes."
-                : "Selecciona los filtros y pulsa Aplicar filtros."}
+            {props.filtering ? "Actualizando órdenes…" : ""}
           </LiveRegion>
           {appliedView !== "downloaded" && (
             <p role="status" className="work-order-count">
@@ -695,8 +746,8 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               {props.nextCursor ? "; hay más páginas." : "."}
             </p>
           )}
-          {props.filters?.view === "downloaded" && <DownloadedOrders />}
-          {props.filters?.view === "downloaded" ? null : !props.items?.length ? (
+          {appliedView === "downloaded" && <DownloadedOrders />}
+          {appliedView === "downloaded" ? null : !props.items?.length ? (
             <SystemState kind="empty" message="No hay órdenes con estos filtros en tu contexto." />
           ) : (
             <section aria-label="Órdenes de trabajo" className="work-order-list">
@@ -731,7 +782,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             <ButtonLink
               icon="chevron-right"
               variant="secondary"
-              href={`/maintenance/work-orders?${filterQuery}&cursor=${props.nextCursor}`}
+              href={`/maintenance/work-orders?${new URLSearchParams({ ...Object.fromEntries(filterQuery), cursor: props.nextCursor })}`}
             >
               Siguiente página
             </ButtonLink>

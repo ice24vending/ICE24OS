@@ -19,18 +19,40 @@
   text-decoration: none;
   min-width: 0;
   overflow-wrap: anywhere;
+  padding: var(--space-4);
+  border: var(--size-border-default) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-default);
 }
 .uxd-tickets__metric strong {
   font: var(--font-heading-1);
   font-variant-numeric: tabular-nums;
 }
 .uxd-tickets__metric[aria-current="true"] {
-  border-inline-start: var(--space-1) solid var(--color-focus-ring);
-  padding-inline-start: var(--space-3);
+  border-color: var(--color-border-selected);
+  background: var(--color-surface-subtle);
+}
+.uxd-tickets__metric:hover {
+  border-color: var(--color-border-selected);
+}
+.uxd-tickets__metric-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--font-label-md);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .uxd-tickets__hint {
   font: var(--font-body-sm);
   color: var(--color-text-muted);
+}
+@media (width >= 48rem) {
+  .uxd-tickets .ids-list-layout__filter-fields > * {
+    /* Keep the complete default priority label beside the select arrow. */
+    flex-basis: 14rem;
+  }
 }
 .uxd-tickets__toolbar {
   display: flex;

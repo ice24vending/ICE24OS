@@ -84,6 +84,32 @@ describe("TextArea", () => {
 });
 
 describe("Select", () => {
+  it("preserves grouped choices and resolves their label in read-only mode", async () => {
+    const groups = [{ label: "Eventos", options: [{ value: "updated", label: "Actualización" }] }];
+    const { rerender, container } = render(
+      <Select label="Tipo" options={[]} groups={groups} placeholder="Todos" />,
+    );
+    expect(screen.getByRole("group", { name: "Eventos" })).toBeTruthy();
+    await userEvent.selectOptions(screen.getByRole("combobox"), "updated");
+    expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("updated");
+    rerender(
+      <Select
+        label="Tipo"
+        name="operation"
+        options={[]}
+        groups={groups}
+        value="updated"
+        readOnly
+      />,
+    );
+    expect((screen.getByRole("textbox", { name: "Tipo" }) as HTMLInputElement).value).toBe(
+      "Actualización",
+    );
+    expect(container.querySelector<HTMLInputElement>('input[type="hidden"]')?.value).toBe(
+      "updated",
+    );
+  });
+
   it("selects with the keyboard and keeps disabled options unavailable", async () => {
     const user = userEvent.setup();
     render(<Select label="Sucursal" options={BRANCHES} placeholder="Selecciona una sucursal" />);

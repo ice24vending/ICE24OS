@@ -40,7 +40,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
     test.use({ viewport: { width, height: 900 } });
     test.beforeEach(async ({ page }) => setDemo(page));
 
-    test("keeps effective filters separate from drafts and preserves the chosen view", async ({
+    test("applies filters immediately and preserves focus and the chosen view", async ({
       page,
     }) => {
       await page.goto(`/maintenance/work-orders?view=assigned&machineId=${machineId}&vista=lista`);
@@ -55,32 +55,26 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         await expect(toggle).toBeHidden();
         await expect(filters).toBeVisible();
       }
-      const summary = page.locator(".work-order-filter-summary");
-      await expect(summary).toContainText("Asignadas");
-      await expect(summary).toContainText("ICE24-MTY-0001");
-      const applied = await summary.locator("p").first().textContent();
-      const before = await orderIds(page);
+      await expect(
+        page.getByRole("button", { name: /Quitar Máquina: ICE24-MTY-0001/ }),
+      ).toBeVisible();
       await expandFilters(page, width);
-      await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("completed");
-      await expect(page.locator(".work-order-filter-status")).toContainText("Cambios sin aplicar");
-      await expect(summary.locator("p").first()).toHaveText(applied!);
-      expect(await orderIds(page)).toEqual(before);
-      expect(new URL(page.url()).searchParams.has("state")).toBe(false);
+      const state = page.getByRole("combobox", { name: "Estado", exact: true });
+      await state.focus();
+      await state.selectOption("completed");
+      await expect(page).toHaveURL(/state=completed/);
+      await expect(page.getByRole("button", { name: "Quitar Estado: Completado" })).toBeVisible();
+      await expect(state).toBeFocused();
+      if (width < 768) await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await page.getByRole("radio", { name: "Tablero", exact: true }).check();
       await expect(page).toHaveURL(/vista=bloques/);
-      await expect(summary.locator("p").first()).toHaveText(applied!);
       await expect(page.getByRole("combobox", { name: "Estado", exact: true })).toHaveValue(
         "completed",
       );
-      await expect(page.locator(".work-order-filter-status")).toContainText("Cambios sin aplicar");
-      expect(await orderIds(page)).toEqual(before);
-      expect(new URL(page.url()).searchParams.has("state")).toBe(false);
+      expect(new URL(page.url()).searchParams.get("state")).toBe("completed");
       await page.getByRole("radio", { name: "Lista", exact: true }).check();
       await expect(page).toHaveURL(/vista=lista/);
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
-      await expect(page).toHaveURL(/state=completed/);
       await ready(page);
-      await expect(summary).toContainText("Completado");
       await expect(page.locator(".work-order-count")).toHaveText(
         "Mostrando 1 de 1 orden cargada en esta página.",
       );
@@ -107,15 +101,19 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(page).toHaveURL(/vista=bloques/);
       await expandFilters(page, width);
       await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("corrected");
-      await page.getByRole("button", { name: "Aplicar filtros" }).click();
       await expect(page).toHaveURL(/state=corrected/);
       await ready(page);
       expect(new URL(page.url()).searchParams.get("vista")).toBe("bloques");
       await expect(board).toBeChecked();
-      await page.getByRole("link", { name: "Limpiar filtros", exact: true }).click();
+      await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
+      await expect(page).toHaveURL(
+        (url) => !url.searchParams.has("state") && !url.searchParams.has("machineId"),
+      );
+      await expect(page.getByRole("button", { name: /^Quitar Estado:/ })).toHaveCount(0);
       await ready(page);
       expect(new URL(page.url()).searchParams.get("vista")).toBe("bloques");
       expect(new URL(page.url()).searchParams.has("state")).toBe(false);
+      expect(new URL(page.url()).searchParams.get("view")).toBe("assigned");
       await expect(board).toBeChecked();
       expect(await seriousViolations(page)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -316,9 +314,10 @@ test("UXD-17 counts the loaded page, preserves pagination filters and keeps a ze
   await expect(page.locator(".work-order-count")).toHaveText(
     "Mostrando 0 de 0 órdenes cargadas en esta página.",
   );
-  await expect(page.getByRole("link", { name: "Limpiar filtros", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Limpiar filtros", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Siguiente página", exact: true })).toHaveCount(0);
-  await page.getByRole("link", { name: "Limpiar filtros", exact: true }).click();
+  await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Quitar Estado:/ })).toHaveCount(0);
   await ready(page);
   await expect(page.getByRole("radio", { name: "Tablero", exact: true })).toBeChecked();
   await expect(page.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");

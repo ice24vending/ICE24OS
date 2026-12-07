@@ -92,7 +92,7 @@ export async function WorkOrdersPage({
     <RoutedWorkOrdersScreen
       canDownloadRoute={technician}
       needsSource={mode === "create" && !valid}
-      key={`${session.contextId}:${params}`}
+      key={`${session.contextId}:${mode}:${id ?? ""}`}
       mode={mode}
       sourceTicketFolio={sourceTicketFolio}
       lockedMachineId={session.focus?.machineId ?? undefined}
