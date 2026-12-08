@@ -645,9 +645,9 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         });
         await pinned.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
         // One filter set; counts are authorized totals, separate from the loaded page.
-        await page.getByRole("button", { name: /^Críticas sin enterado\s*1$/u }).waitFor();
-        await page.getByRole("button", { name: /^En atención\s*\d+$/u }).waitFor();
-        await page.getByRole("button", { name: /^Resueltas\s*\d+$/u }).waitFor();
+        await page.getByRole("radio", { name: /^Críticas sin enterado \(1\)$/u }).waitFor();
+        await page.getByRole("radio", { name: /^En atención \(\d+\)$/u }).waitFor();
+        await page.getByRole("radio", { name: /^Resueltas \(\d+\)$/u }).waitFor();
         await mkdir("docs/qa/phase-5/evidence", { recursive: true });
         await page.screenshot({
           path: "docs/qa/phase-5/evidence/20261003-f5-11-desktop.png",
@@ -656,7 +656,7 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         // Opening marks it read but it stays pinned until "Enterado".
         // From 1280 px «Ver detalle» opens the detail beside the list, without leaving the page.
         await pinned.getByRole("link", { name: "Ver detalle" }).click();
-        const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
+        const panel = page.getByRole("region", { name: "Detalle del aviso" });
         await panel.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
         await panel.getByText("Ocurrió", { exact: true }).waitFor();
         expect(new URL(page.url()).pathname).toBe("/notifications");
@@ -678,7 +678,7 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         await resolve.waitFor();
         expect(await resolve.isDisabled()).toBe(true);
         await card.getByText(/Se podrá resolver cuando la causa esté cerrada/u).waitFor();
-        await page.getByRole("button", { name: /^En atención\s*\d+$/u }).click();
+        await page.getByRole("radio", { name: /^En atención \(\d+\)$/u }).click();
         await page.locator('.alert-row[data-status="in_progress"]').first().waitFor();
         expect(await page.locator(".alert-row .alert-row-status").allTextContents()).toContain(
           "En atención",

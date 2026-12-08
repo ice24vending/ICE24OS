@@ -7,7 +7,18 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
-import { Button, Icon, StatusTag, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
+import {
+  Button,
+  ButtonLink,
+  Icon,
+  LiveRegion,
+  PageHeader,
+  PageWidth,
+  Panel,
+  SegmentedControl,
+  StatusTag,
+  buttonClassName,
+} from "@ice24/ui";
 import {
   notificationPageSchema,
   notificationResourceTypeSchema,
@@ -287,6 +298,12 @@ export const useHydrated = () =>
     () => true,
     () => false,
   );
+const PANEL_ID = "alert-panel";
+const focusPanelHeading = () =>
+  (
+    document.querySelector<HTMLElement>(`#${PANEL_ID} .ids-panel__title`) ??
+    document.getElementById("all-heading")
+  )?.focus();
 /** True when the element that had focus left the page (its button disappeared). */
 const focusLost = () => {
   const active = document.activeElement;
@@ -355,8 +372,6 @@ export function NotificationCenter({
   );
   // A slower refresh must never replace the result of a newer filter or action.
   const requestVersion = useRef(0);
-  const panelHeading = useRef<HTMLHeadingElement>(null);
-  const focusPanel = useRef(false);
   const selectedRef = useRef<Notification | null>(null);
   const confirmed = useRef(new Map<string, Notification>());
   const pendingConfirmations = useRef(new Set<string>());
@@ -532,31 +547,50 @@ export function NotificationCenter({
     };
   }, [refresh, busy, loading]);
   useEffect(() => {
-    if (settled && focusLost()) panelHeading.current?.focus();
+    if (settled && focusLost()) focusPanelHeading();
   }, [settled]);
+  const selectedId = selected?.id;
   useEffect(() => {
-    if (focusPanel.current && selected) {
-      focusPanel.current = false;
-      panelHeading.current?.focus();
-    }
-  }, [selected]);
+    // Opening the panel narrows the list: keep the chosen row in view.
+    if (selectedId)
+      document.getElementById(rowLinkId(selectedId))?.scrollIntoView?.({ block: "nearest" });
+  }, [selectedId]);
+  function closePanel() {
+    // Before the panel unmounts, so it does not send focus to an earlier row.
+    const row = selected && document.getElementById(rowLinkId(selected.id));
+    (row ?? document.getElementById("all-heading"))?.focus();
+    select(null);
+    setActionFailure(null);
+  }
+  // The click is the intent. Mounting, focus, prefetch, refresh and resize only read data.
+  async function markRead(notification: Notification) {
+    if (notification.status !== "unread" || !online) return;
+    const updated = await act(notification, "read");
+    if (!updated && wide)
+      setMessage("No se pudo registrar la lectura. El aviso conserva su estado anterior.");
+  }
+  const readLater = useRef<string | null>(null);
+  useEffect(() => {
+    if (busy || loading || !selected || readLater.current !== selected.id) return;
+    readLater.current = null;
+    void markRead(selected);
+  });
   async function openDetail(notification: Notification, event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    if (busy || loading) return;
+    const working = busy || loading;
+    if (working && !wide) return;
     const href = detailHref(notification.id, filterRef.current, rowCursors.get(notification.id));
     if (wide) {
-      focusPanel.current = true;
+      // A new selection mounts its own panel, which takes focus; the same one is focused again.
+      if (selectedRef.current?.id === notification.id) focusPanelHeading();
       select(notification);
-      panelHeading.current?.focus();
     }
-    // The click is the intent. Mounting, focus, prefetch, refresh and resize only read data.
-    if (notification.status === "unread" && online) {
-      const updated = await act(notification, "read");
-      if (!updated && wide)
-        setMessage("No se pudo registrar la lectura. El aviso conserva su estado anterior.");
-    }
+    // The list stays usable while another request runs; that click's read waits for its turn.
+    readLater.current = working ? notification.id : null;
+    if (working) return;
+    await markRead(notification);
     if (!wide) window.location.assign(href);
   }
   async function loadMore() {
@@ -681,26 +715,27 @@ export function NotificationCenter({
       </LiveRegion>
       {!denied && (
         <>
-          <div role="group" aria-label="Filtrar alertas" className="alert-filters">
-            {FILTERS.map((option) => (
-              <Button
-                key={option.id}
-                variant="secondary"
-                aria-pressed={filter === option.id}
-                disabled={!hydrated || busy}
-                onClick={() => choose(option.id)}
-              >
-                {option.label}
-                {knownCounts[option.id] !== undefined && (
-                  <span className="alert-filter-count">{knownCounts[option.id]}</span>
-                )}
-              </Button>
-            ))}
-          </div>
-          <div className="alert-workspace" aria-busy={busy || loading || undefined}>
+          <SegmentedControl<FilterId>
+            label="Filtrar alertas"
+            value={filter}
+            disabled={!hydrated || busy}
+            onChange={choose}
+            // Only totals the API returns; the other filters never guess a number.
+            options={FILTERS.map(({ id, label }) => ({
+              value: id,
+              label: knownCounts[id] === undefined ? label : `${label} (${knownCounts[id]})`,
+            }))}
+          />
+          <div
+            className="alert-workspace"
+            data-panel={(wide && selected !== null) || undefined}
+            aria-busy={busy || loading || undefined}
+          >
             <section aria-labelledby="all-heading" className="alert-section">
               <div className="alert-list-heading">
-                <h2 id="all-heading">Alertas</h2>
+                <h2 id="all-heading" tabIndex={-1}>
+                  Alertas
+                </h2>
                 <p>
                   {filterOf(filter).label}
                   {loading ? " · Actualizando…" : ""}
@@ -766,7 +801,7 @@ export function NotificationCenter({
                             <span>{formatElapsed(notification.occurredAt, now)}</span>
                           </time>
                           <a
-                            className="ids-alert__link"
+                            className={buttonClassName({ variant: "secondary" })}
                             href={detailHref(
                               notification.id,
                               filter,
@@ -775,7 +810,7 @@ export function NotificationCenter({
                             id={rowLinkId(notification.id)}
                             data-row-link=""
                             aria-current={current ? "true" : undefined}
-                            aria-controls={wide ? "alert-panel" : undefined}
+                            aria-controls={wide && current ? PANEL_ID : undefined}
                             onClick={(event) => void openDetail(notification, event)}
                           >
                             Ver detalle
@@ -796,40 +831,46 @@ export function NotificationCenter({
                 </Button>
               )}
             </section>
-            {wide && (
-              <aside id="alert-panel" aria-labelledby="alert-panel-heading" className="alert-panel">
-                <h2 id="alert-panel-heading" ref={panelHeading} tabIndex={-1}>
-                  Detalle del aviso
-                </h2>
-                {selected ? (
-                  <>
-                    <p className="alert-help">
-                      «Enterado» confirma que viste la alerta y la desfija, pero no la resuelve.
-                      «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada.
-                    </p>
-                    <AlertCard
-                      notification={selected}
-                      as="article"
-                      busy={busy || loading}
-                      pending={pending?.id === selected.id ? pending.action : null}
-                      online={online}
-                      failure={cardFailure}
-                      onAction={(n, a) => void act(n, a)}
-                      onRefresh={() => {
-                        setActionFailure(null);
-                        void refresh();
-                      }}
-                      timeZone={zone}
-                      now={now}
-                      open
-                    />
-                  </>
-                ) : (
-                  <p className="alert-panel-empty">
-                    Elige un aviso para ver su detalle y las acciones disponibles.
+            {wide && selected && (
+              <div id={PANEL_ID} className="alert-panel">
+                <Panel
+                  key={selected.id}
+                  mode="consulta"
+                  open
+                  onClose={closePanel}
+                  title="Detalle del aviso"
+                  closeLabel="Cerrar detalle"
+                  headerActions={
+                    <ButtonLink
+                      size="sm"
+                      href={detailHref(selected.id, filter, rowCursors.get(selected.id))}
+                    >
+                      Abrir página
+                    </ButtonLink>
+                  }
+                >
+                  <p className="alert-help">
+                    «Enterado» confirma que viste la alerta y la desfija, pero no la resuelve.
+                    «Resuelta» sólo es posible cuando la causa vinculada ya está cerrada.
                   </p>
-                )}
-              </aside>
+                  <AlertCard
+                    notification={selected}
+                    as="article"
+                    busy={busy || loading}
+                    pending={pending?.id === selected.id ? pending.action : null}
+                    online={online}
+                    failure={cardFailure}
+                    onAction={(n, a) => void act(n, a)}
+                    onRefresh={() => {
+                      setActionFailure(null);
+                      void refresh();
+                    }}
+                    timeZone={zone}
+                    now={now}
+                    open
+                  />
+                </Panel>
+              </div>
             )}
           </div>
         </>

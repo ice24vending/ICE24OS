@@ -71,6 +71,18 @@ export function verdictOf(status: FileStatus): {
   }
 }
 
+/**
+ * States that another process can still move: the upload itself, the scanner or a support
+ * reprocess. Approved, rejected and cancelled files are final for the list (UXD-24).
+ */
+const CHANGING: ReadonlySet<FileStatus> = new Set([
+  "pending",
+  "uploaded",
+  "processing",
+  "quarantined",
+]);
+export const canChange = (status: FileStatus) => CHANGING.has(status);
+
 export type VariantName = "original" | "optimized" | "public";
 
 /**

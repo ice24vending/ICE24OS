@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { createUploadSessionRequestSchema, uploadSessionSchema } from "@ice24/contracts";
 import { callPrivateApi } from "../../../../server/session/supabase-auth";
-import { failure, guard, noStore, upstreamFailure } from "../../../../features/files/bff";
+import {
+  demoUnavailable,
+  failure,
+  guard,
+  noStore,
+  upstreamFailure,
+} from "../../../../features/files/bff";
 
 /** FIL-001 through the BFF. The file bytes never pass here: only the declared metadata. */
 export async function POST(request: Request) {
@@ -30,7 +36,8 @@ export async function POST(request: Request) {
       body: JSON.stringify(body.data),
       signal: AbortSignal.timeout(15000),
     });
-    if (!response.ok) return upstreamFailure(response);
+    if (!response.ok)
+      return demoUnavailable(response, checked.session) ?? upstreamFailure(response);
     return NextResponse.json(uploadSessionSchema.parse(await response.json()), {
       status: 201,
       headers: noStore,

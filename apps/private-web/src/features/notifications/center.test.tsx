@@ -75,7 +75,8 @@ const resultFor = (url: string, items: Notification[]) =>
   url.includes("view=summary")
     ? { badge: 1, unread: 1, pinned: 1, acknowledged: 0, inProgress: 0, resolved: 0 }
     : page(url.includes("pinned=true") ? items.filter((item) => item.pinned) : items);
-const filterName = (label: string) => new RegExp(`^${label}(?:\\s*\\d+)?$`, "u");
+const filterCounts = () => screen.queryAllByRole("radio", { name: /\(\d+\)$/u });
+const filterName = (label: string) => new RegExp(`^${label}(?: \\(\\d+\\))?$`, "u");
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -112,15 +113,15 @@ describe("reliable alert selection and filters (UXD-18)", () => {
   it("offers six distinct filters once and identifies the active one beyond color", () => {
     wideScreen(true);
     render(element([critical], null, "criticas-sin-enterado"));
-    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
-    expect(within(filters).getAllByRole("button")).toHaveLength(6);
+    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
+    expect(within(filters).getAllByRole("radio")).toHaveLength(6);
     for (const option of FILTERS)
-      expect(within(filters).getByRole("button", { name: filterName(option.label) })).toBeTruthy();
+      expect(within(filters).getByRole("radio", { name: filterName(option.label) })).toBeTruthy();
     expect(
-      within(filters)
-        .getByRole("button", { name: filterName("Críticas sin enterado") })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
+      within(filters).getByRole<HTMLInputElement>("radio", {
+        name: filterName("Críticas sin enterado"),
+      }).checked,
+    ).toBe(true);
     expect(screen.getAllByText(critical.title)).toHaveLength(1);
   });
   it("keeps a plain detail route with its filter and return-focus anchor on narrow screens", () => {
@@ -130,15 +131,73 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     expect(link.getAttribute("href")).toBe(`/notifications/${unreadHigh.id}?filtro=no-enteradas`);
     expect(link.getAttribute("id")).toBe(`fila-${unreadHigh.id}`);
     expect(link.hasAttribute("data-row-link")).toBe(true);
-    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
+  });
+  it("keeps the list usable beside the panel and returns focus to the selected row", async () => {
+    wideScreen(true);
+    const other: Notification = { ...unreadHigh, status: "read", readAt: now };
+    const acknowledged: Notification = { ...critical, status: "acknowledged", pinned: false };
+    render(element([other, acknowledged], null, "criticas"));
+    const user = userEvent.setup();
+    const [first, second] = screen.getAllByRole("link", { name: "Ver detalle" });
+    await user.click(first!);
+    // The list stays in the page: another row can be opened without closing the panel.
+    await user.click(second!);
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
+    expect(document.activeElement).toBe(
+      within(panel).getByRole("heading", { name: "Detalle del aviso" }),
+    );
+    expect(within(panel).getByRole("link", { name: "Abrir página" }).getAttribute("href")).toBe(
+      second!.getAttribute("href"),
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
+    expect(document.activeElement).toBe(second);
+  });
+  it("opens another alert while a read is in flight and registers both reads", async () => {
+    wideScreen(true);
+    const second: Notification = {
+      ...unreadHigh,
+      id: unreadHigh.id.replace(/.$/u, "f"),
+      title: "Segundo aviso",
+    };
+    const list = [unreadHigh, second];
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const fetchMock = vi.fn(async (url: string) => {
+      if (!url.endsWith("/read")) return Response.json(resultFor(url, list));
+      const index = list.findIndex((item) => url.includes(item.id));
+      if (index === 0) await held;
+      const item = list[index]!;
+      list[index] = {
+        ...item,
+        status: "read",
+        readAt: now,
+        audit: { ...item.audit, version: item.audit.version + 1 },
+      };
+      return Response.json(list[index]);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([...list]));
+    const user = userEvent.setup();
+    const links = screen.getAllByRole("link", { name: "Ver detalle" });
+    await user.click(links[0]!);
+    await user.click(links[1]!);
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
+    expect(within(panel).getByText("Segundo aviso")).toBeTruthy();
+    await act(async () => release?.());
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.map(([url]) => url).filter((url) => url.endsWith("/read")),
+      ).toEqual([unreadHigh, second].map(({ id }) => `/api/notifications/${id}/read`)),
+    );
   });
   it("does not select or mutate on mounting, focusing or refreshing", async () => {
     wideScreen(true);
     const fetchMock = vi.fn(async (url: string) => Response.json(resultFor(url, [unreadHigh])));
     vi.stubGlobal("fetch", fetchMock);
     render(element([unreadHigh]));
-    const panel = await screen.findByRole("complementary", { name: "Detalle del aviso" });
-    expect(panel.textContent).toContain("Elige un aviso");
+    expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
     const link = screen.getByRole("link", { name: "Ver detalle" });
     link.focus();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -150,7 +209,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       ),
     ).toBe(false);
     expect(link.hasAttribute("aria-current")).toBe(false);
-    expect(panel.textContent).toContain("Elige un aviso");
+    expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
   });
   it("selects after a click and confirms reading without acknowledging or unpinning", async () => {
     wideScreen(true);
@@ -172,12 +231,12 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([unreadCritical]));
     const link = screen.getByRole("link", { name: "Ver detalle" });
     await userEvent.setup().click(link);
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await waitFor(() =>
       expect(panel.querySelector('.ids-alert[data-status="read"]')).not.toBeNull(),
     );
     expect(link.getAttribute("aria-current")).toBe("true");
-    expect(link.getAttribute("aria-controls")).toBe(panel.id);
+    expect(link.getAttribute("aria-controls")).toBe(panel.parentElement!.id);
     expect(document.activeElement?.textContent).toBe("Detalle del aviso");
     expect(panel.textContent).toContain("Fijada");
     expect(current.acknowledgedAt).toBeNull();
@@ -197,7 +256,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(element([unreadHigh]));
     await userEvent.setup().click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await waitFor(() =>
       expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))).toHaveLength(1),
     );
@@ -227,7 +286,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([critical]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
     await waitFor(() =>
       expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull(),
@@ -252,7 +311,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([critical]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await user.click(within(panel).getByRole("button", { name: "Atender" }));
     await screen.findByText("El aviso cambió desde que lo consultaste.");
     expect(screen.getAllByText("El aviso cambió desde que lo consultaste.")).toHaveLength(1);
@@ -299,13 +358,13 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       render(element([initial], null, filter));
       const user = userEvent.setup();
       await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      const panel = screen.getByRole("region", { name: "Detalle del aviso" });
       await waitFor(() =>
         expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
       );
       expect(panel.querySelector('.ids-alert[data-status="read"]')).not.toBeNull();
       expect(document.querySelector('.alert-row[data-status="read"]')).not.toBeNull();
-      expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+      expect(filterCounts()).toHaveLength(0);
       await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
       await waitFor(() =>
         expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
@@ -316,10 +375,10 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       if (filter === "todas")
         expect(document.querySelector('.alert-row[data-status="acknowledged"]')).not.toBeNull();
       else expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
-      expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+      expect(filterCounts()).toHaveLength(0);
       queried = acknowledged;
       await user.click(screen.getByRole("button", { name: /Actualizar/u }));
-      await waitFor(() => expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(3));
+      await waitFor(() => expect(filterCounts()).toHaveLength(3));
       expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull();
     },
   );
@@ -362,10 +421,10 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     expect(row.getAttribute("data-status")).toBe("read");
     expect(
       screen
-        .getByRole("complementary", { name: "Detalle del aviso" })
+        .getByRole("region", { name: "Detalle del aviso" })
         .querySelector('.ids-alert[data-status="read"]'),
     ).not.toBeNull();
-    expect(document.querySelectorAll(".alert-filter-count")).toHaveLength(0);
+    expect(filterCounts()).toHaveLength(0);
     expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))).toHaveLength(1);
   });
 
@@ -392,9 +451,11 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([initial]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
-    await waitFor(() => expect(panel.textContent).toContain("Elige un aviso"));
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull(),
+    );
     expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
     expect(document.body.textContent).not.toContain(initial.title);
     expect(document.body.textContent).not.toContain(initial.message);
@@ -403,7 +464,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
     );
     expect(document.querySelectorAll(".alert-row")).toHaveLength(0);
-    expect(panel.textContent).toContain("Elige un aviso");
+    expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
   });
 
   it("preserves a newer queried version after acknowledging and uses it for the next action", async () => {
@@ -444,7 +505,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([initial]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
     await waitFor(() =>
       expect(panel.querySelector('.ids-alert[data-status="in_progress"]')).not.toBeNull(),
@@ -495,7 +556,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([initial]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     await waitFor(() =>
       expect(panel.querySelector('.ids-alert[data-status="acknowledged"]')).not.toBeNull(),
     );
@@ -540,10 +601,10 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       render(element([critical]));
       const user = userEvent.setup();
       await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      const panel = screen.getByRole("region", { name: "Detalle del aviso" });
       await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
       await screen.findByText("Acceso revocado");
-      expect(screen.queryByRole("complementary", { name: "Detalle del aviso" })).toBeNull();
+      expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
       expect(document.body.innerHTML).not.toContain(critical.title);
       expect(document.body.innerHTML).not.toContain(critical.message);
       expect(document.querySelector(".alert-message")?.textContent).not.toContain("quedó auditado");
@@ -576,7 +637,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       render(element([critical]));
       const user = userEvent.setup();
       await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-      const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+      const panel = screen.getByRole("region", { name: "Detalle del aviso" });
       await user.click(within(panel).getByRole("button", { name: "Marcar enterado" }));
       await waitFor(() =>
         expect(document.querySelector(".alert-message")?.textContent).toContain(critical.title),
@@ -587,14 +648,14 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       expect(document.body.innerHTML).not.toContain(critical.title);
       expect(document.body.innerHTML).not.toContain(critical.message);
       expect(document.querySelector(".alert-message")?.textContent).not.toContain("quedó auditado");
-      expect(screen.queryByRole("group", { name: "Filtrar alertas" })).toBeNull();
+      expect(screen.queryByRole("radiogroup", { name: "Filtrar alertas" })).toBeNull();
     });
   }
   it("explains that resolving waits for the linked condition and keeps the button focusable", async () => {
     wideScreen(true);
     render(element([{ ...critical, status: "acknowledged", pinned: false, acknowledgedAt: now }]));
     await userEvent.setup().click(screen.getByRole("link", { name: "Ver detalle" }));
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     const resolve = within(panel).getByRole("button", { name: "Marcar resuelta" });
     expect(resolve.getAttribute("aria-disabled")).toBe("true");
     expect(resolve.hasAttribute("disabled")).toBe(false);
@@ -609,14 +670,14 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([critical]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
+    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
     for (const [label, key, value, filter] of [
       ["Críticas sin enterado", "pinned", "true", "criticas-sin-enterado"],
       ["Críticas", "priority", "critical", "criticas"],
       ["No enteradas", "unacknowledged", "true", "no-enteradas"],
     ] as const) {
       fetchMock.mockClear();
-      await user.click(within(filters).getByRole("button", { name: filterName(label) }));
+      await user.click(within(filters).getByRole("radio", { name: filterName(label) }));
       await waitFor(() =>
         expect(
           fetchMock.mock.calls.some(
@@ -630,9 +691,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
           /\/(read|acknowledge|start-attention|resolve)$/u.test(url),
         ),
       ).toBe(false);
-      expect(
-        screen.getByRole("complementary", { name: "Detalle del aviso" }).textContent,
-      ).toContain("Elige un aviso");
+      expect(screen.queryByRole("region", { name: "Detalle del aviso" })).toBeNull();
     }
   });
 
@@ -657,10 +716,10 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(element([critical]));
     const user = userEvent.setup();
-    const filters = screen.getByRole("group", { name: "Filtrar alertas" });
-    await user.click(within(filters).getByRole("button", { name: filterName("Críticas") }));
+    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
+    await user.click(within(filters).getByRole("radio", { name: filterName("Críticas") }));
     await waitFor(() => expect(releaseCritical).toBeTypeOf("function"));
-    await user.click(within(filters).getByRole("button", { name: filterName("Resueltas") }));
+    await user.click(within(filters).getByRole("radio", { name: filterName("Resueltas") }));
     await screen.findByText(resolved.title);
     await act(async () => {
       releaseCritical!(Response.json(page([critical])));
@@ -688,7 +747,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       expect(screen.getAllByRole("link", { name: "Ver detalle" })).toHaveLength(2),
     );
     await user.click(document.getElementById(`fila-${second.id}`)!);
-    const panel = screen.getByRole("complementary", { name: "Detalle del aviso" });
+    const panel = screen.getByRole("region", { name: "Detalle del aviso" });
     expect(panel.textContent).toContain(second.title);
     await user.click(screen.getByRole("button", { name: /Actualizar/u }));
     await waitFor(() =>

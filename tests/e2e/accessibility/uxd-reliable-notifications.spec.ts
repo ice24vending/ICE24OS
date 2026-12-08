@@ -8,7 +8,7 @@ const route = REVIEW_ROUTES.find((item) => item.id === "avisos")!;
 const widths = [375, 390, 768, 1280, 1440, 1920];
 const ready = (page: Page) =>
   expect(page.locator('main#main-content[data-page-ready="true"]')).toHaveCount(1);
-const name = (label: string) => new RegExp(`^${label}(?:\\s*\\d+)?$`, "u");
+const name = (label: string) => new RegExp(`^${label}(?: \\(\\d+\\))?$`, "u");
 const captureMutations = (page: Page) => {
   const mutations: string[] = [];
   page.on("request", (request) => {
@@ -43,7 +43,7 @@ for (const width of widths) {
       await ready(page);
       await page.getByRole("link", { name: "Ver detalle", exact: true }).first().focus();
       expect(mutations).toEqual([]);
-      const filters = page.getByRole("group", { name: "Filtrar alertas" });
+      const filters = page.getByRole("radiogroup", { name: "Filtrar alertas" });
       for (const [label, filter, ids] of [
         ["Críticas sin enterado", "criticas-sin-enterado", [2]],
         ["Críticas", "criticas", [2]],
@@ -52,7 +52,7 @@ for (const width of widths) {
         ["Resueltas", "resueltas", [4]],
         ["Todas", "todas", [2, 3, 4]],
       ] as const) {
-        await filters.getByRole("button", { name: name(label) }).click();
+        await filters.getByRole("radio", { name: name(label) }).click();
         await expect(page).toHaveURL(
           filter === "todas" ? /\/notifications$/u : new RegExp(`filtro=${filter}$`, "u"),
         );
@@ -60,10 +60,7 @@ for (const width of widths) {
         await expect(page.locator(".alert-row")).toHaveCount(ids.length);
         for (const id of ids)
           await expect(page.locator(`#fila-${demoIds.notification(id)}`)).toBeVisible();
-        await expect(filters.getByRole("button", { name: name(label) })).toHaveAttribute(
-          "aria-pressed",
-          "true",
-        );
+        await expect(filters.getByRole("radio", { name: name(label) })).toBeChecked();
         expect(mutations).toEqual([]);
       }
       await page.getByRole("button", { name: /Actualizar/u }).click();
@@ -89,7 +86,7 @@ for (const width of widths) {
       await link.focus();
       await page.keyboard.press("Enter");
       if (width >= 1280) {
-        const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
+        const panel = page.getByRole("region", { name: "Detalle del aviso" });
         await expect(panel).toContainText("Mantenimiento próximo:");
         await expect(link).toHaveAttribute("aria-current", "true");
         await expect(link).toHaveAttribute("aria-controls", "alert-panel");
@@ -202,7 +199,7 @@ test("UXD-18 demo confirms explicit reading and keeps the row and panel read aft
   });
   // Wait for all post-action queries too: a stale demo GET must not undo the confirmation.
   await expect(page.getByRole("button", { name: /Actualizar/u })).toBeEnabled();
-  const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
+  const panel = page.getByRole("region", { name: "Detalle del aviso" });
   await expect(row).toHaveAttribute("data-status", "read");
   await expect(panel.locator('.ids-alert[data-status="read"]')).toBeVisible();
   await expect(

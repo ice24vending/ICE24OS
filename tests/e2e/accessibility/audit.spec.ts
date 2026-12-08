@@ -26,7 +26,9 @@ test("Auditoría UXD-10 · lista → detalle → correlación → volver", async
   await ready(page);
   await expect(page).toHaveTitle("Detalle de auditoría · ICE24 OS");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  for (const text of ["Fecha local", "Fecha UTC", "Dirección IP", "Antes", "Después"])
+  await expect(page.getByText("Fecha UTC", { exact: true })).toBeHidden();
+  await page.getByText("Identificadores técnicos", { exact: true }).click();
+  for (const text of ["Cuándo", "Antes", "Después", "Dirección IP", "Fecha local", "Fecha UTC"])
     await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   await expect(page.getByRole("link", { name: "Volver a auditoría" })).toHaveAttribute(
@@ -80,7 +82,10 @@ test("Auditoría UXD-10 · permiso y no disponible sin revelar existencia", asyn
       await expect(
         page.getByRole("link", { name: "Ver todos los eventos de esta correlación" }),
       ).toBeVisible();
-      await expect(page.locator("#main-content button")).toHaveCount(0);
+      // Copying an identifier is the only button: the detail changes nothing.
+      await expect(page.locator('#main-content button:not([aria-label^="Copiar "])')).toHaveCount(
+        0,
+      );
     } else {
       await expect(
         page.getByRole("link", { name: "Ver todos los eventos de esta correlación" }),

@@ -1,7 +1,14 @@
 import type { FileObject, FileStatus } from "@ice24/contracts";
-import { Button } from "@ice24/ui";
-import { StatusTag, Table } from "@ice24/ui";
-import { fileStatusLabels, formatSize, resourceLabel, verdictOf, versionsOf } from "./model";
+import { Button, LiveRegion, StatusTag, Table } from "@ice24/ui";
+import { TechnicalDetails } from "../../components/technical-details";
+import {
+  canChange,
+  fileStatusLabels,
+  formatSize,
+  resourceLabel,
+  verdictOf,
+  versionsOf,
+} from "./model";
 import { formatOperationalDate } from "../shared/operational-time";
 import { timeZoneLabel } from "../profile/model";
 
@@ -14,6 +21,12 @@ export interface TrackedFile {
   meta?: FileObject | undefined;
 }
 
+/** Result of the last action on one file, shown next to that file. */
+export interface FileFeedback {
+  readonly text: string;
+  readonly failed: boolean;
+}
+
 const utc = (value: string) =>
   new Intl.DateTimeFormat("es-MX", {
     dateStyle: "short",
@@ -21,6 +34,8 @@ const utc = (value: string) =>
     hour12: false,
     timeZone: "UTC",
   }).format(new Date(value)) + " UTC";
+
+export const fileDetailId = (id: string) => `file-detail-${id}`;
 
 function FileDetails({
   file,
@@ -31,7 +46,6 @@ function FileDetails({
   open: boolean;
   timeZone: string | undefined;
 }) {
-  const versionsId = `file-${file.id}-versions`;
   return (
     <details className="file-details" open={open}>
       <summary>
@@ -72,19 +86,125 @@ function FileDetails({
           )}
         </dl>
       )}
-      <section aria-labelledby={versionsId} className="file-versions">
-        <h3 id={versionsId}>Versiones de «{file.name}»</h3>
-        <ul>
-          {versionsOf(file.status).map((version) => (
-            <li key={version.name}>
-              <strong>{version.label}</strong>
-              <span>{version.available ? "Disponible" : "No disponible"}</span>
-              <small>{version.note}</small>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <FileVersions file={file} />
     </details>
+  );
+}
+
+function FileVersions({ file }: { file: TrackedFile }) {
+  const versionsId = `file-${file.id}-versions`;
+  return (
+    <section aria-labelledby={versionsId} className="file-versions">
+      <h3 id={versionsId}>Versiones de «{file.name}»</h3>
+      <ul>
+        {versionsOf(file.status).map((version) => (
+          <li key={version.name}>
+            <strong>{version.label}</strong>
+            <span>{version.available ? "Disponible" : "No disponible"}</span>
+            <small>{version.note}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const FeedbackRegion = ({ value }: { value: FileFeedback | undefined }) => (
+  <LiveRegion className={value?.failed ? "file-feedback file-error" : "file-feedback"}>
+    {value?.text}
+  </LiveRegion>
+);
+
+const CheckButton = ({ file, disabled, onRefresh }: ActionProps) => (
+  <Button icon="refresh" variant="secondary" disabled={disabled} onClick={() => onRefresh(file)}>
+    Consultar estado<span className="ids-visually-hidden"> de {file.name}</span>
+  </Button>
+);
+const DownloadButton = ({ file, disabled, onDownload }: ActionProps) => (
+  <Button
+    icon="download"
+    variant="secondary"
+    disabled={disabled || file.status !== "available"}
+    onClick={() => onDownload(file)}
+  >
+    Descargar<span className="ids-visually-hidden"> {file.name}</span>
+  </Button>
+);
+interface ActionProps {
+  file: TrackedFile;
+  disabled: boolean;
+  onRefresh: (file: TrackedFile) => void;
+  onDownload: (file: TrackedFile) => void;
+}
+
+/** Content of the «Detalles» panel of Archivos (UXD-24). */
+export function FilePanelDetails({
+  timeZone,
+  feedback,
+  ...actions
+}: ActionProps & { timeZone: string | undefined; feedback: FileFeedback | undefined }) {
+  const { file } = actions;
+  const verdict = verdictOf(file.status);
+  return (
+    <div className="file-panel-details">
+      <p>
+        <StatusTag tone={verdict.tone} dimension="Verificación antimalware">
+          {verdict.label}
+        </StatusTag>
+      </p>
+      <p className="file-hint">{verdict.explanation}</p>
+      <div className="file-actions">
+        {/* Always available here: a final state can still be confirmed on request. */}
+        <CheckButton {...actions} />
+        {file.status === "available" && <DownloadButton {...actions} />}
+      </div>
+      <FeedbackRegion value={feedback} />
+      <dl className="file-meta">
+        <div>
+          <dt>Estado</dt>
+          <dd>{fileStatusLabels[file.status]}</dd>
+        </div>
+        {file.meta && (
+          <>
+            <div>
+              <dt>Vinculado a</dt>
+              <dd>{resourceLabel(file.meta)}</dd>
+            </div>
+            <div>
+              <dt>Tamaño</dt>
+              <dd>{formatSize(file.meta.sizeBytes)}</dd>
+            </div>
+            <div>
+              <dt>Cargado</dt>
+              <dd>
+                <time dateTime={file.meta.audit.createdAt}>
+                  {timeZone
+                    ? `${formatOperationalDate(file.meta.audit.createdAt, timeZone)} (${timeZoneLabel(timeZone)})`
+                    : utc(file.meta.audit.createdAt)}
+                </time>
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
+      <FileVersions file={file} />
+      <TechnicalDetails
+        items={[
+          { label: "Identificador del archivo", value: file.id },
+          ...(file.meta
+            ? [
+                { label: "Identificador del recurso", value: file.meta.relatedResource.id },
+                { label: "Cargado (UTC, soporte)", value: file.meta.audit.createdAt },
+                {
+                  label: "Huella SHA-256",
+                  value: file.meta.sha256 ?? null,
+                  fallback: "No disponible",
+                },
+              ]
+            : []),
+        ]}
+      />
+    </div>
   );
 }
 
@@ -100,6 +220,7 @@ export function FileTable({
   onDownload,
   caption = "Archivos cargados en esta sesión",
   timeZone,
+  panel,
 }: {
   files: TrackedFile[];
   /** File opened from a link (job, alert or audit): its details start expanded. */
@@ -110,6 +231,14 @@ export function FileTable({
   caption?: string | undefined;
   /** Account zone for upload dates; without it dates stay explicitly UTC. */
   timeZone?: string | undefined;
+  /** Archivos only: details open in a side panel and each row shows its own result. */
+  panel?:
+    | {
+        openId: string | null;
+        onOpen: (id: string) => void;
+        feedback: Readonly<Record<string, FileFeedback>>;
+      }
+    | undefined;
 }) {
   return (
     <Table
@@ -126,7 +255,7 @@ export function FileTable({
           cell: (file) => (
             <>
               <span className="file-name">{file.name}</span>
-              <FileDetails file={file} open={file.id === openId} timeZone={timeZone} />
+              {!panel && <FileDetails file={file} open={file.id === openId} timeZone={timeZone} />}
             </>
           ),
         },
@@ -149,28 +278,35 @@ export function FileTable({
           },
         },
       ]}
-      rowActions={(file) => (
-        <span className="file-actions">
-          <Button
-            icon="refresh"
-            variant="secondary"
-            type="button"
-            disabled={disabled}
-            onClick={() => onRefresh(file)}
-          >
-            Consultar estado<span className="ids-visually-hidden"> de {file.name}</span>
-          </Button>
-          <Button
-            icon="download"
-            variant="secondary"
-            type="button"
-            disabled={disabled || file.status !== "available"}
-            onClick={() => onDownload(file)}
-          >
-            Descargar<span className="ids-visually-hidden"> {file.name}</span>
-          </Button>
-        </span>
-      )}
+      rowActions={(file) => {
+        const actions = { file, disabled, onRefresh, onDownload };
+        if (!panel)
+          return (
+            <span className="file-actions">
+              <CheckButton {...actions} />
+              <DownloadButton {...actions} />
+            </span>
+          );
+        return (
+          <div className="file-row-actions">
+            <Button
+              id={fileDetailId(file.id)}
+              variant="secondary"
+              aria-expanded={panel.openId === file.id}
+              onClick={() => panel.onOpen(file.id)}
+            >
+              Ver detalles<span className="ids-visually-hidden"> de {file.name}</span>
+            </Button>
+            {/* Without metadata the status is this screen's own: let the person confirm it. */}
+            {(canChange(file.status) || !file.meta) && <CheckButton {...actions} />}
+            {file.status === "available" && <DownloadButton {...actions} />}
+            {/* One announcement: the open panel shows the result of its own file. */}
+            <FeedbackRegion
+              value={panel.openId === file.id ? undefined : panel.feedback[file.id]}
+            />
+          </div>
+        );
+      }}
     />
   );
 }

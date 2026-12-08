@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { downloadSessionRequestSchema, downloadSessionSchema } from "@ice24/contracts";
 import { callPrivateApi } from "../../../../../server/session/supabase-auth";
-import { UUID, failure, guard, noStore, upstreamFailure } from "../../../../../features/files/bff";
+import {
+  UUID,
+  demoUnavailable,
+  failure,
+  guard,
+  noStore,
+  upstreamFailure,
+} from "../../../../../features/files/bff";
 
 /** FIL-004 through the BFF: a temporary signed URL, issued and audited on each request. */
 export async function POST(request: Request, { params }: { params: Promise<{ fileId: string }> }) {
@@ -22,7 +29,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ fil
       body: JSON.stringify(body.data),
       signal: AbortSignal.timeout(15000),
     });
-    if (!response.ok) return upstreamFailure(response);
+    if (!response.ok)
+      return demoUnavailable(response, checked.session) ?? upstreamFailure(response);
     return NextResponse.json(downloadSessionSchema.parse(await response.json()), {
       status: 201,
       headers: { ...noStore, "referrer-policy": "no-referrer" },

@@ -1,5 +1,7 @@
 import type { ErrorCode } from "@ice24/contracts";
-import { upstreamFailure as render } from "../../server/bff/responses";
+import { failure, upstreamFailure as render } from "../../server/bff/responses";
+import { demoStateOf } from "../../server/demo/session";
+import type { BrowserSession } from "../../server/session/session";
 
 export {
   UUID,
@@ -27,6 +29,17 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   DEPENDENCY_UNAVAILABLE: "El almacenamiento privado no está disponible. Intenta más tarde.",
   AUTHENTICATION_REQUIRED: "Tu sesión expiró. Inicia sesión nuevamente.",
   VALIDATION_FAILED: "Revisa los datos del archivo.",
+};
+
+/**
+ * The demo stores nothing, so an allowed upload or download answers 503. Say so instead of
+ * blaming the storage. Denials, and the simulated service error, keep their own message.
+ */
+export const demoUnavailable = (response: Response, session: BrowserSession) => {
+  const demo = demoStateOf(session);
+  return demo && demo.network !== "error" && response.status === 503
+    ? failure("No disponible en la demostración.", 503)
+    : null;
 };
 
 export const upstreamFailure = (response: Response) =>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FileObject } from "@ice24/contracts";
 
 import FilesPage from "../../app/(account)/files/page";
@@ -63,6 +63,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const details = () => screen.getByRole("region", { name: file.fileName });
+const download = () =>
+  within(details()).getByRole("button", { name: `Descargar ${file.fileName}` });
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+});
 const renderLinkedFile = async () =>
   render(await FilesPage({ searchParams: Promise.resolve({ fileId }) }));
 
@@ -75,19 +85,23 @@ describe("Files page upload permission", () => {
   ] satisfies [DemoRoleCode, boolean][])("%s: upload visible = %s", async (role, allowed) => {
     permissions = ROLE_PERMISSIONS[role];
     await renderLinkedFile();
-    expect(screen.queryByRole("form", { name: "Subir archivo privado" }) !== null).toBe(allowed);
-    expect(screen.queryByRole("button", { name: "Subir archivo" }) !== null).toBe(allowed);
-    expect(screen.queryByLabelText("Archivo a subir") !== null).toBe(allowed);
+    expect(screen.queryByRole("form", { name: "Subir archivo privado" })).toBeNull();
+    const trigger = screen.queryByRole("button", { name: "Subir archivo" });
+    expect(trigger !== null).toBe(allowed);
     expect(screen.getByRole("heading", { name: "Archivos privados", level: 1 })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Archivos de la cuenta" })).toBeTruthy();
     expect(
       screen.getByRole("table", { name: "Documentos y evidencias de la cuenta" }),
     ).toBeTruthy();
     expect(screen.getByRole("heading", { name: `Versiones de «${file.fileName}»` })).toBeTruthy();
-    expect(
-      (screen.getByRole("button", { name: `Descargar ${file.fileName}` }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+    expect((download() as HTMLButtonElement).disabled).toBe(false);
+    if (trigger) {
+      // One panel at a time: uploading replaces the details.
+      fireEvent.click(trigger);
+      expect(screen.getByRole("form", { name: "Subir archivo privado" })).toBeTruthy();
+      expect(screen.getByLabelText("Archivo a subir")).toBeTruthy();
+      expect(screen.queryByRole("heading", { name: `Versiones de «${file.fileName}»` })).toBeNull();
+    }
   });
 
   it.each([{ codes: null }, { codes: [] }, { codes: ["files.read"] }, { codes: ["files.upload"] }])(
@@ -143,7 +157,7 @@ describe("Files page upload permission", () => {
     });
     await renderLinkedFile();
 
-    fireEvent.click(screen.getByRole("button", { name: `Descargar ${file.fileName}` }));
+    fireEvent.click(download());
     await waitFor(() => expect(opened).toEqual([url]));
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -169,7 +183,7 @@ describe("Files page upload permission", () => {
     );
     await renderLinkedFile();
 
-    fireEvent.click(screen.getByRole("button", { name: `Descargar ${file.fileName}` }));
+    fireEvent.click(download());
     expect(await screen.findByText("No fue posible descargar.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Archivos de la cuenta" })).toBeTruthy();
     expect(screen.queryByRole("form", { name: "Subir archivo privado" })).toBeNull();

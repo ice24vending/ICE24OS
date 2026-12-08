@@ -1,0 +1,43 @@
+.technical-details {
+  min-width: 0;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+}
+.technical-details summary {
+  display: list-item;
+  align-content: center;
+  min-height: var(--size-touch-target);
+  color: var(--color-text-default);
+  font: var(--font-label-md);
+  cursor: pointer;
+}
+.technical-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding-block: var(--space-2) var(--space-4);
+}
+.technical-details dt {
+  color: var(--color-text-muted);
+  font: var(--font-label-sm);
+}
+.technical-details dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+.technical-details code {
+  min-width: 0;
+  font: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.technical-details__status {
+  margin: 0;
+  padding-block-end: var(--space-3);
+  font: var(--font-body-sm);
+}

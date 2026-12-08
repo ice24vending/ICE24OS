@@ -111,9 +111,12 @@ test.describe("UXD-12 · Pulido", () => {
       const state = { id: persona, label: persona, demo: { persona } };
       await open(page, "archivos", state);
       await expect(page.getByRole("region", { name: "Archivos de la cuenta" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Seleccionar archivo" })).toHaveCount(
-        persona === "readonly" ? 0 : 1,
-      );
+      const upload = page.getByRole("button", { name: "Subir archivo", exact: true });
+      await expect(upload).toHaveCount(persona === "readonly" ? 0 : 1);
+      if (persona !== "readonly") {
+        await upload.click();
+        await expect(page.getByRole("button", { name: "Seleccionar archivo" })).toBeVisible();
+      }
       await open(page, "suscripcion", state);
       await expect(page.getByRole("button", { name: "Ver todas las facturas" })).toHaveCount(
         persona === "owner" ? 1 : 0,

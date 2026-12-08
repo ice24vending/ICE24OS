@@ -150,9 +150,14 @@ test.describe("UXD-19 · ajustes integrales", () => {
     ).toBeVisible();
     await expect(table.getByText(/Máquina c0000000/)).toHaveCount(0);
     await expect(table.getByText(`Cuenta ${DEMO_ACCOUNTS.polar.name}`)).toBeVisible();
-    await table.locator("summary").first().click();
-    await expect(table.getByText("Ciudad de México").first()).toBeVisible();
-    await expect(table.getByText("Cargado (UTC, soporte)").first()).toBeVisible();
+    await table
+      .getByRole("button", { name: /^Ver detalles/u })
+      .first()
+      .click();
+    const panel = page.locator(".ids-panel");
+    await expect(panel.getByText(/\(Ciudad de México\)/u)).toBeVisible();
+    await panel.getByText("Identificadores técnicos").click();
+    await expect(panel.getByText("Cargado (UTC, soporte)")).toBeVisible();
   });
 
   test("N7: Auditoría informa la zona de lectura de fechas y filtros", async ({ page }) => {
