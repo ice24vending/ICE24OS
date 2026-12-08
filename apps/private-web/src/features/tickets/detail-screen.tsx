@@ -282,7 +282,10 @@ export function TicketDetailScreen({
         identifier={ticket?.folio}
         breadcrumbs={[
           { label: "Mantenimiento", href: "/maintenance" },
-          { label: "Tickets", href: ticketReturnHref(params.get("volver")) },
+          {
+            label: "Tickets",
+            href: ticketReturnHref(params.get(FROM_PARAM) ?? params.get("volver")),
+          },
           { label: ticket?.folio ?? "Detalle" },
         ]}
         backLink={<ReturnLink href={origin.href} linkId={rowLinkId(id)} listName={origin.label} />}

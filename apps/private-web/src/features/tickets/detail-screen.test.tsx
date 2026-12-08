@@ -44,6 +44,55 @@ afterEach(() => {
 const loaded = () =>
   waitFor(() => expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true"));
 describe("ticket detail", () => {
+  it("returns from the breadcrumb to desde with filters, view and account context", async () => {
+    const origin =
+      "/maintenance/tickets?state=pending_assignment&priority=high&sort=recent&cuenta=account&sucursal=branch&vista=bloques";
+    navigation.query = new URLSearchParams({
+      desde: origin,
+      volver: "/maintenance/tickets?priority=low&vista=lista",
+    }).toString();
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    const breadcrumb = screen.getByRole("navigation", { name: "Ruta de navegación" });
+    expect(within(breadcrumb).getByRole("link", { name: "Tickets" }).getAttribute("href")).toBe(
+      origin,
+    );
+  });
+  it("keeps the legacy breadcrumb return when desde is absent", async () => {
+    const origin = "/maintenance/tickets?priority=high&cuenta=account&sucursal=branch&vista=lista";
+    navigation.query = new URLSearchParams({ volver: origin }).toString();
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    const breadcrumb = screen.getByRole("navigation", { name: "Ruta de navegación" });
+    expect(within(breadcrumb).getByRole("link", { name: "Tickets" }).getAttribute("href")).toBe(
+      origin,
+    );
+  });
+  it.each([
+    "/maintenance/work-orders/70000000-0000-4000-8000-000000000201",
+    "https://external.invalid/maintenance/tickets?priority=high",
+    "//external.invalid/maintenance/tickets",
+    "/maintenance/tickets/invalid",
+    "/inventory",
+    "",
+  ])("uses the plain tickets breadcrumb for an ineligible desde: %s", async (origin) => {
+    navigation.query = new URLSearchParams({
+      desde: origin,
+      volver: "/maintenance/tickets?priority=high&vista=bloques",
+    }).toString();
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    const breadcrumb = screen.getByRole("navigation", { name: "Ruta de navegación" });
+    expect(within(breadcrumb).getByRole("link", { name: "Tickets" }).getAttribute("href")).toBe(
+      "/maintenance/tickets",
+    );
+    if (origin.startsWith("/maintenance/work-orders/")) {
+      expect(
+        screen.getByRole("link", { name: "Volver a la orden" }).getAttribute("href"),
+      ).toContain(origin);
+    }
+  });
+
   it("keeps maintenance navigation while loading and after loading", async () => {
     render(<TicketDetailScreen {...props} />);
     const expectNavigation = () => {
