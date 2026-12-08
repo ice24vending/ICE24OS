@@ -237,10 +237,25 @@ export const moveInputSchema = transitionInputSchema.extend({ toBranchId: id });
 export const operationalInputSchema = transitionInputSchema.extend({
   status: z.enum(["available", "off", "maintenance", "out_of_service", "suspended"]),
 });
-export const machineMetadataSchema = z.strictObject({
-  internalName: name,
-  commercialBrand: z.string().max(200),
-});
+/** UXD-22: one all-or-nothing edit. Only the fields that change are sent. */
+export const machineMetadataSchema = z
+  .strictObject({
+    internalName: name.optional(),
+    commercialBrand: z.string().max(200).optional(),
+    status: operationalInputSchema.shape.status.optional(),
+    toBranchId: id.optional(),
+    reason: reason.optional(),
+    confirmation: z.literal(true).optional(),
+  })
+  .refine(
+    (v) => [v.internalName, v.commercialBrand, v.status, v.toBranchId].some((x) => x !== undefined),
+    "Nothing to change",
+  )
+  .refine(
+    (v) => (!v.status && !v.toBranchId) || (v.reason && v.confirmation),
+    "Status and branch changes need a reason and confirmation",
+  );
+export type MachineMetadata = z.infer<typeof machineMetadataSchema>;
 export const transferInputSchema = transitionInputSchema.extend({
   machineId: id,
   toAccountId: id,

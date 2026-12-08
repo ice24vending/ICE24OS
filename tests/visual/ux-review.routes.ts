@@ -993,8 +993,8 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "vacio", label: "Condición sin registro", demo: { scenario: "empty" } },
       {
         id: "edicion",
-        label: "Editar nombre y marca",
-        steps: [{ click: "Editar nombre y marca", role: "button" }],
+        label: "Editar máquina",
+        steps: [{ click: "Editar máquina", role: "button" }],
       },
     ],
   },

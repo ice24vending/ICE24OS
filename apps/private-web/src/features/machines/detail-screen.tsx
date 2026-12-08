@@ -13,8 +13,9 @@ import {
 } from "../equipment/machine-configuration";
 import { FROM_PARAM } from "../navigation/deep-links";
 import { ReturnLink, rowLinkId } from "../navigation/return-focus";
-import { formatCivilDate, formatOperationalDate } from "../shared/operational-time";
-import { MachineAdministration } from "./machine-administration";
+import { formatOperationalDate } from "../shared/operational-time";
+import { MachineSensitiveActions } from "./machine-administration";
+import { MachineGeneralData } from "./machine-editor";
 import { MachineActivity } from "./machine-activity";
 import { OPERATION } from "./model";
 import {
@@ -221,32 +222,26 @@ export function MachineDetailScreen({
                   label: "Resumen",
                   content: (
                     <div className="machine-detail__columns">
-                      <Card title="Datos generales">
-                        <dl className="machine-detail__facts">
-                          {[
-                            ["Nombre", name],
-                            ["Marca", machine.data.commercialBrand],
-                            ["Modelo", machine.modelName],
-                            ["Número de serie", machine.data.serialNumber],
-                            ["Instalación", formatCivilDate(machine.installed_at)],
-                          ].map(([label, value]) => (
-                            <div key={label}>
-                              <dt>{label}</dt>
-                              <dd>{value || "Sin registro"}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </Card>
-                      <MachineAdministration
+                      <MachineGeneralData
                         machine={machine}
                         branches={data.branches}
-                        transfers={data.transfers}
                         canManage={access.manage}
                         disabled={!access.write}
                         hasMfa={data.access.hasMfa}
                         client={client}
                         refresh={refresh}
                       />
+                      {(access.manage || data.transfers.length > 0) && (
+                        <MachineSensitiveActions
+                          machine={machine}
+                          transfers={data.transfers}
+                          canManage={access.manage}
+                          disabled={!access.write}
+                          hasMfa={data.access.hasMfa}
+                          client={client}
+                          refresh={refresh}
+                        />
+                      )}
                     </div>
                   ),
                 },

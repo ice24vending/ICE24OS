@@ -21,7 +21,6 @@ import {
   scope,
   versionHeader,
   type Operation,
-  type RecordRow,
 } from "./equipment.database.js";
 import { maintenanceDueSql } from "../maintenance/scheduling/scheduling.store.js";
 import { ticketDisplayState } from "../tickets/infrastructure/tickets.store.js";
@@ -292,6 +291,7 @@ export class MachinesStore {
             : action === "template"
               ? assignTemplateSchema.parse(body)
               : transitionInputSchema.parse(body);
+    const edit = action === "metadata" ? machineMetadataSchema.parse(body) : undefined;
     return this.db.run(
       request,
       `machine:${id}:${action}`,
@@ -307,74 +307,99 @@ export class MachinesStore {
         expected(before, versionHeader(request));
         if (before.operational_status === "retired")
           throw new ConflictException("Retired machines cannot be changed");
-        let row: RecordRow;
         const time = (
           await client.query<{ time: string }>("select clock_timestamp()::text as time")
         ).rows[0]!.time;
-        if (action === "moves") {
-          const moving = moveInputSchema.parse(input);
-          const target = await branch(client, op, moving.toBranchId);
-          if (target.account_id !== before.account_id || target.id === before.branch_id)
-            throw new ConflictException("Choose another branch in this account");
-          await changePeriod(client, op, id, "location", target.id, moving.reason, time);
-          row = await one(
-            client,
-            "update equipment.machines set branch_id=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
-            [id, target.id],
-          );
-        } else if (action === "template") {
-          const assignment = assignTemplateSchema.parse(input);
-          const template = await one(
-            client,
-            "select * from equipment.template_versions where id=$1 and model_id=$2 and status='published' for share",
-            [assignment.templateVersionId, before.model_id],
-          );
-          if (template.id === before.template_id)
-            throw new ConflictException("Template is already assigned");
-          await changePeriod(client, op, id, "template", template.id, assignment.reason, time);
-          row = await one(
-            client,
-            "update equipment.machines set template_id=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
-            [id, template.id],
-          );
-          await client.query(
-            "insert into equipment.schedule_jobs(machine_id,template_id,effective_at) values($1,$2,$3)",
-            [id, template.id, time],
-          );
-        } else if ("internalName" in input) {
-          row = await one(
-            client,
-            "update equipment.machines set data=data || $2::jsonb,row_version=row_version+1,updated_at=now() where id=$1 returning *",
-            [id, JSON.stringify(input)],
-          );
-        } else {
-          row = await one(
-            client,
-            "update equipment.machines set operational_status=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
-            [id, "status" in input ? input.status : "retired"],
-          );
-          if (action === "retire") {
-            await client.query(
-              "update equipment.scheduled_activities set status='cancelled' where machine_id=$1 and status='pending'",
-              [id],
+        // One edit records each change with its own event, so history, audit and condition dates
+        // read the same as the separate commands. The move goes last: audit captures the branch.
+        const steps = edit
+          ? [
+              ...(edit.internalName !== undefined || edit.commercialBrand !== undefined
+                ? (["metadata"] as const)
+                : []),
+              ...(edit.status ? (["operational-status"] as const) : []),
+              ...(edit.toBranchId ? (["moves"] as const) : []),
+            ]
+          : [action];
+        const why = input.reason ?? "Machine labels updated";
+        let row = before;
+        for (const step of steps) {
+          const previous = row;
+          if (step === "moves") {
+            const target = await branch(
+              client,
+              op,
+              (edit ?? moveInputSchema.parse(input)).toBranchId!,
+            );
+            if (target.account_id !== before.account_id || target.id === before.branch_id)
+              throw new ConflictException("Choose another branch in this account");
+            await changePeriod(client, op, id, "location", target.id, why, time);
+            row = await one(
+              client,
+              "update equipment.machines set branch_id=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
+              [id, target.id],
+            );
+          } else if (step === "template") {
+            const assignment = assignTemplateSchema.parse(input);
+            const template = await one(
+              client,
+              "select * from equipment.template_versions where id=$1 and model_id=$2 and status='published' for share",
+              [assignment.templateVersionId, before.model_id],
+            );
+            if (template.id === before.template_id)
+              throw new ConflictException("Template is already assigned");
+            await changePeriod(client, op, id, "template", template.id, assignment.reason, time);
+            row = await one(
+              client,
+              "update equipment.machines set template_id=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
+              [id, template.id],
             );
             await client.query(
-              "update equipment.transfers set status='cancelled',row_version=row_version+1 where machine_id=$1 and status in ('pending','approved')",
-              [id],
+              "insert into equipment.schedule_jobs(machine_id,template_id,effective_at) values($1,$2,$3)",
+              [id, template.id, time],
             );
+          } else if (step === "metadata") {
+            row = await one(
+              client,
+              "update equipment.machines set data=data || $2::jsonb,row_version=row_version+1,updated_at=now() where id=$1 returning *",
+              [
+                id,
+                JSON.stringify({
+                  internalName: edit?.internalName,
+                  commercialBrand: edit?.commercialBrand,
+                }),
+              ],
+            );
+          } else {
+            row = await one(
+              client,
+              "update equipment.machines set operational_status=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
+              [id, "status" in input ? input.status : "retired"],
+            );
+            if (step === "retire") {
+              await client.query(
+                "update equipment.scheduled_activities set status='cancelled' where machine_id=$1 and status='pending'",
+                [id],
+              );
+              await client.query(
+                "update equipment.transfers set status='cancelled',row_version=row_version+1 where machine_id=$1 and status in ('pending','approved')",
+                [id],
+              );
+            }
           }
+          await audit(
+            client,
+            op,
+            row,
+            `MACHINE_${step.toUpperCase().replaceAll("-", "_")}`,
+            step === "metadata" ? "Machine labels updated" : why,
+            previous,
+          );
         }
-        await audit(
-          client,
-          op,
-          row,
-          `MACHINE_${action.toUpperCase().replaceAll("-", "_")}`,
-          "reason" in input ? input.reason : "Machine labels updated",
-          before,
-        );
         return row;
       },
       action === "template",
+      Boolean(edit?.toBranchId),
     );
   }
 }

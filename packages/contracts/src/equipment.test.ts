@@ -5,6 +5,7 @@ import {
   branchUpdateSchema,
   activityInputSchema,
   approvalInputSchema,
+  machineMetadataSchema,
   machineOverviewSchema,
 } from "./equipment.js";
 describe("Phase 4 input boundaries", () => {
@@ -93,6 +94,17 @@ describe("Phase 4 input boundaries", () => {
         evidenceRules: { required: false, minimumFiles: 0 },
       }).success,
     ).toBe(false);
+  });
+  it("a machine edit needs a change, and a reason to change status or branch", () => {
+    const valid = (value: unknown) => machineMetadataSchema.safeParse(value).success;
+    const reason = { reason: "Cambio autorizado", confirmation: true };
+    expect(valid({ commercialBrand: "" })).toBe(true);
+    expect(valid({ status: "off", ...reason })).toBe(true);
+    expect(valid(reason)).toBe(false);
+    expect(valid({ internalName: " " })).toBe(false);
+    expect(valid({ status: "off" })).toBe(false);
+    expect(valid({ toBranchId: crypto.randomUUID(), reason: reason.reason })).toBe(false);
+    expect(valid({ status: "retired", ...reason })).toBe(false);
   });
   it("does not accept status escalation in account or approval inputs", () => {
     expect(accountDetailsSchema.safeParse({ access_mode: "ACTIVE" }).success).toBe(false);

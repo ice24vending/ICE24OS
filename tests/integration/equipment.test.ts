@@ -599,6 +599,53 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
       accounts.branch(req("ownerA", occupied.row_version), occupied.id, reason, "archive"),
     ).rejects.toThrow();
   });
+  it("edits name, status and branch in one all-or-nothing operation", async () => {
+    const target = machine.branch_id === branchA.id ? branchA2 : branchA;
+    const edit = { ...reason, internalName: "Single edit", status: "maintenance" };
+    const snapshot = async () =>
+      (
+        await pool.query(
+          `select (select to_jsonb(m) from equipment.machines m where id=$1) as machine,
+            (select count(*)::int from equipment.events where resource_id=$1) as events,
+            (select count(*)::int from equipment.machine_periods where machine_id=$1) as periods`,
+          [machine.id],
+        )
+      ).rows[0];
+    const before = await snapshot();
+    const save = (body: object, aal: "aal1" | "aal2" = "aal2", version = machine.row_version) =>
+      machines.update(req("ownerA", version, aal), machine.id, body, "metadata");
+    // The second factor depends on the branch change, not on the rest of the edit.
+    await expect(save({ ...edit, toBranchId: target.id }, "aal1")).rejects.toThrow(
+      "not authorized",
+    );
+    // The branch fails last: name and status are rolled back with it.
+    await expect(save({ ...edit, toBranchId: branchB.id })).rejects.toThrow("Resource not found");
+    await expect(save({ ...edit, toBranchId: machine.branch_id })).rejects.toThrow(
+      "another branch",
+    );
+    await expect(
+      save({ ...edit, toBranchId: target.id }, "aal2", Number(machine.row_version) + 1),
+    ).rejects.toThrow("Version conflict");
+    expect(await snapshot()).toEqual(before);
+
+    const request = req("ownerA", machine.row_version);
+    const body = { ...edit, toBranchId: target.id };
+    const saved = await machines.update(request, machine.id, body, "metadata");
+    expect(saved).toMatchObject({ branch_id: target.id, operational_status: "maintenance" });
+    expect(saved.data).toEqual({ ...machine.data, internalName: "Single edit" });
+    const replay = await machines.update(request, machine.id, body, "metadata");
+    expect(replay.row_version).toBe(saved.row_version);
+    const after = await snapshot();
+    expect(after.events - before.events).toBe(3);
+    expect(after.periods - before.periods).toBe(1);
+    const status = (await machines.detail(req("ownerA"), machine.id, "status")) as unknown as {
+      conditionDates: { operational: { reason: string } };
+    };
+    expect(status.conditionDates.operational.reason).toBe(reason.reason);
+    // Without a branch change the second factor is not needed.
+    machine = await save({ ...reason, status: "available" }, "aal1", saved.row_version);
+    expect(machine.operational_status).toBe("available");
+  });
   it("honors read-only mode and hot membership suspension", async () => {
     await pool.query("update identity.accounts set access_mode='READ_ONLY' where id=$1", [a]);
     expect((await machines.list(req("ownerA"))).length).toBe(1);

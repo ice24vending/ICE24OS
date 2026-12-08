@@ -141,6 +141,8 @@ export class EquipmentDatabase implements OnModuleDestroy {
     write: boolean,
     callback: (client: PoolClient, op: Operation) => Promise<T>,
     admin = false,
+    /** For operations whose input, not their name, decides that MFA is needed. */
+    requiresMfa = false,
   ): Promise<T> {
     const user = request.localUser;
     const contextId = getHeader(request, "x-ice24-context-id");
@@ -183,7 +185,7 @@ export class EquipmentDatabase implements OnModuleDestroy {
         permission,
         classification: admin ? "RESTRICTED" : "CONFIDENTIAL",
         operation: write ? "WRITE" : "READ",
-        requiresMfa: write && (admin || /transfer:|:moves|:retire/.test(operation)),
+        requiresMfa: write && (requiresMfa || admin || /transfer:|:moves|:retire/.test(operation)),
       });
       if (!decision.allowed) {
         if (decision.reason === "account_read_only")

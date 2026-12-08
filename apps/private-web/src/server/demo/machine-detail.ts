@@ -9,6 +9,7 @@ import {
   type MachineDetail,
   type MachineComponents,
   type ErrorCode,
+  type MachineMetadata,
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
 import { equipmentMachine, equipmentComponents } from "./equipment";
@@ -205,6 +206,15 @@ export function demoMachineDetailResponse(
       : undefined;
   if (section === "components" && !component)
     return fail(404, "NOT_FOUND", "Componente no disponible.");
+  // Like the API: changing the branch needs the second factor, whatever else the edit carries.
+  if (
+    !section &&
+    typeof body === "object" &&
+    body !== null &&
+    "toBranchId" in body &&
+    request.subject.assuranceLevel !== "aal2"
+  )
+    return fail(403, "FORBIDDEN", "Verifica tu segundo factor.");
   const version = headers.get("if-match")?.replace(/^W\//, "").replaceAll('"', "");
   if (!version) return fail(400, "VALIDATION_FAILED", "Falta versión.");
   if (
@@ -253,35 +263,40 @@ export function demoMachineDetailResponse(
             : machineMetadataSchema
     ).safeParse(body);
     if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa los datos de la máquina.");
-    const value = parsed.data;
-    if ("internalName" in value) state.machine.data = { ...state.machine.data, ...value };
-    else if ("toBranchId" in value) {
-      const branch = request.account.branches.find(
-        (row) => row.id === value.toBranchId && row.id !== state!.machine.branch_id,
-      );
-      if (!branch) return fail(409, "CONFLICT", "Elige otra sucursal.");
-      state.machine.branch_id = branch.id;
-      state.machine.branchName = branch.name;
-    } else {
-      state.machine.operational_status =
-        section === "operational-status" ? operationalInputSchema.parse(body).status : "retired";
-      state.machine.conditionDates!.operational = { changedAt: now, reason: value.reason };
+    const value: MachineMetadata = parsed.data;
+    const machine = state.machine;
+    const events = state.events;
+    const branch = request.account.branches.find(
+      (row) => row.id === value.toBranchId && row.id !== machine.branch_id,
+    );
+    // Checked before any change: the edit is all or nothing.
+    if (value.toBranchId && !branch) return fail(409, "CONFLICT", "Elige otra sucursal.");
+    const record = (event_type: string, reason = value.reason!) => {
+      machine.row_version++;
+      events.unshift({ event_type, reason, occurred_at: now });
+    };
+    const { internalName, commercialBrand } = value;
+    if (internalName !== undefined || commercialBrand !== undefined) {
+      machine.data = {
+        ...machine.data,
+        ...(internalName !== undefined ? { internalName } : {}),
+        ...(commercialBrand !== undefined ? { commercialBrand } : {}),
+      };
+      record("MACHINE_METADATA", "Nombre o marca actualizados");
     }
-    state.machine.row_version++;
-    state.machine.updated_at = now;
-    state.events.unshift({
-      event_type:
-        section === "operational-status"
-          ? "MACHINE_OPERATIONAL_STATUS"
-          : section === "moves"
-            ? "MACHINE_MOVES"
-            : section === "retire"
-              ? "MACHINE_RETIRE"
-              : "MACHINE_METADATA",
-      reason: "reason" in value ? value.reason : "Nombre o marca actualizados",
-      occurred_at: now,
-    });
-    result = state.machine;
+    const status = section === "retire" ? "retired" : value.status;
+    if (status) {
+      machine.operational_status = status;
+      machine.conditionDates!.operational = { changedAt: now, reason: value.reason! };
+      record(section === "retire" ? "MACHINE_RETIRE" : "MACHINE_OPERATIONAL_STATUS");
+    }
+    if (branch) {
+      machine.branch_id = branch.id;
+      machine.branchName = branch.name;
+      record("MACHINE_MOVES");
+    }
+    machine.updated_at = now;
+    result = machine;
   }
   state.receipts.set(receiptKey, { fingerprint, result: structuredClone(result) });
   return Response.json(result);

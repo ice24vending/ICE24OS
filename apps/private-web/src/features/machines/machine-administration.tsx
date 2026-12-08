@@ -7,20 +7,18 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import { ConfirmDialog } from "../equipment/configuration-ui";
 import type { EquipmentClient } from "../equipment/configuration-client";
-import { OPERATION } from "./model";
-import type { MachineBranch, MachineDetail, MachineTransfer } from "./detail-model";
+import type { MachineDetail, MachineTransfer } from "./detail-model";
 
 const TITLES = {
-  metadata: "Nombre y marca",
-  operational: "Estado operativo",
-  move: "Sucursal",
   retire: "Retiro definitivo",
   transfer: "Transferencia a otra cuenta",
 };
+/** The opener names the action; the dialog that follows confirms it. */
+const OPENERS = { retire: "Retirar máquina", transfer: "Transferir máquina" };
 type Action = keyof typeof TITLES;
-export function MachineAdministration({
+/** Definitive retirement and transfer, apart from «Editar», each with its confirmation (UXD-22). */
+export function MachineSensitiveActions({
   machine,
-  branches,
   transfers,
   canManage,
   disabled,
@@ -29,7 +27,6 @@ export function MachineAdministration({
   refresh,
 }: {
   machine: MachineDetail;
-  branches: MachineBranch[];
   transfers: MachineTransfer[];
   canManage: boolean;
   disabled: boolean;
@@ -42,15 +39,6 @@ export function MachineAdministration({
   const openers = useRef(new Map<Action, HTMLButtonElement>());
   const pending = transfers.filter((row) => ["pending", "approved"].includes(row.status));
   const values: Record<Action, string> = {
-    metadata: [
-      machine.data.internalName || "Sin registro",
-      machine.data.commercialBrand || "Sin registro de marca",
-    ].join(" · "),
-    operational: [
-      machine.operational_status ? OPERATION[machine.operational_status].label : "Sin registro",
-      machine.conditionDates?.operational.reason || "Sin registro de motivo",
-    ].join(" · "),
-    move: machine.branchName || "Sin registro",
     retire:
       machine.operational_status === "retired"
         ? "Retirada definitivamente"
@@ -66,12 +54,18 @@ export function MachineAdministration({
     openers.current.get(action)?.focus();
   }
   return (
-    <Card title="Administración">
+    <Card title="Acciones delicadas">
+      {canManage && !hasMfa && (
+        <p>
+          Estas acciones requieren verificar tu segundo factor.{" "}
+          <ButtonLink href="/access/mfa" variant="tertiary">
+            Verificar segundo factor
+          </ButtonLink>
+        </p>
+      )}
       <div className="machine-detail__administration">
         {(Object.keys(TITLES) as Action[]).map((action) => {
-          const mfa = ["move", "retire", "transfer"].includes(action);
-          const blocked =
-            disabled || (mfa && !hasMfa) || (action === "transfer" && pending.length > 0);
+          const blocked = disabled || !hasMfa || (action === "transfer" && pending.length > 0);
           return (
             <section key={action} aria-label={TITLES[action]} className="machine-detail__admin-row">
               <div className="machine-detail__row-heading">
@@ -86,32 +80,21 @@ export function MachineAdministration({
                       else openers.current.delete(action);
                     }}
                     variant="secondary"
-                    icon="edit"
                     disabled={blocked}
-                    aria-label={`Editar ${TITLES[action].toLocaleLowerCase("es-MX")}`}
                     onClick={() => {
                       setMessage("");
                       setEditing(action);
                     }}
                   >
-                    Editar
+                    {OPENERS[action]}
                   </Button>
                 )}
               </div>
-              {canManage && mfa && !hasMfa && (
-                <p>
-                  Este cambio requiere verificar tu segundo factor.
-                  <ButtonLink href="/access/mfa" variant="tertiary">
-                    Verificar segundo factor
-                  </ButtonLink>
-                </p>
-              )}
               {editing === action && (
                 <AdministrationForm
                   key={`${action}:${machine.row_version}`}
                   action={action}
                   machine={machine}
-                  branches={branches}
                   disabled={blocked}
                   client={client}
                   onCancel={() => close(action)}
@@ -134,7 +117,6 @@ export function MachineAdministration({
 function AdministrationForm({
   action,
   machine,
-  branches,
   disabled,
   client,
   onCancel,
@@ -142,7 +124,6 @@ function AdministrationForm({
 }: {
   action: Action;
   machine: MachineDetail;
-  branches: MachineBranch[];
   disabled: boolean;
   client: EquipmentClient;
   onCancel: () => void;
@@ -167,17 +148,10 @@ function AdministrationForm({
     setPending(true);
     setFailure(undefined);
     try {
-      const suffix = {
-        metadata: "",
-        operational: "/operational-status",
-        move: "/moves",
-        retire: "/retire",
-        transfer: "",
-      }[action];
       await client.send(
-        action === "transfer" ? "machine-transfers" : `machines/${machine.id}${suffix}`,
+        action === "transfer" ? "machine-transfers" : `machines/${machine.id}/retire`,
         body,
-        { method: action === "metadata" ? "PATCH" : "POST", version: machine.row_version, key },
+        { version: machine.row_version, key },
       );
       setDirty(false);
       setConfirmation(undefined);
@@ -195,34 +169,23 @@ function AdministrationForm({
     if (disabled || pending) return;
     const data = new FormData(event.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "").trim();
-    let body: Record<string, unknown>;
-    if (action === "metadata")
-      body = { internalName: text("internalName"), commercialBrand: text("commercialBrand") };
-    else {
-      body = { reason: text("reason"), confirmation: data.has("confirmation") };
-      if (action === "operational") body.status = text("status");
-      if (action === "move") body.toBranchId = text("toBranchId");
-      if (action === "transfer")
-        body = {
-          ...body,
-          machineId: machine.id,
-          toAccountId: text("toAccountId"),
-          toBranchId: text("toBranchId"),
-          commercialDataTransfer: {
-            sales: false,
-            customers: false,
-            recharges: false,
-            orders: false,
-          },
-          authorizationFileIds: [],
-        };
-    }
+    let body: Record<string, unknown> = {
+      reason: text("reason"),
+      confirmation: data.has("confirmation"),
+    };
+    if (action === "transfer")
+      body = {
+        ...body,
+        machineId: machine.id,
+        toAccountId: text("toAccountId"),
+        toBranchId: text("toBranchId"),
+        commercialDataTransfer: { sales: false, customers: false, recharges: false, orders: false },
+        authorizationFileIds: [],
+      };
     const serialized = JSON.stringify(body);
     if (last.current.serialized !== serialized)
       last.current = { serialized, key: crypto.randomUUID() };
-    if (action === "retire" || action === "transfer")
-      setConfirmation({ body, key: last.current.key });
-    else void save(body, last.current.key);
+    setConfirmation({ body, key: last.current.key });
   }
   return (
     <>
@@ -231,59 +194,10 @@ function AdministrationForm({
         onSubmit={submit}
         onInput={() => setDirty(true)}
         className="machine-detail__form"
-        aria-label={`Editar ${TITLES[action].toLocaleLowerCase("es-MX")}`}
+        aria-label={TITLES[action]}
       >
         <fieldset disabled={disabled || pending}>
           <legend>{TITLES[action]}</legend>
-          {action === "metadata" && (
-            <>
-              <label>
-                Nombre
-                <input
-                  name="internalName"
-                  defaultValue={machine.data.internalName ?? ""}
-                  required
-                  maxLength={200}
-                />
-              </label>
-              <label>
-                Marca
-                <input
-                  name="commercialBrand"
-                  defaultValue={machine.data.commercialBrand ?? ""}
-                  maxLength={200}
-                />
-              </label>
-            </>
-          )}
-          {action === "operational" && (
-            <label>
-              Estado operativo
-              <select name="status" defaultValue={machine.operational_status ?? ""} required>
-                {Object.entries(OPERATION)
-                  .filter(([state]) => state !== "retired")
-                  .map(([state, look]) => (
-                    <option key={state} value={state}>
-                      {look.label}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
-          {action === "move" && (
-            <label>
-              Sucursal
-              <select name="toBranchId" defaultValue={machine.branch_id} required>
-                {branches
-                  .filter((row) => row.status === "active" || row.id === machine.branch_id)
-                  .map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.data.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
           {action === "transfer" && (
             <>
               <label>
@@ -296,31 +210,17 @@ function AdministrationForm({
               </label>
             </>
           )}
-          {action !== "metadata" && (
-            <>
-              <label>
-                Motivo del cambio
-                <textarea
-                  name="reason"
-                  required
-                  minLength={10}
-                  maxLength={2000}
-                  defaultValue={
-                    action === "operational"
-                      ? (machine.conditionDates?.operational.reason ?? "")
-                      : ""
-                  }
-                />
-              </label>
-              <label className="config-check">
-                <input type="checkbox" name="confirmation" required />
-                Confirmo que revisé los datos y deseo aplicar este cambio
-              </label>
-            </>
-          )}
+          <label>
+            Motivo del cambio
+            <textarea name="reason" required minLength={10} maxLength={2000} />
+          </label>
+          <label className="config-check">
+            <input type="checkbox" name="confirmation" required />
+            Confirmo que revisé los datos y deseo aplicar este cambio
+          </label>
           <div className="config-actions">
-            <Button variant="primary" type="submit" icon="save">
-              {pending ? "Guardando…" : "Guardar"}
+            <Button variant="primary" type="submit">
+              {pending ? "Guardando…" : "Continuar"}
             </Button>
             <Button
               variant="tertiary"

@@ -262,8 +262,8 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       // A full-document load drops the zoom style; keep the same 200% on the record and back.
       if (zoom === 2) await page.addStyleTag({ content: "html { zoom: 2; }" });
       // Act: open the existing edit form, change a field and cancel.
-      await page.getByRole("button", { name: "Editar nombre y marca" }).click();
-      const form = page.getByRole("form", { name: "Editar nombre y marca" });
+      await page.getByRole("button", { name: "Editar máquina" }).click();
+      const form = page.getByRole("form", { name: "Editar máquina" });
       await form.getByLabel("Nombre").fill("Cambio que no se guarda");
       await form.getByRole("button", { name: "Cancelar" }).click();
       await expect(form).toHaveCount(0);
