@@ -137,10 +137,13 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       : 20;
   const [visibleCount, setVisibleCount] = useState(initialCount);
   const [showCancelled, setShowCancelled] = useState(navigationQuery.get("anuladas") === "1");
-  const [sort, setSort] = useState<TableSort>({
-    columnId: navigationQuery.get("orden") ?? "due",
-    direction: navigationQuery.get("direccion") === "desc" ? "descending" : "ascending",
-  });
+  const initialSort: TableSort | null = navigationQuery.has("orden")
+    ? {
+        columnId: navigationQuery.get("orden")!,
+        direction: navigationQuery.get("direccion") === "desc" ? "descending" : "ascending",
+      }
+    : null;
+  const [sort, setSort] = useState<TableSort | null>(initialSort);
   const presentationSource = ["mostrar", "anuladas", "orden", "direccion"]
     .map((key) => navigationQuery.get(key) ?? "")
     .join("|");
@@ -149,10 +152,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     setAppliedPresentation(presentationSource);
     setVisibleCount(initialCount);
     setShowCancelled(navigationQuery.get("anuladas") === "1");
-    setSort({
-      columnId: navigationQuery.get("orden") ?? "due",
-      direction: navigationQuery.get("direccion") === "desc" ? "descending" : "ascending",
-    });
+    setSort(initialSort);
   }
   const [localView, setLocalView] = useState<CollectionView>("lista");
   const collectionView = props.collectionView ?? localView;
@@ -254,10 +254,13 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     pendingFilters.source === source ? pendingFilters.query : appliedQuery,
   );
   filterQuery.set("vista", collectionView);
-  if (navigationQuery.has("orden") || sort.columnId !== "due")
+  if (sort) {
     filterQuery.set("orden", sort.columnId);
-  if (navigationQuery.has("direccion") || sort.direction !== "ascending")
     filterQuery.set("direccion", sort.direction === "descending" ? "desc" : "asc");
+  } else {
+    filterQuery.delete("orden");
+    filterQuery.delete("direccion");
+  }
   if (navigationQuery.has("anuladas") || showCancelled)
     filterQuery.set("anuladas", showCancelled ? "1" : "0");
   const appliedView = filterQuery.get("view") ?? defaultView;
@@ -334,10 +337,10 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const originQuery = new URLSearchParams(filterQuery);
   originQuery.set("mostrar", String(visibleCount));
   originQuery.set("anuladas", showCancelled ? "1" : "0");
-  originQuery.set("orden", sort.columnId);
-  originQuery.set("direccion", sort.direction === "descending" ? "desc" : "asc");
   const origin = listOrigin("/maintenance/work-orders", originQuery);
-  const visibleItems = sortWorkOrders(loadedItems, sort).slice(0, visibleCount);
+  const sortedItems = sortWorkOrders(loadedItems, sort);
+  const visibleItems =
+    collectionView === "bloques" ? sortedItems : sortedItems.slice(0, visibleCount);
   const nextPageQuery = new URLSearchParams(originQuery);
   nextPageQuery.delete("mostrar");
   if (props.nextCursor) nextPageQuery.set("cursor", props.nextCursor);
@@ -884,7 +887,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   />
                 )}
               />
-              {visibleCount < props.items.length && (
+              {collectionView === "lista" && visibleCount < props.items.length && (
                 <Button
                   icon="plus"
                   variant="secondary"
@@ -900,7 +903,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               )}
             </section>
           )}
-          {props.nextCursor && visibleCount >= (props.items?.length ?? 0) && (
+          {props.nextCursor && visibleItems.length >= loadedItems.length && (
             <ButtonLink
               icon="chevron-right"
               variant="secondary"

@@ -19,6 +19,23 @@ afterEach(() => {
 });
 
 describe("return focus", () => {
+  it.each([
+    ["el ticket", "Volver al ticket"],
+    ["la orden", "Volver a la orden"],
+    ["tickets", "Volver a tickets"],
+    ["órdenes", "Volver a órdenes"],
+  ])("labels a return to %s without changing its focus destination", (listName, label) => {
+    render(
+      <ReturnLink
+        href="/maintenance/tickets?state=open"
+        linkId="fila-ticket"
+        listName={listName}
+      />,
+    );
+    expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(
+      "/maintenance/tickets?state=open&volverA=fila-ticket",
+    );
+  });
   it("focuses the link in the visible main when a retained hidden route has the same ID", () => {
     render(
       <>

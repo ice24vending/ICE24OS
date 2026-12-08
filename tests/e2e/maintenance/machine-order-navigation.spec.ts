@@ -160,7 +160,9 @@ for (const width of [375, 1440])
       await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText(
         "Tickets",
       );
-      await expect(page.getByRole("link", { name: "Volver a orden", exact: true })).toHaveAttribute(
+      await expect(
+        page.getByRole("link", { name: "Volver a la orden", exact: true }),
+      ).toHaveAttribute(
         "href",
         /\/maintenance\/work-orders\/10000000-0000-4000-8000-0000000007d0\?desde=/,
       );
@@ -172,8 +174,10 @@ for (const width of [375, 1440])
             .locator('[aria-current="page"]'),
         ).toHaveText("TKT-000001");
       else
-        await expect(page.getByRole("link", { name: "Volver a orden", exact: true })).toBeVisible();
-      await page.getByRole("link", { name: "Volver a orden", exact: true }).click();
+        await expect(
+          page.getByRole("link", { name: "Volver a la orden", exact: true }),
+        ).toBeVisible();
+      await page.getByRole("link", { name: "Volver a la orden", exact: true }).click();
       await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText(
         "Órdenes",
       );

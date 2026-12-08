@@ -206,7 +206,7 @@ export function ReturnLink({
       className={`${buttonClassName({ variant: "tertiary", size: "sm" })} ids-page-header__back`}
     >
       <Icon name="chevron-left" className="ids-button__icon" />
-      Volver a {listName}
+      Volver {listName.startsWith("el ") ? `al ${listName.slice(3)}` : `a ${listName}`}
     </Link>
   );
 }

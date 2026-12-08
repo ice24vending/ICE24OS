@@ -1,5 +1,7 @@
 # UXD-23 — Detalles de Mantenimiento y tablero
 
+La revisión posterior de `d0939166` se registra en [revision.md](revision.md), con sus correcciones, pruebas y capturas afectadas. Los resultados del primer cierre que siguen se conservan como evidencia histórica.
+
 ## Base y alcance
 
 Rama: `codex/uxd-23-detalles-mantenimiento-tablero`.

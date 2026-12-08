@@ -67,17 +67,6 @@ const STATE_TONES = {
   cancelled: "nodata",
 } satisfies Record<WorkOrder["state"], StatusTone>;
 const GROUP_TONES = ["neutral", "info", "info", "info", "success", "neutral"] as const;
-const OPEN_ATTENTION = {
-  overdue: 0,
-  upcoming: 1,
-  scheduled: 2,
-  in_progress: 3,
-  with_observations: 4,
-  nonconforming: 4,
-  corrected: 4,
-  completed: 4,
-  cancelled: 4,
-};
 const PRIORITY: Record<string, { label: string; tone: StatusTone; rank: number }> = {
   critical: { label: "Crítica", tone: "warning", rank: 0 },
   high: { label: "Alta", tone: "warning", rank: 1 },
@@ -90,14 +79,13 @@ export function orderGroup(order: WorkOrder) {
 }
 export const byAttention = (a: WorkOrder, b: WorkOrder) =>
   orderGroup(a) - orderGroup(b) ||
-  (PRIORITY[orderPriority(a) ?? ""]?.rank ?? 4) - (PRIORITY[orderPriority(b) ?? ""]?.rank ?? 4) ||
-  OPEN_ATTENTION[a.state] - OPEN_ATTENTION[b.state] ||
+  Number(orderPriority(b) === "critical") - Number(orderPriority(a) === "critical") ||
   (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999") ||
   a.folio.localeCompare(b.folio, "es-MX", { numeric: true });
 
 const dueDate = (order: WorkOrder) =>
   order.dueAt
-    ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} · America/Mexico_City`
+    ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
     : "Sin fecha";
 const stateTag = (order: WorkOrder) => (
   <StatusTag tone={STATE_TONES[order.state]}>{ORDER_LABELS[order.state]}</StatusTag>
@@ -172,7 +160,8 @@ const orderColumns = (now: number | undefined): readonly TableColumn<WorkOrder>[
 const countLabel = (count: number) => (count === 1 ? "1 orden" : `${count} órdenes`);
 
 /** Sort the loaded result set before applying its presentation limit, keeping progress groups. */
-export function sortWorkOrders(items: readonly WorkOrder[], sort: TableSort): WorkOrder[] {
+export function sortWorkOrders(items: readonly WorkOrder[], sort: TableSort | null): WorkOrder[] {
+  if (!sort) return [...items].sort(byAttention);
   const sortValue = orderColumns(undefined).find(
     (column) => column.id === sort.columnId,
   )?.sortValue;
@@ -203,7 +192,7 @@ interface CollectionProps {
   onShowCancelledChange?: (open: boolean) => void;
   getOrderHref?: ((order: WorkOrder) => string) | undefined;
   getOrderLinkId?: ((order: WorkOrder) => string) | undefined;
-  sort?: TableSort | undefined;
+  sort?: TableSort | null | undefined;
   onSortChange?: ((sort: TableSort) => void) | undefined;
   /** Server instant shared with hydration; no guessed notice window. */
   now?: number | undefined;
@@ -213,7 +202,7 @@ export function RoutedWorkOrdersCollection(props: CollectionProps) {
   const { view, changeView } = useViewPreference("work-orders");
   return <WorkOrdersCollection {...props} view={view} onViewChange={changeView} />;
 }
-/** Items arrive sorted with `byAttention`; both views keep the same groups and order. */
+/** Both views apply critical-first/date ordering until the user chooses a column. */
 export function WorkOrdersCollection({
   items,
   actions,
@@ -228,8 +217,8 @@ export function WorkOrdersCollection({
   now,
 }: CollectionProps & { view: CollectionView; onViewChange: (view: CollectionView) => void }) {
   const id = useId();
-  const [ownSort, setOwnSort] = useState<TableSort>({ columnId: "due", direction: "ascending" });
-  const sort = controlledSort ?? ownSort;
+  const [ownSort, setOwnSort] = useState<TableSort | null>(null);
+  const sort = controlledSort === undefined ? ownSort : controlledSort;
   const changeSort = (next: TableSort) => {
     setOwnSort(next);
     onSortChange?.(next);

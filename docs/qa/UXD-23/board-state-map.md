@@ -27,7 +27,9 @@ La agrupación es una proyección visual. No habilita arrastre ni modifica permi
 
 `corrected` no implica resultado conforme. La corrección permite los tres resultados de ejecución y la colección no entrega ese dato. Por ello se mantiene separado de los cierres conformes, sin presentarlo como satisfactorio, resuelto o pendiente de revisión. No se consulta el detalle individual de cada orden para fabricar agregados.
 
-El detalle ofrece «Consultar ejecución», donde se consultan el resultado y las revisiones. El ordenamiento se aplica al conjunto cargado antes del límite de presentación; no se presenta como ordenamiento global de registros que aún no se consultaron.
+El detalle ofrece «Consultar ejecución», donde se consultan el resultado y las revisiones. Dentro de cada grupo, el orden inicial coloca primero las críticas y después ordena por fecha límite; el folio resuelve empates. Una columna elegida por el usuario sustituye ese orden inicial dentro del grupo. La tabla sólo anuncia `aria-sort` para esa elección explícita.
+
+El Tablero presenta todas las órdenes de la página cargada (hasta 100), con Anuladas plegadas aparte y sin «Cargar más». La Lista conserva su límite inicial de 20 y los incrementos existentes. «Siguiente página» conserva cursor, filtros y presentación, y se ofrece cuando se ha desplegado la página cargada. Los conteos excluyen las anuladas mientras permanezcan plegadas. Ninguna vista presenta estos datos como total global ni como ordenamiento de registros todavía no consultados.
 
 `in_progress` incluye una reapertura autorizada. No existe un estado independiente `reopened`: el historial del detalle conserva su motivo y evento. La tarjeta no inventa una etiqueta de reapertura sin ese historial.
 

@@ -26,7 +26,7 @@ describe("maintenance return destinations", () => {
   it("preserves a ticket's own origin across the order round trip", () => {
     const href =
       "/maintenance/tickets/00000000-0000-4000-8000-000000000001?desde=%2Fmaintenance%2Ftickets%3Fpriority%3Dcritical";
-    expect(maintenanceReturn(href)).toEqual({ href, label: "ticket" });
+    expect(maintenanceReturn(href)).toEqual({ href, label: "el ticket" });
   });
   it("uses a safe module fallback for invalid direct links", () => {
     expect(maintenanceReturn("javascript:alert(1)", "/maintenance/tickets")).toEqual({

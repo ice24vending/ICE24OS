@@ -42,6 +42,69 @@ async function fits(page: Page) {
 }
 
 test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
+  for (const width of [375, 1280])
+    test(`tablero completo con más de 20 pendientes a ${width}, retorno y límite independiente de lista`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await demo(page);
+      await page.goto("/maintenance/work-orders?view=assigned&vista=bloques&limit=100&mostrar=20");
+      await ready(page);
+      const board = page.getByRole("list", { name: "Tablero de órdenes" });
+      const pending = board.getByRole("region", { name: "Pendientes de iniciar · 24 órdenes" });
+      await expect(pending.getByRole("link", { name: /^Ver orden/ })).toHaveCount(24);
+      for (const [label, count] of [
+        ["En atención", 8],
+        ["Con seguimiento", 16],
+        ["Correcciones registradas", 8],
+        ["Cierre conforme", 8],
+      ] as const) {
+        const column = board.getByRole("region", { name: `${label} · ${count} órdenes` });
+        await expect(column.getByRole("link", { name: /^Ver orden/ })).toHaveCount(count);
+        await expect(column.getByText("Sin órdenes", { exact: true })).toHaveCount(0);
+      }
+      await expect(page.getByRole("button", { name: "Cargar más órdenes" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Anuladas · 8 órdenes" })).toBeVisible();
+      await expect(
+        page.getByText("Mostrando 64 de 72 órdenes cargadas en esta página."),
+      ).toBeVisible();
+      const target = board
+        .getByRole("region", { name: "Cierre conforme · 8 órdenes" })
+        .getByRole("link", { name: /^Ver orden/ })
+        .last();
+      const id = await target.getAttribute("id");
+      await target.scrollIntoViewIfNeeded();
+      await target.focus();
+      const before = await target.boundingBox();
+      await target.press("Enter");
+      await ready(page);
+      await page.getByRole("link", { name: "Volver a órdenes", exact: true }).click();
+      await ready(page);
+      await expect(page.locator(`[id="${id}"]`)).toBeFocused();
+      await expect
+        .poll(async () =>
+          Math.abs((await page.locator(`[id="${id}"]`).boundingBox())!.y - before!.y),
+        )
+        .toBeLessThan(48);
+      const query = new URL(page.url()).searchParams;
+      expect(Object.fromEntries(query)).toMatchObject({
+        view: "assigned",
+        vista: "bloques",
+        limit: "100",
+        mostrar: "20",
+      });
+      expect(query.has("orden")).toBe(false);
+      expect(query.has("direccion")).toBe(false);
+      await page.getByRole("radio", { name: "Lista", exact: true }).click();
+      await expect(page).toHaveURL(/vista=lista/);
+      await ready(page);
+      await expect(page.locator("main:visible a[data-row-link]")).toHaveCount(20);
+      await expect(page.locator("main:visible [aria-sort]")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Cargar más órdenes" })).toBeVisible();
+      await fits(page);
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+
   for (const width of [375, 1440])
     test(`recorrido completo a ${width} con servicios de escritura simulados explícitamente`, async ({
       page,
@@ -56,7 +119,7 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
       await page.getByRole("link", { name: "Ver ticket", exact: true }).click();
       await ready(page);
       await expect(activeMain(page).locator(".ids-page-header")).toContainText("TKT-000001");
-      await expect(page.getByRole("link", { name: /^Volver a / })).toHaveCount(1);
+      await expect(page.getByRole("link", { name: /^Volver (?:a |al )/ })).toHaveCount(1);
       await page.getByRole("link", { name: "Asignar técnico", exact: true }).click();
       const order = await assignDemoWorkOrder(page);
       await page.getByRole("link", { name: "Ver orden actualizada", exact: true }).click();
@@ -87,7 +150,7 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
       expect(submitted).toEqual([
         { assigneeId: order.assigneeId, reason: "Confirmar responsable de demostración" },
       ]);
-      await page.getByRole("link", { name: "Volver a ticket", exact: true }).click();
+      await page.getByRole("link", { name: "Volver al ticket", exact: true }).click();
       await ready(page);
       await expect(
         page.getByRole("heading", { name: "Detalle del ticket", exact: true }),
@@ -141,8 +204,8 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
         const sourceBefore = await source.boundingBox();
         await source.click();
         await ready(page);
-        await expect(page.getByRole("link", { name: /^Volver a / })).toHaveCount(1);
-        await page.getByRole("link", { name: "Volver a orden", exact: true }).click();
+        await expect(page.getByRole("link", { name: /^Volver (?:a |al )/ })).toHaveCount(1);
+        await page.getByRole("link", { name: "Volver a la orden", exact: true }).click();
         await ready(page);
         const sourceAgain = page.locator(`[id="${sourceId}"]`);
         await expect(sourceAgain).toBeFocused();
@@ -187,7 +250,7 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
       ]) {
         await page.goto(`${path}${from ? `?desde=${encodeURIComponent(from)}` : ""}`);
         await ready(page);
-        const back = page.getByRole("link", { name: /^Volver a / });
+        const back = page.getByRole("link", { name: /^Volver (?:a |al )/ });
         await expect(back).toHaveCount(1);
         const href = (await back.getAttribute("href"))!;
         expect(href).toMatch(/^\/maintenance\/(?:tickets|work-orders)\?volverA=/);

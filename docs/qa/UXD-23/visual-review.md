@@ -1,6 +1,6 @@
 # UXD-23 · Revisión de capturas y recorridos
 
-Revisión técnica local de Codex. No sustituye la aprobación humana UX del PR exigida por [ui-quality.md](../phase-6/ui-quality.md), ni constituye una prueba física de dispositivos. No se abrió PR ni se integró esta rama.
+Revisión técnica local de Codex. No sustituye la aprobación humana UX del PR exigida por [ui-quality.md](../phase-6/ui-quality.md), ni constituye una prueba física de dispositivos. Este documento registra el cierre inicial `d0939166`; las correcciones posteriores y la autorización de PR se documentan en [revision.md](revision.md). No se integró esta rama.
 
 ## Entorno reproducible
 
@@ -14,7 +14,7 @@ Revisión técnica local de Codex. No sustituye la aprobación humana UX del PR 
 
 La galería existente cubre 375, 768, 1280 y 1440 px. Se añaden ocho capturas a 360 y 1920 px de reporte, ticket, orden y tablero. El reporte tiene recorridos funcionales y de accesibilidad a 360, 375, 768, 1280, 1440 y 1920 px. El tablero conserva sus pruebas de geometría, teclado, foco y desplazamiento a 375, 390, 768, 1280, 1440 y 1920 px, más la captura y comprobación de ancho a 360 px.
 
-La [captura de viewport del tablero a 360 px](tablero--360-viewport.png), tomada adicionalmente en el mismo contenedor y con los mismos datos y reloj, muestra el carril después de desplazar la página: encabezado y dos tarjetas completos entre las barras fijas. Geometría observada: `scrollX=0`, `scrollY=674`, carril `y=175`, altura `640`, ancho de documento dentro de `360`. No añade una baseline ni cambia tolerancias.
+La [captura histórica de viewport del tablero a 360 px](tablero--360-viewport.png), tomada para `d0939166` en el mismo contenedor y con los mismos datos y reloj, muestra el carril después de desplazar la página: encabezado y dos tarjetas completos entre las barras fijas. Geometría observada: `scrollX=0`, `scrollY=674`, carril `y=175`, altura `640`, ancho de documento dentro de `360`. No añade una baseline ni cambia tolerancias. El texto actualizado de las fechas se comprueba en la [baseline vigente a 360 px](../../../tests/visual/__screenshots__/uxd23-tablero--360.png).
 
 | Composición               | Diferencia intencional inspeccionada                                                                                                | Evidencia final                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -19,8 +19,8 @@ export function maintenanceReturn(
       labels[url.pathname] ??
       (record && ticketIdSchema.safeParse(record[2]).success
         ? record[1] === "tickets"
-          ? "ticket"
-          : "orden"
+          ? "el ticket"
+          : "la orden"
         : undefined);
     if (label) {
       url.searchParams.delete("volverA");

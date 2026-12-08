@@ -60,6 +60,67 @@ const items = [
   order("OT-7", "cancelled", { definition: critical }),
 ].sort(byAttention);
 
+it.each(["lista", "bloques"] as const)(
+  "starts with critical orders then due date in each group, without a false column sort in %s",
+  (view) => {
+    const records = [
+      order("OT-1", "scheduled", { dueAt: "2026-11-12T18:00:00.000Z" }),
+      order("OT-2", "overdue", { dueAt: "2026-11-11T18:00:00.000Z", ticketPriority: "high" }),
+      order("OT-3", "scheduled", {
+        dueAt: "2027-12-10T18:00:00.000Z",
+        ticketPriority: "critical",
+      }),
+      order("OT-4", "scheduled", { dueAt: "2026-11-10T18:00:00.000Z" }),
+      order("OT-5", "scheduled", { dueAt: null }),
+      order("OT-6", "in_progress", { dueAt: "2026-11-10T18:00:00.000Z" }),
+      order("OT-7", "in_progress", { dueAt: "2027-12-10T18:00:00.000Z", definition: critical }),
+    ];
+    render(
+      <WorkOrdersCollection
+        items={records}
+        actions={() => null}
+        view={view}
+        onViewChange={() => undefined}
+      />,
+    );
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      [3, 4, 2, 1, 5, 7, 6].map((n) => `Ver orden OT-${n}`),
+    );
+    expect(document.querySelector("[aria-sort]")).toBeNull();
+    expect(screen.getAllByText(/\(Ciudad de México\)/)).toHaveLength(6);
+    expect(screen.queryByText(/America\/Mexico_City/)).toBeNull();
+  },
+);
+
+it("honors an explicit due-date sort before criticality and clears its indicator when returning to the default", async () => {
+  const user = userEvent.setup();
+  const records = [
+    order("OT-1", "scheduled", { definition: critical, dueAt: "2027-12-10T18:00:00.000Z" }),
+    order("OT-2", "scheduled", { dueAt: "2026-11-10T18:00:00.000Z" }),
+  ];
+  const props = {
+    items: records,
+    actions: () => null,
+    view: "lista" as const,
+    onViewChange: () => undefined,
+  };
+  const { rerender } = render(<WorkOrdersCollection {...props} />);
+  await user.click(screen.getByRole("button", { name: "Fecha límite" }));
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "Ver orden OT-2",
+    "Ver orden OT-1",
+  ]);
+  expect(screen.getByRole("columnheader", { name: "Fecha límite" }).getAttribute("aria-sort")).toBe(
+    "ascending",
+  );
+  rerender(<WorkOrdersCollection {...props} sort={null} />);
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "Ver orden OT-1",
+    "Ver orden OT-2",
+  ]);
+  expect(document.querySelector("[aria-sort]")).toBeNull();
+});
+
 it("groups by progress and uses priority only to order within the same progress group", () => {
   expect(items.map((o) => o.folio)).toEqual([
     "OT-1",
