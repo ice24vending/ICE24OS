@@ -95,7 +95,10 @@ for (const width of [375, 1440])
         "http://localhost",
       ).searchParams.get("machineId");
       await report.click();
-      await expect(page.getByLabel("Máquina", { exact: true })).toHaveValue(machineId!);
+      await expect(page.locator('input[type="hidden"][name="machineId"]')).toHaveValue(machineId!);
+      await expect(page.getByRole("combobox", { name: "Máquina", exact: true })).toHaveValue(
+        /ICE24/,
+      );
       await expect(
         page.getByRole("heading", { name: "Reportar una falla", exact: true }),
       ).toBeVisible();
@@ -152,13 +155,17 @@ for (const width of [375, 1440])
       await expect(page.getByRole("button", { name: /^Quitar Máquina:/ })).toHaveCount(0);
       expect(new URL(page.url()).searchParams.get("vista")).toBe("lista");
       expect(new URL(page.url()).searchParams.get("view")).toBe("pending");
-      await page.getByRole("link", { name: "OT-000001", exact: true }).click();
-      await expect(page.getByText("Ticket origen · TKT-000001")).toBeVisible();
-      await page.getByRole("link", { name: "Ver reporte original" }).click();
+      await page.getByRole("link", { name: /^(?:Ver orden )?OT-000001$/ }).click();
+      await page.getByRole("link", { name: "Ver ticket TKT-000001", exact: true }).click();
       await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText(
         "Tickets",
       );
-      await expect(page.getByText("Reporte origen de OT-000001")).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Volver a la orden", exact: true }),
+      ).toHaveAttribute(
+        "href",
+        /\/maintenance\/work-orders\/10000000-0000-4000-8000-0000000007d0\?desde=/,
+      );
       // UXD-20: below 768 px the crumbs give way to the single «Volver a …» link.
       if (width >= 768)
         await expect(
@@ -166,14 +173,18 @@ for (const width of [375, 1440])
             .getByRole("navigation", { name: "Ruta de navegación" })
             .locator('[aria-current="page"]'),
         ).toHaveText("TKT-000001");
-      else await expect(page.getByRole("link", { name: "Volver a OT-000001" })).toBeVisible();
-      await page.getByRole("link", { name: "Volver a OT-000001" }).click();
+      else
+        await expect(
+          page.getByRole("link", { name: "Volver a la orden", exact: true }),
+        ).toBeVisible();
+      await page.getByRole("link", { name: "Volver a la orden", exact: true }).click();
       await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText(
         "Órdenes",
       );
-      await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toContainText(
-        "Detalle de la orden",
-      );
+      await expect(
+        page.getByRole("heading", { name: "Detalle de la orden", exact: true }),
+      ).toBeVisible();
+      await expect(page.locator("main:visible .ids-page-header")).toContainText("OT-000001");
       await page.evaluate(() => window.scrollTo(0, 0));
       expect(await seriousViolations(page)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

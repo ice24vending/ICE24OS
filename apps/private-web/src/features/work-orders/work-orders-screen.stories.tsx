@@ -50,10 +50,13 @@ const states = [
   "upcoming",
   "overdue",
   "in_progress",
+  "with_observations",
+  "nonconforming",
+  "corrected",
   "completed",
   "cancelled",
 ] as const;
-const varied = Array.from({ length: 12 }, (_, i) => ({
+const varied = Array.from({ length: 18 }, (_, i) => ({
   ...order,
   id: `order-${i}`,
   folio: `OT-${String(i + 1).padStart(6, "0")}`,
@@ -70,6 +73,7 @@ function Collection({ initial }: { initial: CollectionView }) {
   const [view, setView] = useState(initial);
   return (
     <main id="main-content" className="private-shell work-orders-screen">
+      <h1>Órdenes · datos ficticios</h1>
       <WorkOrdersCollection
         items={varied}
         actions={() => null}

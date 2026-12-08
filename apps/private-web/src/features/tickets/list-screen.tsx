@@ -25,7 +25,8 @@ import { request, toFailure, type Failure } from "../../components/system-state/
 import { ServiceState } from "../../components/system-state/service-state";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
-import { rowLinkId } from "../navigation/return-focus";
+import { listOrigin, rowLinkId } from "../navigation/return-focus";
+import { withOrigin } from "../navigation/deep-links";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
@@ -51,6 +52,8 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
   const listParams = new URLSearchParams(params);
   // Preserve bookmarked legacy UUID pages; new web visits use the recent order explicitly.
   if (!listParams.has("sort") && !listParams.has("cursor")) listParams.set("sort", "recent");
+  listParams.set("vista", view);
+  const origin = listOrigin(LIST_PATH, listParams);
   const query = ticketQuery(listParams).toString();
   const [result, setResult] = useState<{ query: string; data?: TicketPage; failure?: Failure }>();
   const [attempt, setAttempt] = useState(0);
@@ -182,7 +185,12 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
         actions={
           <>
             {permissions.includes("maintenance.tickets-create") && canWrite && online && (
-              <ButtonLink icon="plus" href={`${LIST_PATH}/new`}>
+              <ButtonLink
+                id={rowLinkId("new-ticket")}
+                data-row-link
+                icon="plus"
+                href={withOrigin(`${LIST_PATH}/new`, origin)}
+              >
                 Reportar una falla
               </ButtonLink>
             )}
@@ -349,8 +357,8 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       >
         <div className="uxd-tickets__toolbar">
           <p>
-            {data?.total ?? data?.items.length ?? 0} tickets encontrados · {data?.items.length ?? 0}{" "}
-            en esta página
+            {data?.total !== undefined ? `${data.total} tickets encontrados · ` : ""}
+            {data ? `${data.items.length} en esta página` : "Sin datos de tickets"}
           </p>
           <ViewSwitcher label="Vista de tickets" value={view} onChange={changeView} />
         </div>
@@ -363,10 +371,9 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               rows={data.items}
               getRowId={(row) => row.id}
               getRowLabel={(row) => row.folio}
-              getRowHref={(row) =>
-                `${LIST_PATH}/${row.id}?volver=${encodeURIComponent(listHref(listParams))}`
-              }
+              getRowHref={(row) => withOrigin(`${LIST_PATH}/${row.id}`, origin)}
               getRowLinkId={(row) => rowLinkId(row.id)}
+              rowLinkLabel="Ver ticket"
               view={view === "bloques" || compact ? "bloques" : "lista"}
             />
           </div>

@@ -1,0 +1,261 @@
+{
+  "base": "d093916678781c1ff7cc7b31c0a4554aeae842fb",
+  "count": 51,
+  "files": [
+    {
+      "path": "tests/visual/__screenshots__/route-download-preview--tecnico--escritorio-amplio.png",
+      "before": "fd079caa22c61a05b6e22c5e95f88a486481fbf855bd01b6c876ca04ab52db1c",
+      "sha256": "1a2003000bab4fd86ae1c1995363671baa32c17f7919149447ce96ac70264ad7"
+    },
+    {
+      "path": "tests/visual/__screenshots__/route-download-preview--tecnico--escritorio.png",
+      "before": "43c4edeaefa9f7ae29a987579962d97de3038442f210957ce34f9553214dfd10",
+      "sha256": "d9a2c611f8a79f23b870fde66cc89a9e70b9b9deb18e95a89d0da820a70ebad9"
+    },
+    {
+      "path": "tests/visual/__screenshots__/route-download-preview--tecnico--movil.png",
+      "before": "d3415baa6045f7236c08292b10a8cd27847abbe4229e44039d031d337501b504",
+      "sha256": "4198951ccca80f5c9313f61cd409007e90ddc877d1c55594f1844ba349caa175"
+    },
+    {
+      "path": "tests/visual/__screenshots__/route-download-preview--tecnico--tableta.png",
+      "before": "5887bf12d92d18129a41a71c6fb4958ad3f727fee1392373625133fef61bba3f",
+      "sha256": "ee5a90d3ac7066318424f6b3766acf4a2f6a8f8fd6df17d0c75bcf99b3381a51"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ticket-order-origin--normal--escritorio-amplio.png",
+      "before": "ef99a61cc06895cd14af80801899eaabdb046330b68418b9e4ed4a369e4cdd9e",
+      "sha256": "4c2b5c34d055a3afa28a475a83d062013d62cfab7f2b4f0f7d8706fb03076423"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ticket-order-origin--normal--escritorio.png",
+      "before": "68943924223cd379e630cea2f17482b5666b6dfde97fb38be2e41701a4dd3877",
+      "sha256": "0941addeea07ba23f0774b412b6456c048a79730baeae47dee8ae6a61a1c8e3b"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ticket-order-origin--normal--movil.png",
+      "before": "6d5a55f4afdfc8ecf9dd6a40eeaa835170bb7c8ba1ef56109ab3663553825b97",
+      "sha256": "1ac7bb16c756dba4b56ff97a8a2250a2bce1a7cc8c9286f0157e9fdaafc45f5f"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ticket-order-origin--normal--tableta.png",
+      "before": "e95a8363edc23a925c002cb746db34c5d546867338d0b2a6b3892fdf636459ea",
+      "sha256": "9dc0c60918a9d03dec5b9a57f9e4ebeb4817e3eb50cb98243dddcf56b3e6d428"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--admin-ice24--escritorio-amplio.png",
+      "before": "ac411549ae895e130c2eb0db62ed17dba3b7963066d45f09de61056ee982e36e",
+      "sha256": "34493023b7a6aebc8265535b44e21df94617f5c804eb45be73922f37a048773d"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--admin-ice24--escritorio.png",
+      "before": "6cdc3dd7b77ce5955519fae4e2e61663e2414cac27491ba5f403b7019c3310a1",
+      "sha256": "e5898e9724d326208d1a100e155ca1f1abb4a825f571f9028c074d27e5c4a479"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--admin-ice24--movil.png",
+      "before": "7543a30b89c489c96475e003d8e945b48899bba256f61fb34231c70b14eac688",
+      "sha256": "d1cd544a538ddb9df7abddd8ffa46fe05f060ad4d40666d916f14959b33e40b2"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--admin-ice24--tableta.png",
+      "before": "28973b0b47c33efa1c1245f5cd0e106c61bfd3291a260e8c1ddce7bb1bc7e59a",
+      "sha256": "bc952584e34b5328814352799ec0cae20b4679e15703314aeaa60d46b49f20dc"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--administrador--escritorio-amplio.png",
+      "before": "d4aae7efe220e02c14c98f310fcea0748dc37820fd11271937221de37194e5a1",
+      "sha256": "64c22e7bc4af463ff6c438f937f32e4852becf486680ebf35617196b81d3c08f"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--administrador--escritorio.png",
+      "before": "cef17084fa96f4b759ae6b0c2020d50a87b34179c4a3c16c5a2619fd37d2dbdc",
+      "sha256": "fb7804c7b59b7b098a65f55da9090d73f3d82c353cfad87d8dd43bcf68cdfed6"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--administrador--movil.png",
+      "before": "54b8ecd2a7438d89c109b9393f4f5482ceaac12240dcf5fd2588793acdef50ae",
+      "sha256": "c2e3c01401cafccffd0ef35c6e227d7e972108ab4c4ff748562b0d30771a2395"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--administrador--tableta.png",
+      "before": "451b81a81a37cc7b080fb0bb208a74d6e28bec988a68929f0bcce3461fd3a4f3",
+      "sha256": "c4e7e95994c16b0b486471f2dde91883c79ecd7c4a902ee07c4e9dfa65d4e01a"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--dueno--escritorio-amplio.png",
+      "before": "895f2414982f920ac8b99a030fa1d52b2854f111ec887b11c66022079d69d9c2",
+      "sha256": "70ad4efb979a33f681277e99eb76fc289e6f39c39d2e6253323a746597a19cf6"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--dueno--escritorio.png",
+      "before": "2bcd87b64e4f31952ee176bcc50dce0fe019848d21ebcbe8696dd2e705d42193",
+      "sha256": "538ca441115d268bc6499ad986809cf8118cb1bcc4076f8d2a6fe17b062d3c13"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--dueno--movil.png",
+      "before": "f782b9ca1a2d836de3ff9e409ea80e9272e4da79aab2b47b680e36f28b9a1086",
+      "sha256": "23db262c50d208838c9f2b5680469b3335862e66e81fdbbf911edc79c60552ae"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--dueno--tableta.png",
+      "before": "e230f3a4eb8505a5941429acc397d2ddf2975cfde21a16e78827ac2ee24d30f2",
+      "sha256": "3bcf2ad052866da83ddef18c5af928e130fa269947e8c6caf97e27e393f10524"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--lectura--escritorio-amplio.png",
+      "before": "375767501c47b6f6ca1dff3dd2c3ab64977bd2fa2da7ae071de2ef437eb584d7",
+      "sha256": "0f90ce3cbb024093e873bce2d5261b340ae0da4b5f7eba896b124ea6828e84b1"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--lectura--escritorio.png",
+      "before": "95260505de8ad7815bdca4e270067b979630e7eb1bcc329c2314766b880421ce",
+      "sha256": "d2da0fdf2907894842c90c1b335996dcb38e00590ded662c2175d0194934204f"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--lectura--movil.png",
+      "before": "e0878f101e178f11ed455860787f4b9e07d0ad4b6099af04548999e421514289",
+      "sha256": "40ae55d9bd01d5517fcd38508289edb992ffdf18b20c09e93874460fc31f3db3"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--lectura--tableta.png",
+      "before": "888aa7b5b609d3df9ddd0838e20292ee380ef58362da7c5244093af685094f6d",
+      "sha256": "09e1397aed18b8b68b0aa609c173e01181b52903fba9ee307b2a55fd3a9b0c3f"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--operador-ice24--escritorio-amplio.png",
+      "before": "74359ca5b8a6c1b0a9cf01ac5905d17fed7fb5c982dc2d46e4f7a56bb771985a",
+      "sha256": "6c0202b2f91107b5dc1fd8f0469b66363c3c714c20838872068ad09f4c2719e7"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--operador-ice24--escritorio.png",
+      "before": "88842da9ad8455a612d23c8f57e63b66325b4acffce8241fc3f98613be3f9f8c",
+      "sha256": "7183c0fcfadc2ef175f46d79ea4219cf936e2ae4344df9f7a6bd3b1ffc9d001a"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--operador-ice24--movil.png",
+      "before": "d9acc2829a96bd31d23363c1b91b9d637921e3f1a0b9b54ddaf0873b29c9b25a",
+      "sha256": "0afde6a62b6cee6fd3ec544680b107ad45c64ce9d16c23db34a2433a11d8fa51"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--operador-ice24--tableta.png",
+      "before": "5589aa33681be3db391a427231701336c32bf035dda31efa28af7cc6d64a6204",
+      "sha256": "48f2aab2030336b97962f64bfc6ff4eef93e6c9f9c38e86ff9ba1fcb5000e2cc"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--solo-lectura--escritorio-amplio.png",
+      "before": "97da783430da5c950a5b7efedc3f4a58e86b0bffee691b75f8a0508ca9fe6af2",
+      "sha256": "6de31934b595c3538ef23ea739bd3647031cff01674bbccdb043bac322e65441"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--solo-lectura--escritorio.png",
+      "before": "7084b0cba043b7dace40f1a71fa951e1b95d71cd614c30f76aede9bbc6e67a4c",
+      "sha256": "c26d1194ae7e12fc6db7f00585e3f5a5a90d56ef121d7c6e0c5c2693c6881f4b"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--solo-lectura--movil.png",
+      "before": "b776363d10cfd0e6591bde45d9251cce9fefc2e07c7f600e128e0ea0b4507c00",
+      "sha256": "3446a2d64c47ddbeaf35e01f349dd92e927adf823dfe7ca13f8a1c931d0a5074"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--solo-lectura--tableta.png",
+      "before": "269ee60cbf6b8752bcc73faca6b3082f89ba79d63be082d28523ac48bc7a23a7",
+      "sha256": "0d5c511d6c07dc6d8babd3794d9b5f918956b0faa4f2ce58de24bef10dc84b01"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--tablero--movil.png",
+      "before": "aec3b80e9c6275ce4d662fdd2afca2076f547dc85130c4f90c4f2171b2985637",
+      "sha256": "5ae70867e6c44ce5f4f681ce3a2e219a6026d26f7f6f9583031b89d82e5bc9b8"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--tablero--tableta.png",
+      "before": "5e135d8a4a4720e5fe7cac6260666d477b9342031fd0cda3499f35d12f9a341f",
+      "sha256": "88927482dc725bcbbe26ea29dd3b7c93aa310d2056318fa3198d5fd86b01a6d7"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--tecnico--escritorio-amplio.png",
+      "before": "42ab0031e97f64a6f00e98bd8ae76c23785952433418271a453559e4fc1a7df5",
+      "sha256": "b6a3ce3895d06074fff356cdaa197e5c4fc26c0271d141da892630a2d6def22d"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--tecnico--escritorio.png",
+      "before": "022f2e40566381a0293619fd8266d2db37587ff8df985f45d613ef8e6cfe4f10",
+      "sha256": "63d11fdcd33e7d290ddd8087397a569ec6274f54b9055e40f4c79fad6289d4dc"
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-01--tecnico--tableta.png",
+      "before": "a722da5320d5a2170cfb892bccb3c235c054388032c82f6bd15df58630423155",
+      "sha256": "4d7e68aaf3812bbfd7a2ee29a29bdb87ca114eb923da711b984304ef08fefc5d"
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd23-tablero--1920.png",
+      "before": "33973d00ca25908f784da639a0b1845f56fd6453c05c84bea64555dd32d6b50c",
+      "sha256": "7fd429f8604b526224679b1b0af5723b59eaf0b91a74671de630a10910c0f75b"
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd23-tablero--360.png",
+      "before": "4c8a29052113ad1c75ce5d6f320672c567c3347dbf2db4b5447e51eba30e8667",
+      "sha256": "e182fb9e5cf8388fe2a1acce8c05df0b6a356d4ac62eb6152d15ed392d3dd6ce"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-filtered--normal--escritorio-amplio.png",
+      "before": "f538f4b6c8be9543840cce8f7884ab6aaa29bb8dcfe65e6408235b986e3ec1d5",
+      "sha256": "b72cd9460afb3162d1eab0ba82db77946fa04f2a3e29f2e82d349caa30bce0e1"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-filtered--normal--escritorio.png",
+      "before": "6f47807f89a87ad2d62a5d625aaf9b3b0492b45ae49cad141cc9d5894d9731fa",
+      "sha256": "3a542f9321f5b85e957a32d652ab571642b3180c7134baa997a1bdfc09ff7fff"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-filtered--normal--movil.png",
+      "before": "babb243f17d4e8538145065801f77ae962a8329a4f843e6a8bfd4abe4fdb1ca5",
+      "sha256": "7e971cfe6cd9e521734865c2888f506f66902f0fd9e7904d6b1b793b0ccc11df"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-filtered--normal--tableta.png",
+      "before": "1f6cd6c0077f6cd4c371bb06c44c1ce7932eca93d4042fbfcb5d032f5f2f84ac",
+      "sha256": "0e737a9d11d4efa17f0ad76bc94c75230ca1694d51332e920dc9ae9bdfa545aa"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-board--normal--escritorio-amplio.png",
+      "before": "98b90ee176155ec5085cdf33c01bc3a199003c243083eca0677dd72e80cced9e",
+      "sha256": "def38ab811490bdb2496fbbc723eae177c11da5c2fbc0f99e7232155b4330f95"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-board--normal--escritorio.png",
+      "before": "c68d1b67e3b80e84d2a2f26ff1107d8d48b6c5ad472d7fc7eca25b5176dfe1bb",
+      "sha256": "d0b7cf9fd6c145c942838bb6e2381bd8bbabac2bca6ff2d022a8b4c1a5657290"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-board--normal--movil.png",
+      "before": "1117976c987372cb76ab86853b1ec6af867cc8506ddb6658ef09ea1dfc96382d",
+      "sha256": "f4e4dcdd3deb34f90571c28fa6d3829cb6b9ce2f389c8dadc6a0df4a437fc113"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-board--normal--tableta.png",
+      "before": "ae5fd5febd2e08b9da141686fc8e4d3b675edb128077ccbfba934cfe639c4f98",
+      "sha256": "583afe12a2114e5e1390977e4115612b4986f5615e7f8114c5e76eb5946b1861"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio-amplio.png",
+      "before": "986bc6bab5d264b6bfd90fef069ea0601b9bcfb81862f74704004c38a6b3d7bc",
+      "sha256": "7d5f4ac670443b4e6f9d00dd46e65e09143f2d74d8b353b41b9078e5b2018ede"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png",
+      "before": "0d0d0938d89bef9b1865d63aaf7fe9f932f6452b4412defa326033cdbd148df6",
+      "sha256": "bc51938bd8891dc54296ed559526b284449a5079bdc224997e4ee4f4b1e927b8"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-list--normal--movil.png",
+      "before": "035b5935ccf59dfabb8f2a074a74ab11766a4f24ffa6409043b6bb67376c403d",
+      "sha256": "032087b50e8769d7987782bb76844f6f7bff631fb206a23d09edaec06757530f"
+    },
+    {
+      "path": "tests/visual/__screenshots__/work-orders-followup-list--normal--tableta.png",
+      "before": "7d5816807c806edcfd087691e69161863c54f952ece953a9a61714978c8456de",
+      "sha256": "ba4823ffca6b3f44af34744394f6c9b7b4dffbff829856807cbad741d7133eca"
+    }
+  ]
+}

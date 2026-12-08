@@ -38,7 +38,9 @@ test("ticket retry keeps values and key; navigation and offline protect pending 
     });
   });
   await page.goto("/maintenance/tickets/new");
-  await page.getByLabel("Máquina", { exact: true }).selectOption(demoIds.machine(1));
+  await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
+  await page.getByRole("combobox", { name: "Máquina", exact: true }).fill("Juárez");
+  await page.getByRole("option", { name: /ICE24-MTY-0001/ }).click();
   await page
     .getByRole("combobox", { name: "Sistema", exact: true })
     .selectOption(demoIds.catalog(2));
@@ -64,9 +66,9 @@ test("ticket retry keeps values and key; navigation and offline protect pending 
   await expect(page.getByRole("button", { name: "Reportar falla", exact: true })).toBeDisabled();
   await context.setOffline(false);
 });
-for (const width of [375, 768, 1280, 1440]) {
+for (const width of [360, 375, 768, 1280, 1440, 1920]) {
   test.describe(`F7 tickets ${width}`, () => {
-    test.use({ viewport: { width, height: 900 } });
+    test.use({ viewport: { width, height: 900 }, contextOptions: { reducedMotion: "reduce" } });
     test.beforeEach(async ({ page, context, baseURL }) => {
       await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
       await context.addCookies([
@@ -80,6 +82,7 @@ for (const width of [375, 768, 1280, 1440]) {
     });
     test("reports a fault with confirmed photo and fits the viewport", async ({ page }) => {
       await page.goto("/maintenance/tickets/new");
+      await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
       expect(await seriousViolations(page)).toEqual([]);
       const result = await reportTicketWithPhoto(page);
       expect(result.submitted?.evidenceIds).toEqual([result.fileId]);
@@ -95,11 +98,11 @@ for (const width of [375, 768, 1280, 1440]) {
       baseURL,
     }) => {
       await page.goto("/maintenance/tickets");
+      await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
       await page.getByRole("link", { name: /TKT-000001/ }).click();
       await expect(page.getByRole("heading", { name: "Seguimiento cronológico" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Guardar diagnóstico" })).toBeEnabled();
-      // Let the disabled-to-enabled color transition settle before measuring contrast.
-      await page.waitForTimeout(300);
+      await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
       expect(await seriousViolations(page)).toEqual([]);
       await context.addCookies([
         {

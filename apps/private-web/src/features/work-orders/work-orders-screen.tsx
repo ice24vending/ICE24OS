@@ -1,5 +1,12 @@
 "use client";
-import { FilterPanel, LiveRegion, PageHeader, PageWidth, type CollectionView } from "@ice24/ui";
+import {
+  FilterPanel,
+  LiveRegion,
+  PageHeader,
+  PageWidth,
+  type CollectionView,
+  type TableSort,
+} from "@ice24/ui";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { DownloadOrder } from "../sync/download-order";
 import { DownloadRoute } from "../sync/download-route";
@@ -9,6 +16,7 @@ import { useRef, useState, useSyncExternalStore, useTransition, type FormEvent }
 import { useSearchParams } from "next/navigation";
 import {
   Button,
+  Breadcrumbs,
   ButtonLink,
   Card,
   Icon,
@@ -27,9 +35,13 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { useUnsavedChanges, discardUnsavedChanges } from "../context/unsaved-changes";
 import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
-import { ORDER_LABELS, WorkOrdersCollection, byAttention } from "./work-orders-collection";
+import { ORDER_LABELS, WorkOrdersCollection, sortWorkOrders } from "./work-orders-collection";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
+import { FROM_PARAM, withOrigin } from "../navigation/deep-links";
+import { listOrigin, ReturnLink, rowLinkId } from "../navigation/return-focus";
+import { maintenanceReturn } from "../maintenance/detail-navigation";
+import { formatOperationalDate } from "../shared/operational-time";
 const ACTION_LABELS = {
   notify: "Marcar próximo",
   expire: "Marcar vencido",
@@ -63,6 +75,8 @@ export interface WorkOrdersScreenProps {
   queryString?: string;
   onFiltersChange?: (query: URLSearchParams) => void;
   filtering?: boolean;
+  onPresentationChange?: (values: Record<string, string>) => void;
+  now?: number;
 }
 /** Keep router preference outside the presentational screen used by the catalog. */
 export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
@@ -79,6 +93,7 @@ export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
       onViewChange={changeView}
       queryString={params.toString()}
       filtering={filtering}
+      onPresentationChange={(values) => changeQuery(values, ["volverA"])}
       onFiltersChange={(query) =>
         startTransition(() =>
           changeQuery({
@@ -86,6 +101,7 @@ export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
             state: query.get("state") ?? "",
             machineId: query.get("machineId") ?? "",
             assigneeId: query.get("assigneeId") ?? "",
+            mostrar: query.get("mostrar") ?? "",
           }),
         )
       }
@@ -113,8 +129,31 @@ export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"
 }
 export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const access = useAccountAccess();
-  const [visibleCount, setVisibleCount] = useState(20);
-  const [showCancelled, setShowCancelled] = useState(false);
+  const navigationQuery = new URLSearchParams(props.queryString);
+  const requestedCount = Number(navigationQuery.get("mostrar"));
+  const initialCount =
+    Number.isInteger(requestedCount) && requestedCount >= 20 && requestedCount <= 100
+      ? requestedCount
+      : 20;
+  const [visibleCount, setVisibleCount] = useState(initialCount);
+  const [showCancelled, setShowCancelled] = useState(navigationQuery.get("anuladas") === "1");
+  const initialSort: TableSort | null = navigationQuery.has("orden")
+    ? {
+        columnId: navigationQuery.get("orden")!,
+        direction: navigationQuery.get("direccion") === "desc" ? "descending" : "ascending",
+      }
+    : null;
+  const [sort, setSort] = useState<TableSort | null>(initialSort);
+  const presentationSource = ["mostrar", "anuladas", "orden", "direccion"]
+    .map((key) => navigationQuery.get(key) ?? "")
+    .join("|");
+  const [appliedPresentation, setAppliedPresentation] = useState(presentationSource);
+  if (appliedPresentation !== presentationSource) {
+    setAppliedPresentation(presentationSource);
+    setVisibleCount(initialCount);
+    setShowCancelled(navigationQuery.get("anuladas") === "1");
+    setSort(initialSort);
+  }
   const [localView, setLocalView] = useState<CollectionView>("lista");
   const collectionView = props.collectionView ?? localView;
   const ready = useSyncExternalStore(
@@ -131,6 +170,11 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   useUnsavedChanges(dirty);
   const blocked = !ready || busy || props.readOnly || !access.canWrite || !access.online;
   const order = props.detail?.order;
+  const back = maintenanceReturn(navigationQuery.get(FROM_PARAM));
+  const detailOrigin = order
+    ? `/maintenance/work-orders/${order.id}${props.queryString ? `?${props.queryString}` : ""}`
+    : back.href;
+  const orderHref = (id: string) => withOrigin(`/maintenance/work-orders/${id}`, back.href);
   const startAction = props.detail?.actions.find((action) => action.action === "start");
   const administrativeActions =
     props.detail?.actions.filter((action) => ["notify", "expire"].includes(action.action)) ?? [];
@@ -198,19 +242,31 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   // Presentation can change while filters are still in flight; it must not reset their values.
   const sourceQuery = new URLSearchParams(appliedQuery);
   sourceQuery.delete("vista");
+  for (const key of ["mostrar", "anuladas", "orden", "direccion", "volverA"])
+    sourceQuery.delete(key);
   const source = `${props.contextId}:${sourceQuery}`;
   const [pendingFilters, setPendingFilters] = useState({ source, query: appliedQuery.toString() });
   if (pendingFilters.source !== source) {
     setPendingFilters({ source, query: appliedQuery.toString() });
-    setVisibleCount(20);
+    setVisibleCount(initialCount);
   }
   const filterQuery = new URLSearchParams(
     pendingFilters.source === source ? pendingFilters.query : appliedQuery,
   );
   filterQuery.set("vista", collectionView);
+  if (sort) {
+    filterQuery.set("orden", sort.columnId);
+    filterQuery.set("direccion", sort.direction === "descending" ? "desc" : "asc");
+  } else {
+    filterQuery.delete("orden");
+    filterQuery.delete("direccion");
+  }
+  if (navigationQuery.has("anuladas") || showCancelled)
+    filterQuery.set("anuladas", showCancelled ? "1" : "0");
   const appliedView = filterQuery.get("view") ?? defaultView;
   const applyFilters = (next: URLSearchParams) => {
     next.delete("cursor");
+    next.delete("mostrar");
     next.set("vista", collectionView);
     if (props.lockedMachineId) next.set("machineId", props.lockedMachineId);
     setPendingFilters({ source, query: next.toString() });
@@ -278,7 +334,16 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
       : []),
   ].map((chip) => ({ ...chip, onRemove: () => changeFilter(chip.id, "") }));
   const loadedItems = props.items ?? [];
-  const visibleItems = [...loadedItems].sort(byAttention).slice(0, visibleCount);
+  const originQuery = new URLSearchParams(filterQuery);
+  originQuery.set("mostrar", String(visibleCount));
+  originQuery.set("anuladas", showCancelled ? "1" : "0");
+  const origin = listOrigin("/maintenance/work-orders", originQuery);
+  const sortedItems = sortWorkOrders(loadedItems, sort);
+  const visibleItems =
+    collectionView === "bloques" ? sortedItems : sortedItems.slice(0, visibleCount);
+  const nextPageQuery = new URLSearchParams(originQuery);
+  nextPageQuery.delete("mostrar");
+  if (props.nextCursor) nextPageQuery.set("cursor", props.nextCursor);
   const shownCount = visibleItems.filter(
     (item) => showCancelled || item.state !== "cancelled",
   ).length;
@@ -310,14 +375,36 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   return (
     <PageWidth
       as="main"
-      variant={props.mode === "list" ? "full" : "reading"}
+      variant={props.mode === "create" ? "reading" : "full"}
       id="main-content"
       className={`ids-layout work-orders-screen${props.mode === "list" ? "" : " tickets-screen"}`}
       aria-busy={props.mode === "list" ? props.filtering || undefined : undefined}
       data-work-orders-ready={ready ? "true" : "false"}
+      data-page-ready={String(ready && !props.filtering)}
+      data-page-breadcrumbs={props.mode !== "list" ? "true" : undefined}
     >
+      {props.mode !== "list" && (
+        <Breadcrumbs
+          className="ids-detail-layout__crumbs--with-back"
+          items={[
+            { label: "Mantenimiento", href: "/maintenance" },
+            { label: "Órdenes", href: "/maintenance/work-orders" },
+            { label: order?.folio ?? title },
+          ]}
+        />
+      )}
       <PageHeader
         title={title}
+        eyebrow={props.mode === "detail" ? order?.folio : undefined}
+        backLink={
+          props.mode !== "list" ? (
+            <ReturnLink
+              href={back.href}
+              listName={back.label}
+              linkId={rowLinkId(order?.id ?? "new-order")}
+            />
+          ) : undefined
+        }
         description={
           props.mode === "list"
             ? "Consulta las órdenes de trabajo, su estado, su fecha límite y su responsable."
@@ -342,11 +429,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
           <p>
             {saved.folio} · {ORDER_LABELS[saved.state]}
           </p>
-          <ButtonLink
-            icon="document"
-            variant="secondary"
-            href={`/maintenance/work-orders/${saved.id}`}
-          >
+          <ButtonLink icon="document" variant="secondary" href={orderHref(saved.id)}>
             Ver orden actualizada
           </ButtonLink>
         </Card>
@@ -372,7 +455,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               {props.failure === "forbidden"
                 ? props.mode === "list"
                   ? "Ir al resumen"
-                  : "Volver a órdenes"
+                  : "Consultar órdenes"
                 : "Volver a intentar"}
             </ButtonLink>
           }
@@ -404,7 +487,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               <ButtonLink
                 icon="document"
                 variant="secondary"
-                href={`/maintenance/work-orders/${props.options.existingOrderId}`}
+                href={orderHref(props.options.existingOrderId)}
               >
                 Ver orden existente
               </ButtonLink>
@@ -450,204 +533,228 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
           )}
         </>
       ) : order && props.detail ? (
-        <>
-          <Card title={order.folio}>
-            <StatusTag
-              tone={
-                order.state === "overdue" || order.state === "nonconforming" ? "warning" : "info"
-              }
-            >
-              {ORDER_LABELS[order.state]}
-            </StatusTag>
-            <p>
-              {order.machineCode} · {order.definition.name}
-            </p>
-            <p>Responsable: {order.assigneeName}</p>
-            <p>
-              Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
-            </p>
-            {order.ticketId && (
-              <div className="work-order-origin">
-                <StatusTag tone="info">
-                  Ticket origen{props.sourceTicketFolio ? ` · ${props.sourceTicketFolio}` : ""}
-                </StatusTag>
-                <ButtonLink
-                  icon="document"
-                  variant="secondary"
-                  href={`/maintenance/tickets/${order.ticketId}?fromOrder=${order.id}`}
-                >
-                  Ver reporte original
-                </ButtonLink>
-              </div>
-            )}
-          </Card>
-          <Card title="Procedimiento y requisitos">
-            <p>
-              {order.definition.procedure ||
-                "La versión de plantilla usada no define un procedimiento adicional."}
-            </p>
-            <h3>Checklist</h3>
-            <ul>
-              {order.definition.checklist.map((item) => (
-                <li key={item.code}>
-                  {item.label}
-                  {item.required ? " · Obligatorio" : ""}
-                </li>
-              ))}
-            </ul>
-            <h3>Evidencia de cierre</h3>
-            <p>
-              {order.definition.evidenceRules.required
-                ? `Mínimo ${order.definition.evidenceRules.minimumFiles} archivos requeridos.`
-                : "Sin archivos obligatorios en esta versión."}
-            </p>
-            <h3>Piezas previstas</h3>
-            {order.definition.plannedParts?.length ? (
+        <div className="ids-detail-layout__body ids-detail-layout__body--aside">
+          <div className="ids-detail-layout__main">
+            <Card title="Datos de la orden">
+              <StatusTag
+                tone={
+                  order.state === "nonconforming"
+                    ? "danger"
+                    : order.state === "completed"
+                      ? "success"
+                      : order.state === "with_observations" || order.state === "overdue"
+                        ? "warning"
+                        : "info"
+                }
+              >
+                {ORDER_LABELS[order.state]}
+              </StatusTag>
+              <p>
+                {order.machineCode} · {order.definition.name}
+              </p>
+              <p>Responsable: {order.assigneeName}</p>
+              <p>
+                Fecha límite:{" "}
+                {order.dueAt
+                  ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
+                  : "Sin fecha programada"}
+              </p>
+              <p>
+                Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
+              </p>
+              {order.ticketId && (
+                <div className="work-order-origin">
+                  <ButtonLink
+                    id={rowLinkId(order.ticketId)}
+                    data-row-link
+                    icon="document"
+                    variant="secondary"
+                    href={withOrigin(
+                      `/maintenance/tickets/${order.ticketId}?fromOrder=${order.id}`,
+                      detailOrigin,
+                    )}
+                  >
+                    Ver ticket {props.sourceTicketFolio ?? "de origen"}
+                  </ButtonLink>
+                </div>
+              )}
+            </Card>
+            <Card title="Procedimiento y requisitos">
+              <p>
+                {order.definition.procedure ||
+                  "La versión de plantilla usada no define un procedimiento adicional."}
+              </p>
+              <h3>Pasos</h3>
               <ul>
-                {order.definition.plannedParts.map((part) => (
-                  <li key={part.code}>
-                    {part.name}: {part.quantity} {part.unit}
+                {order.definition.checklist.map((item) => (
+                  <li key={item.code}>
+                    {item.label}
+                    {item.required ? " · Obligatorio" : ""}
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p>Sin piezas previstas en esta versión de plantilla.</p>
-            )}
-          </Card>
-          <Card title="Acciones disponibles">
-            {startAction && !startAction.allowed && (
-              <aside className="work-order-consultation" aria-label="Modo consulta">
-                <Icon name="info" />
-                <p>
-                  <strong>Modo consulta.</strong> {startAction.message}
-                  {access.userId !== order.assigneeId &&
-                    " Solo el técnico asignado puede iniciar esta orden."}
-                  {" Puedes consultar la ejecución y sus requisitos."}
-                </p>
-              </aside>
-            )}
-            <section className="work-order-action-group" aria-labelledby="order-execution-title">
-              <h3 id="order-execution-title">Ejecución y seguimiento</h3>
-              <p className="work-order-action-help">
-                El cierre requiere completar la ejecución y sus evidencias.
+              <h3>Evidencia de cierre</h3>
+              <p>
+                {order.definition.evidenceRules.required
+                  ? `Mínimo ${order.definition.evidenceRules.minimumFiles} archivos requeridos.`
+                  : "Sin archivos obligatorios en esta versión."}
               </p>
-              <div className="work-order-action-links">
-                {startAction?.allowed && (
-                  <form onSubmit={(event) => void submit(event, "transitions")}>
-                    <input type="hidden" name="action" value="start" />
-                    <Button
-                      icon="play"
-                      variant="primary"
-                      type="submit"
-                      disabled={blocked}
-                      disabledReason={writeReason}
-                    >
-                      Iniciar orden
-                    </Button>
-                  </form>
-                )}
-                <ButtonLink
-                  icon="edit"
-                  variant={startAction?.allowed ? "secondary" : "primary"}
-                  href={`/maintenance/work-orders/${order.id}/execute`}
-                >
-                  Consultar ejecución
-                </ButtonLink>
-                {order.state === "in_progress" && (
-                  <ButtonLink
-                    icon="check-circle"
-                    variant="secondary"
-                    href={`/maintenance/work-orders/${order.id}/close`}
-                  >
-                    Revisar cierre
-                  </ButtonLink>
-                )}
-                {["completed", "with_observations", "nonconforming", "corrected"].includes(
-                  order.state,
-                ) && (
-                  <ButtonLink
-                    icon="compare"
-                    variant="secondary"
-                    href={`/maintenance/work-orders/${order.id}/review`}
-                  >
-                    Revisar y corregir
-                  </ButtonLink>
-                )}
-              </div>
-            </section>
-            {administrativeActions.length > 0 && (
-              <section
-                className="work-order-action-group work-order-action-group--secondary"
-                aria-labelledby="order-administration-title"
-              >
-                <h3 id="order-administration-title">Administración del estado</h3>
-                <div className="work-order-administrative-actions">
-                  {administrativeActions.map((action) => (
-                    <form
-                      className="work-order-action-item"
-                      key={action.action}
-                      onSubmit={(event) => void submit(event, "transitions")}
-                    >
-                      <input type="hidden" name="action" value={action.action} />
+              <h3>Piezas previstas</h3>
+              {order.definition.plannedParts?.length ? (
+                <ul>
+                  {order.definition.plannedParts.map((part) => (
+                    <li key={part.code}>
+                      {part.name}: {part.quantity} {part.unit}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Sin piezas previstas en esta versión de plantilla.</p>
+              )}
+            </Card>
+            <Card title="Seguimiento">
+              <WorkOrderTimeline events={props.detail.events} />
+            </Card>
+          </div>
+          <aside className="ids-detail-layout__aside" aria-label="Acciones de la orden">
+            <Card title="Acciones disponibles">
+              {startAction && !startAction.allowed && (
+                <aside className="work-order-consultation" aria-label="Modo consulta">
+                  <Icon name="info" />
+                  <p>
+                    <strong>Modo consulta.</strong> {startAction.message}
+                    {access.userId !== order.assigneeId &&
+                      " Solo el técnico asignado puede iniciar esta orden."}
+                    {" Puedes consultar la ejecución y sus requisitos."}
+                  </p>
+                </aside>
+              )}
+              <section className="work-order-action-group" aria-labelledby="order-execution-title">
+                <h3 id="order-execution-title">Ejecución y seguimiento</h3>
+                <p className="work-order-action-help">
+                  El cierre requiere completar la ejecución y sus evidencias.
+                </p>
+                <div className="work-order-action-links">
+                  {startAction?.allowed && (
+                    <form onSubmit={(event) => void submit(event, "transitions")}>
+                      <input type="hidden" name="action" value="start" />
                       <Button
-                        icon={action.action === "notify" ? "clock" : "warning"}
-                        variant="secondary"
+                        icon="play"
+                        variant="primary"
                         type="submit"
-                        disabled={blocked || !action.allowed}
-                        disabledReason={!action.allowed ? action.message : writeReason}
+                        disabled={blocked}
+                        disabledReason={writeReason}
                       >
-                        {ACTION_LABELS[action.action]}
+                        Iniciar orden
                       </Button>
                     </form>
-                  ))}
+                  )}
+                  <ButtonLink
+                    icon="edit"
+                    variant={startAction?.allowed ? "secondary" : "primary"}
+                    id="order-execute"
+                    data-row-link
+                    href={withOrigin(`/maintenance/work-orders/${order.id}/execute`, detailOrigin)}
+                  >
+                    Consultar ejecución
+                  </ButtonLink>
+                  {order.state === "in_progress" && (
+                    <ButtonLink
+                      icon="check-circle"
+                      variant="secondary"
+                      id="order-close"
+                      data-row-link
+                      href={withOrigin(`/maintenance/work-orders/${order.id}/close`, detailOrigin)}
+                    >
+                      Revisar cierre
+                    </ButtonLink>
+                  )}
+                  {["completed", "with_observations", "nonconforming", "corrected"].includes(
+                    order.state,
+                  ) && (
+                    <ButtonLink
+                      icon="compare"
+                      variant="secondary"
+                      id="order-review"
+                      data-row-link
+                      href={withOrigin(`/maintenance/work-orders/${order.id}/review`, detailOrigin)}
+                    >
+                      Revisar y corregir
+                    </ButtonLink>
+                  )}
                 </div>
               </section>
-            )}
-          </Card>
-          <DownloadOrder order={order} contextId={props.contextId} csrfToken={props.csrfToken} />
-          {props.detail?.offlineLease && (
-            <p>
-              Descarga reservada para el dispositivo {props.detail.offlineLease.deviceId}. Vigente
-              hasta{" "}
-              {new Date(props.detail.offlineLease.expiresAt).toLocaleString("es-MX", {
-                timeZone: "America/Mexico_City",
-              })}{" "}
-              (hora de Ciudad de México).
-            </p>
-          )}
-          {props.detail?.canReleaseOffline && (
-            <ReleaseOrder
-              order={order}
-              contextId={props.contextId}
-              csrfToken={props.csrfToken}
-              disabled={!!blocked}
-            />
-          )}
-          {props.detail.canReassign && (
-            <Card title="Cambiar técnico antes de iniciar">
-              <form
-                onSubmit={(event) => void submit(event, "assignment")}
-                onChange={() => setDirty(true)}
-              >
-                <fieldset disabled={blocked}>
-                  {technicianSelect}
-                  {reason}
-                  <Button
-                    icon="user-plus"
-                    variant="secondary"
-                    type="submit"
-                    disabled={blocked || !technicians.length}
-                  >
-                    Cambiar responsable
-                  </Button>
-                </fieldset>
-              </form>
+              {administrativeActions.length > 0 && (
+                <section
+                  className="work-order-action-group work-order-action-group--secondary"
+                  aria-labelledby="order-administration-title"
+                >
+                  <h3 id="order-administration-title">Administración del estado</h3>
+                  <div className="work-order-administrative-actions">
+                    {administrativeActions.map((action) => (
+                      <form
+                        className="work-order-action-item"
+                        key={action.action}
+                        onSubmit={(event) => void submit(event, "transitions")}
+                      >
+                        <input type="hidden" name="action" value={action.action} />
+                        <Button
+                          icon={action.action === "notify" ? "clock" : "warning"}
+                          variant="secondary"
+                          type="submit"
+                          disabled={blocked || !action.allowed}
+                          disabledReason={!action.allowed ? action.message : writeReason}
+                        >
+                          {ACTION_LABELS[action.action]}
+                        </Button>
+                      </form>
+                    ))}
+                  </div>
+                </section>
+              )}
             </Card>
-          )}
-          <Card title="Seguimiento">
-            <WorkOrderTimeline events={props.detail.events} />
-          </Card>
-        </>
+            <DownloadOrder order={order} contextId={props.contextId} csrfToken={props.csrfToken} />
+            {props.detail?.offlineLease && (
+              <p>
+                Descarga reservada para el dispositivo {props.detail.offlineLease.deviceId}. Vigente
+                hasta{" "}
+                {new Date(props.detail.offlineLease.expiresAt).toLocaleString("es-MX", {
+                  timeZone: "America/Mexico_City",
+                })}{" "}
+                (hora de Ciudad de México).
+              </p>
+            )}
+            {props.detail?.canReleaseOffline && (
+              <ReleaseOrder
+                order={order}
+                contextId={props.contextId}
+                csrfToken={props.csrfToken}
+                disabled={!!blocked}
+              />
+            )}
+            {props.detail.canReassign && (
+              <Card title="Cambiar técnico antes de iniciar">
+                <form
+                  onSubmit={(event) => void submit(event, "assignment")}
+                  onChange={() => setDirty(true)}
+                >
+                  <fieldset disabled={blocked}>
+                    {technicianSelect}
+                    {reason}
+                    <Button
+                      icon="user-plus"
+                      variant="secondary"
+                      type="submit"
+                      disabled={blocked || !technicians.length}
+                    >
+                      Cambiar responsable
+                    </Button>
+                  </fieldset>
+                </form>
+              </Card>
+            )}
+          </aside>
+        </div>
       ) : props.mode === "list" ? (
         <>
           {props.canDownloadRoute &&
@@ -753,10 +860,24 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             <section aria-label="Órdenes de trabajo" className="work-order-list">
               <WorkOrdersCollection
                 items={visibleItems}
+                now={props.now}
+                getOrderHref={(item) => withOrigin(`/maintenance/work-orders/${item.id}`, origin)}
+                getOrderLinkId={(item) => rowLinkId(item.id)}
+                sort={sort}
+                onSortChange={(next) => {
+                  setSort(next);
+                  props.onPresentationChange?.({
+                    orden: next.columnId,
+                    direccion: next.direction === "descending" ? "desc" : "asc",
+                  });
+                }}
                 view={collectionView}
                 onViewChange={props.onViewChange ?? setLocalView}
                 showCancelled={showCancelled}
-                onShowCancelledChange={setShowCancelled}
+                onShowCancelledChange={(value) => {
+                  setShowCancelled(value);
+                  props.onPresentationChange?.({ anuladas: value ? "1" : "0" });
+                }}
                 actions={(item) => (
                   <DownloadOrder
                     order={item}
@@ -766,23 +887,27 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   />
                 )}
               />
-              {visibleCount < props.items.length && (
+              {collectionView === "lista" && visibleCount < props.items.length && (
                 <Button
                   icon="plus"
                   variant="secondary"
                   disabled={!ready}
-                  onClick={() => setVisibleCount((count) => count + 20)}
+                  onClick={() => {
+                    const nextCount = Math.min(visibleCount + 20, loadedItems.length, 100);
+                    setVisibleCount(nextCount);
+                    props.onPresentationChange?.({ mostrar: String(nextCount) });
+                  }}
                 >
                   Cargar más órdenes
                 </Button>
               )}
             </section>
           )}
-          {props.nextCursor && visibleCount >= (props.items?.length ?? 0) && (
+          {props.nextCursor && visibleItems.length >= loadedItems.length && (
             <ButtonLink
               icon="chevron-right"
               variant="secondary"
-              href={`/maintenance/work-orders?${new URLSearchParams({ ...Object.fromEntries(filterQuery), cursor: props.nextCursor })}`}
+              href={`/maintenance/work-orders?${nextPageQuery}`}
             >
               Siguiente página
             </ButtonLink>

@@ -30,6 +30,36 @@ export function withReturnFocus(href: string, linkId: string): string {
 
 const RETURN_POSITION_ITEM = "ice24.return-position";
 
+interface ReturnPosition {
+  linkId: string;
+  path: string;
+  y: number;
+  containers?: { key: string; left: number; top: number }[];
+}
+function returnContainers(link: HTMLAnchorElement) {
+  const containers: { key: string; element: HTMLElement }[] = [];
+  let tableIndex = 0;
+  for (let parent = link.parentElement; parent; parent = parent.parentElement) {
+    const key =
+      parent.dataset.returnScroll ??
+      (parent.classList.contains("ids-table__scroll") ? `table-${tableIndex++}` : undefined);
+    if (key) containers.push({ key, element: parent });
+  }
+  return containers;
+}
+function storedPositions(): ReturnPosition[] {
+  const saved: unknown = JSON.parse(sessionStorage.getItem(RETURN_POSITION_ITEM) ?? "[]");
+  return (Array.isArray(saved) ? saved : [saved]).filter(
+    (item): item is ReturnPosition =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof item.linkId === "string" &&
+      typeof item.path === "string" &&
+      typeof item.y === "number" &&
+      Number.isFinite(item.y),
+  );
+}
+
 /**
  * Reading position of a list when one of its row links is followed (the shell listens for it):
  * where that row sat in the viewport, so content above it that folds (mobile filters) does not
@@ -38,21 +68,39 @@ const RETURN_POSITION_ITEM = "ice24.return-position";
 export function rememberListPosition(link: HTMLAnchorElement) {
   if (!link.id) return;
   try {
-    const path = `${window.location.pathname}${window.location.search}`;
+    const destination = new URL(link.href, window.location.href);
+    const origin = nextPath(destination.searchParams.get(FROM_PARAM));
+    const canonical = origin ? new URL(origin, window.location.origin) : null;
+    // The link may materialize implicit filters/view. Remember that exact return URL.
+    const path =
+      canonical?.pathname === window.location.pathname
+        ? `${canonical.pathname}${canonical.search}`
+        : `${window.location.pathname}${window.location.search}`;
     const y = link.getBoundingClientRect().top;
-    sessionStorage.setItem(RETURN_POSITION_ITEM, JSON.stringify({ linkId: link.id, path, y }));
+    const containers = returnContainers(link).map(({ key, element }) => ({
+      key,
+      left: element.scrollLeft,
+      top: element.scrollTop,
+    }));
+    // A ticket may open an order before returning to its list. Keep both reading positions.
+    const saved = storedPositions().filter((item) => item.path !== path || item.linkId !== link.id);
+    sessionStorage.setItem(
+      RETURN_POSITION_ITEM,
+      JSON.stringify([...saved.slice(-9), { linkId: link.id, path, y, containers }]),
+    );
   } catch {
     // Without storage the return still focuses the row; only the exact position is lost.
   }
 }
 
-function takeListPosition(linkId: string, path: string): number | null {
+function takeListPosition(linkId: string, path: string): ReturnPosition | null {
   try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(RETURN_POSITION_ITEM) ?? "null");
-    sessionStorage.removeItem(RETURN_POSITION_ITEM);
-    if (typeof saved !== "object" || saved === null) return null;
-    const { linkId: id, path: from, y } = saved as Record<string, unknown>;
-    return id === linkId && from === path && typeof y === "number" ? y : null;
+    const positions = storedPositions();
+    const saved = positions.find((item) => item.linkId === linkId && item.path === path);
+    const rest = positions.filter((item) => item !== saved);
+    if (rest.length) sessionStorage.setItem(RETURN_POSITION_ITEM, JSON.stringify(rest));
+    else sessionStorage.removeItem(RETURN_POSITION_ITEM);
+    return saved ?? null;
   } catch {
     return null;
   }
@@ -64,7 +112,12 @@ function inView(element: HTMLElement) {
   const top = Number.parseFloat(root.getPropertyValue("--shell-sticky-start")) || 0;
   const bottom = Number.parseFloat(root.getPropertyValue("--shell-sticky-end")) || 0;
   const rect = element.getBoundingClientRect();
-  return rect.top >= top && rect.bottom <= window.innerHeight - bottom;
+  return (
+    rect.top >= top &&
+    rect.bottom <= window.innerHeight - bottom &&
+    rect.left >= 0 &&
+    rect.right <= window.innerWidth
+  );
 }
 
 /**
@@ -82,7 +135,9 @@ export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): b
   url.searchParams.delete(RETURN_FOCUS_PARAM);
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   const saved = takeListPosition(linkId, `${url.pathname}${url.search}`);
-  const candidate = document.getElementById(linkId);
+  const candidate = Array.from(main.querySelectorAll<HTMLAnchorElement>("a[data-row-link]")).find(
+    (item) => item.id === linkId,
+  );
   const link =
     candidate instanceof HTMLAnchorElement &&
     candidate.hasAttribute("data-row-link") &&
@@ -97,8 +152,18 @@ export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): b
     target.focus();
     return true;
   }
-  const place = () =>
-    window.scrollBy({ top: link.getBoundingClientRect().top - saved, behavior: "instant" });
+  const place = () => {
+    if (Array.isArray(saved.containers)) {
+      for (const { key, element: container } of returnContainers(link)) {
+        const position = saved.containers.find((item) => item?.key === key);
+        if (position && Number.isFinite(position.left) && Number.isFinite(position.top)) {
+          container.scrollLeft = position.left;
+          container.scrollTop = position.top;
+        }
+      }
+    }
+    window.scrollBy({ top: link.getBoundingClientRect().top - saved.y, behavior: "instant" });
+  };
   place();
   link.focus({ preventScroll: true });
   // Slow devices keep reflowing the list (cards, folded filters) after the first frames: keep the
@@ -117,7 +182,8 @@ export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): b
     requestAnimationFrame(() => {
       if (!link.isConnected) return;
       place();
-      if (!inView(link)) link.scrollIntoView({ block: "center", behavior: "instant" });
+      if (!inView(link))
+        link.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
     }),
   );
   return true;
@@ -140,7 +206,7 @@ export function ReturnLink({
       className={`${buttonClassName({ variant: "tertiary", size: "sm" })} ids-page-header__back`}
     >
       <Icon name="chevron-left" className="ids-button__icon" />
-      Volver a {listName}
+      Volver {listName.startsWith("el ") ? `al ${listName.slice(3)}` : `a ${listName}`}
     </Link>
   );
 }

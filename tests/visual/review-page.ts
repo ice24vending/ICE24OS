@@ -154,12 +154,19 @@ export async function openReviewState(
     if (state.capture === "loading") {
       const response = await page.goto(url, { waitUntil: state.steps?.length ? "load" : "commit" });
       // Some forms load after a selection, rather than during server rendering.
+      if (state.steps?.some((step) => "fill" in step && step.role))
+        await page.locator('main:visible[data-page-ready="true"]').waitFor();
       for (const step of state.steps ?? []) {
         if ("expand" in step)
           await page.locator("summary").filter({ hasText: step.expand }).first().click();
         else if ("select" in step)
           await page.getByLabel(step.select, { exact: true }).selectOption(step.value);
-        else if ("fill" in step) await page.getByLabel(step.fill).fill(step.value);
+        else if ("fill" in step)
+          await (
+            step.role
+              ? page.getByRole(step.role, { name: step.fill, exact: true })
+              : page.getByLabel(step.fill)
+          ).fill(step.value);
         else await page.getByRole(step.role ?? "button", { name: step.click, exact: true }).click();
       }
       await page
@@ -202,14 +209,16 @@ export async function openReviewState(
     if (state.focusAfterSteps) await page.emulateMedia({ reducedMotion: "reduce" });
     const response = await page.goto(url, { waitUntil: "load" });
     if (state.queuedWorkOrder) {
-      const { offlineFieldFlow } = await import("../e2e/maintenance/offline-field-flow");
-      await offlineFieldFlow(page, bases.web, undefined, { stopAfterQueue: true });
-      // Server unavailable: preserve real queued photos/closure without sending them.
+      // Block health before opening the downloaded order: an already-authorized sync can
+      // otherwise reach the first queued photo after the flow disconnects the browser.
+      // Preserve the real pending photos/closure without simulating a successful upload.
       await page
         .context()
         .route("**/api/synchronization/health", (route) =>
           route.fulfill({ status: 503, json: { message: "Servicio temporalmente no disponible" } }),
         );
+      const { offlineFieldFlow } = await import("../e2e/maintenance/offline-field-flow");
+      await offlineFieldFlow(page, bases.web, undefined, { stopAfterQueue: true });
       await page.context().setOffline(Boolean(state.offlineAfterQueue));
       await page.goto(url, { waitUntil: "load" });
       await page.getByRole("heading", { name: "Foto pendiente" }).first().waitFor();
@@ -248,6 +257,8 @@ export async function openReviewState(
     if (state.openContextSelector) await page.click(".context-trigger");
     const before = new URL(page.url()).pathname;
     try {
+      if (state.steps?.some((step) => "fill" in step && step.role))
+        await page.locator('main:visible[data-page-ready="true"]').waitFor();
       for (const step of state.steps ?? []) {
         if ("expand" in step)
           await page.locator("summary").filter({ hasText: step.expand }).first().click();
@@ -257,7 +268,11 @@ export async function openReviewState(
             .first()
             .click({ timeout: 10_000 });
         else if ("fill" in step)
-          await page.getByLabel(step.fill).first().fill(step.value, { timeout: 10_000 });
+          await (
+            step.role
+              ? page.getByRole(step.role, { name: step.fill, exact: true })
+              : page.getByLabel(step.fill).first()
+          ).fill(step.value, { timeout: 10_000 });
         else
           // By role: the context trigger's aria-label also says "Sucursal"/"Máquina", and the
           // label text of required fields carries a hidden "*" that breaks exact getByLabel.

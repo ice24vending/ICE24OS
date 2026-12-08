@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   DEMO_COOKIE,
   defaultDemoState,
@@ -12,10 +12,17 @@ const machineId = "c0000000-0000-4000-8000-000000000001";
 const orderLinks = (page: Page) =>
   page.locator('.work-order-list a[href^="/maintenance/work-orders/"]');
 const orderIds = async (page: Page) =>
-  orderLinks(page).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-async function ready(page: Page) {
-  await expect(page.locator('main[data-work-orders-ready="true"]')).toBeVisible();
+  orderLinks(page).evaluateAll((links) =>
+    links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  );
+const orderLink = (scope: Page | Locator, folio: string) =>
+  scope.getByRole("link", { name: new RegExp(`^(?:Ver orden )?${folio}$`) });
+async function ready(page: Page, title = "Órdenes de trabajo · ICE24 OS") {
+  await expect(
+    page.locator('main:visible[data-work-orders-ready="true"][data-page-ready="true"]'),
+  ).toBeVisible();
   await expect(page.locator("main:visible")).toHaveCount(1);
+  await expect(page).toHaveTitle(title);
 }
 async function setDemo(page: Page, state: Partial<DemoState> = {}) {
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
@@ -78,7 +85,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(page.locator(".work-order-count")).toHaveText(
         "Mostrando 1 de 1 orden cargada en esta página.",
       );
-      await expect(page.getByRole("region", { name: /^Revisión y seguimiento ·/ })).toContainText(
+      await expect(page.getByRole("region", { name: /^Cierre conforme ·/ })).toContainText(
         "Completado",
       );
 
@@ -127,19 +134,25 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await setDemo(page, { maintenance: "operation" });
       await page.goto("/maintenance/work-orders?view=assigned&vista=lista");
       await ready(page);
-      const followup = page.getByRole("region", { name: /^Revisión y seguimiento ·/ });
-      for (const state of ["Completado", "Con observaciones", "No conforme", "Corregido"])
+      const followup = page.getByRole("region", { name: /^Con seguimiento ·/ });
+      const conforming = page.getByRole("region", { name: /^Cierre conforme ·/ });
+      const corrections = page.getByRole("region", { name: /^Correcciones registradas ·/ });
+      const pending = page.getByRole("region", { name: /^Pendientes de iniciar ·/ });
+      for (const state of ["Con observaciones", "No conforme"])
         await expect(followup.getByText(state, { exact: true }).first()).toBeVisible();
-      await expect(followup).not.toContainText(/pendiente/i);
-      await expect(followup.getByRole("link", { name: "OT-000005", exact: true })).toBeVisible();
+      await expect(conforming.getByText("Completado", { exact: true }).first()).toBeVisible();
+      await expect(conforming).not.toContainText("No conforme");
+      await expect(corrections.getByText("Corregido", { exact: true })).toBeVisible();
+      await expect(orderLink(conforming, "OT-000005")).toBeVisible();
       const cancelled = page.getByRole("button", { name: "Anuladas · 1 orden", exact: true });
       await expect(cancelled).toHaveAttribute("aria-expanded", "false");
-      await expect(page.getByRole("link", { name: "OT-000007", exact: true })).toHaveCount(0);
+      await expect(orderLink(page, "OT-000007")).toHaveCount(0);
       await expect(page.locator(".work-order-count")).toHaveText(
         "Mostrando 11 de 12 órdenes cargadas en esta página.",
       );
       await cancelled.click();
       await expect(cancelled).toHaveAttribute("aria-expanded", "true");
+      await expect(page).toHaveURL(/[?&]anuladas=1(?:&|$)/);
       await expect(page.locator(".work-order-count")).toHaveText(
         "Mostrando 12 de 12 órdenes cargadas en esta página.",
       );
@@ -151,6 +164,9 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(cancelled).toHaveAttribute("aria-expanded", "true");
       await cancelled.click();
       await expect(cancelled).toHaveAttribute("aria-expanded", "false");
+      await expect(page).toHaveURL(/[?&]anuladas=0(?:&|$)/);
+      await ready(page);
+      await expect(page).toHaveTitle("Órdenes de trabajo · ICE24 OS");
       expect(await seriousViolations(page)).toEqual([]);
 
       const lane = page.getByRole("region", { name: "Carril del tablero de órdenes", exact: true });
@@ -176,21 +192,24 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
           documentFits: document.documentElement.scrollWidth <= innerWidth,
         };
       });
-      expect(geometry.overflow).toBe(true);
+      // Five progress columns fit on the wide desktop; narrower screens retain a scroll lane.
+      expect(geometry.overflow).toBe(width < 1920);
       expect(geometry.verticalOverflow).toBe(true);
       expect(geometry.height).toBeLessThan(geometry.availableHeight);
-      expect(geometry.continuationVisible).toBe(true);
+      expect(geometry.continuationVisible).toBe(width < 1920);
       expect(geometry.documentFits).toBe(true);
       expect(Math.min(...geometry.widths)).toBeGreaterThanOrEqual(280);
       expect(Math.max(...geometry.tops) - Math.min(...geometry.tops)).toBeLessThan(2);
       await lane.focus();
       await page.keyboard.press("ArrowRight");
-      await expect.poll(() => lane.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+      if (geometry.overflow)
+        await expect.poll(() => lane.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+      else await expect.poll(() => lane.evaluate((element) => element.scrollLeft)).toBe(0);
       await lane.evaluate((element) => {
         element.scrollLeft = 0;
       });
       await lane.focus();
-      const reviewed = followup.getByRole("link", { name: "OT-000005", exact: true });
+      const reviewed = orderLink(conforming, "OT-000005");
       for (
         let step = 0;
         step < 40 && !(await reviewed.evaluate((link) => link === document.activeElement));
@@ -229,8 +248,9 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
           firstLinkVisibility.hitIsLink,
         JSON.stringify(firstLinkVisibility, null, 2),
       ).toBe(true);
-      // A long follow-up group scrolls inside the bounded lane, and Tab reveals the whole link.
-      const lastFollowup = followup.getByRole("link").last();
+      // The longest stage scrolls inside the bounded lane; keyboard navigation reveals its link.
+      await lane.focus();
+      const lastFollowup = pending.getByRole("link").last();
       for (
         let step = 0;
         step < 40 && !(await lastFollowup.evaluate((link) => link === document.activeElement));
@@ -260,7 +280,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         true,
       );
       await reviewed.press("Enter");
-      await ready(page);
+      await ready(page, "Orden de trabajo · ICE24 OS");
       await expect(
         page.getByText(
           "Ejecución revisada: evidencia y resultado conformes. No requiere corrección.",
@@ -320,5 +340,7 @@ test("UXD-17 counts the loaded page, preserves pagination filters and keeps a ze
   await expect(page.getByRole("button", { name: /^Quitar Estado:/ })).toHaveCount(0);
   await ready(page);
   await expect(page.getByRole("radio", { name: "Tablero", exact: true })).toBeChecked();
-  await expect(page.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");
+  await expect(page.getByRole("region", { name: /^Pendientes de iniciar · / })).toContainText(
+    "OT-000002",
+  );
 });

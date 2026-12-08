@@ -19,7 +19,9 @@ import { useRestoreFocus } from "../../components/use-restore-focus";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { discardUnsavedChanges, useUnsavedChanges } from "../context/unsaved-changes";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
-import { ReturnLink, rowLinkId } from "../navigation/return-focus";
+import { maintenanceReturn } from "../maintenance/detail-navigation";
+import { FROM_PARAM, withOrigin } from "../navigation/deep-links";
+import { RETURN_FOCUS_PARAM, ReturnLink, rowLinkId } from "../navigation/return-focus";
 import {
   EVENT_LABELS,
   PRIORITIES,
@@ -256,10 +258,19 @@ export function TicketDetailScreen({
     }
   }
   const zone = detail?.timeZone ?? "America/Mexico_City";
+  const origin = maintenanceReturn(
+    params.get(FROM_PARAM) ?? params.get("volver"),
+    detail?.originOrder && permissions.includes("maintenance.orders-read")
+      ? `/maintenance/work-orders/${detail.originOrder.id}`
+      : ticketReturnHref(params.get("volver")),
+  );
+  const originParams = new URLSearchParams(params.toString());
+  originParams.delete(RETURN_FOCUS_PARAM);
+  const currentHref = `/maintenance/tickets/${id}${originParams.size ? `?${originParams}` : ""}`;
   return (
     <PageWidth
       as="main"
-      variant="reading"
+      variant="full"
       id="main-content"
       aria-label="Detalle del ticket"
       data-page-ready={String(!loading)}
@@ -274,13 +285,7 @@ export function TicketDetailScreen({
           { label: "Tickets", href: ticketReturnHref(params.get("volver")) },
           { label: ticket?.folio ?? "Detalle" },
         ]}
-        backLink={
-          <ReturnLink
-            href={ticketReturnHref(params.get("volver"))}
-            linkId={rowLinkId(id)}
-            listName="tickets"
-          />
-        }
+        backLink={<ReturnLink href={origin.href} linkId={rowLinkId(id)} listName={origin.label} />}
         statuses={
           ticket && (
             <>
@@ -296,15 +301,20 @@ export function TicketDetailScreen({
           access.online && (
             <ButtonLink
               icon="user-plus"
-              href={`/maintenance/work-orders/new?sourceType=ticket&sourceId=${id}`}
+              id={rowLinkId("new-order")}
+              data-row-link
+              href={withOrigin(
+                `/maintenance/work-orders/new?sourceType=ticket&sourceId=${id}`,
+                currentHref,
+              )}
             >
               Asignar técnico
             </ButtonLink>
           )
         }
+        navigation={<MaintenanceNavigation current="tickets" />}
         banner={
           <>
-            <MaintenanceNavigation current="tickets" />
             {!loading && !failure && (!mayWrite || !access.online) && (
               <StatusPanel
                 title={!access.online ? "Sin conexión" : "Consulta de ticket"}
@@ -315,16 +325,6 @@ export function TicketDetailScreen({
                     ? "Puedes consultar la información visible. Los cambios requieren conexión."
                     : "Puedes consultar el reporte y su seguimiento."}
                 </p>
-              </StatusPanel>
-            )}
-            {detail?.originOrder && permissions.includes("maintenance.orders-read") && (
-              <StatusPanel title={`Reporte origen de ${detail.originOrder.folio}`}>
-                <ButtonLink
-                  variant="secondary"
-                  href={`/maintenance/work-orders/${detail.originOrder.id}`}
-                >
-                  Volver a {detail.originOrder.folio}
-                </ButtonLink>
               </StatusPanel>
             )}
           </>
@@ -473,7 +473,12 @@ export function TicketDetailScreen({
                       <ButtonLink
                         variant="secondary"
                         icon="document"
-                        href={`/maintenance/work-orders/${ticket.workOrderId}`}
+                        id={rowLinkId(ticket.workOrderId)}
+                        data-row-link="true"
+                        href={withOrigin(
+                          `/maintenance/work-orders/${ticket.workOrderId}`,
+                          currentHref,
+                        )}
                       >
                         Ver orden de trabajo
                       </ButtonLink>

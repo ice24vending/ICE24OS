@@ -9,6 +9,41 @@
   gap: var(--space-3);
   margin-top: var(--space-4);
 }
+.tickets-screen__body {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+.tickets-screen__form {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--ids-page-reading-width);
+}
+.tickets-screen__summary {
+  display: none;
+  min-width: 0;
+}
+.tickets-screen__summary dl {
+  display: grid;
+  gap: var(--space-4);
+}
+.tickets-screen__summary dt {
+  font: var(--font-label-md);
+  color: var(--color-text-muted);
+}
+.tickets-screen__summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (width >= 80rem) {
+  .tickets-screen__body {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  }
+  .tickets-screen__summary {
+    display: block;
+  }
+}
 .tickets-screen section {
   display: grid;
   gap: var(--space-4);

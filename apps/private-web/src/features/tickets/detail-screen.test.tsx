@@ -3,8 +3,11 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const access = vi.hoisted(() => ({ canWrite: true, online: true, markReadOnly: vi.fn() }));
+const navigation = vi.hoisted(() => ({
+  query: "volver=%2Fmaintenance%2Ftickets%3Fpriority%3Dhigh",
+}));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("volver=%2Fmaintenance%2Ftickets%3Fpriority%3Dhigh"),
+  useSearchParams: () => new URLSearchParams(navigation.query),
 }));
 vi.mock("../account-shell/access-provider", () => ({ useAccountAccess: () => access }));
 vi.mock("../context/unsaved-changes", () => ({
@@ -36,6 +39,7 @@ afterEach(() => {
   vi.clearAllMocks();
   access.canWrite = true;
   access.online = true;
+  navigation.query = "volver=%2Fmaintenance%2Ftickets%3Fpriority%3Dhigh";
 });
 const loaded = () =>
   waitFor(() => expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true"));
@@ -100,6 +104,12 @@ describe("ticket detail", () => {
       expect(!!screen.queryByRole("link", { name: "Asignar técnico" })).toBe(
         ["owner", "admin"].includes(persona),
       );
+      if (["owner", "admin"].includes(persona)) {
+        expect(screen.getByRole("link", { name: "Asignar técnico" }).id).toBe("fila-new-order");
+        expect(
+          screen.getByRole("link", { name: "Asignar técnico" }).hasAttribute("data-row-link"),
+        ).toBe(true);
+      }
       expect(screen.getAllByRole("main")).toHaveLength(1);
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       expect(screen.getByRole("link", { name: "Volver a tickets" }).getAttribute("href")).toContain(
@@ -114,9 +124,39 @@ describe("ticket detail", () => {
     expect(screen.queryByRole("button", { name: "Guardar diagnóstico" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
     expect(screen.getByRole("link", { name: "Ver orden de trabajo" }).getAttribute("href")).toMatch(
-      /^\/maintenance\/work-orders\/[0-9a-f-]+$/,
+      /^\/maintenance\/work-orders\/[0-9a-f-]+\?desde=/,
     );
     expect(screen.getByText("Atención iniciada")).toBeTruthy();
+  });
+  it("keeps one top return and carries a nested origin and focus target to the order", async () => {
+    const origin =
+      "/maintenance/tickets?priority=high&vista=bloques&cuenta=account&sucursal=branch";
+    navigation.query = new URLSearchParams({ desde: origin }).toString();
+    render(<TicketDetailScreen {...props} id="70000000-0000-4000-8000-000000000385" />);
+    await loaded();
+    expect(screen.getAllByRole("link", { name: /^Volver a / })).toHaveLength(1);
+    const back = new URL(
+      screen.getByRole("link", { name: "Volver a tickets" }).getAttribute("href")!,
+      "https://ice24.invalid",
+    );
+    expect(back.searchParams.get("cuenta")).toBe("account");
+    expect(back.searchParams.get("vista")).toBe("bloques");
+    const order = screen.getByRole("link", { name: "Ver orden de trabajo" });
+    expect(order.hasAttribute("data-row-link")).toBe(true);
+    expect(order.id).toMatch(/^fila-/);
+    const nested = new URL(
+      new URL(order.getAttribute("href")!, "https://ice24.invalid").searchParams.get("desde")!,
+      "https://ice24.invalid",
+    );
+    expect(nested.searchParams.get("desde")).toBe(origin);
+  });
+  it("falls back safely for an invalid direct origin", async () => {
+    navigation.query = "desde=https%3A%2F%2Fevil.invalid";
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    expect(screen.getByRole("link", { name: "Volver a tickets" }).getAttribute("href")).toMatch(
+      /^\/maintenance\/tickets\?volverA=/,
+    );
   });
   it("sends the current version and preserves the idempotency key and input after a failure", async () => {
     render(<TicketDetailScreen {...props} />);

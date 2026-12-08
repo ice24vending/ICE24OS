@@ -52,7 +52,19 @@
   color: var(--color-text-muted);
   font: var(--font-body-sm);
 }
+.work-order-collection-scope,
+.work-order-group__description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  overflow-wrap: anywhere;
+}
+.work-order-board__column .work-order-group__description {
+  margin-block-end: var(--space-3);
+}
 .work-order-board-lane {
+  /* Keep absolute screen-reader labels inside this scroller, as in the shared table pattern. */
+  position: relative;
   min-width: 0;
   max-width: 100%;
   /* Long groups keep the scrollbar reachable within the unobscured viewport. */
@@ -84,6 +96,24 @@
 }
 .work-order-board__column h2 {
   margin-top: 0;
+}
+.work-order-board__column--info {
+  border-block-start: var(--space-1) solid var(--color-status-info-emphasis);
+}
+.work-order-board__column--success {
+  border-block-start: var(--space-1) solid var(--color-status-success-emphasis);
+}
+.work-order-board__column--info h2,
+.work-order-board__column--success h2 {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-default);
+}
+.work-order-board__column--info h2 {
+  background: var(--color-status-info-bg);
+}
+.work-order-board__column--success h2 {
+  background: var(--color-status-success-bg);
 }
 .work-order-cancelled {
   padding-block-start: var(--space-3);

@@ -59,15 +59,19 @@ describe("tickets list", () => {
     expect(next.searchParams.get("sort")).toBe("recent");
     expect(next.searchParams.get("limit")).toBe("1");
     expect(next.searchParams.get("cursor")).toContain("|");
-    expect(screen.getByRole("link", { name: "TKT-000003" }).getAttribute("href")).toContain(
-      "volver=",
+    const detail = new URL(
+      screen.getByRole("link", { name: "Ver ticket TKT-000003" }).getAttribute("href")!,
+      "https://ice24.invalid",
+    );
+    expect(detail.searchParams.get("desde")).toBe(
+      "/maintenance/tickets?limit=1&sort=recent&vista=lista",
     );
   });
   it("still opens a bookmarked legacy UUID page without opting it into a different order", async () => {
     mock.query = "limit=1&cursor=70000000-0000-4000-8000-000000000384";
     render(<TicketsListScreen {...props} />);
     await loaded();
-    expect(screen.getByRole("link", { name: "TKT-000002" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ver ticket TKT-000002" })).toBeTruthy();
     expect(String(vi.mocked(fetch).mock.calls[0]![0])).not.toContain("sort=");
   });
   it("preserves the incoming machine filter and marks a selected KPI accessibly", async () => {

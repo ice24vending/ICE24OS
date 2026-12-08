@@ -8,7 +8,7 @@ import {
 import { readBrowserSession } from "../../server/session/session";
 import { callPrivateApi } from "../../server/session/supabase-auth";
 import { authorizeWorkOrderBff } from "./work-orders-authorization";
-import { ExecutionScreen } from "./execution-screen";
+import { RoutedExecutionScreen } from "./routed-execution-screen";
 
 export async function ExecutionPage({
   id,
@@ -69,7 +69,7 @@ export async function ExecutionPage({
       </PageWidth>
     );
   return (
-    <ExecutionScreen
+    <RoutedExecutionScreen
       order={order.data.order}
       detail={execution.data}
       mode={mode}

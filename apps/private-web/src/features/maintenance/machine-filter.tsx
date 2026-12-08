@@ -20,12 +20,14 @@ export function MaintenanceMachineFilter({
   value: controlledValue,
   onValueChange,
   readOnly = false,
+  clearLabel = "Quitar filtro de máquina",
 }: {
   options: readonly MachineFilterOption[];
   defaultValue?: string;
   value?: string;
   onValueChange?: (value: string) => void;
   readOnly?: boolean;
+  clearLabel?: string;
 }) {
   const id = useId();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
@@ -131,7 +133,7 @@ export function MaintenanceMachineFilter({
           type="button"
           variant="tertiary"
           icon="close"
-          label="Quitar filtro de máquina"
+          label={clearLabel}
           disabled={!ready}
           className="maintenance-machine-filter__clear"
           onClick={() => {

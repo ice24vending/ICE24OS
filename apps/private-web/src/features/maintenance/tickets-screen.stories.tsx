@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TicketsScreen } from "./tickets-screen";
 import "./tickets.css";
+import "./maintenance.css";
 import "../files/files.css";
 const meta = {
   title: "Mantenimiento/Tickets",

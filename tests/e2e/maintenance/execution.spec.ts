@@ -57,12 +57,16 @@ for (const width of [375, 768, 1280, 1440])
       expect(await seriousViolations(page)).toEqual([]);
     });
     test("links missing requirements and prevents closure", async ({ page }) => {
-      await page.goto("/maintenance/work-orders/10000000-0000-4000-8000-0000000007d3/close");
+      const orderPath = "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d3";
+      await page.goto(`${orderPath}/close`);
+      await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
       await expect(page.getByRole("button", { name: "Confirmar cierre" })).toBeDisabled();
-      await expect(page.getByRole("link", { name: /Falta Temperatura/ })).toHaveAttribute(
-        "href",
-        /execute#evidence-temperature$/,
-      );
+      const missing = page.getByRole("link", { name: /Falta Temperatura/ });
+      await expect(missing).toBeVisible();
+      const target = new URL((await missing.getAttribute("href"))!, page.url());
+      expect(target.pathname).toBe(`${orderPath}/execute`);
+      expect(target.hash).toBe("#evidence-temperature");
+      expect(target.searchParams.get("desde")).toBe(orderPath);
     });
     test("reopens with a required reason while preserving the visible history", async ({
       page,

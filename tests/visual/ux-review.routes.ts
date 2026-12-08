@@ -66,8 +66,15 @@ export interface ReviewState {
 /** One interaction, located by accessible role/label like a person would find it. */
 export type ReviewStep =
   | { readonly expand: string }
-  | { readonly click: string; readonly role?: "button" | "checkbox" | "link" | "tab" | "radio" }
-  | { readonly fill: string; readonly value: string }
+  | {
+      readonly click: string;
+      readonly role?: "button" | "checkbox" | "link" | "tab" | "radio" | "option";
+    }
+  | {
+      readonly fill: string;
+      readonly value: string;
+      readonly role?: "combobox" | "textbox" | "searchbox";
+    }
   | { readonly select: string; readonly value: string };
 
 /** Gallery sections (F6-05), in the order of the Storybook catalog. */
@@ -1086,7 +1093,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     section: "maintenance",
     review:
       route.id === "ui-wo-01"
-        ? "UXD-17: Lista y Tablero con los mismos grupos por atención, Revisión y seguimiento visible y Anuladas separado y plegable. Filtros comunes, selector compacto y conteo de registros visibles/cargados; tablero horizontal contenido y accesible."
+        ? "UXD-23: Lista y Tablero agrupados por avance real; urgencias e incidencias en cada orden, cierre conforme separado del seguimiento y correcciones registradas sin presuponer resultado. Anuladas aparte. Filtros comunes y conteos del conjunto cargado; carril horizontal contenido y accesible."
         : "Qué revisar: responsable elegible, checklist y procedimiento congelados, piezas previstas y motivos de acciones bloqueadas. Consulta sin controles de escritura; filas compactas, conteo y Cargar más; filtros explícitos y origen guiado.",
     states: [
       ...(route.id === "ui-wo-01"
@@ -1116,10 +1123,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   ...(["lista", "bloques"] as const).map((view): ReviewRoute => ({
     id: `work-orders-followup-${view === "lista" ? "list" : "board"}`,
     section: "maintenance",
-    title: `UXD-17 · Seguimiento de órdenes · ${view === "lista" ? "Lista" : "Tablero"}`,
+    title: `UXD-23 · Avance de órdenes · ${view === "lista" ? "Lista" : "Tablero"}`,
     path: `/maintenance/work-orders?view=assigned&vista=${view}`,
     review:
-      "Órdenes completadas, con observaciones, no conformes y corregidas visibles en Revisión y seguimiento, incluida una completada ya revisada. Anuladas permanece separado. El carril del tablero indica continuación sin desbordar la página.",
+      "Todos los estados reales se conservan: pendientes de iniciar, en atención, con seguimiento, cierre conforme y correcciones registradas; anuladas aparte. No conforme nunca se presenta como satisfactorio. El carril indica continuación sin desbordar la página y cada tarjeta tiene Ver orden.",
     states: [
       {
         id: "normal",
@@ -1141,7 +1148,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     section: "maintenance",
     review:
       route.id === "ui-tkt-01"
-        ? "Máquina, sistema, prioridad explicada, evidencia privada, lectura y seguimiento cronológico."
+        ? "Un selector buscable de máquina con teclado; secciones Máquina, Falla y Fotos, ayuda junto al control de evidencia y formulario de ancho legible con resumen auxiliar en escritorio."
         : "UXD-07: tabla adaptable, filtros conservados, KPI del ámbito, prioridad y estado con texto, evidencia privada y acciones por permiso.",
     states: [
       normal,
@@ -1150,7 +1157,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
             {
               id: "con-maquina",
               label: "Máquina elegida y fotos",
-              steps: [{ select: "Máquina", value: "c0000000-0000-4000-8000-000000000001" }],
+              steps: [
+                { fill: "Máquina", value: "ICE24-MTY-0001", role: "combobox" as const },
+                { click: "ICE24-MTY-0001 · Despachadora Juárez", role: "option" as const },
+              ],
             },
           ]
         : []),
@@ -1158,7 +1168,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       route.id === "ui-tkt-01"
         ? {
             ...loading,
-            steps: [{ select: "Máquina", value: "c0000000-0000-4000-8000-000000000001" }],
+            steps: [
+              { fill: "Máquina", value: "ICE24-MTY-0001", role: "combobox" as const },
+              { click: "ICE24-MTY-0001 · Despachadora Juárez", role: "option" as const },
+            ],
           }
         : loading,
       failing,

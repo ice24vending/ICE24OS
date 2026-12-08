@@ -162,6 +162,121 @@ it.each([0, 1, 4])("reports %s loaded orders without implying an account total",
   ).toBeTruthy();
 });
 
+it.each([25, 94])(
+  "shows every loaded board column after %s pending orders while keeping the list limit and next page",
+  (pendingCount) => {
+    const states = [
+      "in_progress",
+      "with_observations",
+      "nonconforming",
+      "corrected",
+      "completed",
+      "cancelled",
+    ] as const;
+    const items = [
+      ...Array.from({ length: pendingCount }, (_, index) => ({
+        ...detail.order,
+        id: `pending-${index}`,
+        folio: `OT-${index}`,
+      })),
+      ...states.map((state) => ({ ...detail.order, id: state, folio: `OT-${state}`, state })),
+    ];
+    render(
+      <WorkOrdersScreen
+        mode="list"
+        contextId="context"
+        csrfToken="csrf"
+        items={items}
+        nextCursor="next-page"
+        queryString="mostrar=20&cuenta=account"
+      />,
+    );
+    expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(20);
+    expect(screen.queryByRole("link", { name: "Siguiente página" })).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Tablero" }));
+    expect(screen.queryByRole("button", { name: "Cargar más órdenes" })).toBeNull();
+    for (const [label, count] of [
+      ["Pendientes de iniciar", pendingCount],
+      ["En atención", 1],
+      ["Con seguimiento", 2],
+      ["Correcciones registradas", 1],
+      ["Cierre conforme", 1],
+    ] as const) {
+      const group = screen.getByRole("region", {
+        name: `${label} · ${count} ${count === 1 ? "orden" : "órdenes"}`,
+      });
+      expect(within(group).getAllByRole("link")).toHaveLength(count);
+      expect(within(group).queryByText("Sin órdenes")).toBeNull();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Anuladas · 1 orden" }));
+    expect(screen.getByRole("link", { name: "Ver orden OT-cancelled" })).toBeTruthy();
+    expect(
+      screen.getByText(
+        `Mostrando ${items.length} de ${items.length} órdenes cargadas en esta página; hay más páginas.`,
+      ),
+    ).toBeTruthy();
+    const next = new URL(
+      screen.getByRole("link", { name: "Siguiente página" }).getAttribute("href")!,
+      "https://test.invalid",
+    );
+    expect(Object.fromEntries(next.searchParams)).toMatchObject({
+      cursor: "next-page",
+      vista: "bloques",
+      cuenta: "account",
+      anuladas: "1",
+    });
+    expect(next.searchParams.has("mostrar")).toBe(false);
+    expect(next.searchParams.has("orden")).toBe(false);
+    fireEvent.click(screen.getByRole("radio", { name: "Lista" }));
+    expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(20);
+    expect(screen.getByRole("button", { name: "Cargar más órdenes" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Siguiente página" })).toBeNull();
+  },
+);
+
+it("preserves default critical-first ordering in return URLs, filters and reloaded presentation", () => {
+  const items = [
+    { ...detail.order, id: "near", folio: "OT-near", dueAt: "2026-11-10T18:00:00.000Z" },
+    {
+      ...detail.order,
+      id: "critical",
+      folio: "OT-critical",
+      dueAt: "2027-12-10T18:00:00.000Z",
+      ticketPriority: "critical" as const,
+    },
+  ];
+  const onFiltersChange = vi.fn();
+  const props = {
+    mode: "list" as const,
+    contextId: "context",
+    csrfToken: "csrf",
+    items,
+    onFiltersChange,
+  };
+  const { rerender } = render(<WorkOrdersScreen {...props} />);
+  const names = () =>
+    screen.getAllByRole("link", { name: /^Ver orden/ }).map((link) => link.textContent);
+  expect(names()).toEqual(["Ver orden OT-critical", "Ver orden OT-near"]);
+  const href = screen.getByRole("link", { name: "Ver orden OT-critical" }).getAttribute("href")!;
+  const origin = new URL(
+    new URL(href, "https://test.invalid").searchParams.get("desde")!,
+    "https://test.invalid",
+  );
+  expect(origin.searchParams.has("orden")).toBe(false);
+  expect(origin.searchParams.has("direccion")).toBe(false);
+  rerender(<WorkOrdersScreen {...props} queryString={origin.searchParams.toString()} />);
+  expect(names()).toEqual(["Ver orden OT-critical", "Ver orden OT-near"]);
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "scheduled" },
+  });
+  expect(onFiltersChange.mock.calls.at(-1)![0].has("orden")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Fecha límite" }));
+  expect(names()).toEqual(["Ver orden OT-near", "Ver orden OT-critical"]);
+  expect(screen.getByRole("columnheader", { name: "Fecha límite" }).getAttribute("aria-sort")).toBe(
+    "ascending",
+  );
+});
+
 it("counts only visible records and reveals cancelled orders independently of follow-up", () => {
   const items = ["completed", "with_observations", "corrected", "cancelled"].map((state, i) => ({
     ...detail.order,
@@ -238,6 +353,7 @@ it("applies changes immediately while preserving scope, presentation, context an
     state: "completed",
     limit: "4",
     cursor: "next-id",
+    anuladas: "0",
   });
   fireEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
   expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
@@ -377,4 +493,130 @@ it("leaves a forbidden list for the summary instead of retrying the forbidden ro
   render(<WorkOrdersScreen mode="list" failure="forbidden" contextId="context" csrfToken="csrf" />);
   expect(screen.getByRole("link", { name: "Ir al resumen" }).getAttribute("href")).toBe("/summary");
   expect(screen.queryByText("Volver a intentar")).toBeNull();
+});
+
+it("restores presentation from a changed URL and orders the entire loaded page before slicing", () => {
+  const items = Array.from({ length: 100 }, (_, i) => ({
+    ...detail.order,
+    id: `order-${i + 1}`,
+    folio: `OT-${String(i + 1).padStart(3, "0")}`,
+  }));
+  const props = { mode: "list" as const, contextId: "context", csrfToken: "csrf", items };
+  const view = render(
+    <WorkOrdersScreen {...props} queryString="orden=folio&direccion=desc&mostrar=40" />,
+  );
+  const rows = () => document.querySelectorAll(".ids-table__row--linked");
+  expect(rows()).toHaveLength(40);
+  expect(rows()[0]?.textContent).toContain("OT-100");
+  view.rerender(<WorkOrdersScreen {...props} queryString="orden=folio&direccion=asc&mostrar=20" />);
+  expect(rows()).toHaveLength(20);
+  expect(rows()[0]?.textContent).toContain("OT-001");
+});
+
+it("preserves the latest sort and cancelled visibility on the next page without carrying the loaded amount", () => {
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={[{ ...detail.order, state: "cancelled" }]}
+      nextCursor="next"
+      queryString="orden=folio&direccion=desc&mostrar=40&anuladas=1&cuenta=account"
+    />,
+  );
+  const href = screen.getByRole("link", { name: "Siguiente página" }).getAttribute("href")!;
+  const query = new URL(href, "http://test").searchParams;
+  expect(Object.fromEntries(query)).toMatchObject({
+    orden: "folio",
+    direccion: "desc",
+    anuladas: "1",
+    cursor: "next",
+    cuenta: "account",
+  });
+  expect(query.has("mostrar")).toBe(false);
+});
+
+it("caps a bookmarked partial page at the loaded limit and preserves it after URL commit and return", () => {
+  const items = Array.from({ length: 100 }, (_, index) => ({
+    ...detail.order,
+    id: `order-${index + 1}`,
+    folio: `OT-${String(index + 1).padStart(3, "0")}`,
+  }));
+  const onPresentationChange = vi.fn();
+  const props = {
+    mode: "list" as const,
+    contextId: "context",
+    csrfToken: "csrf",
+    items,
+    onPresentationChange,
+  };
+  const view = render(<WorkOrdersScreen {...props} queryString="mostrar=99" />);
+  expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(99);
+  fireEvent.click(screen.getByRole("button", { name: "Cargar más órdenes" }));
+  expect(onPresentationChange).toHaveBeenLastCalledWith({ mostrar: "100" });
+  view.rerender(<WorkOrdersScreen {...props} queryString="mostrar=100" />);
+  expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(100);
+  expect(screen.queryByRole("button", { name: "Cargar más órdenes" })).toBeNull();
+  const href = screen.getByRole("link", { name: "Ver orden OT-100" }).getAttribute("href")!;
+  const origin = new URL(href, "https://ice24.invalid").searchParams.get("desde")!;
+  expect(new URL(origin, "https://ice24.invalid").searchParams.get("mostrar")).toBe("100");
+});
+
+it("restores the requested visible amount when a committed URL also changes the result filters", () => {
+  const items = Array.from({ length: 60 }, (_, index) => ({
+    ...detail.order,
+    id: `order-${index + 1}`,
+    folio: `OT-${String(index + 1).padStart(3, "0")}`,
+  }));
+  const props = { mode: "list" as const, contextId: "context", csrfToken: "csrf" };
+  const view = render(
+    <WorkOrdersScreen
+      {...props}
+      items={items}
+      filters={{ state: "scheduled", view: "pending" }}
+      queryString="state=scheduled&mostrar=20"
+    />,
+  );
+  expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(20);
+  view.rerender(
+    <WorkOrdersScreen
+      {...props}
+      items={items.map((order) => ({ ...order, state: "completed" }))}
+      filters={{ state: "completed", view: "pending" }}
+      queryString="state=completed&mostrar=40"
+    />,
+  );
+  expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(40);
+  expect(screen.getByRole("combobox", { name: "Estado" })).toHaveProperty("value", "completed");
+  expect(document.querySelector(".work-order-count")?.textContent).toContain("Mostrando 40 de 60");
+});
+
+it("keeps the latest sort and cancelled disclosure when filtering after an explicit initial presentation", () => {
+  const onFiltersChange = vi.fn();
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={[
+        detail.order,
+        { ...detail.order, id: "cancelled", folio: "OT-2", state: "cancelled" },
+      ]}
+      queryString="orden=folio&direccion=asc&anuladas=0&mostrar=40"
+      onFiltersChange={onFiltersChange}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Folio/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Anuladas · 1 orden" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Estado" }), {
+    target: { value: "completed" },
+  });
+  const query: URLSearchParams = onFiltersChange.mock.calls.at(-1)![0];
+  expect(Object.fromEntries(query)).toMatchObject({
+    state: "completed",
+    orden: "folio",
+    direccion: "desc",
+    anuladas: "1",
+  });
+  expect(query.has("mostrar")).toBe(false);
 });
