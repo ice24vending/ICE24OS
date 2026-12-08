@@ -55,8 +55,8 @@ test.describe("UXD-19 · ajustes integrales", () => {
 
   test("N4: los campos de la ficha usan el borde de control", async ({ page }) => {
     await open(page, `/machines/${machine.id}`, 1280);
-    await page.getByRole("button", { name: "Editar nombre y marca" }).click();
-    const form = page.getByRole("form", { name: "Editar nombre y marca" });
+    await page.getByRole("button", { name: "Editar máquina" }).click();
+    const form = page.getByRole("form", { name: "Editar máquina" });
     const input = form.locator("input:not([type=checkbox]):not([type=hidden])").first();
     const control = await page.evaluate(() => {
       const probe = document.createElement("span");

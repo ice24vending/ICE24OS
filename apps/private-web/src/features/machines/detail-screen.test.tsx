@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const search = vi.hoisted(() => ({ query: "" }));
@@ -11,9 +11,10 @@ import { defaultDemoState, type DemoState } from "../../server/demo/state";
 import { DEMO_ACCOUNTS } from "../../server/demo/fixtures";
 import { ROLE_PERMISSIONS } from "../../server/demo/personas";
 import { MachineDetailScreen } from "./detail-screen";
-import { MachineAdministration } from "./machine-administration";
+import { FailureError } from "../../components/system-state/failure";
+import { MachineSensitiveActions } from "./machine-administration";
+import { MachineGeneralData } from "./machine-editor";
 import { machineDetailFixture } from "../../server/demo/machine-detail";
-import { createEquipmentClient } from "../equipment/configuration-client";
 import { machineAccessSchema, machinePermissions, recordDate } from "./detail-model";
 
 afterEach(() => {
@@ -176,101 +177,159 @@ describe("UXD-04 single machine detail", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Historial" }));
     expect(Boolean(screen.queryByRole("radio", { name: "Auditoría" }))).toBe(role === "AU");
   });
-  it("keeps MFA requirements and submits inline metadata with row_version", async () => {
-    const state = defaultDemoState();
-    const calls = mockApi(state);
-    const request = new DemoRequest(state, now);
-    const machine = machineDetailFixture(request, id)!;
+  function editor(props: Partial<Parameters<typeof MachineGeneralData>[0]> = {}) {
+    const machine = machineDetailFixture(new DemoRequest(defaultDemoState(), now), id)!;
+    const send = vi.fn().mockResolvedValue({});
+    const all = {
+      machine,
+      branches: [
+        { id: machine.branch_id, status: "active", data: { name: "Centro" } },
+        { id: "b-2", status: "active", data: { name: "Norte" } },
+      ],
+      canManage: true,
+      disabled: false,
+      hasMfa: true,
+      client: { get: vi.fn(), send },
+      refresh: vi.fn(async () => undefined),
+      ...props,
+    };
+    return { machine, send, all, ...render(<MachineGeneralData {...all} />) };
+  }
+  const openEditor = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "Editar máquina" }));
+    return within(screen.getByRole("form", { name: "Editar máquina" }));
+  };
+  it("saves name, status and branch together, with one reason and confirmation", async () => {
+    const { machine, send } = editor();
+    const form = await openEditor();
+    const save = form.getByRole("button", { name: "Guardar cambios" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    expect(form.queryByLabelText("Motivo del cambio")).toBeNull();
+    await userEvent.clear(form.getByLabelText("Nombre"));
+    await userEvent.type(form.getByLabelText("Nombre"), "Equipo actualizado");
+    expect(form.queryByLabelText("Motivo del cambio")).toBeNull();
+    await userEvent.selectOptions(form.getByLabelText("Estado operativo"), "off");
+    await userEvent.selectOptions(form.getByLabelText("Sucursal"), "b-2");
+    await userEvent.type(form.getByLabelText("Motivo del cambio"), "Cambio autorizado");
+    await userEvent.click(form.getByRole("checkbox"));
+    await userEvent.click(save);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(
+      `machines/${id}`,
+      {
+        internalName: "Equipo actualizado",
+        status: "off",
+        toBranchId: "b-2",
+        reason: "Cambio autorizado",
+        confirmation: true,
+      },
+      { method: "PATCH", version: machine.row_version, key: expect.any(String) },
+    );
+    await screen.findByText("Cambios guardados.");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Editar máquina" }));
+  });
+  it("without MFA only the branch is blocked", async () => {
+    const { send } = editor({ hasMfa: false });
+    const form = await openEditor();
+    expect(form.getByLabelText("Sucursal").hasAttribute("disabled")).toBe(true);
+    expect(form.getByRole("link", { name: "Verificar segundo factor" })).toBeTruthy();
+    await userEvent.type(form.getByLabelText("Marca"), " Sur");
+    await userEvent.click(form.getByRole("button", { name: "Guardar cambios" }));
+    expect(Object.keys(send.mock.calls[0]![1])).toEqual(["commercialBrand"]);
+  });
+  it("keeps the draft after a conflict and saves it over the reloaded version", async () => {
+    const { machine, send, all, rerender } = editor();
+    send.mockRejectedValueOnce(
+      new FailureError({ kind: "conflict", message: "El registro cambió.", status: 409 }),
+    );
+    const form = await openEditor();
+    await userEvent.clear(form.getByLabelText("Nombre"));
+    await userEvent.type(form.getByLabelText("Nombre"), "Mi borrador");
+    await userEvent.click(form.getByRole("button", { name: "Guardar cambios" }));
+    await userEvent.click(await form.findByRole("button", { name: "Actualizar datos" }));
+    expect(all.refresh).toHaveBeenCalledTimes(1);
+    rerender(
+      <MachineGeneralData
+        {...all}
+        machine={{
+          ...machine,
+          row_version: 9,
+          data: { ...machine.data, internalName: "Otro nombre", commercialBrand: "Otra marca" },
+        }}
+      />,
+    );
+    expect((form.getByLabelText("Nombre") as HTMLInputElement).value).toBe("Mi borrador");
+    expect((form.getByLabelText("Marca") as HTMLInputElement).value).toBe("Otra marca");
+    expect(form.getByText("Valor guardado: Otro nombre")).toBeTruthy();
+    await userEvent.click(form.getByRole("button", { name: "Guardar cambios" }));
+    expect(send.mock.calls[1]![1]).toEqual({ internalName: "Mi borrador" });
+    expect(send.mock.calls[1]![2].version).toBe(9);
+    expect(send.mock.calls[1]![2].key).not.toBe(send.mock.calls[0]![2].key);
+  });
+  it("retries a lost answer with the same key, and a failed reload is not a failed save", async () => {
+    const { send } = editor({ refresh: vi.fn().mockRejectedValue(new Error("offline")) });
+    send.mockRejectedValueOnce(new Error("lost"));
+    const form = await openEditor();
+    await userEvent.type(form.getByLabelText("Marca"), " Sur");
+    const save = form.getByRole("button", { name: "Guardar cambios" });
+    await userEvent.click(save);
+    await form.findByText("No fue posible guardar los cambios.");
+    await userEvent.click(save);
+    expect(send.mock.calls[1]![2].key).toBe(send.mock.calls[0]![2].key);
+    await screen.findByText(/^Cambios guardados\. No fue posible actualizar/);
+  });
+  const sensitive = (hasMfa: boolean) => {
+    const machine = machineDetailFixture(new DemoRequest(defaultDemoState(), now), id)!;
+    const send = vi.fn().mockResolvedValue({});
     render(
-      <MachineAdministration
+      <MachineSensitiveActions
         machine={machine}
-        branches={[]}
         transfers={[]}
         canManage
         disabled={false}
-        hasMfa={false}
-        client={createEquipmentClient("demo", "demo")}
+        hasMfa={hasMfa}
+        client={{ get: vi.fn(), send }}
         refresh={async () => undefined}
       />,
     );
-    for (const name of ["sucursal", "retiro definitivo", "transferencia a otra cuenta"])
-      expect(screen.getByRole("button", { name: `Editar ${name}` }).hasAttribute("disabled")).toBe(
-        true,
-      );
-    await userEvent.click(screen.getByRole("button", { name: "Editar nombre y marca" }));
-    const form = screen.getByRole("form", { name: "Editar nombre y marca" });
-    expect((within(form).getByLabelText("Nombre") as HTMLInputElement).value).toBe(
-      machine.data.internalName,
-    );
-    await userEvent.clear(within(form).getByLabelText("Nombre"));
-    await userEvent.type(within(form).getByLabelText("Nombre"), "Equipo actualizado");
-    await userEvent.click(within(form).getByRole("button", { name: "Guardar" }));
-    await waitFor(() =>
-      expect(
-        calls.some(
-          (call) =>
-            call.path === `machines/${id}` && call.version === "3" && call.method === "PATCH",
-        ),
-      ).toBe(true),
-    );
+    return { machine, send };
+  };
+  it("blocks the sensitive actions without MFA", () => {
+    sensitive(false);
+    for (const name of ["Retirar máquina", "Transferir máquina"])
+      expect(screen.getByRole("button", { name }).hasAttribute("disabled")).toBe(true);
   });
-  it.each(["estado operativo", "sucursal", "retiro definitivo", "transferencia a otra cuenta"])(
-    "preserves version and confirmation when editing %s",
-    async (name) => {
-      const machine = machineDetailFixture(new DemoRequest(defaultDemoState(), now), id)!;
-      const send = vi.fn().mockResolvedValue({});
-      render(
-        <MachineAdministration
-          machine={machine}
-          branches={[{ id: machine.branch_id, status: "active", data: { name: "Centro" } }]}
-          transfers={[]}
-          canManage
-          disabled={false}
-          hasMfa
-          client={{ get: vi.fn(), send }}
-          refresh={async () => undefined}
-        />,
-      );
-      await userEvent.click(screen.getByRole("button", { name: `Editar ${name}` }));
-      const form = screen.getByRole("form", { name: `Editar ${name}` });
-      if (name === "transferencia a otra cuenta") {
-        await userEvent.type(
-          within(form).getByLabelText("Cuenta destino"),
-          "a0000000-0000-4000-8000-000000000002",
-        );
-        await userEvent.type(
-          within(form).getByLabelText("Sucursal destino"),
-          "b0000000-0000-4000-8000-000000000002",
-        );
-      }
-      await userEvent.clear(within(form).getByLabelText("Motivo del cambio"));
-      await userEvent.type(
-        within(form).getByLabelText("Motivo del cambio"),
-        "Cambio autorizado por la cuenta",
-      );
-      await userEvent.click(within(form).getByRole("checkbox"));
-      await userEvent.click(within(form).getByRole("button", { name: "Guardar" }));
-      if (["retiro definitivo", "transferencia a otra cuenta"].includes(name)) {
-        expect(send).not.toHaveBeenCalled();
-        const dialog = screen.getByRole("alertdialog");
-        await userEvent.click(within(dialog).getByRole("checkbox"));
-        await userEvent.click(
-          within(dialog).getByRole("button", {
-            name: name === "retiro definitivo" ? "Retirar máquina" : "Solicitar transferencia",
-          }),
-        );
-      }
-      await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-      expect(send.mock.calls[0]![1]).toMatchObject({
-        reason: "Cambio autorizado por la cuenta",
-        confirmation: true,
-      });
-      expect(send.mock.calls[0]![2]).toMatchObject({
-        method: "POST",
-        version: machine.row_version,
-      });
-    },
-  );
+  it.each([
+    ["Retirar máquina", "Retiro definitivo", "Retirar máquina", `machines/${id}/retire`],
+    [
+      "Transferir máquina",
+      "Transferencia a otra cuenta",
+      "Solicitar transferencia",
+      "machine-transfers",
+    ],
+  ])("preserves version and confirmation for «%s»", async (opener, title, confirm, path) => {
+    const { machine, send } = sensitive(true);
+    await userEvent.click(screen.getByRole("button", { name: opener }));
+    const form = within(screen.getByRole("form", { name: title }));
+    if (path === "machine-transfers") {
+      await userEvent.type(form.getByLabelText("Cuenta destino"), "a-2");
+      await userEvent.type(form.getByLabelText("Sucursal destino"), "b-2");
+    }
+    await userEvent.type(form.getByLabelText("Motivo del cambio"), "Cambio autorizado");
+    await userEvent.click(form.getByRole("checkbox"));
+    await userEvent.click(form.getByRole("button", { name: "Continuar" }));
+    expect(send).not.toHaveBeenCalled();
+    const dialog = within(screen.getByRole("alertdialog"));
+    await userEvent.click(dialog.getByRole("checkbox"));
+    await userEvent.click(dialog.getByRole("button", { name: confirm }));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]![0]).toBe(path);
+    expect(send.mock.calls[0]![1]).toMatchObject({
+      reason: "Cambio autorizado",
+      confirmation: true,
+    });
+    expect(send.mock.calls[0]![2]).toMatchObject({ version: machine.row_version });
+  });
   it("keeps component/frequency permissions separate and formats missing dates honestly", () => {
     const request = new DemoRequest(defaultDemoState(), now);
     const machine = machineDetailFixture(request, id)!;

@@ -462,6 +462,14 @@
   gap: var(--space-3);
   min-inline-size: 0;
 }
+/* The card already spaces its actions; the editor's own margins doubled the gap. */
+.machine-frequency-actions > .equipment-editor {
+  margin: 0;
+  padding: 0;
+}
+.machine-frequency-actions > .equipment-editor:first-child {
+  border: 0;
+}
 
 /* C: Solicitudes reuses the FilePicker of Archivos (Spanish trigger and chosen file name). */
 .request-document,

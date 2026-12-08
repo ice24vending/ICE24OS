@@ -85,6 +85,37 @@ describe("UXD-04 demo machine detail", () => {
         .internalName,
     ).toBe(machine.name);
   });
+  it("applies the single edit all or nothing, with MFA only for the branch", async () => {
+    const state = defaultDemoState();
+    const path = `machines/${machine.id}`;
+    const send = async (key: string, toBranchId: string, at = state) =>
+      demoApiResponse(
+        path,
+        {
+          method: "PATCH",
+          headers: { "if-match": "3", "idempotency-key": key },
+          body: JSON.stringify({
+            internalName: "Todo junto",
+            status: "off",
+            toBranchId,
+            reason: "Cambio autorizado",
+            confirmation: true,
+          }),
+        },
+        at,
+        now,
+      );
+    expect((await send("edit-none", crypto.randomUUID())).status).toBe(409);
+    const read = async () => (await demoApiResponse(path, {}, state, now)).json();
+    expect(await read()).toMatchObject({ row_version: 3, data: { internalName: machine.name } });
+    const target = DEMO_ACCOUNTS.polar.branches.find((row) => row.id !== machine.branchId)!;
+    expect((await send("edit-all", target.id)).status).toBe(200);
+    expect(await read()).toMatchObject({
+      branch_id: target.id,
+      operational_status: "off",
+      data: { internalName: "Todo junto" },
+    });
+  });
   it("separates loading/error/offline and enforces object scope", async () => {
     const state = defaultDemoState();
     const path = `machines/${machine.id}/status`;

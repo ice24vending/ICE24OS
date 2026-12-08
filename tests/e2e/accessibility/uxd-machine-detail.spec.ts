@@ -27,6 +27,32 @@ test.describe("UXD-04 · Ficha de máquina", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
   for (const width of [375, 1440])
+    test(`UXD-22: un solo guardado cambia nombre, estado y sucursal a ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await useReviewState(page.context(), route, route.states[0]!, UI_QUALITY_BASES.web);
+      await openReviewState(page, route, route.states[0]!, UI_QUALITY_BASES);
+      await ready(page);
+      await page.getByRole("button", { name: "Editar máquina" }).click();
+      const form = page.getByRole("form", { name: "Editar máquina" });
+      await form.getByLabel("Nombre", { exact: true }).fill("Equipo trasladado");
+      await form.getByLabel("Estado operativo").selectOption({ label: "Apagada" });
+      const branch = form.getByRole("combobox", { name: "Sucursal", exact: true });
+      const target = (await branch.locator("option:not(:checked)").first().textContent())!;
+      await branch.selectOption({ label: target });
+      await form.getByLabel("Motivo del cambio").fill("Traslado autorizado por la cuenta");
+      await form.getByRole("checkbox").check();
+      await accessible(page);
+      await form.getByRole("button", { name: "Guardar cambios" }).click();
+      const data = page.getByRole("region", { name: "Datos generales" });
+      await expect(data.getByRole("status")).toHaveText("Cambios guardados.");
+      await expect(page.getByRole("button", { name: "Editar máquina" })).toBeFocused();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Equipo trasladado");
+      await expect(data).toContainText("Apagada · Traslado autorizado por la cuenta");
+      await expect(data).toContainText(target);
+    });
+  for (const width of [375, 1440])
     test(`cinco pestañas, edición y regreso con foco a ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await useReviewState(page.context(), route, route.states[0]!, UI_QUALITY_BASES.web);
@@ -35,12 +61,12 @@ test.describe("UXD-04 · Ficha de máquina", () => {
       const condition = page.getByRole("region", { name: "Condición", exact: true });
       await expect(condition.locator(".machine-detail__date")).toHaveCount(4);
       await expect(condition).not.toContainText("Sin registro");
-      await page.getByRole("button", { name: "Editar nombre y marca" }).click();
-      const form = page.getByRole("form", { name: "Editar nombre y marca" });
+      await page.getByRole("button", { name: "Editar máquina" }).click();
+      const form = page.getByRole("form", { name: "Editar máquina" });
       await expect(form.getByLabel("Nombre", { exact: true })).toBeFocused();
       await expect(form.getByLabel("Nombre", { exact: true })).not.toHaveValue("");
       await form.getByRole("button", { name: "Cancelar", exact: true }).click();
-      await expect(page.getByRole("button", { name: "Editar nombre y marca" })).toBeFocused();
+      await expect(page.getByRole("button", { name: "Editar máquina" })).toBeFocused();
       for (const tab of [
         "Resumen",
         "Componentes",
