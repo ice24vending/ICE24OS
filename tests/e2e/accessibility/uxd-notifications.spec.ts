@@ -76,8 +76,8 @@ test.describe("UXD-18 · Avisos", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const sent = reads(page);
     await open(page, "/notifications");
-    const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
-    await expect(panel).toContainText("Elige un aviso para ver su detalle");
+    const panel = page.getByRole("region", { name: "Detalle del aviso" });
+    await expect(panel).toHaveCount(0);
     expect(sent).toEqual([]);
     const link = page.getByRole("link", { name: "Ver detalle" }).first();
     await link.click();
@@ -85,7 +85,22 @@ test.describe("UXD-18 · Avisos", () => {
     await expect(panel.getByRole("heading", { name: "Detalle del aviso" })).toBeFocused();
     await expect(panel).toContainText("Ocurrió");
     await expect(link).toHaveAttribute("aria-current", "true");
-    await expect(link).toHaveAttribute("aria-controls", (await panel.getAttribute("id"))!);
+    await expect(link).toHaveAttribute("aria-controls", "alert-panel");
+    // UXD-24: the list is not inert; another alert opens without closing this one.
+    const second = page.getByRole("link", { name: "Ver detalle" }).nth(1);
+    await second.click();
+    await expect(second).toHaveAttribute("aria-current", "true");
+    await expect(panel.getByRole("heading", { name: "Detalle del aviso" })).toBeFocused();
+    await expect(page.locator("main [inert]")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(second).toBeFocused();
+    await second.click();
+    await panel.getByRole("link", { name: "Abrir página" }).click();
+    await expect(page).toHaveURL(/\/notifications\/[0-9a-f-]{36}$/u);
+    await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
+    await page.getByRole("link", { name: "Volver a avisos" }).click();
+    await expect(second).toBeFocused();
     // Nothing is marked read until a person opens an unread alert.
     expect(sent.length).toBeLessThanOrEqual(1);
   });
@@ -99,7 +114,7 @@ test.describe("UXD-18 · Avisos", () => {
       if (/\/notifications\/[0-9a-f-]{36}/u.test(request.url())) prefetched.push(request.url());
     });
     await open(page, "/notifications?filtro=resueltas");
-    await expect(page.getByRole("complementary", { name: "Detalle del aviso" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Detalle del aviso" })).toHaveCount(0);
     // A plain link: the detail is never prefetched, so it cannot be marked read in advance.
     expect(prefetched).toEqual([]);
     const link = page.getByRole("link", { name: "Ver detalle" }).first();
@@ -119,21 +134,18 @@ test.describe("UXD-18 · Avisos", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "/notifications", announcement);
-    const filters = page.getByRole("group", { name: "Filtrar alertas" });
-    await expect(filters.getByRole("button")).toHaveCount(6);
-    await filters.getByRole("button", { name: /^Críticas sin enterado(?:\s*\d+)?$/u }).click();
+    const filters = page.getByRole("radiogroup", { name: "Filtrar alertas" });
+    await expect(filters.getByRole("radio")).toHaveCount(6);
+    await filters.getByRole("radio", { name: /^Críticas sin enterado(?: \(\d+\))?$/u }).click();
     await expect(page).toHaveURL(/filtro=criticas-sin-enterado/u);
     await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
     await expect(
-      filters.getByRole("button", { name: /^Críticas sin enterado(?:\s*\d+)?$/u }),
-    ).toHaveAttribute("aria-pressed", "true");
+      filters.getByRole("radio", { name: /^Críticas sin enterado(?: \(\d+\))?$/u }),
+    ).toBeChecked();
     await expect(page.locator(".alert-row")).toHaveCount(1);
-    await filters.getByRole("button", { name: "Todas", exact: true }).click();
+    await filters.getByRole("radio", { name: "Todas", exact: true }).click();
     await expect(page).toHaveURL(/\/notifications$/u);
-    await expect(filters.getByRole("button", { name: "Todas", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(filters.getByRole("radio", { name: "Todas", exact: true })).toBeChecked();
   });
 
   for (const width of [1440, 768])
@@ -188,7 +200,7 @@ test.describe("UXD-18 · Avisos", () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, "/notifications", { id: persona, label: persona, demo: { persona } });
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);
-      await expect(page.getByRole("button", { name: /^En atención(?:\s*\d+)?$/u })).toBeVisible();
+      await expect(page.getByRole("radio", { name: /^En atención(?: \(\d+\))?$/u })).toBeVisible();
       await page.goto(detail);
       await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);

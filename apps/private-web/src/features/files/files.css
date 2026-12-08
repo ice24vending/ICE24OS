@@ -2,7 +2,7 @@
   padding-block: clamp(1rem, 4vw, 3rem) 0;
   container-type: inline-size;
 }
-.file-layout header {
+.file-layout > header {
   margin: 2rem 0;
 }
 .file-workspace {
@@ -176,12 +176,84 @@
 .file-layout--polished .file-workspace--enhanced {
   grid-template-columns: minmax(0, 1fr);
 }
-.file-layout--polished .file-form {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  align-items: start;
+/* UXD-24: list first; the details panel gets its own column only where it is not a sheet. */
+@media (width >= 64rem) {
+  .file-layout--polished .file-workspace--enhanced[data-panel] {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem);
+  }
+  .file-detail-column {
+    align-self: stretch;
+    min-width: 0;
+  }
 }
-.file-layout--polished .file-form > :is(.file-hint, .ids-button, p) {
-  grid-column: 1 / -1;
+.file-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* Beside the panel, narrow lists keep name, verification and actions; the panel has the rest. */
+@media (width >= 64rem) {
+  @container (max-width: 80rem) {
+    .file-workspace[data-panel] .ids-table tr > :is(:nth-child(2), :nth-child(3)) {
+      display: none;
+    }
+  }
+}
+.file-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  white-space: normal;
+}
+.file-list tr:has(.file-row-actions [aria-expanded="true"]) {
+  background: var(--color-surface-selected);
+}
+.file-row-actions .file-feedback {
+  flex-basis: 100%;
+  text-align: start;
+}
+.file-panel-details {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.file-panel-details > p,
+.file-panel-details ul {
+  margin: 0;
+}
+.file-panel-details ul {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.file-feedback {
+  max-width: 24rem;
+  margin: 0;
+  font: var(--font-body-sm);
+  overflow-wrap: anywhere;
+}
+.file-upload-panel .file-form {
+  padding: 0;
+  border: 0;
+}
+.file-upload-panel .file-picker {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  overflow-wrap: anywhere;
+}
+.file-upload-panel .file-picker input {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
 }
 @media (width >= 48rem) {
   .file-layout--polished .file-list .ids-table__table :is(th, td) {
@@ -192,5 +264,10 @@
   }
   .file-layout--polished .file-list .ids-button {
     white-space: normal;
+  }
+}
+@media (width >= 64rem) {
+  .file-layout--polished .file-row-actions .ids-button {
+    white-space: nowrap;
   }
 }

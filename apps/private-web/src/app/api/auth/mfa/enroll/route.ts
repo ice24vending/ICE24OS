@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { isDemoSession } from "../../../../../server/demo/session";
 import {
   readBrowserSession,
   requireValidCsrf,
@@ -19,6 +20,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const form = await request.formData();
     requireValidCsrf(request, session, form);
+    // The page explains it; a demo token never reaches an identity provider.
+    if (isDemoSession(session))
+      return NextResponse.redirect(new URL("/access/mfa", request.url), 303);
     const { url } = getSupabaseConfiguration();
     const enrollmentResponse = await fetch(`${url}/auth/v1/factors`, {
       method: "POST",

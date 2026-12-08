@@ -168,7 +168,8 @@ describe("F5-15 account services UI end to end", () => {
     return { page: await context.newPage(), context, csrfToken };
   }
   /** Automated checks without axe (not configured in the repository): names, focus, reflow. */
-  async function accessibility(page: Page) {
+  /** `skipLink: false` when a linked panel already took focus; its first Tab stays inside. */
+  async function accessibility(page: Page, { skipLink = true } = {}) {
     // Let Next finish swapping the streamed loading.tsx fallback before inspecting the DOM.
     await page.waitForLoadState("networkidle");
     const unnamed = await page.evaluate(() =>
@@ -190,6 +191,7 @@ describe("F5-15 account services UI end to end", () => {
     expect(unnamed).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("es-MX");
     expect(await page.locator("main#main-content").count()).toBe(1);
+    if (!skipLink) return;
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement?.className)).toContain("skip-link");
   }
@@ -1015,7 +1017,7 @@ describe("F5-15 account services UI end to end", () => {
       await pinned.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
       // From 1280 px «Ver detalle» opens the detail beside the list, without leaving the page.
       await pinned.getByRole("link", { name: "Ver detalle" }).click();
-      const panel = page.getByRole("complementary", { name: "Detalle del aviso" });
+      const panel = page.getByRole("region", { name: "Detalle del aviso" });
       await panel.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
       await panel.getByText("Ocurrió", { exact: true }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/notifications");
@@ -1090,22 +1092,23 @@ describe("F5-15 account services UI end to end", () => {
     async () => {
       const { page, context } = await pageAs(owner);
       await page.goto(`${origin}/files?resourceType=branch&resourceId=${branch}`);
+      await page.locator('.file-workspace:not([aria-busy="true"])').waitFor();
+      await page.getByRole("button", { name: "Subir archivo" }).click();
+      const uploadPanel = page.getByRole("dialog", { name: "Subir archivo privado" });
       await page.getByLabel("Propósito", { exact: true }).selectOption("equipment_evidence");
       await page.getByLabel("Archivo a subir", { exact: true }).setInputFiles({
         name: "tolva.png",
         mimeType: "image/png",
         buffer: PNG,
       });
-      await page.getByRole("button", { name: "Subir archivo" }).click();
+      await uploadPanel.getByRole("button", { name: "Subir archivo" }).click();
       await page
         .getByText(/Archivo «tolva\.png» recibido\. Quedó en cuarentena/u)
         .waitFor({ timeout: 15_000 });
+      await uploadPanel.getByRole("button", { name: "Cerrar" }).click();
       const item = page.locator(".file-list tbody tr", { hasText: "tolva.png" });
       await item.locator(".ids-tag", { hasText: "En cuarentena" }).waitFor();
-      expect(await page.getByRole("button", { name: "Descargar tolva.png" }).isDisabled()).toBe(
-        true,
-      );
-      expect(await item.textContent()).toContain("Disponible cuando la verificación lo apruebe.");
+      expect(await page.getByRole("button", { name: "Descargar tolva.png" }).count()).toBe(0);
 
       // Real F5-09 worker with the simulated scanner promotes the clean file.
       const scanned = await processFileScans(pool!, {
@@ -1116,10 +1119,8 @@ describe("F5-15 account services UI end to end", () => {
       await page.getByRole("button", { name: "Consultar estado de tolva.png" }).click();
       await page.getByText("Estado de «tolva.png»: Disponible.").waitFor();
       await item.locator(".ids-tag", { hasText: "Aprobado" }).waitFor();
-      await item.locator("summary").click();
-      await item.getByText("Huella SHA-256").waitFor();
       const download = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Descargar tolva.png" }).click();
+      await item.getByRole("button", { name: "Descargar tolva.png" }).click();
       const file = await download;
       expect(file.url()).toContain("/storage/v1/object/sign/originals/");
       await page.getByText(/Descarga temporal autorizada para «tolva\.png»/u).waitFor();
@@ -1135,17 +1136,20 @@ describe("F5-15 account services UI end to end", () => {
       ).rows[0]!.id;
       await page.goto(`${origin}/files?fileId=${fileId}`);
       await page.getByRole("heading", { name: "Versiones de «tolva.png»" }).waitFor();
+      await page.getByText("Identificadores técnicos", { exact: true }).click();
+      await page.getByText("Huella SHA-256").waitFor();
       expect(await page.locator(".file-versions").textContent()).toContain("Versión optimizada");
       await page.screenshot({
         path: `${EVIDENCE}/20261006-f5-15-files-desktop.png`,
         fullPage: true,
       });
-      await accessibility(page);
+      await accessibility(page, { skipLink: false });
       await reflows(page);
       await page.goto(`${origin}/files?fileId=${randomUUID()}`);
       await page
         .getByText("No encontramos el archivo o no pertenece a la cuenta activa.")
         .waitFor();
+      await accessibility(page);
       await context.close();
     },
     120_000,

@@ -27,8 +27,8 @@ describe("UXD-10 audit detail", () => {
     for (const label of [
       "Fecha local",
       "Fecha UTC",
-      "Actor",
-      "Entidad",
+      "Quién",
+      "Registro",
       "Antes",
       "Después",
       "Dirección IP",
@@ -36,6 +36,32 @@ describe("UXD-10 audit detail", () => {
       "Correlación",
     ])
       expect(html).toContain(label);
+    // UXD-24: what happened first, then the changes, then the folded support data.
+    const order = [
+      "Qué ocurrió",
+      "Cambios registrados",
+      "Dirección IP",
+      "Identificadores técnicos",
+    ];
+    const positions = order.map((text) => html.indexOf(text));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(positions).not.toContain(-1);
+    const [main, technical] = html.split('<details class="technical-details">');
+    expect(main!.replace(/href="[^"]*"/gu, "")).not.toContain(event.entityId);
+    for (const id of [event.id, event.correlationId, event.entityId, event.occurredAt])
+      expect(technical).toContain(`<code>${id}</code>`);
+    expect(main).toContain("Nombre no disponible");
+    const named = renderToStaticMarkup(
+      <AuditDetail
+        event={event}
+        failure={null}
+        returnTo="/audit"
+        global
+        names={{ machine: "ICE24-MTY-0001 · Despachadora" }}
+      />,
+    );
+    expect(named).toContain("ICE24-MTY-0001 · Despachadora");
+    expect(named).toContain("(Tiempo universal coordinado)");
     expect(html).toContain('href="/audit?result=SUCCESS"');
     expect(html).toContain(`href="/audit?correlation=${event.correlationId}&amp;origen=`);
     expect(html).toContain(`href="/machines/${event.machineId}`);

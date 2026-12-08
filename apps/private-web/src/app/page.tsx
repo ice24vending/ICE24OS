@@ -105,7 +105,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </form>
           <p className="fine-print">
             Si perdiste el correo o tu segundo factor, soporte abrirá un caso con verificación por
-            dos personas. Nunca te pediremos una contraseña o un código TOTP.
+            dos personas. Nunca te pediremos una contraseña o un código de verificación.
           </p>
         </details>
       </section>

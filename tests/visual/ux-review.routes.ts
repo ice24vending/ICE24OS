@@ -1631,7 +1631,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Avisos · detalle elegido",
     path: "/notifications",
     review:
-      "Desde 1280 px el detalle abre a la derecha (60 %) junto a la lista; por debajo, «Ver detalle» lleva a la ruta del aviso.",
+      "Desde 1280 px el detalle abre en un panel junto a la lista, con «Abrir página» y «Cerrar»; por debajo, «Ver detalle» lleva a la ruta del aviso.",
     states: [
       {
         id: "normal",
@@ -1698,9 +1698,14 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Detalle de auditoría",
     path: "/audit/20000000-0000-4000-8000-000000000001?origen=%2Faudit",
     review:
-      "Fecha local y UTC, actor, entidad enlazada, antes/después, origen y correlación; volver restaura la lista.",
+      "Arriba qué ocurrió, quién, cuándo, origen y resultado; después los cambios. Los identificadores van plegados; volver restaura la lista.",
     states: [
       normal,
+      {
+        id: "identificadores",
+        label: "Identificadores técnicos abiertos",
+        steps: [{ expand: "Identificadores técnicos" }],
+      },
       forbidden("technician"),
       loading,
       failing,
@@ -1778,18 +1783,34 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "archivos",
     title: "Archivos privados",
     path: "/files",
-    review: "Se entiende que no hay enlaces públicos y cómo subir una evidencia.",
+    review:
+      "La lista va primero; «Subir archivo» y «Ver detalles» abren un panel. Se entiende que no hay enlaces públicos.",
     states: [
       normal,
       readOnly,
       offline,
       loading,
       failing,
+      { id: "subir", label: "Panel de carga", steps: [{ click: "Subir archivo" }] },
+      { id: "detalle", label: "Panel de detalles", steps: [{ click: "Ver detalles" }] },
+      {
+        id: "descarga",
+        label: "Descarga en la demostración",
+        steps: [{ click: "Descargar" }],
+        readyAfterSteps: ".file-feedback:not(:empty)",
+      },
       { id: "vacio", label: "Sin archivos", demo: { scenario: "empty" } },
       { id: "tecnico", label: "Técnico", demo: { persona: "technician" } },
       { id: "solo-lectura", label: "Solo lectura", demo: { persona: "readonly" } },
       { id: "administrador", label: "Administrador de sucursal", demo: { persona: "admin" } },
     ],
+  },
+  {
+    id: "segundo-factor",
+    title: "Aplicación autenticadora",
+    path: "/access/mfa",
+    review: "La demostración dice que no está disponible y no ofrece un formulario que fallaría.",
+    states: [normal],
   },
   {
     id: "perfil",

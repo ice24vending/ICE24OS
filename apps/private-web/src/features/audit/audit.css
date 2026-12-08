@@ -82,10 +82,12 @@
 .audit-detail dt {
   color: var(--color-text-muted);
 }
-.audit-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+.audit-detail .audit-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-4);
+}
+.audit-correlation {
+  justify-self: start;
 }
 .audit-detail .ids-card {
   min-inline-size: 0;

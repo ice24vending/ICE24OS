@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { auditEventSchema, type AuditEvent } from "@ice24/contracts";
-import { AuditDetail } from "../../../../features/audit/detail";
+import { AuditDetail, type AuditNames } from "../../../../features/audit/detail";
 import { auditReturn } from "../../../../features/audit/filters";
 import type { InitialFailure } from "../../../../features/audit/viewer";
 import { readBrowserSession } from "../../../../server/session/session";
 import { callPrivateApi } from "../../../../server/session/supabase-auth";
 import { upstreamCorrelation } from "../../../../server/bff/responses";
+import { loadAccountShell } from "../../../../server/account/shell";
 import { demoStateOf } from "../../../../server/demo/session";
 
 export const dynamic = "force-dynamic";
@@ -52,5 +53,26 @@ export default async function Page({
         ? { kind: "offline", message: "Necesitas conexión para consultar este evento." }
         : { kind: "error", message: "No fue posible cargar el evento. Intenta nuevamente." };
   }
-  return <AuditDetail event={event} failure={failure} returnTo={returnTo} global={global} />;
+  // Names come from what this context may already list; nothing is looked up by ID.
+  const names: AuditNames = {};
+  if (event) {
+    const { current, options } = (await loadAccountShell(session)).selector;
+    const reach = options === "forbidden" ? null : options;
+    const branch = reach?.branches.find((item) => item.id === event.branchId);
+    const machine = reach?.machines.find((item) => item.id === event.machineId);
+    Object.assign(names, {
+      account: current?.accountId === event.accountId ? current?.accountName : undefined,
+      branch: branch?.name,
+      machine: machine && `${machine.code} · ${machine.name}`,
+    });
+  }
+  return (
+    <AuditDetail
+      event={event}
+      failure={failure}
+      returnTo={returnTo}
+      global={global}
+      names={names}
+    />
+  );
 }

@@ -891,6 +891,9 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
         });
         await page.goto(`${origin}/files?resourceType=branch&resourceId=${branch}`);
         await page.getByRole("heading", { name: "Archivos privados", exact: true }).waitFor();
+        await page.locator('.file-workspace:not([aria-busy="true"])').waitFor();
+        await page.getByRole("button", { name: "Subir archivo" }).click();
+        const uploadPanel = page.getByRole("dialog", { name: "Subir archivo privado" });
         await page.getByLabel("Propósito", { exact: true }).selectOption("equipment_evidence");
         await page.getByLabel("Archivo a subir", { exact: true }).setInputFiles({
           name: "foto-equipo.png",
@@ -898,7 +901,7 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
           buffer: PNG,
         });
         const before = storage.log.length;
-        await page.getByRole("button", { name: "Subir archivo" }).click();
+        await uploadPanel.getByRole("button", { name: "Subir archivo" }).click();
         await page
           .getByText(/Archivo «foto-equipo\.png» recibido\. Quedó en cuarentena/u)
           .waitFor({ timeout: 15_000 })
@@ -925,9 +928,11 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
         expect(await page.locator(".file-list tbody tr").first().textContent()).toContain(
           "En verificación (cuarentena)",
         );
+        // Confirmed: the panel closes without waiting for the antivirus.
+        await uploadPanel.getByRole("button", { name: "Cerrar" }).click();
         await expect(
-          page.getByRole("button", { name: "Descargar foto-equipo.png" }).isDisabled(),
-        ).resolves.toBe(true);
+          page.getByRole("button", { name: "Descargar foto-equipo.png" }).count(),
+        ).resolves.toBe(0);
         await mkdir("docs/qa/phase-5/evidence", { recursive: true });
         await page.screenshot({
           path: "docs/qa/phase-5/evidence/20261003-f5-08-desktop.png",
@@ -945,6 +950,7 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
         await page.getByText(/Descarga temporal autorizada para «foto-equipo\.png»/u).waitFor();
 
         // Client-side policy check before any authorization request.
+        await page.getByRole("button", { name: "Subir archivo" }).click();
         await page
           .getByLabel("Propósito", { exact: true })
           .selectOption("laboratory_analysis_original");
@@ -953,7 +959,7 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
           mimeType: "image/png",
           buffer: PNG,
         });
-        await page.getByRole("button", { name: "Subir archivo" }).click();
+        await uploadPanel.getByRole("button", { name: "Subir archivo" }).click();
         await page
           .getByText("Ese tipo de archivo no está permitido para este propósito.")
           .waitFor();

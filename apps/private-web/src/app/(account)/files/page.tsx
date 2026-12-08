@@ -15,6 +15,7 @@ import {
   type ServiceStateKind,
 } from "../../../components/system-state/service-state";
 import "../../../features/files/files.css";
+import "../../../components/technical-details.css";
 import { guardDestination, loadAccountShell } from "../../../server/account/shell";
 import { DestinationDenied } from "../../../features/navigation/destination-denied";
 
@@ -161,7 +162,6 @@ export default async function FilesPage({
     >
       <PageHeader
         title="Archivos privados"
-        eyebrow="Evidencias y documentos"
         description="Consulta los archivos de tu cuenta disponibles para tu rol y sucursal. Las descargas son privadas."
       />
       {linked.state && <ServiceState kind={linked.state.kind} message={linked.state.message} />}
@@ -173,6 +173,7 @@ export default async function FilesPage({
         initialFile={linked.file}
         canUpload={canUpload}
         enhancedControls
+        panels
         initialFiles={listed.page?.items}
         nextCursor={listed.page?.nextCursor}
         listFailure={listed.failure}

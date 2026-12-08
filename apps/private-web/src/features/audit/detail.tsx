@@ -18,6 +18,9 @@ import {
 } from "./labels";
 import { AuditResult, type InitialFailure } from "./viewer";
 import { AuditPageContent } from "./page-frame";
+import { TechnicalDetails } from "../../components/technical-details";
+import { formatOperationalDate } from "../shared/operational-time";
+import { timeZoneLabel } from "../profile/model";
 
 type Values = AuditEvent["newValues"];
 function Value({ value }: { value: NonNullable<Values>[string] | undefined }) {
@@ -34,60 +37,58 @@ function Value({ value }: { value: NonNullable<Values>[string] | undefined }) {
     );
   return <>{typeof value === "string" ? valueLabel(value) : value}</>;
 }
-const identifier = (value: string | null, fallback = "No aplica") =>
-  value ? <code>{value}</code> : fallback;
+/** Names the viewer is already authorized to see; an ID without a known name says so. */
+export interface AuditNames {
+  readonly account?: string | undefined;
+  readonly branch?: string | undefined;
+  readonly machine?: string | undefined;
+}
+const named = (id: string | null, name: string | undefined) =>
+  id ? (name ?? "Nombre no disponible") : null;
 
 export function AuditDetail({
   event,
   failure,
   returnTo,
   global = false,
+  names = {},
 }: {
   event: AuditEvent | null;
   failure: InitialFailure | null;
   returnTo: string;
   global?: boolean;
+  names?: AuditNames;
 }) {
   const router = useRouter();
   const back = auditReturn(returnTo);
   const href = event && entityHref(event);
-  const groups: Record<string, Record<string, ReactNode>> = event
+  // The global scope reads in UTC; an account reads its event in the event's own zone.
+  const zone = global ? "UTC" : (event?.timeZone ?? "UTC");
+  const summary: Record<string, ReactNode> = event
     ? {
-        Evento: {
-          "Tipo de evento": operationLabel(event.operation),
-          Resultado: <AuditResult result={event.result} />,
-          Entidad: href ? (
-            <a className="audit-entity-link" href={href}>
-              {entityLabel(event.entityType)}
-            </a>
-          ) : (
-            entityLabel(event.entityType)
-          ),
-          "Identificador de entidad": identifier(event.entityId),
-          Motivo: event.reason ?? "No registrado",
-        },
-        "Actor y origen": {
-          Actor: actorLabel(event),
-          "Identificador del actor": identifier(event.actorUserId),
-          "Tipo de actor": ACTOR_TYPES[event.actorType],
-          Origen: ORIGINS[event.origin],
-          "Dirección IP": event.ipAddress ?? "No capturada",
-          Sesión: identifier(event.contextSessionId),
-        },
-        Ubicación: {
-          Cuenta: identifier(event.accountId, "Global"),
-          Sucursal: identifier(event.branchId),
-          Máquina: identifier(event.machineId),
-        },
-        "Fechas y seguimiento": {
-          "Identificador del evento": identifier(event.id),
-          Correlación: identifier(event.correlationId),
-          "Fecha local": auditDate(event.occurredAt, event.timeZone),
-          "Zona horaria": event.timeZone,
-          "Fecha UTC": auditDate(event.occurredAt),
-          "Registrado en UTC": auditDate(event.createdAt),
-          Versión: event.eventVersion,
-        },
+        "Qué ocurrió": operationLabel(event.operation),
+        Quién:
+          event.actorName && event.actorType !== "USER"
+            ? `${event.actorName} (${ACTOR_TYPES[event.actorType]})`
+            : actorLabel(event),
+        Cuándo: (
+          <time dateTime={event.occurredAt}>
+            {formatOperationalDate(event.occurredAt, zone)} ({timeZoneLabel(zone)})
+          </time>
+        ),
+        Origen: ORIGINS[event.origin],
+        Resultado: <AuditResult result={event.result} />,
+        Registro: href ? (
+          <a className="audit-entity-link" href={href}>
+            {entityLabel(event.entityType)}
+          </a>
+        ) : (
+          entityLabel(event.entityType)
+        ),
+        Cuenta: named(event.accountId, names.account),
+        Sucursal: named(event.branchId, names.branch),
+        Máquina: named(event.machineId, names.machine),
+        Motivo: event.reason ?? "No registrado",
       }
     : {};
   const changes = event
@@ -139,29 +140,18 @@ export function AuditDetail({
         summary={
           event && (
             <div className="audit-stack">
-              <div className="audit-groups">
-                {Object.entries(groups).map(([group, fields]) => (
-                  <Card key={group} title={group}>
-                    <dl>
-                      {Object.entries(fields).map(([label, value]) => (
-                        <div key={label}>
-                          <dt>{label}</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </Card>
-                ))}
-              </div>
-              {correlation && (
-                <ButtonLink
-                  href={correlation.pathname + correlation.search}
-                  icon="search"
-                  variant="secondary"
-                >
-                  Ver todos los eventos de esta correlación
-                </ButtonLink>
-              )}
+              <Card title="Resumen del evento">
+                <dl className="audit-summary">
+                  {Object.entries(summary)
+                    .filter(([, value]) => value !== null)
+                    .map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </Card>
               <Card title="Cambios registrados">
                 <Table
                   caption="Valores antes y después"
@@ -189,20 +179,52 @@ export function AuditDetail({
                   empty={<p>Este evento no registra valores.</p>}
                 />
               </Card>
-              {event.deviceSummary && (
-                <Card title="Dispositivo">
-                  <dl>
-                    {Object.entries(event.deviceSummary).map(([key, value]) => (
-                      <div key={key}>
-                        <dt>{fieldLabel(key)}</dt>
-                        <dd>
-                          <Value value={value} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Card>
+              <Card
+                title="Conexión"
+                description="Datos técnicos de la conexión; no indican una ubicación geográfica."
+              >
+                <dl className="audit-summary">
+                  <div>
+                    <dt>Dirección IP</dt>
+                    <dd>{event.ipAddress ?? "No capturada"}</dd>
+                  </div>
+                  {Object.entries(event.deviceSummary ?? {}).map(([key, value]) => (
+                    <div key={key}>
+                      <dt>{fieldLabel(key)}</dt>
+                      <dd>
+                        <Value value={value} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+              {correlation && (
+                <ButtonLink
+                  href={correlation.pathname + correlation.search}
+                  icon="search"
+                  variant="secondary"
+                  className="audit-correlation"
+                >
+                  Ver todos los eventos de esta correlación
+                </ButtonLink>
               )}
+              <TechnicalDetails
+                items={[
+                  { label: "Identificador del evento", value: event.id },
+                  { label: "Correlación", value: event.correlationId },
+                  { label: "Identificador de entidad", value: event.entityId },
+                  { label: "Identificador del actor", value: event.actorUserId },
+                  { label: "Sesión", value: event.contextSessionId },
+                  { label: "Cuenta", value: event.accountId, fallback: "Global" },
+                  { label: "Sucursal", value: event.branchId },
+                  { label: "Máquina", value: event.machineId },
+                  { label: "Fecha local", value: auditDate(event.occurredAt, event.timeZone) },
+                  { label: "Zona horaria", value: event.timeZone },
+                  { label: "Fecha UTC", value: event.occurredAt },
+                  { label: "Registrado en UTC", value: event.createdAt },
+                  { label: "Versión", value: String(event.eventVersion) },
+                ]}
+              />
             </div>
           )
         }

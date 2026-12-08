@@ -11,33 +11,10 @@
 .alert-message {
   font-weight: 600;
 }
-.alert-help,
-.alert-panel-empty {
+.alert-help {
   margin: 0;
   color: var(--color-text-muted);
   font: var(--font-body-sm);
-}
-.alert-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.alert-filters .ids-button {
-  white-space: normal;
-  text-align: start;
-}
-.alert-filters [aria-pressed="true"] {
-  background: var(--color-surface-brand-subtle);
-  color: var(--color-text-default);
-  border-color: var(--color-border-selected);
-  box-shadow: inset 0 -3px var(--color-border-selected);
-}
-.alert-filter-count {
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-default);
-  color: var(--color-text-default);
-  font-variant-numeric: tabular-nums;
 }
 .alert-workspace,
 .alert-section,
@@ -60,8 +37,7 @@
   justify-content: space-between;
   gap: var(--space-2);
 }
-.alert-list-heading h2,
-.alert-panel h2 {
+.alert-list-heading h2 {
   margin: 0;
   font: var(--font-heading-4);
 }
@@ -139,14 +115,8 @@
   color: var(--color-text-muted);
   font: var(--font-label-sm);
 }
-.alert-row .ids-alert__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-touch-target);
-  padding-inline: var(--space-2);
-}
-.alert-panel {
-  display: none;
+.alert-panel .alert-help {
+  margin-block-end: var(--space-3);
 }
 .alert-detail {
   display: grid;
@@ -170,20 +140,10 @@
   }
 }
 @media (width >= 80rem) {
-  .alert-workspace {
+  .alert-workspace[data-panel] {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-6);
-    align-items: start;
-  }
-  .alert-panel {
-    display: grid;
-    gap: var(--space-3);
-  }
-  .alert-panel-empty {
-    padding: var(--space-4);
-    border: 1px dashed var(--color-border-default);
-    border-radius: var(--radius-md);
   }
 }
 /* Topbar bell (approved reference): icon button with the counter over its corner. */
@@ -216,4 +176,12 @@
 }
 .alert-badge--critical {
   background: var(--color-status-danger-emphasis);
+}
+
+/* «Críticas sin enterado (1)» is longer than a usual segment: wrap between words on phones. */
+@media (width < 48rem) {
+  .alert-layout .ids-segmented .ids-choice__label {
+    white-space: normal;
+    text-align: center;
+  }
 }

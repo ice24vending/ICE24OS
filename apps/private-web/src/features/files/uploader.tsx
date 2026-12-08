@@ -1,7 +1,6 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Button, Select } from "@ice24/ui";
+import { Button, LiveRegion, Panel, Select } from "@ice24/ui";
 import { FilePicker } from "./file-picker";
 import {
   FILE_UPLOAD_PURPOSES,
@@ -16,7 +15,14 @@ import {
 import { useAccountAccess } from "../account-shell/access-provider";
 import { request, toFailure, type Failure } from "../../components/system-state/failure";
 import { ServiceState } from "../../components/system-state/service-state";
-import { FileTable, type TrackedFile } from "./file-card";
+import {
+  FilePanelDetails,
+  FileTable,
+  fileDetailId,
+  type FileFeedback,
+  type TrackedFile,
+} from "./file-card";
+import { useUnsavedChanges } from "../context/unsaved-changes";
 import { fileStatusLabels, formatSize } from "./model";
 
 export { fileStatusLabels } from "./model";
@@ -73,6 +79,7 @@ export function FileUploader({
   nextCursor = null,
   listFailure,
   timeZone: initialTimeZone,
+  panels = false,
 }: {
   contextId: string;
   csrfToken: string;
@@ -94,6 +101,8 @@ export function FileUploader({
   listFailure?: Failure | undefined;
   /** Account zone returned with the file list (N7). */
   timeZone?: string | undefined;
+  /** Archivos (UXD-24): list first; upload and details open in side panels, one at a time. */
+  panels?: boolean;
 }) {
   const access = useAccountAccess();
   const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
@@ -131,6 +140,36 @@ export function FileUploader({
   );
   const input = useRef<HTMLInputElement>(null);
   const busy = phase !== "idle";
+  // The chosen file lives here, not in the input: closing the panel must not lose it.
+  const [draft, setDraft] = useState<File | null>(null);
+  const [panel, setPanel] = useState<"upload" | { fileId: string } | null>(
+    initialFile ? { fileId: initialFile.id } : null,
+  );
+  const [feedback, setFeedback] = useState<Readonly<Record<string, FileFeedback>>>({});
+  const [listNotice, setListNotice] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const lastPanel = useRef<typeof panel>(null);
+  const openId = typeof panel === "object" && panel ? panel.fileId : null;
+  const openFile = files.find((file) => file.id === openId);
+  const dirty = panels && (busy || draft !== null);
+  useUnsavedChanges(dirty);
+  useEffect(() => {
+    const closed = panel === null ? lastPanel.current : null;
+    lastPanel.current = panel;
+    // Opened from a link there is no opener to return to: go to the file's own row.
+    if (closed !== null && document.activeElement === document.body)
+      (closed === "upload"
+        ? trigger.current
+        : document.getElementById(fileDetailId(closed.fileId))
+      )?.focus();
+  }, [panel]);
+  function closeDetails() {
+    // Beside the list this is immediate; behind a modal sheet the sheet restores focus itself.
+    if (openId) document.getElementById(fileDetailId(openId))?.focus();
+    setPanel(null);
+  }
+  const tell = (id: string, text: string, failed = false) =>
+    setFeedback((current) => ({ ...current, [id]: { text, failed } }));
   useEffect(() => {
     onBusyChange?.(busy);
     // A parent may hide the uploader when the attachment limit is reached after confirmation.
@@ -163,7 +202,7 @@ export function FileUploader({
       });
       setCursor(page.nextCursor);
       if (page.timeZone) setTimeZone(page.timeZone);
-      setNotice(`${page.items.length} archivos consultados.`);
+      setListNotice(`${page.items.length} archivos consultados.`);
     } catch (cause) {
       setListError(toFailure(cause, "No fue posible consultar los archivos."));
     } finally {
@@ -181,9 +220,15 @@ export function FileUploader({
   const update = (id: string, patch: Partial<TrackedFile>) =>
     setFiles((current) => current.map((file) => (file.id === id ? { ...file, ...patch } : file)));
   /** Shows a classified failure; a late ACCOUNT_READ_ONLY also updates the shell banner. */
-  function fail(cause: unknown, fallback: string) {
+  function fail(cause: unknown, fallback: string, fileId?: string) {
     const classified = toFailure(cause, fallback);
     if (classified.kind === "read_only") access.markReadOnly();
+    if (panels && fileId)
+      return tell(
+        fileId,
+        `${classified.message}${classified.correlationId ? ` Referencia: ${classified.correlationId}` : ""}`,
+        true,
+      );
     if (classified.kind === "conflict" || classified.kind === "offline") setFailure(classified);
     else setError(classified.message);
   }
@@ -197,7 +242,7 @@ export function FileUploader({
       return setError(
         access.online ? access.blockedText : "Necesitas conexión para subir archivos.",
       );
-    const file = selectedFile ?? input.current?.files?.[0];
+    const file = selectedFile ?? draft ?? input.current?.files?.[0];
     if (!resource || !policy || purpose === "")
       return setError("Selecciona el recurso y el propósito.");
     if (!file) return setError("Selecciona un archivo.");
@@ -258,8 +303,15 @@ export function FileUploader({
           "No fue posible confirmar la carga.",
         );
       } catch (cause) {
+        // Without an answer nobody rejected it: the confirmation is simply unknown.
+        const { status } = toFailure(cause, "");
         setFiles((current) => [
-          { id: session.fileId, name: file.name, status: "rejected", jobId: null },
+          {
+            id: session.fileId,
+            name: file.name,
+            status: status === 0 || status >= 500 ? "pending" : "rejected",
+            jobId: null,
+          },
           ...current,
         ]);
         throw cause;
@@ -274,6 +326,7 @@ export function FileUploader({
         `Archivo «${file.name}» recibido. Quedó en cuarentena en espera de la verificación antivirus.`,
       );
       if (input.current) input.current.value = "";
+      setDraft(null);
     } catch (cause) {
       fail(
         cause,
@@ -285,6 +338,9 @@ export function FileUploader({
       setPhase("idle");
     }
   }
+
+  const report = (file: TrackedFile, text: string) =>
+    panels ? tell(file.id, text) : setNotice(text);
 
   /** FIL-003. `quiet` only updates the status, keeping the message that triggered it. */
   async function refresh(file: TrackedFile, quiet = false) {
@@ -301,9 +357,9 @@ export function FileUploader({
       const value = fileObjectSchema.parse(await response.json());
       if (value.status === "available") onVerified?.(value);
       update(file.id, { status: value.status, meta: value });
-      if (!quiet) setNotice(`Estado de «${file.name}»: ${fileStatusLabels[value.status]}.`);
+      if (!quiet) report(file, `Estado de «${file.name}»: ${fileStatusLabels[value.status]}.`);
     } catch (cause) {
-      if (!quiet) fail(cause, "No fue posible consultar el archivo.");
+      if (!quiet) fail(cause, "No fue posible consultar el archivo.", file.id);
     }
   }
 
@@ -321,200 +377,237 @@ export function FileUploader({
       const link = document.createElement("a");
       link.href = url;
       link.rel = "noopener noreferrer";
+      // A download in this tab would ask to discard the file waiting to be uploaded.
+      if (dirty) link.target = "_blank";
       document.body.append(link);
       link.click();
       link.remove();
-      setNotice(
+      report(
+        file,
         `Descarga temporal autorizada para «${file.name}» (vence a las ${new Date(expiresAt).toLocaleTimeString("es-MX")}).`,
       );
     } catch (cause) {
-      fail(cause, "No fue posible descargar.");
+      fail(cause, "No fue posible descargar.", file.id);
       // The file may have changed state since it was listed (e.g. purged): show the current one.
       if (toFailure(cause, "").kind === "conflict") void refresh(file, true);
     }
   }
 
-  return (
-    <div
-      className={`file-workspace${enhancedControls ? ` file-workspace--enhanced${!canUpload ? " file-workspace--reading" : ""}` : ""}`}
-      aria-busy={!hydrated || undefined}
-    >
-      <div className="file-panel">
-        {resources.length === 0 ? (
-          <ServiceState
-            kind="empty"
-            title="Sin recursos para vincular archivos"
-            message="Abre esta pantalla desde una sucursal o máquina autorizada para subir evidencias o documentos."
-          />
-        ) : canUpload ? (
-          <form
-            onSubmit={(event) => void upload(event)}
-            className="file-form"
-            aria-label="Subir archivo privado"
-            aria-describedby={uploadBlocked ? "file-blocked" : undefined}
-          >
-            {uploadBlocked && (
-              <p id="file-blocked" className="write-blocked">
-                {access.online
-                  ? `${access.blockedText} Las descargas de archivos aprobados siguen disponibles.`
-                  : "Necesitas conexión para subir archivos."}
-              </p>
-            )}
-            {enhancedControls ? (
-              <>
+  const uploadReason =
+    resources.length === 0
+      ? "No hay una sucursal o máquina autorizada para vincular archivos."
+      : !uploadBlocked
+        ? undefined
+        : access.online
+          ? `${access.blockedText} Las descargas de archivos aprobados siguen disponibles.`
+          : "Necesitas conexión para subir archivos.";
+  const uploadArea = (
+    <>
+      {resources.length === 0 ? (
+        <ServiceState
+          kind="empty"
+          title="Sin recursos para vincular archivos"
+          message="Abre esta pantalla desde una sucursal o máquina autorizada para subir evidencias o documentos."
+        />
+      ) : canUpload ? (
+        <form
+          onSubmit={(event) => void upload(event)}
+          className="file-form"
+          aria-label="Subir archivo privado"
+          aria-describedby={uploadBlocked ? "file-blocked" : undefined}
+        >
+          {uploadBlocked && (
+            <p id="file-blocked" className="write-blocked">
+              {access.online
+                ? `${access.blockedText} Las descargas de archivos aprobados siguen disponibles.`
+                : "Necesitas conexión para subir archivos."}
+            </p>
+          )}
+          {enhancedControls ? (
+            <>
+              <Select
+                label="Vincular a"
+                id="file-resource"
+                value={resourceIndex}
+                disabled={!hydrated || busy || uploadBlocked}
+                options={resources.map((option, index) => ({
+                  value: String(index),
+                  label: option.label,
+                }))}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setResourceIndex(next);
+                  setPurpose(
+                    (Object.keys(FILE_UPLOAD_PURPOSES) as FileUploadPurpose[]).find(
+                      (key) =>
+                        (!fixedPurpose || key === fixedPurpose) &&
+                        (FILE_UPLOAD_PURPOSES[key].entityTypes as readonly string[]).includes(
+                          resources[next]?.type ?? "",
+                        ),
+                    ) ?? "",
+                  );
+                }}
+              />
+              {!fixedPurpose && (
                 <Select
-                  label="Vincular a"
+                  label="Propósito"
+                  id="file-purpose"
+                  value={purpose}
+                  disabled={!hydrated || busy || uploadBlocked}
+                  options={purposes.map((key) => ({
+                    value: key,
+                    label: FILE_UPLOAD_PURPOSES[key].label,
+                  }))}
+                  onChange={(event) => setPurpose(event.target.value as FileUploadPurpose)}
+                />
+              )}
+              {!selectedFile && (
+                <FilePicker
+                  key={files.length}
+                  inputRef={input}
+                  photo={fixedPurpose === "machine_photo"}
+                  disabled={!hydrated || busy || uploadBlocked}
+                  accept={policy?.mediaTypes.join(",")}
+                  describedBy="file-rules"
+                  file={draft}
+                  onFile={panels ? setDraft : undefined}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <div className="file-field">
+                <label htmlFor="file-resource">Vincular a</label>
+                <select
                   id="file-resource"
                   value={resourceIndex}
                   disabled={!hydrated || busy || uploadBlocked}
-                  options={resources.map((option, index) => ({
-                    value: String(index),
-                    label: option.label,
-                  }))}
                   onChange={(event) => {
                     const next = Number(event.target.value);
                     setResourceIndex(next);
+                    const type = resources[next]?.type;
                     setPurpose(
-                      (Object.keys(FILE_UPLOAD_PURPOSES) as FileUploadPurpose[]).find(
-                        (key) =>
-                          (!fixedPurpose || key === fixedPurpose) &&
-                          (FILE_UPLOAD_PURPOSES[key].entityTypes as readonly string[]).includes(
-                            resources[next]?.type ?? "",
-                          ),
+                      (Object.keys(FILE_UPLOAD_PURPOSES) as FileUploadPurpose[]).find((key) =>
+                        (FILE_UPLOAD_PURPOSES[key].entityTypes as readonly string[]).includes(
+                          type ?? "",
+                        ),
                       ) ?? "",
                     );
                   }}
+                >
+                  {resources.map((option, index) => (
+                    <option key={`${option.type}:${option.id}`} value={index}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="file-field">
+                <label htmlFor="file-purpose">Propósito</label>
+                <select
+                  id="file-purpose"
+                  value={purpose}
+                  disabled={!hydrated || busy || uploadBlocked}
+                  onChange={(event) => setPurpose(event.target.value as FileUploadPurpose)}
+                >
+                  {purposes.map((key) => (
+                    <option key={key} value={key}>
+                      {FILE_UPLOAD_PURPOSES[key].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="file-field" hidden={!!selectedFile}>
+                <label htmlFor="file-input">Archivo a subir</label>
+                <input
+                  id="file-input"
+                  ref={input}
+                  type="file"
+                  disabled={!hydrated || busy || uploadBlocked}
+                  accept={policy?.mediaTypes.join(",")}
+                  aria-describedby="file-rules"
                 />
-                {!fixedPurpose && (
-                  <Select
-                    label="Propósito"
-                    id="file-purpose"
-                    value={purpose}
-                    disabled={!hydrated || busy || uploadBlocked}
-                    options={purposes.map((key) => ({
-                      value: key,
-                      label: FILE_UPLOAD_PURPOSES[key].label,
-                    }))}
-                    onChange={(event) => setPurpose(event.target.value as FileUploadPurpose)}
-                  />
-                )}
-                {!selectedFile && (
-                  <FilePicker
-                    key={files.length}
-                    inputRef={input}
-                    photo={fixedPurpose === "machine_photo"}
-                    disabled={!hydrated || busy || uploadBlocked}
-                    accept={policy?.mediaTypes.join(",")}
-                    describedBy="file-rules"
-                  />
-                )}
-              </>
-            ) : (
+              </div>
+            </>
+          )}
+          <p id="file-rules" className="file-hint">
+            {policy
+              ? `Formatos: ${policy.mediaTypes.map((type) => type.split("/")[1]!.toUpperCase()).join(", ")} · Máximo ${formatSize(policy.maxSizeBytes)}. El archivo se sube directo al almacenamiento privado y queda en cuarentena hasta su verificación.`
+              : "Selecciona un propósito."}
+          </p>
+          <Button
+            icon="upload"
+            variant="primary"
+            type="submit"
+            // In the modal panel the button keeps focus while it works.
+            disabled={!hydrated || (busy && !panels) || uploadBlocked}
+            loading={busy && panels}
+          >
+            {phase === "idle" ? "Subir archivo" : "Subiendo…"}
+          </Button>
+        </form>
+      ) : null}
+      <LiveRegion as="div" className="file-progress">
+        {phase !== "idle" ? (
+          <>
+            {phase === "authorizing" && "Autorizando la carga…"}
+            {phase === "uploading" && (
               <>
-                <div className="file-field">
-                  <label htmlFor="file-resource">Vincular a</label>
-                  <select
-                    id="file-resource"
-                    value={resourceIndex}
-                    disabled={!hydrated || busy || uploadBlocked}
-                    onChange={(event) => {
-                      const next = Number(event.target.value);
-                      setResourceIndex(next);
-                      const type = resources[next]?.type;
-                      setPurpose(
-                        (Object.keys(FILE_UPLOAD_PURPOSES) as FileUploadPurpose[]).find((key) =>
-                          (FILE_UPLOAD_PURPOSES[key].entityTypes as readonly string[]).includes(
-                            type ?? "",
-                          ),
-                        ) ?? "",
-                      );
-                    }}
-                  >
-                    {resources.map((option, index) => (
-                      <option key={`${option.type}:${option.id}`} value={index}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="file-field">
-                  <label htmlFor="file-purpose">Propósito</label>
-                  <select
-                    id="file-purpose"
-                    value={purpose}
-                    disabled={!hydrated || busy || uploadBlocked}
-                    onChange={(event) => setPurpose(event.target.value as FileUploadPurpose)}
-                  >
-                    {purposes.map((key) => (
-                      <option key={key} value={key}>
-                        {FILE_UPLOAD_PURPOSES[key].label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="file-field" hidden={!!selectedFile}>
-                  <label htmlFor="file-input">Archivo a subir</label>
-                  <input
-                    id="file-input"
-                    ref={input}
-                    type="file"
-                    disabled={!hydrated || busy || uploadBlocked}
-                    accept={policy?.mediaTypes.join(",")}
-                    aria-describedby="file-rules"
-                  />
-                </div>
+                Subiendo al almacenamiento privado…{" "}
+                <progress max={100} value={progress} aria-label="Progreso de carga">
+                  {progress}%
+                </progress>{" "}
+                {progress}%
               </>
             )}
-            <p id="file-rules" className="file-hint">
-              {policy
-                ? `Formatos: ${policy.mediaTypes.map((type) => type.split("/")[1]!.toUpperCase()).join(", ")} · Máximo ${formatSize(policy.maxSizeBytes)}. El archivo se sube directo al almacenamiento privado y queda en cuarentena hasta su verificación.`
-                : "Selecciona un propósito."}
-            </p>
-            <Button
-              icon="upload"
-              variant="primary"
-              type="submit"
-              disabled={!hydrated || busy || uploadBlocked}
-            >
-              {phase === "idle" ? "Subir archivo" : "Subiendo…"}
-            </Button>
-          </form>
+            {phase === "confirming" && "Confirmando la carga…"}
+          </>
         ) : null}
-        <LiveRegion as="div" className="file-progress">
-          {phase !== "idle" ? (
-            <>
-              {phase === "authorizing" && "Autorizando la carga…"}
-              {phase === "uploading" && (
-                <>
-                  Subiendo al almacenamiento privado…{" "}
-                  <progress max={100} value={progress} aria-label="Progreso de carga">
-                    {progress}%
-                  </progress>{" "}
-                  {progress}%
-                </>
-              )}
-              {phase === "confirming" && "Confirmando la carga…"}
-            </>
-          ) : null}
-        </LiveRegion>
-        <LiveRegion role="alert" className="file-error">
-          {error}
-        </LiveRegion>
-        {failure && (
-          <ServiceState
-            kind={failure.kind}
-            message={failure.message}
-            correlationId={failure.correlationId}
-          />
-        )}
-        <LiveRegion role="status" className="file-notice">
-          {notice}
-        </LiveRegion>
-      </div>
+      </LiveRegion>
+      <LiveRegion role="alert" className="file-error">
+        {error}
+      </LiveRegion>
+      {failure && (
+        <ServiceState
+          kind={failure.kind}
+          message={failure.message}
+          correlationId={failure.correlationId}
+        />
+      )}
+      <LiveRegion role="status" className="file-notice">
+        {notice}
+      </LiveRegion>
+    </>
+  );
+  return (
+    <div
+      data-panel={(panels && openFile !== undefined) || undefined}
+      className={`file-workspace${enhancedControls ? ` file-workspace--enhanced${!canUpload ? " file-workspace--reading" : ""}` : ""}`}
+      aria-busy={!hydrated || undefined}
+    >
+      {!panels && <div className="file-panel">{uploadArea}</div>}
       <section aria-labelledby="file-list-title" className="file-list">
-        <h2 id="file-list-title">
-          {enhancedControls && !fixedPurpose ? "Archivos de la cuenta" : "Archivos cargados"}
-        </h2>
+        <div className={panels ? "file-list-heading" : undefined}>
+          <h2 id="file-list-title">
+            {enhancedControls && !fixedPurpose ? "Archivos de la cuenta" : "Archivos cargados"}
+          </h2>
+          {panels && canUpload && (
+            <Button
+              ref={trigger}
+              icon="upload"
+              disabled={!hydrated}
+              disabledReason={uploadReason}
+              onClick={() => {
+                setError("");
+                setFailure(null);
+                setNotice("");
+                setPanel("upload");
+              }}
+            >
+              Subir archivo
+            </Button>
+          )}
+        </div>
         {listError && (
           <ServiceState
             kind={listError.kind}
@@ -535,6 +628,9 @@ export function FileUploader({
             onRefresh={(target) => void refresh(target)}
             onDownload={(target) => void download(target)}
             timeZone={timeZone}
+            panel={
+              panels ? { openId, onOpen: (fileId) => setPanel({ fileId }), feedback } : undefined
+            }
           />
         ) : (
           !listError && (
@@ -555,7 +651,47 @@ export function FileUploader({
             {listBusy ? "Cargando archivos…" : "Ver más archivos"}
           </Button>
         )}
+        {panels && <LiveRegion className="file-hint">{listNotice}</LiveRegion>}
       </section>
+      {/* After hydration, so a linked file opens directly in the right mode for the screen. */}
+      {panels && hydrated && openFile && (
+        <div className="file-detail-column">
+          <Panel
+            key={openFile.id}
+            mode="consulta"
+            open
+            onClose={closeDetails}
+            title={openFile.name}
+            closeLabel="Cerrar detalles"
+          >
+            <FilePanelDetails
+              file={openFile}
+              disabled={!access.online}
+              onRefresh={(target) => void refresh(target)}
+              onDownload={(target) => void download(target)}
+              timeZone={timeZone}
+              feedback={feedback[openFile.id]}
+            />
+          </Panel>
+        </div>
+      )}
+      {panels && (
+        <Panel
+          mode="tarea"
+          open={panel === "upload"}
+          onClose={() => setPanel(null)}
+          dismissible={!busy}
+          title="Subir archivo privado"
+          description={
+            busy
+              ? "No puedes cerrar este panel hasta que la carga se confirme."
+              : "Puedes cerrar este panel sin esperar la verificación antivirus."
+          }
+          className="file-upload-panel"
+        >
+          {uploadArea}
+        </Panel>
+      )}
     </div>
   );
 }

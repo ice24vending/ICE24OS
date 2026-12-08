@@ -10,6 +10,8 @@ export function FilePicker({
   photo = false,
   label,
   name: fieldName,
+  file,
+  onFile,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
   accept?: string | undefined;
@@ -20,9 +22,12 @@ export function FilePicker({
   label?: string | undefined;
   /** Form field name, for forms that read the file with FormData. */
   name?: string | undefined;
+  /** File already chosen: a closed and reopened panel keeps showing it. */
+  file?: File | null | undefined;
+  onFile?: ((file: File | null) => void) | undefined;
 }) {
   const id = useId();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(file?.name ?? "");
   return (
     <div className="file-picker">
       <label htmlFor={id}>{label ?? (photo ? "Foto de la máquina" : "Archivo a subir")}</label>
@@ -36,7 +41,11 @@ export function FilePicker({
         accept={accept}
         disabled={disabled}
         aria-describedby={describedBy}
-        onChange={(event) => setName(event.target.files?.[0]?.name ?? "")}
+        onChange={(event) => {
+          const chosen = event.target.files?.[0] ?? null;
+          setName(chosen?.name ?? "");
+          onFile?.(chosen);
+        }}
       />
       <Button
         type="button"
