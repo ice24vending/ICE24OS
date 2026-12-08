@@ -896,12 +896,12 @@
     {
       "status": "modified",
       "path": "tests/visual/__screenshots__/ui-wo-01--tablero--escritorio-amplio.png",
-      "sha256": "002bf19fa777dbc0b653825ea4d15672d92177d38b5701619bc025d42156bade"
+      "sha256": "342f481ae12f802eff08163151d0079ec4b9327e032b9417c04dfccd192ae590"
     },
     {
       "status": "modified",
       "path": "tests/visual/__screenshots__/ui-wo-01--tablero--escritorio.png",
-      "sha256": "8eba5a94355c8dcba1bf9972b81277e6af453c74eccd03273b08bb2e048abf06"
+      "sha256": "1c9c2559186f94528674545bc488324cbcc09812602cba7d614e7de4cb1a02ea"
     },
     {
       "status": "modified",
@@ -926,7 +926,7 @@
     {
       "status": "modified",
       "path": "tests/visual/__screenshots__/ui-wo-01--tecnico--movil.png",
-      "sha256": "c4cc71f89fe8fbc7f4fccbb2749c8438a4c8cf9339d0bcad87bd50a04edfc0a3"
+      "sha256": "57dc3dacf201d639d50e6d7505e4da0f62a3d3d444055cbd11449c450f8571d3"
     },
     {
       "status": "modified",

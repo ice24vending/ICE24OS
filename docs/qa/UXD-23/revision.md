@@ -55,3 +55,37 @@ pnpm test:ui -- --grep 'UI-WO-01|Órdenes filtradas|UXD-23 · Avance|Ticket desd
 ```
 
 Los archivos ajenos `next-env.d.ts`, `public/sw.js`, `.impeccable`, plan y prompts permanecen excluidos. Las nueve rutas respaldadas se verifican por SHA-256 antes de sincronizar y después del commit.
+
+## Ajustes menores tras el PR #110 — 2026-12-08
+
+Rama `codex/uxd-23-ajustes-menores`, creada en un worktree nuevo desde `origin/main` (`13825a2fcb7551924e857f931e01e1ae5131c927`). La miga «Tickets» valida `desde` con `ticketReturnHref` y conserva filtros, orden, vista y contexto; sólo usa `volver` cuando falta `desde`. Órdenes, destinos externos, rutas inválidas y origen vacío vuelven a la lista sin filtros. Ocho regresiones nuevas; el enlace superior «Volver a …» conserva su comportamiento.
+
+Se inspeccionaron antes y después y se regeneraron **únicamente** estas imágenes en el contenedor oficial, con `--update-snapshots all` y `--grep` limitado:
+
+- `tests/visual/__screenshots__/ui-wo-01--tablero--escritorio.png`
+- `tests/visual/__screenshots__/ui-wo-01--tablero--escritorio-amplio.png`
+- `tests/visual/__screenshots__/ui-wo-01--tecnico--movil.png`
+
+La de Técnico móvil también contenía `America/Mexico_City`. Las tres muestran ahora «(Ciudad de México)»: sólo cambia el texto de fecha, sin cambios de dimensiones ni nuevos recortes. Inventario completo por SHA-256: ninguna otra captura cambió. Se actualizaron sus tres hashes en [baselines.json](baselines.json); el manifiesto histórico `revision-baselines.json` se conserva.
+
+| Control solicitado                                      | Resultado                                                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Unitarias de tickets                                    | 48/48 en 6 archivos, incluidos los 8 casos nuevos; [log](logs/minor-tickets-unit.log)                                     |
+| `pnpm check`                                            | Aprobado: formato, lint, tipos, controles del proyecto y 1,706/1,706 pruebas en 213 archivos; [log](logs/minor-check.log) |
+| Actualización oficial limitada                          | 3/3; [log](logs/minor-baselines-update.log)                                                                               |
+| Comparación visual UI-WO-01, sin actualizar             | 52/52, a 375, 768, 1280 y 1440 px                                                                                         |
+| `tests/e2e/accessibility/uxd-tickets.spec.ts`           | 22/22                                                                                                                     |
+| `tests/e2e/maintenance/uxd-maintenance-details.spec.ts` | 19/19, incluido retorno con foco, posición y filtros, y capturas existentes a 360/1920 px                                 |
+
+La ejecución final agrupó **93/93 casos**, 0 fallos/intermitentes/omitidos, en 65.211 s: [log](logs/minor-ui-verified.log) y [reporte local](../../../tmp/uxd23-minor/verified-report/index.html). Storybook se compiló correctamente en el contenedor. Se conservaron imagen oficial, Node, reloj, datos, tolerancia y reglas de accesibilidad. Dos intentos previos no llegaron a ejecutar pruebas: Docker estaba detenido y después la copia detectó archivos de compilación en cambio; se inició Docker y se repitió con el checkout estable.
+
+Comandos de reproducción:
+
+```powershell
+pnpm exec vitest run apps/private-web/src/features/tickets apps/private-web/src/features/maintenance/tickets
+pnpm check
+pnpm test:ui -- --update-snapshots all --project=visual --grep 'Escritorio (1280|1440).*UI-WO-01.*Tablero con responsables y fechas variados|Móvil 375.*UI-WO-01.*Técnico$' --workers=6
+pnpm test:ui -- tests/visual/screens.visual.ts tests/e2e/accessibility/uxd-tickets.spec.ts tests/e2e/maintenance/uxd-maintenance-details.spec.ts --grep 'UI-WO-01|uxd-tickets.spec|uxd-maintenance-details.spec' --workers=6
+```
+
+El checkout principal conserva rama, commit, estado y los SHA-256 de sus diez archivos locales ajenos. Los archivos excluidos permanecen fuera del commit. Logs y reportes son artefactos locales ignorados; la revisión automatizada y de imágenes no es una prueba física. CI remoto completo y aprobación humana UX quedan pendientes para integrar; este ajuste sólo publica el PR, sin fusión, despliegue ni trabajo de UXD-24.
