@@ -303,11 +303,12 @@ for (const [index, width] of [375, 768, 1280].entries()) {
           await audit(page, info, `forbidden-${persona}`);
         } else {
           await page.goto("/maintenance/work-orders/new");
+          await ready(page);
           await expect(page.locator('[data-state="forbidden"]')).toBeVisible();
           await expect(page.getByText("Volver a intentar", { exact: true })).toHaveCount(0);
           await expect(page.getByRole("link", { name: "Volver a órdenes" })).toHaveAttribute(
             "href",
-            "/maintenance/work-orders",
+            "/maintenance/work-orders?volverA=fila-new-order",
           );
           await audit(page, info, `forbidden-${persona}`);
         }
@@ -410,7 +411,8 @@ for (const width of [375, 1280]) {
       const error = page.locator('[data-announcement="ticket-error"]');
       await expect(error).toHaveText("");
       const node = await error.elementHandle();
-      await page.getByLabel("Máquina", { exact: true }).selectOption(demoIds.machine(1));
+      await page.getByRole("combobox", { name: "Máquina", exact: true }).fill("ICE24-MTY-0001");
+      await page.getByRole("option", { name: /ICE24-MTY-0001/ }).click();
       await page
         .getByRole("combobox", { name: "Sistema", exact: true })
         .selectOption(demoIds.catalog(2));

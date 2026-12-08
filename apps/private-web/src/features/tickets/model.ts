@@ -55,6 +55,10 @@ export function ticketReturnHref(value: string | null) {
   if (!value || !(value === LIST_PATH || value.startsWith(`${LIST_PATH}?`))) return LIST_PATH;
   const url = new URL(value, "https://ice24.invalid");
   const query = ticketQuery(url.searchParams);
+  for (const key of ["cuenta", "sucursal"]) {
+    const context = url.searchParams.get(key);
+    if (context) query.set(key, context);
+  }
   const view = url.searchParams.get("vista");
   if (view === "lista" || view === "bloques") query.set("vista", view);
   return listHref(query);

@@ -101,9 +101,8 @@ test.describe("UXD-12 · Pulido", () => {
     await open(page, "ui-tkt-01");
     await expect(page.getByRole("button", { name: "Elige primero la máquina" })).toBeDisabled();
     await expect(page.locator("#ticket-machine-help")).toHaveText("Elige primero la máquina");
-    await page
-      .getByRole("combobox", { name: "Máquina", exact: true })
-      .selectOption("c0000000-0000-4000-8000-000000000001");
+    await page.getByRole("combobox", { name: "Máquina", exact: true }).fill("ICE24-MTY-0001");
+    await page.getByRole("option", { name: /ICE24-MTY-0001/ }).click();
     await expect(page.getByRole("button", { name: "Seleccionar foto" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Elige el sistema" })).toBeDisabled();
   });

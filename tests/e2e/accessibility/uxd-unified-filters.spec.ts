@@ -146,7 +146,7 @@ for (const width of [360, 768, 1280, 1920]) {
       await expect(priority).toBeFocused();
       await fold(page, width, 2);
       const original = Object.fromEntries(new URL(page.url()).searchParams);
-      const link = page.getByRole("link", { name: "TKT-000001", exact: true });
+      const link = page.getByRole("link", { name: "Ver ticket TKT-000001", exact: true });
       const id = await link.getAttribute("id");
       expect(id).toBeTruthy();
       await link.focus();

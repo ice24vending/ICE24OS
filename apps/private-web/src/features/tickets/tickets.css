@@ -67,9 +67,13 @@
   gap: var(--space-4);
   min-width: 0;
 }
+.uxd-tickets__stack form {
+  max-width: var(--ids-page-reading-width);
+}
 .uxd-tickets__description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  max-width: 70ch;
 }
 .uxd-tickets__photos {
   display: grid;
@@ -159,6 +163,12 @@
 .uxd-tickets .ids-table__row-link {
   overflow-wrap: normal;
 }
+.uxd-tickets .ids-table__go-link {
+  position: relative;
+}
+.uxd-tickets .ids-table__go-link .ids-visually-hidden {
+  inset-inline-start: 0;
+}
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(1) {
   width: 10%;
 }
@@ -177,6 +187,9 @@
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(8),
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(9) {
   width: 10%;
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__go {
+  width: calc(var(--size-touch-target) + 2 * var(--space-2));
 }
 .uxd-tickets .ids-table .ids-table__head th {
   overflow-wrap: normal;

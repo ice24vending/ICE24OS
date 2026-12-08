@@ -56,8 +56,9 @@ export async function reportTicketWithPhoto(page: Page) {
       },
     });
   });
-  await page.getByLabel("Buscar máquina").fill("Juárez");
-  await page.getByLabel("Máquina", { exact: true }).selectOption(demoIds.machine(1));
+  await page.locator('main:visible[data-page-ready="true"]').waitFor();
+  await page.getByRole("combobox", { name: "Máquina", exact: true }).fill("Juárez");
+  await page.getByRole("option", { name: /ICE24-MTY-0001/ }).click();
   await page
     .getByRole("combobox", { name: "Sistema", exact: true })
     .selectOption(demoIds.catalog(2));

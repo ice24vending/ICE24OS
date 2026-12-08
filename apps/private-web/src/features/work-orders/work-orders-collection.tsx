@@ -2,6 +2,7 @@
 import { useId, useState, type ReactNode } from "react";
 import {
   Button,
+  ButtonLink,
   StatusTag,
   Table,
   ViewSwitcher,
@@ -12,6 +13,7 @@ import {
 } from "@ice24/ui";
 import { orderPriority, type WorkOrder } from "@ice24/contracts";
 import { useViewPreference } from "../navigation/use-view-preference";
+import { formatOperationalDate } from "../shared/operational-time";
 
 export const ORDER_LABELS = {
   scheduled: "Programado",
@@ -24,56 +26,99 @@ export const ORDER_LABELS = {
   corrected: "Corregido",
   cancelled: "Anulado",
 };
-/** Attention order shared by the table groups and the board columns. */
+/** Visual progress, not an ordered transition path. See docs/qa/UXD-23/board-state-map.md. */
 export const ORDER_GROUPS = [
-  "Críticas",
-  "Vencidas",
-  "Próximas",
-  "Programadas",
+  "Pendientes de iniciar",
   "En atención",
-  "Revisión y seguimiento",
+  "Con seguimiento",
+  "Correcciones registradas",
+  "Cierre conforme",
   "Anuladas",
 ] as const;
-const FOLLOW_UP_GROUP = 5;
-const CANCELLED_GROUP = 6;
-const OPEN_GROUP: Partial<Record<WorkOrder["state"], number>> = {
-  overdue: 1,
-  upcoming: 2,
-  scheduled: 3,
-  in_progress: 4,
+const CANCELLED_GROUP = 5;
+const PROGRESS_GROUP = {
+  scheduled: 0,
+  upcoming: 0,
+  overdue: 0,
+  in_progress: 1,
+  with_observations: 2,
+  nonconforming: 2,
+  corrected: 3,
+  completed: 4,
+  cancelled: CANCELLED_GROUP,
+} satisfies Record<WorkOrder["state"], number>;
+const GROUP_DESCRIPTIONS = [
+  "Programadas, próximas o vencidas que aún no se inician.",
+  "Ejecución en curso, incluidas las órdenes reabiertas.",
+  "Cierres con observaciones o resultado no conforme.",
+  "Correcciones versionadas. Consulta el resultado en la ejecución.",
+  "Cierres con resultado conforme y evidencia registrada.",
+  "Órdenes anuladas; su historial se conserva.",
+] as const;
+const STATE_TONES = {
+  scheduled: "nodata",
+  upcoming: "info",
+  overdue: "warning",
+  in_progress: "info",
+  completed: "success",
+  with_observations: "warning",
+  nonconforming: "danger",
+  corrected: "info",
+  cancelled: "nodata",
+} satisfies Record<WorkOrder["state"], StatusTone>;
+const GROUP_TONES = ["neutral", "info", "info", "info", "success", "neutral"] as const;
+const OPEN_ATTENTION = {
+  overdue: 0,
+  upcoming: 1,
+  scheduled: 2,
+  in_progress: 3,
+  with_observations: 4,
+  nonconforming: 4,
+  corrected: 4,
+  completed: 4,
+  cancelled: 4,
 };
 const PRIORITY: Record<string, { label: string; tone: StatusTone; rank: number }> = {
-  critical: { label: "Crítica", tone: "danger", rank: 0 },
+  critical: { label: "Crítica", tone: "warning", rank: 0 },
   high: { label: "Alta", tone: "warning", rank: 1 },
   medium: { label: "Media", tone: "info", rank: 2 },
   low: { label: "Baja", tone: "info", rank: 3 },
 };
-/** Open orders with a critical activity or a critical source ticket go first. */
+/** A priority or due date never changes the progress column. */
 export function orderGroup(order: WorkOrder) {
-  if (order.state === "cancelled") return CANCELLED_GROUP;
-  const open = OPEN_GROUP[order.state];
-  if (open === undefined) return FOLLOW_UP_GROUP;
-  return orderPriority(order) === "critical" ? 0 : open;
+  return PROGRESS_GROUP[order.state];
 }
 export const byAttention = (a: WorkOrder, b: WorkOrder) =>
   orderGroup(a) - orderGroup(b) ||
+  (PRIORITY[orderPriority(a) ?? ""]?.rank ?? 4) - (PRIORITY[orderPriority(b) ?? ""]?.rank ?? 4) ||
+  OPEN_ATTENTION[a.state] - OPEN_ATTENTION[b.state] ||
   (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999") ||
   a.folio.localeCompare(b.folio, "es-MX", { numeric: true });
 
 const dueDate = (order: WorkOrder) =>
   order.dueAt
-    ? new Intl.DateTimeFormat("es-MX", {
-        dateStyle: "medium",
-        timeZone: "America/Mexico_City",
-      }).format(new Date(order.dueAt))
+    ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} · America/Mexico_City`
     : "Sin fecha";
 const stateTag = (order: WorkOrder) => (
-  <StatusTag
-    tone={order.state === "overdue" || order.state === "nonconforming" ? "warning" : "info"}
-  >
-    {ORDER_LABELS[order.state]}
-  </StatusTag>
+  <StatusTag tone={STATE_TONES[order.state]}>{ORDER_LABELS[order.state]}</StatusTag>
 );
+function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }) {
+  if (
+    now === undefined ||
+    !["scheduled", "upcoming", "overdue", "in_progress"].includes(order.state) ||
+    order.dueAt === null
+  )
+    return null;
+  if (now >= Date.parse(order.dueAt))
+    return order.state === "overdue" ? null : (
+      <StatusTag tone="warning">Fecha límite superada</StatusTag>
+    );
+  return order.alertAt !== null &&
+    now >= Date.parse(order.alertAt) &&
+    order.state !== "upcoming" ? (
+    <StatusTag tone="info">En periodo de aviso</StatusTag>
+  ) : null;
+}
 function PriorityTag({ order }: { order: WorkOrder }) {
   const priority = PRIORITY[orderPriority(order) ?? ""];
   return priority ? (
@@ -82,7 +127,7 @@ function PriorityTag({ order }: { order: WorkOrder }) {
     <span>Sin prioridad</span>
   );
 }
-const columns: readonly TableColumn<WorkOrder>[] = [
+const orderColumns = (now: number | undefined): readonly TableColumn<WorkOrder>[] => [
   {
     id: "folio",
     header: "Folio",
@@ -101,7 +146,12 @@ const columns: readonly TableColumn<WorkOrder>[] = [
   {
     id: "state",
     header: "Estado",
-    cell: stateTag,
+    cell: (order) => (
+      <div className="work-order-card__tags">
+        {stateTag(order)}
+        <TimingTag order={order} now={now} />
+      </div>
+    ),
     sortValue: (o) => ORDER_LABELS[o.state],
   },
   { id: "due", header: "Fecha límite", cell: dueDate, sortValue: (o) => o.dueAt },
@@ -121,33 +171,14 @@ const columns: readonly TableColumn<WorkOrder>[] = [
 ];
 const countLabel = (count: number) => (count === 1 ? "1 orden" : `${count} órdenes`);
 
-interface CollectionProps {
-  items: readonly WorkOrder[];
-  actions: (order: WorkOrder) => ReactNode;
-  /** The screen controls this when its visible count includes the folded group. */
-  showCancelled?: boolean;
-  onShowCancelledChange?: (open: boolean) => void;
-}
-/** Keeps the choice in `?vista=` (URL wins over storage), like the other list screens. */
-export function RoutedWorkOrdersCollection(props: CollectionProps) {
-  const { view, changeView } = useViewPreference("work-orders");
-  return <WorkOrdersCollection {...props} view={view} onViewChange={changeView} />;
-}
-/** Items arrive sorted with `byAttention`; both views keep the same groups and order. */
-export function WorkOrdersCollection({
-  items,
-  actions,
-  view,
-  onViewChange,
-  showCancelled,
-  onShowCancelledChange,
-}: CollectionProps & { view: CollectionView; onViewChange: (view: CollectionView) => void }) {
-  const id = useId();
-  const [sort, setSort] = useState<TableSort>({ columnId: "due", direction: "ascending" });
-  const [ownShowCancelled, setOwnShowCancelled] = useState(false);
-  const expanded = showCancelled ?? ownShowCancelled;
-  const sortValue = columns.find((column) => column.id === sort.columnId)?.sortValue;
-  const sortedItems = [...items].sort((a, b) => {
+/** Sort the loaded result set before applying its presentation limit, keeping progress groups. */
+export function sortWorkOrders(items: readonly WorkOrder[], sort: TableSort): WorkOrder[] {
+  const sortValue = orderColumns(undefined).find(
+    (column) => column.id === sort.columnId,
+  )?.sortValue;
+  return [...items].sort((a, b) => {
+    const group = orderGroup(a) - orderGroup(b);
+    if (group) return group;
     const aValue = sortValue?.(a),
       bValue = sortValue?.(b);
     const comparison =
@@ -162,6 +193,51 @@ export function WorkOrdersCollection({
               : String(aValue).localeCompare(String(bValue), "es-MX", { numeric: true });
     return (sort.direction === "ascending" ? comparison : -comparison) || byAttention(a, b);
   });
+}
+
+interface CollectionProps {
+  items: readonly WorkOrder[];
+  actions: (order: WorkOrder) => ReactNode;
+  /** The screen controls this when its visible count includes the folded group. */
+  showCancelled?: boolean;
+  onShowCancelledChange?: (open: boolean) => void;
+  getOrderHref?: ((order: WorkOrder) => string) | undefined;
+  getOrderLinkId?: ((order: WorkOrder) => string) | undefined;
+  sort?: TableSort | undefined;
+  onSortChange?: ((sort: TableSort) => void) | undefined;
+  /** Server instant shared with hydration; no guessed notice window. */
+  now?: number | undefined;
+}
+/** Keeps the choice in `?vista=` (URL wins over storage), like the other list screens. */
+export function RoutedWorkOrdersCollection(props: CollectionProps) {
+  const { view, changeView } = useViewPreference("work-orders");
+  return <WorkOrdersCollection {...props} view={view} onViewChange={changeView} />;
+}
+/** Items arrive sorted with `byAttention`; both views keep the same groups and order. */
+export function WorkOrdersCollection({
+  items,
+  actions,
+  view,
+  onViewChange,
+  showCancelled,
+  onShowCancelledChange,
+  getOrderHref = (order) => `/maintenance/work-orders/${order.id}`,
+  getOrderLinkId,
+  sort: controlledSort,
+  onSortChange,
+  now,
+}: CollectionProps & { view: CollectionView; onViewChange: (view: CollectionView) => void }) {
+  const id = useId();
+  const [ownSort, setOwnSort] = useState<TableSort>({ columnId: "due", direction: "ascending" });
+  const sort = controlledSort ?? ownSort;
+  const changeSort = (next: TableSort) => {
+    setOwnSort(next);
+    onSortChange?.(next);
+  };
+  const [ownShowCancelled, setOwnShowCancelled] = useState(false);
+  const expanded = showCancelled ?? ownShowCancelled;
+  const columns = orderColumns(now);
+  const sortedItems = sortWorkOrders(items, sort);
   const groups = ORDER_GROUPS.map((label, index) => ({
     label,
     index,
@@ -177,9 +253,11 @@ export function WorkOrdersCollection({
       rows={group.orders}
       getRowId={(order) => order.id}
       getRowLabel={(order) => order.folio}
-      getRowHref={(order) => `/maintenance/work-orders/${order.id}`}
+      getRowHref={getOrderHref}
+      getRowLinkId={getOrderLinkId}
+      rowLinkLabel="Ver orden"
       sort={sort}
-      onSortChange={setSort}
+      onSortChange={changeSort}
       sortMode="server"
       rowActions={actions}
     />
@@ -188,9 +266,7 @@ export function WorkOrdersCollection({
     <ul className="work-order-board__cards">
       {orders.map((order) => (
         <li key={order.id} className="work-order-card">
-          <h3>
-            <a href={`/maintenance/work-orders/${order.id}`}>{order.folio}</a>
-          </h3>
+          <h3>{order.folio}</h3>
           <p>
             {order.machineCode} · {order.definition.name}
           </p>
@@ -198,8 +274,20 @@ export function WorkOrdersCollection({
           <p>Responsable: {order.assigneeName}</p>
           <div className="work-order-card__tags">
             {stateTag(order)}
+            <TimingTag order={order} now={now} />
             <PriorityTag order={order} />
           </div>
+          {order.state === "corrected" && <p>Consulta el resultado en la ejecución.</p>}
+          <ButtonLink
+            id={getOrderLinkId?.(order)}
+            data-row-link
+            href={getOrderHref(order)}
+            icon="chevron-right"
+            iconPosition="end"
+            fullWidth
+          >
+            Ver orden<span className="ids-visually-hidden"> {order.folio}</span>
+          </ButtonLink>
           {actions(order)}
         </li>
       ))}
@@ -215,6 +303,10 @@ export function WorkOrdersCollection({
           labels={{ lista: "Lista", bloques: "Tablero" }}
         />
       </div>
+      <p className="work-order-collection-scope">
+        Agrupadas por su estado actual. Los conteos sólo incluyen las órdenes mostradas con los
+        filtros actuales.
+      </p>
       {view === "lista" ? (
         activeGroups
           .filter((group) => group.orders.length)
@@ -227,6 +319,7 @@ export function WorkOrdersCollection({
               <h2 id={`${id}-group-${group.index}`}>
                 {group.label} <span>· {countLabel(group.orders.length)}</span>
               </h2>
+              <p className="work-order-group__description">{GROUP_DESCRIPTIONS[group.index]}</p>
               {table(group)}
             </section>
           ))
@@ -237,6 +330,7 @@ export function WorkOrdersCollection({
           </p>
           <div
             className="work-order-board-lane"
+            data-return-scroll="order-board-lane"
             role="region"
             aria-label="Carril del tablero de órdenes"
             aria-describedby={`${id}-board-help`}
@@ -251,11 +345,17 @@ export function WorkOrdersCollection({
               {activeGroups.map((group) => {
                 const headingId = `${id}-column-${group.index}`;
                 return (
-                  <li key={group.label} className="work-order-board__column">
+                  <li
+                    key={group.label}
+                    className={`work-order-board__column work-order-board__column--${GROUP_TONES[group.index]}`}
+                  >
                     <section aria-labelledby={headingId}>
                       <h2 id={headingId}>
                         {group.label} <span>· {countLabel(group.orders.length)}</span>
                       </h2>
+                      <p className="work-order-group__description">
+                        {GROUP_DESCRIPTIONS[group.index]}
+                      </p>
                       {group.orders.length ? (
                         cards(group.orders)
                       ) : (

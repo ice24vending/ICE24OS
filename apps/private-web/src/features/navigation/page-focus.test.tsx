@@ -20,6 +20,85 @@ afterEach(() => {
 });
 
 describe("page navigation focus", () => {
+  it("ignores a retained main under a hidden ancestor and restores focus inside the visible route", async () => {
+    window.history.replaceState(null, "", "/maintenance/work-orders?volverA=fila-order");
+    const { container } = render(
+      <>
+        <div style={{ display: "none" }}>
+          <main id="main-content">
+            <h1>Ruta retenida</h1>
+            <a id="fila-order" data-row-link href="/maintenance/work-orders/order">
+              Orden anterior
+            </a>
+          </main>
+        </div>
+        <main id="main-content">
+          <h1>Órdenes</h1>
+          <a id="fila-order" data-row-link href="/maintenance/work-orders/order">
+            Orden visible
+          </a>
+        </main>
+      </>,
+    );
+    const retainedMain = container.querySelector("main")!;
+    const retainedFocus = vi.spyOn(retainedMain, "focus");
+    stop = focusPageWhenReady(container);
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Orden visible" }));
+    expect(retainedFocus).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("");
+    await vi.advanceTimersByTimeAsync(PAGE_FOCUS_TIMEOUT_MS * 2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["hidden", "style"] as const)(
+    "waits for a streamed page ancestor to become visible through %s changes",
+    async (visibility) => {
+      const { container } = render(
+        <div
+          hidden={visibility === "hidden"}
+          style={visibility === "style" ? { display: "none" } : undefined}
+        >
+          <main id="main-content" data-page-ready="true">
+            <h1>Órdenes</h1>
+          </main>
+        </div>,
+      );
+      const wrapper = container.firstElementChild as HTMLElement;
+      const main = container.querySelector("main")!;
+      const mainFocus = vi.spyOn(main, "focus");
+      stop = focusPageWhenReady(container);
+      expect(mainFocus).not.toHaveBeenCalled();
+      if (visibility === "hidden") wrapper.hidden = false;
+      else wrapper.style.display = "block";
+      await Promise.resolve();
+      expect(document.activeElement).toBe(main);
+      await vi.advanceTimersByTimeAsync(PAGE_FOCUS_TIMEOUT_MS * 2);
+      expect(mainFocus).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+
+  it("does not move focus into a hidden retained route when the readiness deadline expires", async () => {
+    const { container } = render(
+      <>
+        <button>Origen visible</button>
+        <div hidden>
+          <main id="main-content">
+            <h1>Ruta retenida</h1>
+          </main>
+        </div>
+      </>,
+    );
+    const origin = screen.getByRole("button", { name: "Origen visible" });
+    const hiddenFocus = vi.spyOn(container.querySelector("main")!, "focus");
+    origin.focus();
+    stop = focusPageWhenReady(container);
+    await vi.advanceTimersByTimeAsync(PAGE_FOCUS_TIMEOUT_MS * 2);
+    expect(document.activeElement).toBe(origin);
+    expect(hiddenFocus).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("focuses a ready page without requiring a readiness attribute or a specific route", async () => {
     const { container } = render(
       <main id="main-content">

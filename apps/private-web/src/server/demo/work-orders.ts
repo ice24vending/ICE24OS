@@ -64,7 +64,7 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
             ]!,
           },
           state,
-          // One medium-activity order from a critical ticket proves «Críticas» follows the ticket.
+          // One medium-activity order keeps the critical priority of its source ticket.
           ticketPriority:
             request.account.machines.indexOf(machine) === 0 && index === 1 ? "critical" : undefined,
           dueAt: "2026-11-10T18:00:00.000Z",
@@ -149,14 +149,24 @@ export function demoWorkOrdersResponse(
   if (!order) return json({}, 404);
   // A review records evidence without necessarily changing the completed state. Keep one
   // reviewed order in both demo collections so «revisable» can never stand for «pending».
+  const reviewedNonconforming =
+    order.state === "nonconforming" && ["OT-000007", "OT-000010"].includes(order.folio);
   const reviewed =
     request.state.maintenance !== "empty" &&
-    order.folio === "OT-000005" &&
-    order.state === "completed";
+    ((order.folio === "OT-000005" && order.state === "completed") || reviewedNonconforming);
+  const reopened = order.folio === "OT-000004" && order.state === "in_progress";
+  const result =
+    order.state === "with_observations"
+      ? "observations"
+      : order.state === "nonconforming" || order.state === "corrected"
+        ? "nonconforming"
+        : "conforming";
   const review = {
     id: demoIds.audit(2001),
     action: "review",
-    reason: "Ejecución revisada: evidencia y resultado conformes. No requiere corrección.",
+    reason: reviewedNonconforming
+      ? "Revisión de demostración: resultado no conforme. Requiere seguimiento de la incidencia."
+      : "Ejecución revisada: evidencia y resultado conformes. No requiere corrección.",
     actorId: demoUserId("owner"),
     createdAt: new Date(Date.parse(order.createdAt) + 3 * 60 * 60 * 1000).toISOString(),
     revisionId: demoIds.job(9000),
@@ -191,8 +201,11 @@ export function demoWorkOrdersResponse(
                     parts: [],
                     tests: "Caudal y temperatura verificados",
                     recommendation: "Revisar en 30 días",
-                    result: "conforming",
-                    followup: "",
+                    result,
+                    followup:
+                      result === "conforming"
+                        ? ""
+                        : "Seguimiento de demostración: verificar la incidencia antes de darla por resuelta.",
                     evidence: captured
                       ? [
                           ...[1, 2].map((n) => ({
@@ -295,9 +308,29 @@ export function demoWorkOrdersResponse(
           id: demoIds.audit(2000),
           operation: "WorkOrderCreated",
           reason: "Asignación de demostración — sin cambios reales",
-          state: order.state,
+          state: reopened ? "scheduled" : order.state,
           occurredAt: order.createdAt,
         },
+        ...(reopened
+          ? [
+              {
+                id: demoIds.audit(2002),
+                operation: "WorkOrderClosed",
+                reason: "Cierre ficticio no conforme: persiste la incidencia del equipo.",
+                state: "nonconforming",
+                occurredAt: new Date(Date.parse(order.createdAt) + 60 * 60 * 1000).toISOString(),
+              },
+              {
+                id: demoIds.audit(2003),
+                operation: "WorkOrderReopened",
+                reason: "Reapertura autorizada de demostración para continuar la atención.",
+                state: "in_progress",
+                occurredAt: new Date(
+                  Date.parse(order.createdAt) + 2 * 60 * 60 * 1000,
+                ).toISOString(),
+              },
+            ]
+          : []),
         ...(reviewed
           ? [
               {

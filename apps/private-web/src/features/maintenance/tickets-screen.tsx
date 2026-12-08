@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
+import { Breadcrumbs, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "./maintenance-navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, ButtonLink, Card, Select, SystemState, type SystemStateKind } from "@ice24/ui";
@@ -14,6 +14,9 @@ import { useUnsavedChanges, discardUnsavedChanges } from "../context/unsaved-cha
 import { FileUploader } from "../files/uploader";
 import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
+import { withOrigin } from "../navigation/deep-links";
+import { ReturnLink, rowLinkId } from "../navigation/return-focus";
+import { MaintenanceMachineFilter } from "./machine-filter";
 
 const noChanges = () => () => undefined;
 const clientReady = () => true;
@@ -34,12 +37,17 @@ export interface TicketsScreenProps {
   selectedMachine?: string | undefined;
   failure?: SystemStateKind | undefined;
   readOnly?: boolean;
+  returnHref?: string;
+  returnLabel?: string;
 }
 export function TicketsScreen(props: TicketsScreenProps) {
   const access = useAccountAccess();
   const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
-  const [machineId, setMachineId] = useState(props.selectedMachine ?? "");
-  const [search, setSearch] = useState("");
+  const [machineId, setMachineId] = useState(
+    props.machines.some((machine) => machine.id === props.selectedMachine)
+      ? props.selectedMachine!
+      : "",
+  );
   const [priority, setPriority] = useState<keyof typeof TICKET_PRIORITIES>("normal");
   const [systemId, setSystemId] = useState("");
   const [description, setDescription] = useState("");
@@ -71,6 +79,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
           ? "Describe la falla (mínimo 10 caracteres)"
           : "";
   const headers = { "x-ice24-workspace-context": props.contextId };
+  const returnHref = props.returnHref ?? "/maintenance/tickets";
   async function loadOptions(id: string) {
     setSystemId("");
     const generation = ++latest.current;
@@ -97,7 +106,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (blocked) return;
+    if (blocked || missing || !props.canCreate) return;
     rememberFocus();
     const values = new FormData(event.currentTarget);
     const data = {
@@ -140,16 +149,38 @@ export function TicketsScreen(props: TicketsScreenProps) {
   return (
     <PageWidth
       as="main"
-      variant="reading"
+      variant="full"
       id="main-content"
       className="ids-layout tickets-screen"
       aria-busy={!hydrated || undefined}
       data-page-ready={hydrated ? "true" : "false"}
+      data-page-breadcrumbs="true"
     >
+      <Breadcrumbs
+        className="ids-detail-layout__crumbs--with-back"
+        items={[
+          { label: "Mantenimiento", href: "/maintenance" },
+          {
+            label: "Tickets",
+            href:
+              !props.returnLabel || props.returnLabel === "tickets"
+                ? returnHref
+                : "/maintenance/tickets",
+          },
+          { label: "Reportar falla" },
+        ]}
+      />
       <PageHeader
         title="Reportar una falla"
         description="Reporta una falla y consulta su diagnóstico y seguimiento."
         navigation={<MaintenanceNavigation current="tickets" />}
+        backLink={
+          <ReturnLink
+            href={returnHref}
+            listName={props.returnLabel ?? "tickets"}
+            linkId={rowLinkId(saved?.id ?? "new-ticket")}
+          />
+        }
       />
       {props.failure ? (
         <SystemState
@@ -181,7 +212,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
               <ButtonLink
                 icon="document"
                 variant="secondary"
-                href={`/maintenance/tickets/${saved.id}`}
+                href={withOrigin(`/maintenance/tickets/${saved.id}`, returnHref)}
               >
                 Ver ticket
               </ButtonLink>
@@ -191,173 +222,207 @@ export function TicketsScreen(props: TicketsScreenProps) {
               kind="read_only"
               title="Consulta de tickets"
               message="Con tu rol puedes consultar tickets, pero no crearlos"
-              action={
-                <ButtonLink icon="list" variant="secondary" href="/maintenance/tickets">
-                  Volver a tickets
-                </ButtonLink>
-              }
             />
           ) : (
-            <>
-              <Card>
-                <h2>Máquina y evidencia inicial</h2>
-                <label htmlFor="ticket-search">Buscar máquina</label>
-                <input
-                  id="ticket-search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Código o nombre"
-                />
-                <Select
-                  label="Máquina"
-                  id="ticket-machine"
-                  value={machineId}
-                  disabled={blocked || evidenceIds.length > 0}
-                  options={[
-                    { value: "", label: "Selecciona una máquina" },
-                    ...props.machines
-                      .filter(
-                        (m) =>
-                          m.id === machineId ||
-                          m.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
-                      )
-                      .map((m) => ({ value: m.id, label: m.label })),
-                  ]}
-                  onChange={(e) => {
-                    setMachineId(e.target.value);
-                    setDirty(true);
-                    if (e.target.value) void loadOptions(e.target.value);
-                    else {
-                      ++latest.current;
-                      setOptionsMachine("");
-                    }
-                  }}
-                />
-                {machineId && optionsMachine !== machineId && (
-                  <Button
-                    icon="refresh"
-                    variant="secondary"
-                    aria-busy={loadingOptions}
-                    disabled={blocked || loadingOptions}
-                    onClick={() => void loadOptions(machineId)}
-                  >
-                    {loadingOptions ? "Cargando sistemas…" : "Cargar sistemas de la máquina"}
-                  </Button>
-                )}
-                <LiveRegion role="status">
-                  {evidenceIds.length > 0 ? (
-                    <>
-                      {" "}
-                      {evidenceIds.length} evidencia(s) vinculada(s). La máquina queda fija para
-                      conservar su asociación.{" "}
-                    </>
-                  ) : null}
-                </LiveRegion>
-                {machineId && props.canUpload && evidenceIds.length < 10 && (
-                  <FileUploader
-                    enhancedControls
-                    key={machineId}
-                    contextId={props.contextId}
-                    csrfToken={props.csrfToken}
-                    fixedPurpose="machine_photo"
-                    onBusyChange={setUploadBusy}
-                    resources={[
-                      {
-                        type: "machine",
-                        id: machineId,
-                        label: props.machines.find((m) => m.id === machineId)?.label ?? "Máquina",
-                      },
-                    ]}
-                    onUploaded={(id) => {
-                      setEvidenceIds((current) => [...current, id]);
+            <div className="tickets-screen__body">
+              <div className="tickets-screen__form">
+                <Card title="Máquina" description="Busca y selecciona la máquina del reporte.">
+                  <MaintenanceMachineFilter
+                    value={machineId}
+                    readOnly={Boolean(blocked) || evidenceIds.length > 0}
+                    clearLabel="Quitar máquina"
+                    options={props.machines.map((machine) => ({
+                      value: machine.id,
+                      label: machine.label,
+                    }))}
+                    onValueChange={(value) => {
+                      setMachineId(value);
                       setDirty(true);
+                      if (value) void loadOptions(value);
+                      else {
+                        ++latest.current;
+                        setOptionsMachine("");
+                        setSystemId("");
+                        setLoadingOptions(false);
+                      }
                     }}
                   />
-                )}
-                <p>
-                  Fotos opcionales: JPEG o PNG, hasta 10 MB cada una. Solo se vinculan cargas
-                  confirmadas; se descargan después de la verificación antivirus.
-                </p>
-              </Card>
-              <Card>
-                <form
-                  onSubmit={(e) => void submit(e)}
-                  onChange={() => setDirty(true)}
-                  className="ticket-form"
-                >
-                  <h2>Descripción de la falla</h2>
-                  {!machineId && <p id="ticket-machine-help">Elige primero la máquina</p>}
-                  <fieldset
-                    aria-describedby={!machineId ? "ticket-machine-help" : undefined}
-                    disabled={blocked || optionsMachine !== machineId || !machineId}
-                  >
-                    <legend>Datos del reporte</legend>
-                    <Select
-                      label="Sistema"
-                      id="ticket-system"
-                      name="systemId"
-                      required
-                      value={systemId}
-                      onChange={(event) => setSystemId(event.target.value)}
-                      key={optionsMachine}
-                      options={[
-                        { value: "", label: "Selecciona un sistema" },
-                        ...options.systems.map((item) => ({ value: item.id, label: item.name })),
-                      ]}
-                    />
-                    <Select
-                      label="Componente (opcional)"
-                      id="ticket-component"
-                      name="componentId"
-                      options={[
-                        { value: "", label: "Sin componente identificado" },
-                        ...options.components.map((item) => ({
-                          value: item.id,
-                          label: item.name,
-                        })),
-                      ]}
-                    />
-                    <Select
-                      label="Prioridad"
-                      id="ticket-priority"
-                      name="priority"
-                      value={priority}
-                      onChange={(event) =>
-                        setPriority(ticketPrioritySchema.parse(event.target.value))
-                      }
-                      aria-describedby="ticket-priority-help"
-                      options={Object.entries(TICKET_PRIORITIES).map(([value, label]) => ({
-                        value,
-                        label: label.split(" — ")[0]!,
-                      }))}
-                    />
-                    <p id="ticket-priority-help">{TICKET_PRIORITIES[priority]}</p>
-                    <label htmlFor="ticket-description">¿Qué falla observaste?</label>
-                    <textarea
-                      id="ticket-description"
-                      name="description"
-                      minLength={10}
-                      maxLength={4000}
-                      required
-                      aria-describedby="ticket-description-help"
-                      value={description}
-                      onChange={(event) => setDescription(event.target.value)}
-                    />
-                    <p id="ticket-description-help">
-                      Describe los síntomas y cuándo ocurrieron. Entre 10 y 4000 caracteres.
-                    </p>
+                  {!props.machines.length && <p>No hay máquinas disponibles en este contexto.</p>}
+                  {machineId && optionsMachine !== machineId && (
                     <Button
-                      icon="plus"
-                      variant="primary"
-                      type="submit"
-                      disabled={blocked || Boolean(missing)}
+                      icon="refresh"
+                      variant="secondary"
+                      aria-busy={loadingOptions}
+                      disabled={blocked || loadingOptions}
+                      onClick={() => void loadOptions(machineId)}
                     >
-                      {busy ? "Guardando…" : missing || "Reportar falla"}
+                      {loadingOptions ? "Cargando sistemas…" : "Cargar sistemas de la máquina"}
                     </Button>
-                  </fieldset>
-                </form>
-              </Card>
-            </>
+                  )}
+                  {evidenceIds.length > 0 && (
+                    <p>La máquina queda fija para conservar la asociación de las fotos.</p>
+                  )}
+                </Card>
+                <Card title="Falla">
+                  <form
+                    id="ticket-report"
+                    onSubmit={(e) => void submit(e)}
+                    onChange={() => setDirty(true)}
+                    className="ticket-form"
+                  >
+                    {!machineId && <p id="ticket-machine-help">Elige primero la máquina</p>}
+                    <fieldset
+                      aria-describedby={!machineId ? "ticket-machine-help" : undefined}
+                      disabled={blocked || optionsMachine !== machineId || !machineId}
+                    >
+                      <legend>Datos del reporte</legend>
+                      <Select
+                        label="Sistema"
+                        id="ticket-system"
+                        name="systemId"
+                        required
+                        value={systemId}
+                        onChange={(event) => setSystemId(event.target.value)}
+                        key={optionsMachine}
+                        options={[
+                          { value: "", label: "Selecciona un sistema" },
+                          ...options.systems.map((item) => ({ value: item.id, label: item.name })),
+                        ]}
+                      />
+                      <Select
+                        label="Componente (opcional)"
+                        id="ticket-component"
+                        name="componentId"
+                        options={[
+                          { value: "", label: "Sin componente identificado" },
+                          ...options.components.map((item) => ({
+                            value: item.id,
+                            label: item.name,
+                          })),
+                        ]}
+                      />
+                      <Select
+                        label="Prioridad"
+                        id="ticket-priority"
+                        name="priority"
+                        value={priority}
+                        onChange={(event) =>
+                          setPriority(ticketPrioritySchema.parse(event.target.value))
+                        }
+                        aria-describedby="ticket-priority-help"
+                        options={Object.entries(TICKET_PRIORITIES).map(([value, label]) => ({
+                          value,
+                          label: label.split(" — ")[0]!,
+                        }))}
+                      />
+                      <p id="ticket-priority-help">{TICKET_PRIORITIES[priority]}</p>
+                      <label htmlFor="ticket-description">¿Qué falla observaste?</label>
+                      <textarea
+                        id="ticket-description"
+                        name="description"
+                        minLength={10}
+                        maxLength={4000}
+                        required
+                        aria-describedby="ticket-description-help"
+                        value={description}
+                        onChange={(event) => setDescription(event.target.value)}
+                      />
+                      <p id="ticket-description-help">
+                        Describe los síntomas y cuándo ocurrieron. Entre 10 y 4000 caracteres.
+                      </p>
+                    </fieldset>
+                  </form>
+                </Card>
+                <Card title="Fotos" description="Agrega evidencia de la falla si la tienes.">
+                  <p id="ticket-evidence-help">
+                    Fotos opcionales: JPEG o PNG, hasta 10 MB cada una y un máximo de 10 fotos. Solo
+                    se vinculan cargas confirmadas; se descargan después de la verificación
+                    antivirus.
+                  </p>
+                  {!machineId ? (
+                    <p>Selecciona una máquina para adjuntar fotos.</p>
+                  ) : !props.canUpload ? (
+                    <p>
+                      No tienes permiso para adjuntar fotos. Puedes reportar la falla sin ellas.
+                    </p>
+                  ) : evidenceIds.length < 10 ? (
+                    <div aria-describedby="ticket-evidence-help">
+                      <FileUploader
+                        enhancedControls
+                        key={machineId}
+                        contextId={props.contextId}
+                        csrfToken={props.csrfToken}
+                        fixedPurpose="machine_photo"
+                        onBusyChange={setUploadBusy}
+                        resources={[
+                          {
+                            type: "machine",
+                            id: machineId,
+                            label:
+                              props.machines.find((machine) => machine.id === machineId)?.label ??
+                              "Máquina",
+                          },
+                        ]}
+                        onUploaded={(id) => {
+                          setEvidenceIds((current) => [...current, id]);
+                          setDirty(true);
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <p>Alcanzaste el máximo de 10 fotos por reporte.</p>
+                  )}
+                  <LiveRegion role="status">
+                    {evidenceIds.length > 0
+                      ? `${evidenceIds.length} evidencia(s) vinculada(s).`
+                      : ""}
+                  </LiveRegion>
+                </Card>
+                <div className="tickets-screen__actions">
+                  <Button
+                    icon="plus"
+                    variant="primary"
+                    type="submit"
+                    form="ticket-report"
+                    disabled={blocked || Boolean(missing)}
+                  >
+                    {busy ? "Guardando…" : missing || "Reportar falla"}
+                  </Button>
+                </div>
+              </div>
+              <aside className="tickets-screen__summary" aria-label="Resumen del reporte">
+                <Card title="Tu reporte">
+                  <dl>
+                    <div>
+                      <dt>Máquina</dt>
+                      <dd>
+                        {props.machines.find((machine) => machine.id === machineId)?.label ??
+                          "Sin seleccionar"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Sistema</dt>
+                      <dd>
+                        {options.systems.find((system) => system.id === systemId)?.name ??
+                          "Sin seleccionar"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Prioridad</dt>
+                      <dd>{TICKET_PRIORITIES[priority].split(" — ")[0]}</dd>
+                    </div>
+                    <div>
+                      <dt>Fotos confirmadas</dt>
+                      <dd>{evidenceIds.length} de 10 como máximo</dd>
+                    </div>
+                  </dl>
+                  <p>
+                    Al reportar, se genera un ticket pendiente de asignación para dar seguimiento a
+                    la falla.
+                  </p>
+                </Card>
+              </aside>
+            </div>
           )}
         </>
       )}

@@ -48,7 +48,7 @@ for (const width of [375, 768, 1280, 1440])
       await expect(page.locator('[data-announcement="order-error"]')).toHaveText("");
       await expect(page.locator('[data-work-orders-ready="true"]')).toBeVisible();
       await page.getByLabel("Motivo").fill("Revisión solicitada durante el turno");
-      await page.getByRole("link", { name: "Órdenes", exact: true }).click();
+      await page.getByRole("link", { name: "Volver a órdenes", exact: true }).click();
       await expect(page.getByRole("alertdialog")).toBeVisible();
       await page.keyboard.press("Escape");
       await context.setOffline(true);
@@ -60,9 +60,11 @@ for (const width of [375, 768, 1280, 1440])
     }) => {
       await page.goto("/maintenance/work-orders");
       await expect(page.locator('[data-work-orders-ready="true"]')).toBeVisible();
-      await expect(page.getByRole("heading", { name: /^Críticas · / })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Pendientes de iniciar · / })).toBeVisible();
       // OT-000002 has a medium activity but comes from a critical ticket.
-      await expect(page.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");
+      await expect(page.getByRole("region", { name: /^Pendientes de iniciar · / })).toContainText(
+        "OT-000002",
+      );
       await page.getByRole("radio", { name: "Tablero" }).check();
       await expect(page).toHaveURL(/vista=bloques/);
       await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
@@ -70,14 +72,15 @@ for (const width of [375, 768, 1280, 1440])
       );
       const board = page.getByRole("list", { name: "Tablero de órdenes" });
       await expect(board.getByRole("heading", { level: 2 })).toHaveText([
-        /^Críticas · /,
-        /^Vencidas · /,
-        /^Próximas · /,
-        /^Programadas · /,
+        /^Pendientes de iniciar · /,
         /^En atención · /,
-        /^Revisión y seguimiento · /,
+        /^Con seguimiento · /,
+        /^Correcciones registradas · /,
+        /^Cierre conforme · /,
       ]);
-      await expect(board.getByRole("region", { name: /^Críticas · / })).toContainText("OT-000002");
+      const pending = board.getByRole("region", { name: /^Pendientes de iniciar · / });
+      await expect(pending).toContainText("OT-000002");
+      await expect(pending.getByRole("link", { name: "Ver orden OT-000002" })).toBeVisible();
       const cancelled = page.getByRole("button", { name: /^Anuladas · / });
       await expect(cancelled).toHaveCount(0);
       expect(await seriousViolations(page)).toEqual([]);
@@ -85,7 +88,9 @@ for (const width of [375, 768, 1280, 1440])
         true,
       );
       await page.goto("/maintenance/work-orders?state=overdue&vista=bloques");
-      await expect(board.getByRole("heading", { name: /^Vencidas · [1-9]/ })).toBeVisible();
+      await expect(
+        board.getByRole("heading", { name: /^Pendientes de iniciar · [1-9]/ }),
+      ).toBeVisible();
       await expect(board.locator(".work-order-card .ids-tag").first()).toBeVisible();
       for (const tag of await board.locator(".work-order-card .ids-tag:first-child").all())
         await expect(tag).toHaveText("Vencido");

@@ -98,6 +98,51 @@ describe("work orders demo scope and contracts", () => {
       (await (await demoApiResponse("work-orders?view=downloaded", {}, state)).json()).items,
     ).toEqual([]);
   });
+  it.each(["normal", "operation"] as const)(
+    "keeps nonconforming reviews, correction results and reopening history honest in %s",
+    async (maintenance) => {
+      const state = { ...defaultDemoState(), maintenance };
+      const page = workOrderPageSchema.parse(
+        await (await demoApiResponse("work-orders?view=assigned", {}, state)).json(),
+      );
+      for (const [status, result] of [
+        ["completed", "conforming"],
+        ["with_observations", "observations"],
+        ["nonconforming", "nonconforming"],
+        ["corrected", "nonconforming"],
+      ]) {
+        const order = page.items.find((item) => item.state === status)!;
+        const execution = workOrderExecutionDetailSchema.parse(
+          await (await demoApiResponse(`work-orders/${order.id}/execution`, {}, state)).json(),
+        );
+        expect(execution.revisions[0]!.execution.result).toBe(result);
+        if (result !== "conforming")
+          expect(execution.revisions[0]!.execution.followup).toContain("Seguimiento");
+        if (status === "nonconforming") {
+          expect(execution.reviews).toHaveLength(1);
+          expect(execution.reviews[0]!.reason).toContain("resultado no conforme");
+          const detail = workOrderDetailSchema.parse(
+            await (await demoApiResponse(`work-orders/${order.id}`, {}, state)).json(),
+          );
+          expect(detail.events.at(-1)).toMatchObject({
+            operation: "WorkOrderReviewed",
+            state: "nonconforming",
+          });
+        }
+      }
+      const reopened = page.items.find((order) => order.folio === "OT-000004")!;
+      const detail = workOrderDetailSchema.parse(
+        await (await demoApiResponse(`work-orders/${reopened.id}`, {}, state)).json(),
+      );
+      expect(detail.order.state).toBe("in_progress");
+      expect(detail.events.map((event) => [event.operation, event.state])).toEqual([
+        ["WorkOrderCreated", "scheduled"],
+        ["WorkOrderClosed", "nonconforming"],
+        ["WorkOrderReopened", "in_progress"],
+      ]);
+      expect(detail.events.at(-1)!.reason).toContain("demostración");
+    },
+  );
   it("does not move the recorded review to another order when filtering by machine", async () => {
     const machine = DEMO_ACCOUNTS.polar.machines[1]!;
     const state = {

@@ -62,6 +62,7 @@ export async function WorkOrdersPage({
         : `work-orders/options/${source.data}/${sourceId.data}`;
   const response = allowed && valid ? await callPrivateApi(route, session).catch(() => null) : null;
   const raw = response?.ok ? await response.json().catch(() => null) : null;
+  const observedAt = new Date().getTime();
   const page = workOrderPageSchema.safeParse(raw),
     detail = workOrderDetailSchema.safeParse(raw);
   let options = workOrderOptionsSchema.safeParse(raw);
@@ -94,6 +95,7 @@ export async function WorkOrdersPage({
       needsSource={mode === "create" && !valid}
       key={`${session.contextId}:${mode}:${id ?? ""}`}
       mode={mode}
+      now={observedAt}
       sourceTicketFolio={sourceTicketFolio}
       lockedMachineId={session.focus?.machineId ?? undefined}
       machineOptions={

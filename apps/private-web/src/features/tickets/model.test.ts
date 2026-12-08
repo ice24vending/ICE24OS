@@ -51,4 +51,13 @@ describe("ticket navigation", () => {
     expect(ticketAge("2026-11-23T05:30:00Z", "2026-11-23T07:30:00Z")).toBe("2 horas");
     expect(ticketAge("2026-11-24T05:30:00Z", "2026-11-23T07:30:00Z")).toBe("Menos de una hora");
   });
+  it("preserves account and branch on a legacy list origin", () => {
+    const href = ticketReturnHref(
+      "/maintenance/tickets?cuenta=account&sucursal=branch&priority=high&vista=bloques&volverA=old",
+    );
+    const params = new URL(href, "https://ice24.invalid").searchParams;
+    expect(params.get("cuenta")).toBe("account");
+    expect(params.get("sucursal")).toBe("branch");
+    expect(params.has("volverA")).toBe(false);
+  });
 });

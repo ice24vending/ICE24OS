@@ -3,6 +3,7 @@ import { LiveRegion, PageWidth } from "@ice24/ui";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button,
+  Breadcrumbs,
   Icon,
   ButtonLink,
   Comparator,
@@ -24,6 +25,8 @@ import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
 import { EvidencePhoto } from "./evidence-photo";
 import { DownloadOrder } from "../sync/download-order";
+import { withOrigin } from "../navigation/deep-links";
+import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 
 const noChanges = () => () => undefined;
 const clientReady = () => true;
@@ -130,12 +133,16 @@ export function ExecutionScreen({
   contextId,
   csrfToken,
   local,
+  returnHref,
+  backLink,
 }: {
   order: WorkOrder;
   detail: WorkOrderExecutionDetail;
   mode: "execute" | "close" | "review";
   contextId: string;
   csrfToken: string;
+  returnHref?: string;
+  backLink?: ReactNode;
   local?: {
     blocked: boolean;
     onChange: (data: WorkOrderExecution) => void;
@@ -151,6 +158,9 @@ export function ExecutionScreen({
   };
 }) {
   const access = useAccountAccess();
+  const orderReturn = returnHref ?? `/maintenance/work-orders/${initialOrder.id}`;
+  const executionHref = (mode: string) =>
+    withOrigin(`/maintenance/work-orders/${initialOrder.id}/${mode}`, orderReturn);
   const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
   const latest = detail.revisions[0]?.execution ?? empty;
   const [order, setOrder] = useState(initialOrder);
@@ -283,10 +293,34 @@ export function ExecutionScreen({
   return (
     <PageWidth
       as="main"
+      id={!local ? "main-content" : undefined}
       variant="reading"
       className="ticket-page execution-page"
       aria-busy={!hydrated || undefined}
+      data-page-ready={String(hydrated)}
+      data-page-breadcrumbs={!local ? "true" : undefined}
     >
+      {!local && (
+        <div className="ids-layout">
+          <Breadcrumbs
+            className="ids-detail-layout__crumbs--with-back"
+            items={[
+              { label: "Mantenimiento", href: "/maintenance" },
+              { label: "Órdenes", href: "/maintenance/work-orders" },
+              { label: order.folio, href: orderReturn },
+              {
+                label: mode === "execute" ? "Ejecución" : mode === "close" ? "Cierre" : "Revisión",
+              },
+            ]}
+          />
+          {backLink ?? (
+            <ButtonLink icon="chevron-left" variant="tertiary" href={orderReturn}>
+              Volver a la orden
+            </ButtonLink>
+          )}
+          <MaintenanceNavigation current="orders" />
+        </div>
+      )}
       <h1>
         {mode === "execute"
           ? "Ejecutar orden"
@@ -617,7 +651,7 @@ export function ExecutionScreen({
                 <a
                   href={
                     mode === "close" && !local
-                      ? `/maintenance/work-orders/${order.id}/execute#${item.field}`
+                      ? `${executionHref("execute")}#${item.field}`
                       : `#${item.field}`
                   }
                   onClick={
@@ -692,11 +726,7 @@ export function ExecutionScreen({
       )}
       <div className="execution-actions">
         {done && (
-          <ButtonLink
-            icon="refresh"
-            variant="secondary"
-            href={`/maintenance/work-orders/${order.id}/review`}
-          >
+          <ButtonLink icon="refresh" variant="secondary" href={executionHref("review")}>
             Ver historial actualizado
           </ButtonLink>
         )}
@@ -722,11 +752,7 @@ export function ExecutionScreen({
                 Revisar cierre
               </Button>
             ) : (
-              <ButtonLink
-                icon="check-circle"
-                variant="secondary"
-                href={`/maintenance/work-orders/${order.id}/close`}
-              >
+              <ButtonLink icon="check-circle" variant="secondary" href={executionHref("close")}>
                 Revisar cierre
               </ButtonLink>
             )}
@@ -777,15 +803,11 @@ export function ExecutionScreen({
                 : "revisión"}
           </Button>
         )}
-        <ButtonLink
-          icon="list"
-          variant="secondary"
-          href={
-            local ? `/offline-work.html?order=${order.id}` : `/maintenance/work-orders/${order.id}`
-          }
-        >
-          Volver a la orden
-        </ButtonLink>
+        {local && (
+          <ButtonLink icon="list" variant="secondary" href={`/offline-work.html?order=${order.id}`}>
+            Volver a la orden
+          </ButtonLink>
+        )}
       </div>
       {!local && (
         <section className="execution-panel">

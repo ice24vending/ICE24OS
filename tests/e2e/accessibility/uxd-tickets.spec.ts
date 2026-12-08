@@ -59,6 +59,29 @@ test.describe("UXD-07 · Tickets", () => {
               page.locator(".ids-table__scroll").evaluate((el) => el.scrollWidth <= el.clientWidth),
             )
             .toBe(true);
+          if (size.width === 1440 && size.zoom === 1) {
+            const detailLink = page.locator(".ids-table__go-link").first();
+            await detailLink.focus();
+            await expect(detailLink).toBeFocused();
+            const target = await detailLink.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const scroll = el.closest(".ids-table__scroll")!.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+              return {
+                width: box.width,
+                height: box.height,
+                focusLeft: box.left - outline,
+                focusRight: box.right + outline,
+                containerLeft: scroll.left,
+                containerRight: scroll.right,
+              };
+            });
+            expect(target.width).toBeGreaterThanOrEqual(44);
+            expect(target.height).toBeGreaterThanOrEqual(44);
+            expect(target.focusLeft).toBeGreaterThanOrEqual(target.containerLeft);
+            expect(target.focusRight).toBeLessThanOrEqual(target.containerRight);
+          }
           const navigation = await page
             .getByRole("navigation", { name: "Mantenimiento", exact: true })
             .boundingBox();
@@ -94,7 +117,7 @@ test.describe("UXD-07 · Tickets", () => {
     );
     await page.getByRole("combobox", { name: "Prioridad", exact: true }).selectOption("high");
     await expect(page).toHaveURL(/priority=high/);
-    await page.getByRole("link", { name: "TKT-000001", exact: true }).click();
+    await page.getByRole("link", { name: "Ver ticket TKT-000001", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Detalle del ticket", exact: true }),
     ).toBeVisible();
@@ -115,7 +138,9 @@ test.describe("UXD-07 · Tickets", () => {
   });
   test("paginates without shrinking KPI and announces a view change once", async ({ page }) => {
     await open(page, `${list.path}?limit=1`);
-    await expect(page.getByRole("link", { name: "TKT-000003", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Ver ticket TKT-000003", exact: true }),
+    ).toBeVisible();
     const kpi = await page.getByRole("region", { name: "Resumen de tickets" }).textContent();
     await page.getByRole("link", { name: "Más tickets" }).click();
     await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
@@ -124,7 +149,9 @@ test.describe("UXD-07 · Tickets", () => {
         url.searchParams.get("sort") === "recent" &&
         !!url.searchParams.get("cursor")?.includes("|"),
     );
-    await expect(page.getByRole("link", { name: "TKT-000007", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Ver ticket TKT-000007", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("region", { name: "Resumen de tickets" })).toHaveText(kpi!);
     await page.getByRole("radio", { name: "Bloques", exact: true }).check();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
@@ -145,7 +172,7 @@ test.describe("UXD-07 · Tickets", () => {
         await expect(
           page.getByRole("main").getByRole("option", { name: "Cumbres", exact: true }),
         ).toHaveCount(0);
-      await page.getByRole("link", { name: "TKT-000001", exact: true }).click();
+      await page.getByRole("link", { name: "Ver ticket TKT-000001", exact: true }).click();
       await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
       await expect(
         page.getByRole("button", { name: "Guardar diagnóstico", exact: true }),
