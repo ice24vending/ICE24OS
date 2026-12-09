@@ -1,6 +1,7 @@
 "use client";
 import {
   offlineOrderPackageSchema,
+  workOrderExecutionSchema,
   type OfflineOrderPackage,
   type WorkOrderExecution,
 } from "@ice24/contracts";
@@ -48,6 +49,34 @@ export const jsonBlob = (value: unknown) =>
 export async function readLocalOrder(owner: OfflineOwner, id: string) {
   const blob = await readProtectedRecord(offlineDb, "orders", owner, id);
   return blob ? offlineOrderPackageSchema.parse(JSON.parse(await blob.text())) : undefined;
+}
+export async function readLocalExecution(packet: OfflineOrderPackage): Promise<WorkOrderExecution> {
+  const draft = await readProtectedRecord(offlineDb, "drafts", packet, packet.order.id);
+  if (draft) return workOrderExecutionSchema.parse(JSON.parse(await draft.text()));
+  if (packet.execution) return structuredClone(packet.execution);
+  return {
+    checklist: [],
+    fields: {},
+    diagnosis: "",
+    activitiesPerformed: "",
+    parts: [],
+    tests: "",
+    recommendation: "",
+    evidence: [],
+    result: "conforming",
+    followup: "",
+    ...("executionGuide" in packet.order.definition && packet.order.definition.executionGuide
+      ? {
+          guided: {
+            version: 1 as const,
+            diagnosis: [],
+            activitiesPerformed: [],
+            tests: [],
+            recommendation: [],
+          },
+        }
+      : {}),
+  };
 }
 export async function storeLocalOrder(packet: OfflineOrderPackage) {
   allowOfflineOwner(packet);

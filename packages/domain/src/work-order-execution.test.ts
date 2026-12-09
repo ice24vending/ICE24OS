@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessWorkOrderExecution } from "./work-order-execution.js";
+import { assessWorkOrderExecution, validateGuidedExecution } from "./work-order-execution.js";
 const definition = {
   checklist: [{ code: "SAFE", label: "Aislar", required: true }],
   fields: [{ code: "hours", label: "Horas", type: "number", required: true }],
@@ -96,5 +96,107 @@ describe("execution requirements frozen on the order", () => {
         followup: "Reemplazar termostato y repetir prueba.",
       }).complete,
     ).toBe(true);
+  });
+});
+
+describe("UXD-25 guided execution and legacy compatibility", () => {
+  const guide = {
+    version: 1,
+    diagnosis: [{ code: "FOUND", label: "Condición ficticia observada" }],
+    activitiesPerformed: [{ code: "DONE", label: "Actividad ficticia realizada" }],
+    tests: [
+      { code: "TEST", label: "Prueba ficticia realizada" },
+      { code: "FAIL", label: "Anomalía ficticia", anomaly: true },
+    ],
+    recommendation: [{ code: "FOLLOW", label: "Acción particular", requiresExplanation: true }],
+    allowNoRecommendation: true,
+  };
+  const frozen = { ...definition, executionGuide: guide };
+  const captured = {
+    ...execution,
+    diagnosis: "",
+    activitiesPerformed: "",
+    tests: "",
+    recommendation: "",
+    guided: {
+      version: 1,
+      diagnosis: ["FOUND"],
+      activitiesPerformed: ["DONE"],
+      tests: ["TEST"],
+      recommendation: ["__none__"],
+    },
+  };
+  it("accepts explicit choices without redundant narratives, while retaining all legacy evidence requirements", () => {
+    expect(assessWorkOrderExecution(frozen, captured).complete).toBe(true);
+    expect(assessWorkOrderExecution(frozen, { ...captured, evidence: [] }).complete).toBe(false);
+    expect(assessWorkOrderExecution(frozen, { ...captured, checklist: [] }).complete).toBe(false);
+    expect(
+      assessWorkOrderExecution(frozen, { ...captured, guided: { ...captured.guided, tests: [] } })
+        .complete,
+    ).toBe(false);
+    expect(
+      assessWorkOrderExecution(frozen, {
+        ...captured,
+        tests: "Un texto no sustituye la respuesta guiada",
+        guided: { ...captured.guided, tests: [] },
+      }).missing,
+    ).toContainEqual({
+      field: "guided-tests",
+      message: "Selecciona una opción en pruebas.",
+    });
+  });
+  it("preserves historical text and mixed conflict sections without inferring choices", () => {
+    expect(assessWorkOrderExecution(frozen, execution).complete).toBe(true);
+    expect(
+      assessWorkOrderExecution(frozen, {
+        ...execution,
+        guided: { version: 1, diagnosis: ["FOUND"] },
+        diagnosis: "",
+      }).complete,
+    ).toBe(true);
+    expect(assessWorkOrderExecution(definition, captured).complete).toBe(false);
+  });
+  it("validates membership and exclusivity before saving an incomplete draft", () => {
+    expect(validateGuidedExecution(frozen, { guided: { version: 1, diagnosis: [] } })).toEqual([]);
+    for (const guided of [
+      { version: 2, diagnosis: [] },
+      { version: 1, diagnosis: ["UNKNOWN"] },
+      { version: 1, tests: ["TEST", "TEST"] },
+      { version: 1, diagnosis: ["__none__"] },
+      { version: 1, recommendation: ["__none__", "FOLLOW"] },
+    ])
+      expect(validateGuidedExecution(frozen, { guided }).length).toBeGreaterThan(0);
+    expect(
+      validateGuidedExecution(
+        { ...frozen, executionGuide: { ...guide, allowNoRecommendation: false } },
+        captured,
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+  it("requires explanations for Other and configured choices and follow-up for anomalies", () => {
+    const other = { ...captured, guided: { ...captured.guided, diagnosis: ["__other__"] } };
+    expect(assessWorkOrderExecution(frozen, other).complete).toBe(false);
+    expect(
+      assessWorkOrderExecution(frozen, { ...other, diagnosis: "Hallazgo particular ficticio" })
+        .complete,
+    ).toBe(true);
+    const anomaly = { ...captured, guided: { ...captured.guided, tests: ["FAIL"] } };
+    expect(assessWorkOrderExecution(frozen, anomaly).missing.map((v) => v.field)).toEqual(
+      expect.arrayContaining(["tests", "result", "followup"]),
+    );
+    expect(
+      assessWorkOrderExecution(frozen, {
+        ...anomaly,
+        tests: "Anomalía ficticia explicada",
+        result: "observations",
+        followup: "Seguimiento ficticio previsto",
+      }).complete,
+    ).toBe(true);
+    expect(
+      assessWorkOrderExecution(frozen, {
+        ...captured,
+        guided: { ...captured.guided, recommendation: ["FOLLOW"] },
+      }).complete,
+    ).toBe(false);
   });
 });

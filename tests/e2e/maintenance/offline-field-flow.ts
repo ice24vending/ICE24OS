@@ -7,6 +7,8 @@ import {
 import { UI_QUALITY } from "../../visual/review-page";
 import { seriousViolations } from "../accessibility/axe";
 import { demoIds, demoUserId } from "../../../apps/private-web/src/server/demo/fixtures";
+import { demoGuidedExecutionDefinition } from "../../../apps/private-web/src/server/demo/work-order-fixtures";
+import { fillGuidedExecution, expectGuidedExecutionRetained } from "./guided-execution-flow";
 export async function offlineFieldFlow(
   page: Page,
   baseURL: string,
@@ -16,6 +18,7 @@ export async function offlineFieldFlow(
     lostResponse?: boolean;
     intermittent?: boolean;
     stopAfterQueue?: boolean;
+    guided?: boolean;
   } = {},
 ) {
   const context = page.context();
@@ -23,6 +26,7 @@ export async function offlineFieldFlow(
     ...defaultDemoState(),
     persona: "technician" as const,
     ...(options.conflict ? { maintenance: "conflict" as const } : {}),
+    ...(options.guided ? { maintenance: "guided" as const } : {}),
   };
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
   await context.addCookies([
@@ -35,6 +39,7 @@ export async function offlineFieldFlow(
   ]);
   const id = demoIds.job(2003);
   await page.goto(new URL(`/maintenance/work-orders/${id}/execute`, baseURL).href);
+  await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
   await onStep?.("1. Descargar la orden antes de salir a campo");
   await page.getByRole("button", { name: "Descargar para trabajar sin conexión" }).click();
   await expect(page.getByRole("link", { name: "Abrir orden descargada" })).toBeVisible();
@@ -42,25 +47,37 @@ export async function offlineFieldFlow(
   await expect(page.getByRole("heading", { name: "Trabajo en campo" })).toBeVisible();
   await context.setOffline(true);
   await onStep?.("2. Sin internet: capturar ejecución y evidencia");
-  await page.getByRole("button", { name: /Revisar.*cierre/ }).click();
-  await page.getByRole("link", { name: "Completa diagnóstico." }).click();
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toBeFocused();
-  await expect(page).toHaveURL(/offline-work\.html/);
-  for (const label of [
-    "Diagnóstico",
-    "Actividades realizadas",
-    "Pruebas realizadas",
-    "Recomendación",
-  ]) {
-    await page.getByLabel(label, { exact: false }).fill("Revisión técnica realizada en campo");
-    if (options.intermittent) {
-      await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
-      await context.setOffline(false);
-      await page.reload();
-      await context.setOffline(true);
-      await expect(page.getByLabel(label, { exact: false })).toHaveValue(
-        "Revisión técnica realizada en campo",
-      );
+  let guided: Awaited<ReturnType<typeof fillGuidedExecution>> | undefined;
+  if (options.guided) {
+    await expect(page.locator('main:visible input[type="checkbox"]:checked')).toHaveCount(0);
+    guided = await fillGuidedExecution(page, demoGuidedExecutionDefinition);
+  } else {
+    await page.getByRole("button", { name: /Revisar.*cierre/ }).click();
+    await page.getByRole("link", { name: "Completa diagnóstico." }).click();
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toBeFocused();
+    await expect(page).toHaveURL(/offline-work\.html/);
+    for (const label of [
+      "Diagnóstico",
+      "Actividades realizadas",
+      "Pruebas realizadas",
+      "Recomendación",
+    ]) {
+      await page
+        .getByRole("textbox", { name: new RegExp(`^${label}`) })
+        .fill("Revisión técnica realizada en campo");
+      if (options.intermittent) {
+        await expect(
+          page
+            .getByRole("region", { name: "Estado del trabajo local" })
+            .getByText("Guardado en este dispositivo", { exact: true }),
+        ).toBeVisible();
+        await context.setOffline(false);
+        await page.reload();
+        await context.setOffline(true);
+        await expect(page.getByRole("textbox", { name: new RegExp(`^${label}`) })).toHaveValue(
+          "Revisión técnica realizada en campo",
+        );
+      }
     }
   }
   await page.getByLabel("Desconectar la alimentación", { exact: false }).check();
@@ -83,19 +100,23 @@ export async function offlineFieldFlow(
     });
   }
   await expect(page.getByText("Foto y original guardados", { exact: false })).toHaveCount(2);
+  if (guided) await page.getByRole("button", { name: "Guardar borrador", exact: true }).click();
   // An already-started sync can finish after the network is removed and replace the
   // save caption with its transport result. Both messages confirm local persistence;
   // the reload below still verifies the actual stored fields and closure evidence.
   await expect(
-    page.getByText(
-      /^(Guardado en este dispositivo|No fue posible conectar con el servidor\. Tus cambios siguen guardados en este dispositivo\.)$/,
-    ),
+    page
+      .getByRole("region", { name: "Estado del trabajo local" })
+      .getByText(
+        /^(Guardado en este dispositivo|No fue posible conectar con el servidor\. Tus cambios siguen guardados en este dispositivo\.)$/,
+      ),
   ).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   await page.reload();
   await onStep?.("3. Recargar sin red: el trabajo sigue guardado");
   await expect(page.getByLabel("Lote del filtro")).toHaveValue("LOT-OFFLINE");
   await expect(page.getByLabel("Temperatura de salida (°C)")).toHaveValue("2");
+  if (guided) await expectGuidedExecutionRetained(page, guided);
   const overflow = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
       .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
@@ -185,6 +206,17 @@ export async function offlineFieldFlow(
       await page.clock.setFixedTime(new Date(Date.parse(UI_QUALITY.demoNow) + 30_000));
     });
   }
+  if (options.guided && options.conflict) {
+    // The downloaded snapshot stays guided while a concurrent server write is provoked.
+    await context.addCookies([
+      {
+        name: DEMO_COOKIE,
+        value: encodeDemoState({ ...state, maintenance: "conflict" }),
+        url: baseURL,
+        httpOnly: true,
+      },
+    ]);
+  }
   await context.setOffline(false);
   await onStep?.("5. Recuperar señal: subir y verificar fotos antes de cerrar");
   if (options.conflict) {
@@ -214,6 +246,12 @@ export async function offlineFieldFlow(
     await expect(page.getByText(/Resuelta: Evidencia de campo/)).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
     await onStep?.("7. Administrador confirma con motivo; originales conservados");
+    if (guided) {
+      await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
+      await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
+      await expectGuidedExecutionRetained(page, guided);
+      await expect(page.getByRole("heading", { name: "Versiones conservadas" })).toBeVisible();
+    }
     return;
   }
   await expect(page.getByText("Cierre sincronizado.", { exact: false })).toBeVisible({
@@ -225,4 +263,13 @@ export async function offlineFieldFlow(
   await page.goto(new URL(`/maintenance/work-orders/${id}`, baseURL).href);
   await expect(page.getByText("Completado", { exact: true }).first()).toBeVisible();
   await onStep?.("6. Completado: una sola ejecución registrada");
+  if (guided) {
+    await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
+    await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
+    await expectGuidedExecutionRetained(page, guided);
+    await expect(
+      page.getByRole("checkbox", { name: "Sin recomendaciones adicionales", exact: true }),
+    ).toBeChecked();
+    await expect(page.getByRole("heading", { name: "Versiones conservadas" })).toBeVisible();
+  }
 }

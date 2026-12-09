@@ -16,6 +16,24 @@ interface Definition {
     minimumFiles: number;
     requirements?: readonly Requirement[] | undefined;
   };
+  executionGuide?: Guide | undefined;
+}
+const sections = ["diagnosis", "activitiesPerformed", "tests", "recommendation"] as const;
+type Section = (typeof sections)[number];
+interface GuideOption {
+  code: string;
+  label: string;
+  requiresExplanation?: boolean | undefined;
+  anomaly?: boolean | undefined;
+}
+type Guide = { version: number; allowNoRecommendation?: boolean | undefined } & Record<
+  Section,
+  readonly GuideOption[]
+>;
+type Guided = { version: number } & Partial<Record<Section, readonly string[] | undefined>>;
+export interface ExecutionIssue {
+  field: string;
+  message: string;
 }
 interface Evidence {
   type: string;
@@ -37,11 +55,55 @@ interface Execution {
   evidence: readonly Evidence[];
   result: string;
   followup: string;
+  guided?: Guided | undefined;
+}
+
+/** Validate membership even for incomplete drafts. Completeness is checked separately at closure. */
+export function validateGuidedExecution(
+  definition: Pick<Definition, "executionGuide">,
+  execution: Pick<Execution, "guided">,
+): ExecutionIssue[] {
+  const issues: ExecutionIssue[] = [];
+  const guided = execution.guided;
+  if (!guided) return issues;
+  const guide = definition.executionGuide;
+  if (!guide || guide.version !== guided.version) {
+    return [
+      {
+        field: "diagnosis",
+        message: "Las respuestas guiadas no pertenecen a la definición de esta orden.",
+      },
+    ];
+  }
+  for (const field of sections) {
+    const selected = guided[field];
+    if (!selected) continue;
+    if (new Set(selected).size !== selected.length)
+      issues.push({ field, message: "Hay respuestas guiadas duplicadas." });
+    if (
+      selected.some(
+        (code) =>
+          code !== "__other__" &&
+          !(code === "__none__" && field === "recommendation" && guide.allowNoRecommendation) &&
+          !guide[field].some((option) => option.code === code),
+      )
+    )
+      issues.push({
+        field,
+        message: "Hay respuestas que no pertenecen a la definición de esta orden.",
+      });
+    if (selected.includes("__none__") && selected.length !== 1)
+      issues.push({
+        field,
+        message: "Sin recomendaciones adicionales no se puede combinar con otra respuesta.",
+      });
+  }
+  return issues;
 }
 
 /** Completeness derives only from the frozen definition and captured values. File trust is checked by the server. */
 export function assessWorkOrderExecution(definition: Definition, execution: Execution) {
-  const missing: { field: string; message: string }[] = [];
+  const missing: ExecutionIssue[] = validateGuidedExecution(definition, execution);
   const outOfRange: string[] = [];
   const add = (field: string, message: string) => missing.push({ field, message });
   for (const item of definition.checklist)
@@ -55,8 +117,28 @@ export function assessWorkOrderExecution(definition: Definition, execution: Exec
     ["activitiesPerformed", "actividades realizadas"],
     ["tests", "pruebas"],
     ["recommendation", "recomendación"],
-  ] as const)
-    if (!execution[field].trim()) add(field, `Completa ${label}.`);
+  ] as const) {
+    const selected = execution.guided?.[field];
+    if (!selected) {
+      if (!execution[field].trim()) add(field, `Completa ${label}.`);
+      continue;
+    }
+    if (!selected.length) add(`guided-${field}`, `Selecciona una opción en ${label}.`);
+    const options =
+      definition.executionGuide?.[field].filter((option) => selected.includes(option.code)) ?? [];
+    if (
+      (selected.includes("__other__") ||
+        options.some((option) => option.requiresExplanation || option.anomaly)) &&
+      execution[field].trim().length < 5
+    )
+      add(field, `Explica ${label} con al menos 5 caracteres.`);
+    if (options.some((option) => option.anomaly)) {
+      if (execution.result === "conforming")
+        add("result", "Hay anomalías: selecciona Con observaciones o No conforme.");
+      if (execution.followup.trim().length < 5)
+        add("followup", "Registra el seguimiento de la anomalía.");
+    }
+  }
   for (const field of definition.fields ?? []) {
     const value = execution.fields[field.code];
     if ((value === undefined || value === "") && !field.required) continue;

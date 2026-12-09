@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const fixtures = vi.hoisted(() => ({ session: vi.fn(), api: vi.fn(), authorize: vi.fn() }));
 vi.mock("../../../../server/session/session", async (original) => ({
   ...(await original<object>()),
@@ -9,6 +9,8 @@ vi.mock("../../../../features/work-orders/work-orders-authorization", () => ({
   authorizeWorkOrderBff: fixtures.authorize,
 }));
 import { POST } from "./route";
+import { demoBrowserSession } from "../../../../server/demo/session";
+import { defaultDemoState } from "../../../../server/demo/state";
 const id = "c0000000-0000-4000-8000-000000000001";
 const context = { params: Promise.resolve({ path: [] }) };
 function request(overrides: { csrf?: string; context?: string; data?: unknown } = {}) {
@@ -47,7 +49,21 @@ beforeEach(() => {
   });
   fixtures.api.mockResolvedValue(Response.json({ id }, { status: 201 }));
 });
+afterEach(() => vi.unstubAllEnvs());
 describe("tickets BFF security", () => {
+  it("reports unavailable demo writes without claiming a successful save", async () => {
+    vi.stubEnv("ICE24_DEMO_MODE", "1");
+    fixtures.session.mockResolvedValue({
+      ...demoBrowserSession({ ...defaultDemoState(), csrf: "csrf" }),
+      contextId: "context-a",
+    });
+    fixtures.api.mockResolvedValue(Response.json({}, { status: 503 }));
+    const response = await POST(request(), context);
+    expect(response.status).toBe(503);
+    expect((await response.json()).message).toBe(
+      "No disponible en la demostración. Conservamos los datos del formulario.",
+    );
+  });
   it("rejects stale context without calling the API", async () => {
     expect((await POST(request({ context: "other" }), context)).status).toBe(409);
     expect(fixtures.api).not.toHaveBeenCalled();

@@ -12,6 +12,7 @@ export type DemoScenario = "normal" | "empty" | "forbidden" | "conflict";
 
 export const DEMO_MAINTENANCE_LABELS = {
   normal: "Con datos",
+  guided: "Ejecución guiada (datos ficticios)",
   operation: "Operación con actividad",
   "operation-single": "Operación con un registro",
   "operation-small": "Operación con pocos registros",

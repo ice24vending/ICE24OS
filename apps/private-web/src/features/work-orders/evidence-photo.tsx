@@ -1,6 +1,6 @@
 "use client";
 import { LiveRegion } from "@ice24/ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ExecutionEvidence } from "@ice24/contracts";
 import { FileUploader } from "../files/uploader";
 
@@ -20,23 +20,50 @@ export function EvidencePhoto({
   contextId: string;
   csrfToken: string;
   onVerified: (evidence: ExecutionEvidence) => void;
-  onPending: (pending: boolean) => void;
+  onPending: (code: string, pending: boolean) => void;
 }) {
   const [original, setOriginal] = useState<File | null>(null);
   const [prepared, setPrepared] = useState<File>();
   const [error, setError] = useState("");
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      onPending(code, false);
+    };
+  }, [code, onPending]);
   return (
-    <section aria-label={label}>
+    <section
+      aria-label={label}
+      onChangeCapture={(event) => {
+        if (event.target instanceof HTMLInputElement && event.target.type === "file") {
+          const source = event.target.files?.[0];
+          if (source) {
+            setOriginal(source);
+            onPending(code, true);
+          }
+        }
+      }}
+    >
       <PhotoCapture
         label={label}
         file={prepared}
         disabled={!!original}
-        onError={setError}
+        onError={(message) => {
+          if (!active.current) return;
+          setError(message);
+          if (!prepared) {
+            setOriginal(null);
+            onPending(code, false);
+          }
+        }}
         onPrepared={(source, derivative) => {
+          if (!active.current) return;
           setOriginal(source);
           setPrepared(derivative);
           setError("");
-          onPending(true);
+          onPending(code, true);
         }}
       />{" "}
       <LiveRegion role="alert">{error}</LiveRegion>
@@ -48,6 +75,7 @@ export function EvidencePhoto({
           contextId={contextId}
           csrfToken={csrfToken}
           onVerified={(file) => {
+            if (!active.current) return;
             if (!file.currentVersionId) {
               setError("El archivo todavía no tiene una versión verificable.");
               return;
@@ -60,7 +88,7 @@ export function EvidencePhoto({
             });
             setOriginal(null);
             setPrepared(undefined);
-            onPending(false);
+            onPending(code, false);
           }}
         />
       )}

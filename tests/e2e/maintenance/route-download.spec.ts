@@ -218,17 +218,25 @@ for (const width of [375, 1280]) {
     expect(cached.every((path) => path.startsWith("/offline-"))).toBe(true);
     await page.getByRole("link", { name: "Trabajar sin conexión", exact: true }).first().click();
     await expect(page.getByRole("heading", { name: "Trabajo en campo" })).toBeVisible();
-    await page.getByLabel("Diagnóstico", { exact: false }).fill("Trabajo conservado sin red");
-    await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
+    await page.getByRole("textbox", { name: /^Diagnóstico/ }).fill("Trabajo conservado sin red");
+    await expect(
+      page
+        .getByRole("region", { name: "Estado del trabajo local" })
+        .getByText("Guardado en este dispositivo", { exact: true }),
+    ).toBeVisible();
     await page.reload();
     await expect(page.getByText(notice, { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
       "Trabajo conservado sin red",
     );
     await page
-      .getByLabel("Actividades realizadas", { exact: false })
+      .getByRole("textbox", { name: /^Actividades realizadas/ })
       .fill("Continuar después de recargar");
-    await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Estado del trabajo local" })
+        .getByText("Guardado en este dispositivo", { exact: true }),
+    ).toBeVisible();
     await page.goto("/maintenance?view=calendar");
     await expect(
       page.getByRole("link", { name: "Trabajar sin conexión", exact: true }),

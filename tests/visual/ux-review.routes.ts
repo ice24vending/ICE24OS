@@ -1229,6 +1229,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     states: [normal],
   })),
   {
+    id: "uxd25-guided-execution",
+    section: "maintenance",
+    title: "Ejecución guiada · definición ficticia",
+    path: "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d3/execute",
+    review:
+      "Cuatro apartados según la definición congelada, sin respuestas premarcadas; controles de campo, progreso, faltantes y barra persistente. El recorrido de guardado, anomalía, evidencia y trabajo sin conexión se comprueba en E2E.",
+    states: [
+      {
+        id: "vacia",
+        label: "Técnico · sin respuestas",
+        demo: { persona: "technician", maintenance: "guided" },
+      },
+    ],
+  },
+  {
     id: "offline-work-editor",
     section: "maintenance",
     title: "Editor de orden descargada",

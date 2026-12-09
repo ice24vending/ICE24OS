@@ -7,6 +7,8 @@ import {
   synchronizationConflictSchema,
   type ConflictResolution,
   type SynchronizationConflict,
+  type WorkOrder,
+  type WorkOrderExecution,
 } from "@ice24/contracts";
 import {
   discardQueuedOperation,
@@ -20,6 +22,7 @@ import { readOfflineScope } from "./offline-scope";
 import { verifyOfflineAccess } from "./lifecycle";
 import { offlineDb } from "./local-orders";
 import { synchronizeLocal } from "./synchronize";
+import { executionSectionText } from "../work-orders/execution-guide";
 import "./synchronization-center.css";
 const labels: Record<(typeof conflictFields)[number], string> = {
   checklist: "Checklist",
@@ -49,6 +52,21 @@ const text = (value: unknown): string =>
               .map(([key, v]) => `${key}: ${text(v)}`)
               .join("; ")
           : String(value);
+function executionValue(
+  execution: WorkOrderExecution | null,
+  field: (typeof conflictFields)[number],
+  definition: WorkOrder["definition"],
+): string {
+  if (!execution) return "Sin registro";
+  if (
+    field === "diagnosis" ||
+    field === "activitiesPerformed" ||
+    field === "tests" ||
+    field === "recommendation"
+  )
+    return executionSectionText(field, execution, definition) || "Sin respuesta";
+  return text(execution[field]);
+}
 export function ConflictComparison({
   conflict,
   canResolve,
@@ -98,8 +116,8 @@ export function ConflictComparison({
         fields={conflictFields.map((field) => ({
           id: field,
           label: labels[field],
-          before: text(server.execution?.[field]),
-          after: text(conflict.local.execution[field]),
+          before: executionValue(server.execution, field, server.order.definition),
+          after: executionValue(conflict.local.execution, field, conflict.server.order.definition),
         }))}
       />
       <details>
@@ -115,8 +133,16 @@ export function ConflictComparison({
           fields={conflictFields.map((field) => ({
             id: field,
             label: labels[field],
-            before: text(conflict.server.execution?.[field]),
-            after: text(conflict.local.execution[field]),
+            before: executionValue(
+              conflict.server.execution,
+              field,
+              conflict.server.order.definition,
+            ),
+            after: executionValue(
+              conflict.local.execution,
+              field,
+              conflict.server.order.definition,
+            ),
           }))}
         />
       </details>
@@ -158,6 +184,7 @@ export function ConflictComparison({
           {strategy === "combine" && (
             <fieldset>
               <legend>Origen de cada campo</legend>
+              <p>En cada apartado se conservan juntos las opciones confirmadas y su explicación.</p>
               {conflictFields.map((field) => (
                 <label key={field}>
                   {labels[field]}

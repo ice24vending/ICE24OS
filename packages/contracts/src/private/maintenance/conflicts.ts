@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { workOrderSchema } from "./work-orders.js";
-import { workOrderExecutionSchema } from "./evidence.js";
+import { workOrderExecutionSchema, type WorkOrderExecution } from "./evidence.js";
 import { offlineSyncOperationSchema } from "./offline.js";
 
 export const conflictFields = [
@@ -16,6 +16,17 @@ export const conflictFields = [
   "followup",
 ] as const;
 export const conflictFieldSchema = z.enum(conflictFields);
+const guidedFields = ["diagnosis", "activitiesPerformed", "tests", "recommendation"] as const;
+/** Text and its explicit guided answers are one conflict choice, including legacy absence. */
+export function conflictFieldValue(
+  execution: WorkOrderExecution | null | undefined,
+  field: (typeof conflictFields)[number],
+): unknown {
+  if (!execution) return undefined;
+  const guidedField = guidedFields.find((key) => key === field);
+  const selections = guidedField ? execution.guided?.[guidedField] : undefined;
+  return selections === undefined ? execution[field] : { text: execution[field], selections };
+}
 export const conflictResolutionSchema = z
   .strictObject({
     strategy: z.enum(["server", "local", "combine"]),
@@ -71,12 +82,20 @@ export function conflictExecution(
   const choices = resolution.choices;
   if (!choices || conflictFields.some((field) => !choices[field]))
     throw new Error("Selecciona el origen de todos los campos.");
-  return workOrderExecutionSchema.parse(
-    Object.fromEntries(
+  const guided = Object.fromEntries(
+    guidedFields.flatMap((field) => {
+      const source = choices[field] === "local" ? local : server;
+      const selected = source.guided?.[field];
+      return selected === undefined ? [] : [[field, selected]];
+    }),
+  );
+  return workOrderExecutionSchema.parse({
+    ...Object.fromEntries(
       conflictFields.map((field) => [
         field,
         choices[field] === "local" ? local[field] : server[field],
       ]),
     ),
-  );
+    ...(Object.keys(guided).length ? { guided: { version: 1, ...guided } } : {}),
+  });
 }

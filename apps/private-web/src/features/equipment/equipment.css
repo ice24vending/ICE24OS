@@ -511,3 +511,32 @@
     padding-inline: var(--space-3);
   }
 }
+.execution-guide-editor,
+.execution-guide-editor fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+}
+.execution-guide-editor input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  font: inherit;
+}
+.execution-guide-editor label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 2.75rem;
+}
+.execution-guide-editor :is(legend, .ids-button) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

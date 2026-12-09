@@ -91,6 +91,14 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     evidenceRules: { required: true, minimumFiles: 1 },
     escalationRules: { afterHours: 24, notifyRole: "OW" },
     criticality: "high",
+    executionGuide: {
+      version: 1,
+      diagnosis: [{ code: "INITIAL", label: "Condición ficticia inicial" }],
+      activitiesPerformed: [{ code: "CLEAN", label: "Limpieza ficticia realizada" }],
+      tests: [{ code: "CHECK", label: "Comprobación ficticia realizada" }],
+      recommendation: [],
+      allowNoRecommendation: true,
+    },
   };
   function req(
     name: string,
@@ -396,6 +404,9 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
       reason,
       "publish",
     );
+    expect((await templates.template(req("admin"), template.id)).definition).toMatchObject({
+      activities: [{ executionGuide: activity.executionGuide }],
+    });
     await expect(
       templates.template(req("admin", template.row_version), template.id, {
         ...template.definition,
@@ -542,7 +553,16 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
       changeSummary: "Second calendar definition",
       systems: [system.id],
       components: [component.id],
-      activities: [{ ...activity, frequencyDays: 14 }],
+      activities: [
+        {
+          ...activity,
+          frequencyDays: 14,
+          executionGuide: {
+            ...activity.executionGuide,
+            diagnosis: [{ code: "NEW", label: "Nueva condición ficticia" }],
+          },
+        },
+      ],
     })) as RecordRow;
     next = await templates.template(req("admin", next.row_version), next.id, reason, "publish");
     machine = await machines.update(
@@ -558,8 +578,12 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     );
     expect(history.rows).toHaveLength(2);
     expect(history.rows[0].definition.frequencyDays).toBe(7);
+    expect(history.rows[0].definition.executionGuide).toEqual(activity.executionGuide);
     expect(history.rows[0].status).toBe("completed");
     expect(history.rows[1].definition.frequencyDays).toBe(14);
+    expect(history.rows[1].definition.executionGuide.diagnosis).toEqual([
+      { code: "NEW", label: "Nueva condición ficticia" },
+    ]);
   });
   it("rejects stale concurrent changes, cross-tenant moves and overlapping periods", async () => {
     await expect(

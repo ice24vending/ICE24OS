@@ -1,6 +1,6 @@
 "use client";
 import { LiveRegion, PageWidth } from "@ice24/ui";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button,
   Breadcrumbs,
@@ -26,7 +26,8 @@ import { useRestoreFocus } from "../../components/use-restore-focus";
 import { EvidencePhoto } from "./evidence-photo";
 import { DownloadOrder } from "../sync/download-order";
 import { withOrigin } from "../navigation/deep-links";
-import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
+import { GuidedExecutionSection } from "./guided-execution-section";
+import { executionSections, executionSectionText } from "./execution-guide";
 
 const noChanges = () => () => undefined;
 const clientReady = () => true;
@@ -148,6 +149,9 @@ export function ExecutionScreen({
     onChange: (data: WorkOrderExecution) => void;
     onClose: (data: WorkOrderExecution) => Promise<void>;
     onReview: () => void;
+    onSave: () => Promise<void>;
+    saveStatus: string;
+    photoPending: boolean;
     onEditField: (field: string) => void;
     renderPhoto: (
       code: string,
@@ -162,7 +166,20 @@ export function ExecutionScreen({
   const executionHref = (mode: string) =>
     withOrigin(`/maintenance/work-orders/${initialOrder.id}/${mode}`, orderReturn);
   const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
-  const latest = detail.revisions[0]?.execution ?? empty;
+  const latest = detail.revisions[0]?.execution ?? {
+    ...empty,
+    ...(initialOrder.definition.executionGuide
+      ? {
+          guided: {
+            version: 1 as const,
+            diagnosis: [],
+            activitiesPerformed: [],
+            tests: [],
+            recommendation: [],
+          },
+        }
+      : {}),
+  };
   const [order, setOrder] = useState(initialOrder);
   const [data, setData] = useState<WorkOrderExecution>(latest);
   const currentData = useRef(data);
@@ -170,6 +187,9 @@ export function ExecutionScreen({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [pendingPhotos, setPendingPhotos] = useState<Record<string, boolean>>({});
+  const reportPhotoPending = useCallback((code: string, pending: boolean) => {
+    setPendingPhotos((current) => ({ ...current, [code]: pending }));
+  }, []);
   const [reason, setReason] = useState("");
   const [reviewAction, setReviewAction] = useState(
     detail.canReview ? "review" : "request_correction",
@@ -182,7 +202,8 @@ export function ExecutionScreen({
   const comparison = detail.revisions.find((r) => r.id === comparisonId);
   const attempt = useRef<{ payload: string; key: string } | null>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
-  useUnsavedChanges(dirty || Object.values(pendingPhotos).some(Boolean));
+  const photosPending = Object.values(pendingPhotos).some(Boolean) || !!local?.photoPending;
+  useUnsavedChanges(dirty || photosPending);
   const editing = mode === "execute" || (mode === "review" && reviewAction === "correct");
   const authorized =
     mode === "review" ? detail.canReview || detail.canRequestCorrection : detail.canExecute;
@@ -205,6 +226,19 @@ export function ExecutionScreen({
         assessment.missing.push(item);
     assessment.complete = assessment.missing.length === 0;
   }
+  const sectionMissing = (field: string) =>
+    assessment.missing.some(
+      (item) =>
+        item.field === field ||
+        item.field === `guided-${field}` ||
+        (field === "activitiesPerformed" && item.field.startsWith("checklist")) ||
+        (field === "tests" &&
+          (item.field.startsWith("field-") || item.field.startsWith("evidence"))) ||
+        (field === "recommendation" && ["result", "followup"].includes(item.field)),
+    );
+  const completedSections = executionSections.filter(
+    (section) => !sectionMissing(section.key),
+  ).length;
   const update = (patch: Partial<WorkOrderExecution>) => {
     currentData.current = { ...currentData.current, ...patch };
     setData(currentData.current);
@@ -264,7 +298,12 @@ export function ExecutionScreen({
       attempt.current = null;
       // The actions go away once done: focus the still-empty region first, so the live text is
       // read once instead of twice (SR-03); with the form still there, focus stays put.
-      if (kind !== "execution") feedback.current?.focus();
+      if (kind !== "execution") {
+        feedback.current?.focus({ preventScroll: true });
+        // Keep the outcome and progress below the measured shell header after actions disappear.
+        // Default focus scrolling can leave a progress link partly hidden under that header.
+        feedback.current?.closest("main")?.scrollIntoView({ block: "start" });
+      }
       setMessage(
         kind === "execution"
           ? "Borrador guardado en el servidor."
@@ -318,8 +357,16 @@ export function ExecutionScreen({
               Volver a la orden
             </ButtonLink>
           )}
-          <MaintenanceNavigation current="orders" />
         </div>
+      )}
+      {local && (
+        <ButtonLink
+          icon="chevron-left"
+          variant="tertiary"
+          href={`/offline-work.html?order=${order.id}`}
+        >
+          Volver a la orden
+        </ButtonLink>
       )}
       <h1>
         {mode === "execute"
@@ -330,6 +377,41 @@ export function ExecutionScreen({
       </h1>
       <p>
         {order.folio} · {order.machineCode} · Definición v{order.templateVersion}
+      </p>
+      <p>{order.definition.name}</p>
+      <nav className="execution-progress" aria-label="Apartados de ejecución">
+        <p>
+          <strong>{completedSections} de 4 apartados completos</strong>
+        </p>
+        <ol>
+          {executionSections.map((section) => (
+            <li key={section.key}>
+              <a href={`#section-${section.key}`}>
+                <Icon name={sectionMissing(section.key) ? "clock" : "check-circle"} size={16} />
+                {section.key === "activitiesPerformed"
+                  ? "Actividades"
+                  : section.key === "tests"
+                    ? "Pruebas"
+                    : section.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {!data.guided && (
+        <p>
+          Esta captura conserva sus campos de texto originales. Confirma los pasos y las evidencias
+          de esta versión.
+        </p>
+      )}
+      <p role={local ? undefined : "status"} className="execution-save-state">
+        {local
+          ? local.saveStatus || "Borrador en este dispositivo. Guarda antes de salir."
+          : !access.online
+            ? "Sin conexión. Los cambios de este formulario aún no están guardados. Usa la orden descargada para trabajar sin conexión."
+            : dirty
+              ? "Cambios sin guardar. Guarda el borrador para conservarlos."
+              : "Con conexión. Los borradores se guardan en el servidor."}
       </p>
       {!local && mode === "execute" && (
         <DownloadOrder order={order} contextId={contextId} csrfToken={csrfToken} />
@@ -352,7 +434,7 @@ export function ExecutionScreen({
           <select
             id="review-action"
             value={reviewAction}
-            disabled={blocked}
+            disabled={blocked || photosPending}
             onChange={(e) => setReviewAction(e.target.value)}
           >
             {detail.canReview && (
@@ -392,72 +474,146 @@ export function ExecutionScreen({
         aria-describedby={!authorized ? "execution-readonly" : undefined}
       >
         <legend>Registro de ejecución</legend>
-        <section id="checklist">
-          <h2>Checklist</h2>
-          {order.definition.checklist.map((item) => (
-            <label className="execution-check" key={item.code} htmlFor={`checklist-${item.code}`}>
+        <GuidedExecutionSection
+          field="diagnosis"
+          data={data}
+          definition={order.definition}
+          onChange={update}
+        ></GuidedExecutionSection>
+        <GuidedExecutionSection
+          field="activitiesPerformed"
+          data={data}
+          definition={order.definition}
+          onChange={update}
+        >
+          <section id="checklist">
+            <h3>Pasos del trabajo</h3>
+            {order.definition.checklist.map((item) => (
+              <label className="execution-check" key={item.code} htmlFor={`checklist-${item.code}`}>
+                <input
+                  id={`checklist-${item.code}`}
+                  type="checkbox"
+                  checked={data.checklist.includes(item.code)}
+                  onChange={(e) =>
+                    update({
+                      checklist: e.target.checked
+                        ? [...data.checklist, item.code]
+                        : data.checklist.filter((x) => x !== item.code),
+                    })
+                  }
+                />
+                <span>
+                  {item.label}
+                  {item.required ? " *" : ""}
+                </span>
+              </label>
+            ))}
+          </section>
+        </GuidedExecutionSection>
+        <GuidedExecutionSection
+          field="tests"
+          data={data}
+          definition={order.definition}
+          onChange={update}
+        >
+          {("fields" in order.definition ? order.definition.fields : []).map((field) => (
+            <label key={field.code} htmlFor={`field-${field.code}`}>
+              {field.label}
+              {field.required ? " *" : ""}
               <input
-                id={`checklist-${item.code}`}
-                type="checkbox"
-                checked={data.checklist.includes(item.code)}
+                id={`field-${field.code}`}
+                type={
+                  field.type === "boolean"
+                    ? "checkbox"
+                    : field.type === "number"
+                      ? "number"
+                      : field.type === "date"
+                        ? "date"
+                        : "text"
+                }
+                step={field.type === "number" ? "any" : undefined}
+                {...(field.type === "boolean"
+                  ? { checked: data.fields[field.code] === true }
+                  : { value: String(data.fields[field.code] ?? "") })}
                 onChange={(e) =>
                   update({
-                    checklist: e.target.checked
-                      ? [...data.checklist, item.code]
-                      : data.checklist.filter((x) => x !== item.code),
+                    fields: {
+                      ...data.fields,
+                      [field.code]:
+                        field.type === "boolean"
+                          ? e.target.checked
+                          : field.type === "number" && e.target.value !== ""
+                            ? Number(e.target.value)
+                            : e.target.value,
+                    },
                   })
                 }
               />
-              {item.label}
-              {item.required ? " *" : ""}
             </label>
           ))}
-        </section>
-        {("fields" in order.definition ? order.definition.fields : []).map((field) => (
-          <label key={field.code} htmlFor={`field-${field.code}`}>
-            {field.label}
-            {field.required ? " *" : ""}
-            <input
-              id={`field-${field.code}`}
-              type={
-                field.type === "boolean"
-                  ? "checkbox"
-                  : field.type === "number"
-                    ? "number"
-                    : field.type === "date"
-                      ? "date"
-                      : "text"
-              }
-              {...(field.type === "boolean"
-                ? { checked: data.fields[field.code] === true }
-                : { value: String(data.fields[field.code] ?? "") })}
-              onChange={(e) =>
-                update({
-                  fields: {
-                    ...data.fields,
-                    [field.code]:
-                      field.type === "boolean"
-                        ? e.target.checked
-                        : field.type === "number" && e.target.value !== ""
-                          ? Number(e.target.value)
-                          : e.target.value,
-                  },
-                })
-              }
-            />
-          </label>
-        ))}
-        {textFields.map((field) => (
-          <label key={field.key} htmlFor={field.key}>
-            {field.label} *
-            <textarea
-              id={field.key}
-              value={data[field.key]}
-              maxLength={8000}
-              onChange={(e) => update({ [field.key]: e.target.value })}
-            />
-          </label>
-        ))}
+          {requirements
+            .filter((r) => !r.type.endsWith("_photo"))
+            .map((r) => {
+              const entry = data.evidence.find((e) => e.requirementCode === r.code);
+              const remove = () =>
+                update({ evidence: data.evidence.filter((e) => e.requirementCode !== r.code) });
+              return (
+                <div key={r.code} id={`evidence-${r.code}`}>
+                  {r.type === "reading" && (
+                    <EvidenceReading
+                      label={r.label}
+                      unit={r.unit!}
+                      minimum={r.minimumValue}
+                      maximum={r.maximumValue}
+                      value={entry?.type === "reading" ? entry.value : ""}
+                      onChange={(value) =>
+                        value === ""
+                          ? remove()
+                          : evidence({
+                              type: "reading",
+                              requirementCode: r.code,
+                              value,
+                              unit: r.unit!,
+                            })
+                      }
+                    />
+                  )}
+                  {r.type === "lot" && (
+                    <EvidenceLot
+                      label={r.label}
+                      value={entry?.type === "lot" ? entry.value : ""}
+                      onChange={(value) =>
+                        value === ""
+                          ? remove()
+                          : evidence({ type: "lot", requirementCode: r.code, value })
+                      }
+                    />
+                  )}
+                  {r.type === "signature" && (
+                    <EvidenceSignature
+                      label={r.label}
+                      value={entry?.type === "signature" ? entry.name : ""}
+                      onInvalidate={remove}
+                      onConfirm={(name) =>
+                        evidence({
+                          type: "signature",
+                          requirementCode: r.code,
+                          name,
+                          confirmed: true,
+                        })
+                      }
+                    />
+                  )}
+                </div>
+              );
+            })}
+        </GuidedExecutionSection>
+        <GuidedExecutionSection
+          field="recommendation"
+          data={data}
+          definition={order.definition}
+          onChange={update}
+        ></GuidedExecutionSection>
         <section>
           <h2>Refacciones utilizadas</h2>
           {data.parts.map((part, index) => (
@@ -519,62 +675,6 @@ export function ExecutionScreen({
               de {requirement.minimum} fotos requeridas.
             </p>
           ))}
-          {requirements
-            .filter((r) => !r.type.endsWith("_photo"))
-            .map((r) => {
-              const entry = data.evidence.find((e) => e.requirementCode === r.code);
-              const remove = () =>
-                update({ evidence: data.evidence.filter((e) => e.requirementCode !== r.code) });
-              return (
-                <div key={r.code} id={`evidence-${r.code}`}>
-                  {r.type === "reading" && (
-                    <EvidenceReading
-                      label={r.label}
-                      unit={r.unit!}
-                      minimum={r.minimumValue}
-                      maximum={r.maximumValue}
-                      value={entry?.type === "reading" ? entry.value : ""}
-                      onChange={(value) =>
-                        value === ""
-                          ? remove()
-                          : evidence({
-                              type: "reading",
-                              requirementCode: r.code,
-                              value,
-                              unit: r.unit!,
-                            })
-                      }
-                    />
-                  )}
-                  {r.type === "lot" && (
-                    <EvidenceLot
-                      label={r.label}
-                      value={entry?.type === "lot" ? entry.value : ""}
-                      onChange={(value) =>
-                        value === ""
-                          ? remove()
-                          : evidence({ type: "lot", requirementCode: r.code, value })
-                      }
-                    />
-                  )}
-                  {r.type === "signature" && (
-                    <EvidenceSignature
-                      label={r.label}
-                      value={entry?.type === "signature" ? entry.name : ""}
-                      onInvalidate={remove}
-                      onConfirm={(name) =>
-                        evidence({
-                          type: "signature",
-                          requirementCode: r.code,
-                          name,
-                          confirmed: true,
-                        })
-                      }
-                    />
-                  )}
-                </div>
-              );
-            })}
           {data.evidence
             .filter((e) => e.type === "photo")
             .map((e) => (
@@ -612,38 +712,46 @@ export function ExecutionScreen({
           />
         </label>
       </fieldset>
-      {editing && !blocked && (
-        <section className="execution-panel">
-          <h2>Adjuntar fotos</h2>
-          {photos.map((r) =>
-            local ? (
-              <LocalPhotoSlot
-                key={r.code}
-                renderPhoto={local.renderPhoto}
-                evidence={data.evidence}
-                code={r.code}
-                label={`${r.label} · mínimo ${r.minimum}`}
-                onVerified={(e) => evidence(e, true)}
-              />
-            ) : (
-              <EvidencePhoto
-                key={r.code}
-                code={r.code}
-                label={`${r.label} · mínimo ${r.minimum}`}
-                machineId={order.machineId}
-                contextId={contextId}
-                csrfToken={csrfToken}
-                onVerified={(e) => evidence(e, true)}
-                onPending={(pending) =>
-                  setPendingPhotos((current) => ({ ...current, [r.code]: pending }))
-                }
-              />
-            ),
-          )}
-        </section>
-      )}
+      {editing &&
+        (mode === "review" ? detail.canReview : detail.canExecute) &&
+        access.canWrite &&
+        !done && (
+          <section className="execution-panel">
+            <h2>Adjuntar fotos</h2>
+            <fieldset disabled={blocked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <legend className="ids-visually-hidden">Captura de fotos de ejecución</legend>
+              {photos.map((r) =>
+                local ? (
+                  <LocalPhotoSlot
+                    key={r.code}
+                    renderPhoto={local.renderPhoto}
+                    evidence={data.evidence}
+                    code={r.code}
+                    label={`${r.label} · mínimo ${r.minimum}`}
+                    onVerified={(e) => evidence(e, true)}
+                  />
+                ) : (
+                  <EvidencePhoto
+                    key={r.code}
+                    code={r.code}
+                    label={`${r.label} · mínimo ${r.minimum}`}
+                    machineId={order.machineId}
+                    contextId={contextId}
+                    csrfToken={csrfToken}
+                    onVerified={(e) => evidence(e, true)}
+                    onPending={reportPhotoPending}
+                  />
+                ),
+              )}
+            </fieldset>
+          </section>
+        )}
       {assessment.missing.length > 0 && (
-        <section className="execution-panel" aria-label="Requisitos pendientes">
+        <section
+          id="execution-missing"
+          className="execution-panel"
+          aria-label="Requisitos pendientes"
+        >
           <h2>Pendiente para cerrar</h2>
           <ul className="execution-requirements">
             {assessment.missing.map((item, i) => (
@@ -700,9 +808,12 @@ export function ExecutionScreen({
               ...textFields.map((f) => ({
                 id: f.key,
                 label: f.label,
-                before: comparison.execution[f.key],
-                after: data[f.key],
-                changed: comparison.execution[f.key] !== data[f.key],
+                before: executionSectionText(f.key, comparison.execution, order.definition),
+                after: executionSectionText(f.key, data, order.definition),
+                changed:
+                  comparison.execution[f.key] !== data[f.key] ||
+                  JSON.stringify(comparison.execution.guided?.[f.key]) !==
+                    JSON.stringify(data.guided?.[f.key]),
               })),
               ...(["checklist", "fields", "parts", "evidence", "result", "followup"] as const).map(
                 (key, index) => ({
@@ -724,90 +835,130 @@ export function ExecutionScreen({
           />
         </section>
       )}
-      <div className="execution-actions">
-        {done && (
-          <ButtonLink icon="refresh" variant="secondary" href={executionHref("review")}>
-            Ver historial actualizado
-          </ButtonLink>
-        )}
-        {mode === "execute" && authorized && access.canWrite && (
-          <>
-            {!local && (
-              <Button
-                icon="save"
-                loading={busy}
-                disabled={blocked || Object.values(pendingPhotos).some(Boolean)}
-                onClick={() => send("execution", data)}
-              >
-                Guardar borrador
-              </Button>
-            )}
-            {local ? (
-              <Button
-                icon="check-circle"
-                variant="secondary"
-                disabled={blocked}
-                onClick={local.onReview}
-              >
-                Revisar cierre
-              </Button>
-            ) : (
-              <ButtonLink icon="check-circle" variant="secondary" href={executionHref("close")}>
-                Revisar cierre
-              </ButtonLink>
-            )}
-          </>
-        )}
-        {mode === "close" && authorized && access.canWrite && (
-          <Button
-            icon="check-circle"
-            loading={busy}
-            disabled={blocked || !assessment.complete || !detail.revisions.length}
-            onClick={() =>
-              send("transitions", {
-                action:
-                  data.result === "conforming"
-                    ? "complete"
-                    : data.result === "observations"
-                      ? "observe"
-                      : "reject",
-                reason: data.followup,
-              })
-            }
-          >
-            Confirmar cierre
-          </Button>
-        )}
-        {mode === "review" && authorized && access.canWrite && (
-          <Button
-            icon="check-circle"
-            loading={busy}
-            disabled={
-              blocked ||
-              reason.trim().length < 5 ||
-              (reviewAction === "correct" && !assessment.complete)
-            }
-            onClick={() =>
-              send("reviews", {
-                action: reviewAction,
-                reason,
-                ...(reviewAction === "correct" ? { execution: data } : {}),
-              })
-            }
-          >
-            Registrar{" "}
-            {reviewAction === "cancel"
-              ? "anulación"
-              : reviewAction === "reopen"
-                ? "reapertura"
-                : "revisión"}
-          </Button>
-        )}
-        {local && (
-          <ButtonLink icon="list" variant="secondary" href={`/offline-work.html?order=${order.id}`}>
-            Volver a la orden
-          </ButtonLink>
-        )}
+      <div className="execution-action-bar">
+        <p id="execution-blocking" aria-live="polite">
+          {assessment.missing.length ? (
+            <a href="#execution-missing">
+              Faltan {assessment.missing.length}{" "}
+              {assessment.missing.length === 1 ? "paso" : "pasos"}
+            </a>
+          ) : (
+            "Requisitos de ejecución completos"
+          )}
+          {dirty && " · Guarda los cambios antes de revisar el cierre."}
+          {photosPending && " · Espera la verificación de las fotos."}
+        </p>
+        <div className="execution-actions" aria-describedby="execution-blocking">
+          {done && (
+            <ButtonLink icon="refresh" variant="secondary" href={executionHref("review")}>
+              Ver historial actualizado
+            </ButtonLink>
+          )}
+          {mode === "execute" && authorized && access.canWrite && (
+            <>
+              {
+                <Button
+                  icon="save"
+                  loading={busy}
+                  disabled={blocked || photosPending}
+                  onClick={async () => {
+                    if (!local) {
+                      await send("execution", data);
+                      return;
+                    }
+                    rememberFocus();
+                    setMessage("");
+                    setBusy(true);
+                    try {
+                      await local.onSave();
+                    } catch (error) {
+                      setMessage(
+                        error instanceof Error
+                          ? error.message
+                          : "No fue posible guardar el borrador en este dispositivo.",
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Guardar borrador
+                </Button>
+              }
+              {local ? (
+                <Button
+                  icon="check-circle"
+                  variant="secondary"
+                  disabled={blocked || photosPending}
+                  onClick={local.onReview}
+                >
+                  Revisar cierre
+                </Button>
+              ) : blocked || photosPending ? (
+                <Button
+                  icon="check-circle"
+                  variant="secondary"
+                  disabled
+                  aria-describedby="execution-blocking"
+                >
+                  Revisar cierre
+                </Button>
+              ) : (
+                <ButtonLink icon="check-circle" variant="secondary" href={executionHref("close")}>
+                  Revisar cierre
+                </ButtonLink>
+              )}
+            </>
+          )}
+          {mode === "close" && authorized && access.canWrite && (
+            <Button
+              icon="check-circle"
+              loading={busy}
+              disabled={
+                blocked || photosPending || !assessment.complete || !detail.revisions.length
+              }
+              onClick={() =>
+                send("transitions", {
+                  action:
+                    data.result === "conforming"
+                      ? "complete"
+                      : data.result === "observations"
+                        ? "observe"
+                        : "reject",
+                  reason: data.followup,
+                })
+              }
+            >
+              Confirmar cierre
+            </Button>
+          )}
+          {mode === "review" && authorized && access.canWrite && (
+            <Button
+              icon="check-circle"
+              loading={busy}
+              disabled={
+                blocked ||
+                photosPending ||
+                reason.trim().length < 5 ||
+                (reviewAction === "correct" && !assessment.complete)
+              }
+              onClick={() =>
+                send("reviews", {
+                  action: reviewAction,
+                  reason,
+                  ...(reviewAction === "correct" ? { execution: data } : {}),
+                })
+              }
+            >
+              Registrar{" "}
+              {reviewAction === "cancel"
+                ? "anulación"
+                : reviewAction === "reopen"
+                  ? "reapertura"
+                  : "revisión"}
+            </Button>
+          )}
+        </div>
       </div>
       {!local && (
         <section className="execution-panel">

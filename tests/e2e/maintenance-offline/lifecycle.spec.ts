@@ -23,8 +23,12 @@ async function download(page: Page, baseURL: string, clockOffset = 0) {
   await page.getByRole("button", { name: "Descargar para trabajar sin conexión" }).click();
   await page.getByRole("link", { name: "Abrir orden descargada" }).click();
   await expect(page.getByRole("heading", { name: "Trabajo en campo" })).toBeVisible();
-  await page.getByLabel("Diagnóstico", { exact: false }).fill("Diagnóstico pendiente en campo");
-  await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: /^Diagnóstico/ }).fill("Diagnóstico pendiente en campo");
+  await expect(
+    page
+      .getByRole("region", { name: "Estado del trabajo local" })
+      .getByText("Guardado en este dispositivo", { exact: true }),
+  ).toBeVisible();
   return state;
 }
 async function counts(page: Page) {
@@ -62,7 +66,7 @@ for (const trigger of ["revoked", "deactivated", "branch", "account", "global"] 
     const state = await download(page, baseURL!);
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
       "Diagnóstico pendiente en campo",
     );
     if (trigger === "global") await context.clearCookies();
@@ -77,7 +81,7 @@ for (const trigger of ["revoked", "deactivated", "branch", "account", "global"] 
       });
     await context.setOffline(false);
     await expect.poll(() => counts(page), { timeout: 20_000 }).toEqual([0, 0, 0, 0, 0, 0]);
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveCount(0);
   });
 }
 test("expires offline downloads and removes their keys", async ({ page, context, baseURL }) => {
@@ -93,13 +97,13 @@ test("keeps drafts during an intermittent service failure", async ({ page, conte
     route.fulfill({ status: 503, json: { message: "Servicio temporalmente no disponible" } }),
   );
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
     "Diagnóstico pendiente en campo",
   );
   expect((await counts(page))[0]).toBe(1);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
     "Diagnóstico pendiente en campo",
   );
 });
@@ -119,7 +123,7 @@ test("a second device cannot take an active download", async ({ page, browser, b
     await expect(
       other.getByText("No fue posible sincronizar. Conservamos tus datos."),
     ).toBeVisible();
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
       "Diagnóstico pendiente en campo",
     );
   } finally {
@@ -134,7 +138,7 @@ test("a device clock five days ahead can open and reload a fresh package offline
   await download(page, baseURL!, 5 * 86400_000);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
     "Diagnóstico pendiente en campo",
   );
 });
@@ -167,7 +171,7 @@ test("closing a tab mid-transaction rolls back the incomplete write", async ({
     savedScope,
   );
   await reopened.goto(url);
-  await expect(reopened.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+  await expect(reopened.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
     "Diagnóstico pendiente en campo",
   );
 });
@@ -228,7 +232,7 @@ test("a large pending photo near the browser quota fails atomically without losi
   });
   await expect(page.getByText("No fue posible guardar la foto.", { exact: false })).toBeVisible();
   expect((await counts(page)).slice(2, 5)).toEqual([0, 0, 0]);
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
     "Diagnóstico pendiente en campo",
   );
 });

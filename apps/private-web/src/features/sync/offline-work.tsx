@@ -6,189 +6,31 @@ import { DownloadedOrders } from "./downloaded-orders";
 import { verifyOfflineAccess, watchOfflineAccess, PURGED_EVENT } from "./lifecycle";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, ButtonLink, PhotoCapture, PageHeader } from "@ice24/ui";
+import { Button, ButtonLink, PageHeader } from "@ice24/ui";
 import { OfflineStatus } from "./offline-status";
+import { type WorkOrderExecution, type OfflineOrderPackage } from "@ice24/contracts";
 import {
-  workOrderExecutionSchema,
-  type WorkOrderExecution,
-  type OfflineOrderPackage,
-  type ExecutionEvidence,
-} from "@ice24/contracts";
-import {
-  readProtectedRecord,
-  saveOfflineBundle,
   watchPendingOperations,
   retryQueuedOperation,
   OfflineStorageError,
   type PendingOperation,
-  type OfflineOwner,
 } from "@ice24/offline";
 import {
   offlineDb,
   readLocalOrder,
+  readLocalExecution,
   saveLocalDraft,
   queueLocalClosure,
   localMetadata,
-  jsonBlob,
 } from "./local-orders";
 import { synchronizeLocal } from "./synchronize";
+import { LocalPhoto } from "./local-photo";
 import { ExecutionScreen } from "../work-orders/execution-screen";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import "@ice24/ui/styles.css";
 import "../work-orders/execution.css";
 import "../maintenance/tickets.css";
 import "./offline-work.css";
-const empty: WorkOrderExecution = {
-  checklist: [],
-  fields: {},
-  diagnosis: "",
-  activitiesPerformed: "",
-  parts: [],
-  tests: "",
-  recommendation: "",
-  evidence: [],
-  result: "conforming",
-  followup: "",
-};
-function LocalPhoto({
-  packet,
-  code,
-  label,
-  onVerified,
-  evidence = [],
-}: {
-  evidence?: ExecutionEvidence[];
-  packet: OfflineOrderPackage;
-  code: string;
-  label: string;
-  onVerified: (e: ExecutionEvidence) => void;
-}) {
-  const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
-  const photos = evidence.filter((e) => e.type === "photo" && e.requirementCode === code);
-  const minimum =
-    packet.order.definition.evidenceRules.requirements?.find((r) => r.code === code)?.minimum ??
-    packet.order.definition.evidenceRules.minimumFiles;
-  async function persist(original: File, prepared: File) {
-    setBusy(true);
-    setMessage("Guardando foto en este dispositivo…");
-    try {
-      const storage = await navigator.storage.estimate();
-      // Reserve both the original and its compressed derivative; IndexedDB still enforces
-      // the actual quota atomically if another tab consumes space after this estimate.
-      if (
-        storage.quota !== undefined &&
-        storage.quota - (storage.usage ?? 0) < original.size + prepared.size + 4096
-      )
-        throw new OfflineStorageError("storage_full");
-      const id = crypto.randomUUID();
-      const sha256 = Array.from(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", await prepared.arrayBuffer())),
-        (v) => v.toString(16).padStart(2, "0"),
-      ).join("");
-      await saveOfflineBundle(
-        offlineDb,
-        [
-          { store: "evidence", input: localMetadata(packet, id), payload: prepared },
-          { store: "evidence", input: localMetadata(packet, `${id}:original`), payload: original },
-          {
-            store: "operations",
-            input: localMetadata(packet, id),
-            payload: jsonBlob({
-              localId: id,
-              machineId: packet.order.machineId,
-              fileName: prepared.name,
-              mediaType: prepared.type,
-              sha256,
-            }),
-          },
-        ],
-        {
-          id,
-          accountId: packet.accountId,
-          userId: packet.userId,
-          action: "work-order-photo",
-          createdAt: new Date().toISOString(),
-          state: "pending",
-          href: `/offline-work.html?order=${packet.order.id}`,
-        },
-      );
-      const evidence = {
-        type: "photo" as const,
-        requirementCode: code,
-        fileId: id,
-        fileVersionId: id,
-      };
-      onVerified(evidence);
-      setMessage("Foto y original guardados en este dispositivo. Pendiente de subir y verificar.");
-    } catch {
-      setMessage(
-        "No fue posible guardar la foto. Comprueba el espacio disponible e inténtalo de nuevo.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <section>
-      <p aria-live="polite">
-        {photos.length} de {minimum} fotos
-      </p>
-      <div className="offline-work__photos">
-        {photos.map(
-          (e) =>
-            e.type === "photo" && (
-              <LocalThumbnail key={e.fileId} owner={packet} id={e.fileId} label={label} />
-            ),
-        )}
-      </div>
-      <PhotoCapture
-        key={photos.map((e) => (e.type === "photo" ? e.fileId : "")).join(":")}
-        label={label}
-        disabled={busy}
-        onError={setMessage}
-        onPrepared={(original, prepared) => void persist(original, prepared)}
-      />
-      <LiveRegion>{message}</LiveRegion>
-    </section>
-  );
-}
-function LocalThumbnail({ owner, id, label }: { owner: OfflineOwner; id: string; label: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    let active = true;
-    void readProtectedRecord(
-      offlineDb,
-      "evidence",
-      { accountId: owner.accountId, userId: owner.userId },
-      id,
-    )
-      .then(async (blob) => {
-        if (!blob || !active) return;
-        const bitmap = await createImageBitmap(blob);
-        if (active && canvas.current) {
-          canvas.current.width = 120;
-          canvas.current.height = Math.round((120 * bitmap.height) / bitmap.width);
-          canvas.current
-            .getContext("2d")
-            ?.drawImage(bitmap, 0, 0, canvas.current.width, canvas.current.height);
-        }
-        bitmap.close();
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [owner.accountId, owner.userId, id]);
-  return (
-    <canvas
-      ref={canvas}
-      role="img"
-      aria-label={`Foto guardada: ${label}`}
-      style={{ maxWidth: "100%" }}
-    />
-  );
-}
 function OfflineEditor({
   packet,
   initial,
@@ -204,18 +46,21 @@ function OfflineEditor({
     [expired, setExpired] = useState(false),
     [finished, setFinished] = useState(false),
     [saveError, setSaveError] = useState<false | "storage_full" | "storage_unavailable">(false);
+  const [pendingPhotos, setPendingPhotos] = useState<Record<string, boolean>>({});
+  const photoPending = Object.values(pendingPhotos).some(Boolean);
   const writes = useRef(Promise.resolve());
+  const latestDraft = useRef(initial);
   const revision = useRef(0);
-  useUnsavedChanges(Boolean(saving || saveError));
+  useUnsavedChanges(Boolean(saving || saveError || photoPending));
   useEffect(() => {
-    if (!saving && !saveError) return;
+    if (!saving && !saveError && !photoPending) return;
     const preventLoss = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", preventLoss);
     return () => window.removeEventListener("beforeunload", preventLoss);
-  }, [saving, saveError]);
+  }, [saving, saveError, photoPending]);
   const owner = { accountId: packet.accountId, userId: packet.userId };
   useEffect(
     () =>
@@ -285,6 +130,7 @@ function OfflineEditor({
         op.href === `/offline-work.html?order=${packet.order.id}`,
     );
   function save(data: WorkOrderExecution) {
+    latestDraft.current = data;
     const current = ++revision.current;
     setSaving(true);
     setMessage("Guardando en este dispositivo…");
@@ -449,6 +295,12 @@ function OfflineEditor({
         local={{
           blocked: expired || closing,
           onChange: save,
+          saveStatus: message,
+          photoPending,
+          onSave: async () => {
+            save(latestDraft.current);
+            await writes.current;
+          },
           onReview: () => setMode("close"),
           onEditField: (field) => {
             setMode("execute");
@@ -474,6 +326,9 @@ function OfflineEditor({
               label={label}
               onVerified={onVerified}
               evidence={evidence}
+              onPending={(pending) =>
+                setPendingPhotos((current) => ({ ...current, [code]: pending }))
+              }
             />
           ),
         }}
@@ -498,10 +353,7 @@ function OfflineApp() {
       await verifyOfflineAccess(owner);
       const packet = await readLocalOrder(owner, id);
       if (!packet) throw new Error("No hay una descarga de esta orden para tu usuario y cuenta.");
-      const draft = await readProtectedRecord(offlineDb, "drafts", owner, id);
-      const initial = draft
-        ? workOrderExecutionSchema.parse(JSON.parse(await draft.text()))
-        : (packet.execution ?? empty);
+      const initial = await readLocalExecution(packet);
       if (live) setLoaded({ packet, initial });
     })().catch((cause) => {
       if (live)

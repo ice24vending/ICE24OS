@@ -1,0 +1,1257 @@
+{
+  "task": "UXD-25",
+  "date": "2026-12-09",
+  "environment": "mcr.microsoft.com/playwright:v1.62.1-noble; Chromium; datos/reloj congelados",
+  "baselineComparison": {
+    "total": 148,
+    "unchanged": 36,
+    "changed": 108,
+    "new": 4,
+    "unexpectedFailure": 0
+  },
+  "agentInspection": "Completada: QA inspeccionó ejecución/offline/autoría/guiada y variantes finales de fotos; root inspeccionó cierre y revisión, 32 cada una. Sin nuevos recortes visibles. Aprobación humana pendiente.",
+  "humanUxApproval": "Pendiente antes de integrar. La inspección de agente no constituye aprobación humana.",
+  "baseline": [
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--lectura--escritorio.png",
+      "width": 1280,
+      "height": 1347,
+      "sha256": "a55372916eef1981f57b3262a8443ca0139013480b050fefc4dbcbc55d4c58b7",
+      "previousSha256": "23ca1ce99ffd518e2c42b150bb55cd6fad0a08c391d95cf6e831757827e4e662",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 1325,
+      "sha256": "ebf85760834851e2a4aeb3979b94441a85d547b03fb5dc6b5bb383712619a40f",
+      "previousSha256": "4a984d0c081d62232a5f77ea69f4a536bcd8ec8cf574e43c204d841d4018a048",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--lectura--movil.png",
+      "width": 375,
+      "height": 1743,
+      "sha256": "7e756eda66f89d849024ee153005a82c82b39367d153ca4edc195416c2f5de55",
+      "previousSha256": "489c4fb6e07f0248f626d5e04ab3aaca5c19140368c9ad42ea6c93284d201e6d",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--lectura--tableta.png",
+      "width": 768,
+      "height": 1347,
+      "sha256": "501e4cffeee5e651bf0664712cad22a3b119b820fea994102f2c5c56695f98f0",
+      "previousSha256": "5d3b0a1aba3d07c392b099e982afdf8b416731bc00e9fe5df0c4287fba4b073c",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--normal--escritorio.png",
+      "width": 1280,
+      "height": 1151,
+      "sha256": "0f45c1f498a2f63b561295f6beaedb6e8d4b0d957a16232a240c1de661d12c23",
+      "previousSha256": "7dc6f318cff6da6d41d0edf3fad726711a39000c1239735bb23d568458d3438b",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--normal--escritorio-amplio.png",
+      "width": 1440,
+      "height": 1151,
+      "sha256": "2ce7dcaa07e406df6805fb10821be521c160ac42a5daea827faa2bfaff8156a4",
+      "previousSha256": "4dec562ac917af441a312ab5f113bb0385b7ebf0e095836729a739adbcf54ba4",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--normal--movil.png",
+      "width": 375,
+      "height": 1481,
+      "sha256": "1856c2aa11b02a7cab6f1216dc712d7001d563115a89a4f5fea3b5a351dfad5f",
+      "previousSha256": "8a03ec72e0bace5934117f21df32cdb53937816236361e4f67526c765861f4e1",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ice24-plantilla-detalle--normal--tableta.png",
+      "width": 768,
+      "height": 1151,
+      "sha256": "54adb4c62852c26fa4b7cf707e8b08e19b683b3c7b724819aeadb0e24e8cb8fb",
+      "previousSha256": "34c8da9b4934b7ced93587faf6847effec6b18eeab846bc79596daf2c0c153c2",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Nuevo apartado de opciones por actividad cerrado; botones y textos caben; versión y permisos existentes conservados."
+    },
+    {
+      "path": "tests/visual/__screenshots__/offline-work-editor--descargada--escritorio.png",
+      "width": 1280,
+      "height": 4748,
+      "sha256": "e80eb87f72619223ca60b5af1f9cb5c7aa3fa449a79b6a9f281c40ea9cef4016",
+      "previousSha256": "c66e972c15015c8ca8cb103074bacc1ca9af0ba992f2484031054a041ad1ca32",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Orden descargada: estado local, cuatro apartados, requisitos y barra persistente; tipografía del shell offline existente. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/offline-work-editor--descargada--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4748,
+      "sha256": "836daabea8fb536eaeeb0ec57c3d24b7745706f9218f7146eeb4f3e6dcc2fe55",
+      "previousSha256": "ea49c918d9c5c5d230ca18a762e499f4d1056ff96f298009dfe08e622d1317e2",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Orden descargada: estado local, cuatro apartados, requisitos y barra persistente; tipografía del shell offline existente. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/offline-work-editor--descargada--movil.png",
+      "width": 375,
+      "height": 5064,
+      "sha256": "18c07bfc9162b2eb78e0efc3725e844fef8127c7facae5bcdc6bf110ec75291d",
+      "previousSha256": "f49613cb5aad9d95edfa2d9377a6ad6d00055912bc3ccd1da060144ce71f2f99",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Orden descargada: estado local, cuatro apartados, requisitos y barra persistente; tipografía del shell offline existente. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/offline-work-editor--descargada--tableta.png",
+      "width": 768,
+      "height": 4769,
+      "sha256": "f3c42dc4e1ee6fe35fc931fa2883731519e55d7a3bc6caee49086caa6b5da53a",
+      "previousSha256": "adf0e8ed7566d26fa930f5bc6f48cb734daae170ffc0119fc47e7ca9faced256",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Orden descargada: estado local, cuatro apartados, requisitos y barra persistente; tipografía del shell offline existente. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--admin-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "009913bc1e6c27951ec80cf873a40c0b4a610644796a2d37fa449ca4c444cbd0",
+      "previousSha256": "d6ea6c9e1df62b7b5052a17306dfad1db1faaa3737a07e8cc430a78d3ef35d8b",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--admin-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "02a2f364df8380cacbe28e2a2dcfca519db952b43b5e8f49426ad6dc70e1d014",
+      "previousSha256": "7455ec4c2a405338cc3a0977743d97f0cccfd378ba27005f373306429fc6d097",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--admin-ice24--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "7f905f7d566b514a8a1f73279a56fba0a87cf40c315e43517ca8f0f528b32b0e",
+      "previousSha256": "60477a9d4aca762be501bc8f0338a375d6f80ff9d6c0e38d5a66d7746a9b9330",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--admin-ice24--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "767823ceb336e2ac2a769dab259bcf2452cf221a0b88d5f52a03f4b3cec9c454",
+      "previousSha256": "60d5c855ddd95dfac211e1640d40b153c4c738f04e1c7881cd1d4fd541438112",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--administrador--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "abae4bfef9bf657bcae63fe74d7039253f58b8836469014e85106b4ccdfc1ea7",
+      "previousSha256": "21215325e3d6d849a50d5ca3e9d5c20c46fded1094ae66a22e5af82d64dd3222",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--administrador--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "49926a8e9e071b09dc2ef70e99ed98fefde0569483164e6cbf94a2d77625d2e1",
+      "previousSha256": "d59c4f633964752db6ee05730dff9413893767c93672c3d930007ba8fa971ebe",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--administrador--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "991c7aace8482b1d70f16c7f7ae0dd702bdcf75522ca85c98d15dceb40130c38",
+      "previousSha256": "0237f638d6d08e0d70481ff449e34fcd43fb8697dc157bb65ca87c2eb59205aa",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--administrador--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "9405968205682631723716b0481953532da29806c05756168435e4af7cd9ee65",
+      "previousSha256": "f97ecabfdf2e836aa791903d7098eaaea8cf5e739ef7b1c9ef8bd3a1d3912bb9",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--dueno--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "4989ed4c44379c1fde62fc99fd83042fa7ff58e7d970af0acf55023b4ba0a9fb",
+      "previousSha256": "b3f4e53f40f07eee85b0c451303614569f6adf3ef778fe37ffecfdc2ed854c3e",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--dueno--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "b3504e64e18b6d1ffd7c6cecb301f0f0461772d08e4118dbc8df9b42161bb7c6",
+      "previousSha256": "47a4878d66eb597ebfb94a465c5c9039f88f420d17a2205753ef4625ed5834de",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--dueno--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "af3201bd3769b6fb4402000a55e381b983465f8fc76b8175c63b4f1032dee850",
+      "previousSha256": "a11db48602c280ca79e5ad425e0b2ec0584343aa213333ff814fa0296638e0fd",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--dueno--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "cb03da217a625cdd53a5136c6a12958610c0fa341eb75d45c138eddd011212d1",
+      "previousSha256": "482b3040d1128b5c460b33206069c78d459903efc36dad77825278a790cc91fc",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--lectura--escritorio.png",
+      "width": 1280,
+      "height": 4051,
+      "sha256": "4d17df464c7b691183727a422fc34283246a74eab6540dccf441577243d04d26",
+      "previousSha256": "fc8bce3d053f8e3d49e51c1c770be899204ec193ee1c0791753262dc947f72cf",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4029,
+      "sha256": "0116628336e98e28f64af143829b2b99ac74daaebad6417eb4e0684f14c4452d",
+      "previousSha256": "fc127290a0aa6b0d12fbfa27e1087ce812d2bb6c8b681de42b1f187e48218e57",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--lectura--movil.png",
+      "width": 375,
+      "height": 4627,
+      "sha256": "298f31d342f46593b8d46a871131be273bd75ebc21b17c2ea729e72d18813055",
+      "previousSha256": "c6ab8dd9b19ea904056c29a5387d4ff2dd98d7ea4dc4b919b8319b5276ba467e",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--lectura--tableta.png",
+      "width": 768,
+      "height": 4092,
+      "sha256": "a5dbed79283cdc2eeb491bb295d20c2eff617d29cb2a22e1b6bcc1fd1c9aa5fd",
+      "previousSha256": "9c5bada20dd0d8fe8d6a2e8c9ce79fe12a6a923945d0df4f9956d82ab046986d",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--operador-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "07aba252349d85b25a60eb772bfe75cf07bb35158597f873e61ffbeb4ff73930",
+      "previousSha256": "d7ad15c547bc10079ddf7b66e137bdb13543f5425dd764e3387cda1d520192e9",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--operador-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "f50ddf7263c99db04f53db1f6de446788c7bf449d2f3bcc0db2c34e9faeee44a",
+      "previousSha256": "16aef7efb3cf363f0c16f7f5cba3d5c92db7f726ff960251a707ad771a5ddd31",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--operador-ice24--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "de884704efd908afde57a29bed5831ce316e463015302d18be781cef451802fd",
+      "previousSha256": "18494aaf58a96f2da0bf2b557fdbb55b6f8e2416a5d81e4ee369e15e034ee781",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--operador-ice24--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "f18953c47833f0188d7bd5028799628ad98af12a3842b34e2e794e89a71c7189",
+      "previousSha256": "7e6b5a073dfc8cf372d781a9f60706311b96186c332638ab5153365fe5786af3",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--solo-lectura--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "421044bae57c9c8b70675c9f9d9e430e291793c2af250a276fdfde642b92e18a",
+      "previousSha256": "31c58b4a47514102dfe52fd5a0fb221a63e87bee912a6a73c80de292eaa2a2ee",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--solo-lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "3f14c879ee261bb65c18dd8dc0ef2ec0834801db527d199d72a0694184238c2f",
+      "previousSha256": "e128fc9c23b45f089611bb65b300fb2199b7d38232f3fd8720563fa151eb2123",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--solo-lectura--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "e084aa6d1f0d31e6a7fe76a08f8f8a7a2052262a5dcc95c12c514fb7eea694b7",
+      "previousSha256": "d0b93831c6046ac20a6bef795a59afca1e70fbddd411348ed541eb99f7797553",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--solo-lectura--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "26a874db3feea5a1ef6def5790bcdc4578ade9577ca7073ca34f96397344b52d",
+      "previousSha256": "4d64f015b22217e55a8139bb4efec2832d4a8457dc6fb2a471ebc7b5cb071387",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--tecnico--escritorio.png",
+      "width": 1280,
+      "height": 4429,
+      "sha256": "a06398654379d4d339fd2b9ccda3d4d6bec19424651a9a94b9873e8e8a90dfd6",
+      "previousSha256": "84097ec865f13da20a219477e9caed2f6507c8c6c50f06af98585822105458f4",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--tecnico--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4429,
+      "sha256": "23c763160591f63fcaa1e24b5acea5c90cd9324664bb6a8b2391440578175d3b",
+      "previousSha256": "ea68fb5bc9fb838478c78c3b49d4e23ef75e93fdb735b47dac607c1b9b85e5ad",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--tecnico--movil.png",
+      "width": 375,
+      "height": 5006,
+      "sha256": "10a50deeb5ca156cec430315b1f93a1d98b3aec38dcef8755c206c8b6b5efc94",
+      "previousSha256": "17c171f93cd479244cadb1c900d32bf05b20fec44e39a3e6ce0a85f470f5208c",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--tecnico--tableta.png",
+      "width": 768,
+      "height": 4467,
+      "sha256": "cdb4ee1969217a960c74078c14fbf5ddd2030f253b325cabdc031dbdd8b7adfa",
+      "previousSha256": "188d5e27ef6f9f108792e026421d17df11b4c2324cf355b18773aadcb2f3cf37",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--vacio--escritorio.png",
+      "width": 1280,
+      "height": 3954,
+      "sha256": "a53c3192395da1a344a16e330a29d04a1fd9ab6de9aa5fc1ffc298cf16ed9b5d",
+      "previousSha256": "cb0c840a537e906c1fe7379fd06b81df233e8a38fc6a6627f6a4525124a52636",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--vacio--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3954,
+      "sha256": "266a481fdb490a46062204f44d079462bd0ab127c5578477d2d8488121a74be1",
+      "previousSha256": "99f2c6f6b9306544d7e008d6e05a4dc81039d341bfe77645ebcb721f5b39e5d1",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--vacio--movil.png",
+      "width": 375,
+      "height": 4414,
+      "sha256": "0b11abf82d3ae0fdb0c9c3eded75d704da34d5fac3e6e3dd20a62024dd3d6f06",
+      "previousSha256": "de1b0d739de1238e278036b61b8ee7eeca9dc30c9c84657617e98851539e7e52",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-02--vacio--tableta.png",
+      "width": 768,
+      "height": 3973,
+      "sha256": "b792fc6b6724bdd5ad0aa05974a7b681e7c3573a14a852f20574db44b8d524ee",
+      "previousSha256": "eb5937f55fb661ff7d73c376b6e4ff440dcf43096a0d155cedef78809ba00243",
+      "kind": "changed",
+      "reviewerAgent": "qa",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--admin-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "aeca37cb2d96d3f349c5e6758bad3631096aaca8d5ab27ba5850dafa8311ba12",
+      "previousSha256": "d29677ac7135ea0a85b0ccac34343d6b59de7be76c88423b7130718f2276dc23",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--admin-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "cb14cea4b16d3f2b84cce7f0285c54b66a711c9cbade9cf071e892f4953bdd71",
+      "previousSha256": "fd596bbb785a350bcb64b518e141db8be7eb98e588593932a148a2123a37fce7",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--admin-ice24--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "2e521d6ac9026537ba04d9edf672f081514b6cbe7bc46c5169d4006072265858",
+      "previousSha256": "01e9cafe77c4798fbc074fa01f26b9c452b17696a585f52de05412ca1bb458ac",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--admin-ice24--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "4500573385b1ffa4dca5d973f40786352bbaccf0af06de7bcc4eee8e8abafc55",
+      "previousSha256": "fe7e75c95fbcedd16c7b76af4fc2eb7fe21c33e2be795663ca53489415ea0b87",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--administrador--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "d8a637694bee30302611a976249a9facdd15921dc0a36b37a2af61c2a7940976",
+      "previousSha256": "67c84eb0b87651794b54f2850c5547b127f9b4d4bc41ab1ee595f6a002695635",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--administrador--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "9d64364cfc98118e99bae9a88cde2e75a065fd0c4f8317d890a1d964fcb022b3",
+      "previousSha256": "066ce5d4b342923b939a93cdd95e13185719401e7250e81e222f5310b940cf2b",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--administrador--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "d1554d0a00d1e6f3f570a53612e4e9c671de933ce61310b6c166f948ce34f6e5",
+      "previousSha256": "2fce091be3fe9868b9d63d9ae76d4eb772e770a0b5daaef0ca8eae460158f8a0",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--administrador--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "a41cd1e2512eb82ed343253c9302e5be48cf51dcac54338bbe710fb4e02d84e0",
+      "previousSha256": "14952c50ab0ad1ada8142fa7883f72b5594c6475031f06ee316ada191b309f26",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--dueno--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "4af55b749aee5c6515e62825ec0c8444dcc7ebdc275a142779504d9b8fe5f791",
+      "previousSha256": "7922d5c6f2ab2ab1b2fac343f27d9468c92372f159eecbd1e6a09dafcccbc973",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--dueno--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "bcfad57ebaf4922eb43128a53d7ff22ef114e393bda9710783cb07c158502558",
+      "previousSha256": "16ce797389486b4224f5d5aea79bd593e2e22462c264ffd15b427b6ac4c34223",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--dueno--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "b6c3a950f4ef44b0bb37c9a091ccdf17cd5af0e5bb2d5b40768c8048bdd22afd",
+      "previousSha256": "e1ee448fdd4c6be5799be16b96afbcc24b351eafd5bccf671e20a7c3b5de6bf6",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--dueno--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "dc1ade81b8781822c0889abb6f2c1716df25a7fc58154b7ca3617cc39fc3f9c0",
+      "previousSha256": "920b7004ec9766174932d0424405b080ea16004530dd9f674d538ab7973329d7",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--lectura--escritorio.png",
+      "width": 1280,
+      "height": 4051,
+      "sha256": "f375d4d5e4f3e014aa5aee3ada2970fa05f9f70841d60c5181030811e49dfb51",
+      "previousSha256": "c9e5c27a449e1c3d43f6d2a56f3fa7736ca06c0fb2e9f49263a5126436553233",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4029,
+      "sha256": "0fe18ccffa0df2788387e4e80c2b3e8c09686ceb89983fe74b2c0d9b659942da",
+      "previousSha256": "3a677094a8213001137dc3b2876edcc04db86ed91f9ff682e06b7479e2bde23f",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--lectura--movil.png",
+      "width": 375,
+      "height": 4627,
+      "sha256": "ded87eb627df82b1d1f399ed50de490765e4c1199e386365226c69925fb5be0d",
+      "previousSha256": "16e240df0d04cbfce525d5475466d338a8d6ff73d12762b0ac429223c20216e6",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--lectura--tableta.png",
+      "width": 768,
+      "height": 4092,
+      "sha256": "149c30b5bacceb040019dbdee4308d56be6608987c9c3e81496178623b3f8cf2",
+      "previousSha256": "38504d9c7c5c4f3c8d1cb333dee8b21db20399ae17aada5216e14fe1e6d316f7",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--operador-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "d0533def5f06f6f52882162a8dfed54dfc26ddcb72965a83152f037ff86ec093",
+      "previousSha256": "8a039c65e76e28ade46726c9133a791407c804c01c628f21f1caf337c176a7fc",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--operador-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "a7268f45d9a530539c2c5d3297803c6a6dae6fda0d4cd616a0f9015bacebf3e2",
+      "previousSha256": "60ce7ef0640a9d421d1acf2ea81cc873da1b1c3f64373dd7a29956f9cb642321",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--operador-ice24--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "75963b7e9ca8ff265d1e572cb2bebf20971fe56fdb1e1827b96b15cfdedb7cf5",
+      "previousSha256": "b9e056f6267e017e52c2ab989da7ec7119e3bbb3e6b2234273d4e8fd6465e72d",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--operador-ice24--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "6ffad361dfb4a5df645ff67c8f3ef55f7d43c8d9d6fd372c23fccf11e5b861cd",
+      "previousSha256": "fa23023f53c1132f7f57c809af998a43ac6a323c4132850d88e92b5db00fc280",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--solo-lectura--escritorio.png",
+      "width": 1280,
+      "height": 3820,
+      "sha256": "b66af9dcaad4b42e12fa1be9307dcb4423e0041117afc44d41db78255aebfea3",
+      "previousSha256": "3e23df838a0b8f891b69db20a2ebf687c98312dff3b77e22b8d852a3e45e9d17",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--solo-lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3820,
+      "sha256": "e708c9c91d6ba5bf0ffc3d2e2f85c03ed7a97fbac6975ccc570ababa62725811",
+      "previousSha256": "1547e868409977130171af373906bb80dd2d5952643c570d7a9c762afd59bcf1",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--solo-lectura--movil.png",
+      "width": 375,
+      "height": 4308,
+      "sha256": "e0e92e8ac4274a18f0cd28bc3d0f5560e1ee1bfc7258591fef4a907d7dc42f62",
+      "previousSha256": "30c95184f76b188a77232218e3163ac3faedc9d6ef722665f3eacf4e473eae69",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--solo-lectura--tableta.png",
+      "width": 768,
+      "height": 3839,
+      "sha256": "8f259ff62e94983ca45cd55908f2ae92a3cb110f8b72ff6e061b8e3e46a3171a",
+      "previousSha256": "3548fc203222905ed2fa41f51b0e5674f3fd0b37b946b894f633563adeee750e",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--tecnico--escritorio.png",
+      "width": 1280,
+      "height": 3829,
+      "sha256": "5abda68407dcd9cf0979cc19a2975e9b86e860b4962b95685385e11adfe00155",
+      "previousSha256": "93249ccab1a2e846b4bd1b5edd7a3a2286209f62e6eaf7baa2cf0f3337aef6f2",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--tecnico--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3829,
+      "sha256": "1c2f8c680e64d5bed3d11a73eca2abb006524dd69cec1b687257f4800d718e86",
+      "previousSha256": "39cf4ba35e3b61005b5d69b28b78a144534c5fa91e29d4490750b69432452a2e",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--tecnico--movil.png",
+      "width": 375,
+      "height": 4318,
+      "sha256": "8704ddd6766eb57e2156ff26a07c5636b52fb7ab5585da4d341f09f1e0c59b32",
+      "previousSha256": "f876ec8d67908b7f574e6044155f04fbff6d77450172366576cf7cd3defefc4a",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--tecnico--tableta.png",
+      "width": 768,
+      "height": 3848,
+      "sha256": "affb9d5bf78d25a4cf0db35ea39468442fbb6124ec1c75f5e0a4fafbb7269f92",
+      "previousSha256": "7d82996bd514a93df38a0c0252f2dcbcff481dcd7b0aaa88107b71d7c4331674",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--vacio--escritorio.png",
+      "width": 1280,
+      "height": 3954,
+      "sha256": "f108de12900e730b22c171ebe54e2711b9506c6b4de62464b7a301c5538a30fc",
+      "previousSha256": "d6af0149d9f5ac0d7ef3c1016a9e5a6053faf98ed23988297bb00d0a56192b04",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--vacio--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3954,
+      "sha256": "7a2a769c31c841c35955006ee70a636729edc00af321e048901aed7cee20d7c4",
+      "previousSha256": "a0a4ef65f71f65cf34b21ba734ce63336653e6542202f44c2bbeb1eac8f7f270",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--vacio--movil.png",
+      "width": 375,
+      "height": 4414,
+      "sha256": "188f51ad1374783fba53406e81b09811e31a8d16dd36e7b6835d47d7ed05dbc7",
+      "previousSha256": "20fb81598581ed3d627577aa44bfb0b03b9a0c14643fa1d5e0baab0ecbc05b7c",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-03--vacio--tableta.png",
+      "width": 768,
+      "height": 3973,
+      "sha256": "381515a6483969336715957a003805f3119759aa1af57cedc3142ce42b06bb54",
+      "previousSha256": "dcd30d323c0089ad97a486914b7040fc73ce28fc7242f8bcad9c5105f5355995",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--admin-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3858,
+      "sha256": "5a30f0a68ca270f330f9a1e576e2ac1f175e3a223e7d8a1a495836cb7baaf823",
+      "previousSha256": "6f418b3fbb72e2ca779f8400a5fd1e42cf1eed9d8a6cbe77ecd3eb88cb279bbd",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--admin-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3858,
+      "sha256": "7bed4fa69f132a061cc88f78532bb08f7b61b3ee26731dd718bcccaef28d903d",
+      "previousSha256": "76e1023cd8bc4dce751bff152c688ca0f7c463e484ea138b05d58d595dc643cd",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--admin-ice24--movil.png",
+      "width": 375,
+      "height": 4555,
+      "sha256": "89a9cf9df88df6f087c0c7fb29cd97a0b35b5cb2ddc399e04dba4db0d3336386",
+      "previousSha256": "9d335641978c677f0e06d39e7ce71e88fcd5baf2119fe8c3975ae0b4bbbb7f56",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--admin-ice24--tableta.png",
+      "width": 768,
+      "height": 3918,
+      "sha256": "5080587d897facd608af286c4e9db8ffdea38fe77e9dfd354e388db021831a77",
+      "previousSha256": "93c68e2929e120087f675db0a340510e764d1fee722d68b16ddd9e830b32a34f",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--administrador--escritorio.png",
+      "width": 1280,
+      "height": 4236,
+      "sha256": "80f1e84a4b534e8a84c62e07db702ea73ea94a084d06c7d50e9f43925cc3d31d",
+      "previousSha256": "9a39dafa36d3f025c847e1cd3036c7b9a6a33a68f34067c902e95ec1766a7313",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--administrador--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4236,
+      "sha256": "659fd68d124055c6824ab4b723403ee0abdd9d7e80a3ce50e149fb9d3d6c8731",
+      "previousSha256": "5fa6c449d27c6d087f9d1a70b258e852ca61af39f6cdc983f691824080dbb39f",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--administrador--movil.png",
+      "width": 375,
+      "height": 4918,
+      "sha256": "26d35a8ff552477f90dce7ec34320192f32b467980a90917d4dc01e0d73e7040",
+      "previousSha256": "937ce00620b37924a7b4fb3d92f85253ce00efe80d1409c7c5ea2c15142ae71a",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--administrador--tableta.png",
+      "width": 768,
+      "height": 4296,
+      "sha256": "2d6ce8e8a5c7df3f5934100b7a4cb5426dee0c030f32bb5bfa374d2912574d16",
+      "previousSha256": "a64ab0fdac9648026ce366792b472da1e61f33e37022ac458222dbf0d5d1eee9",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--dueno--escritorio.png",
+      "width": 1280,
+      "height": 4236,
+      "sha256": "b29f225acc4374570e09737f0a0d4b1aadc83e3d25e1f961877377668dcf9f5a",
+      "previousSha256": "ef31f542437abcadfe6879081974a42970caaaacc897c255440b538d64756d56",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--dueno--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4236,
+      "sha256": "2142b64672d4e62d101321f537cee4f816be781f27ebcf0e81c205dd03cd6e8b",
+      "previousSha256": "32f13edef5a4679792a7ace5b84bd9ad201002154b6a2fc43f7e45f648014084",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--dueno--movil.png",
+      "width": 375,
+      "height": 4918,
+      "sha256": "6a66f2cced5bb9bbca05c7d956f7fe665f5e3328b88bc0d515922e61f3d861f7",
+      "previousSha256": "25ebdc43c386133c6a8bff8fc19b16fd974ebffa5b3ca56ed1e73635a21b9f32",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--dueno--tableta.png",
+      "width": 768,
+      "height": 4296,
+      "sha256": "8313a855c1cc72f59adf2aeb409b2a330399011aba879f34cefc5ec93d8b3ffb",
+      "previousSha256": "d1248474ad384306db84b71cdc11fb1d6dc8a183ee48454d4da24a4e1b755e9d",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--lectura--escritorio.png",
+      "width": 1280,
+      "height": 4089,
+      "sha256": "df8fc0d92ae4a6aa30942dc9a93039bf36201063c0945864419c81ffabd53a71",
+      "previousSha256": "e3724f38ee130588be99128b66f3dd141c2fb8880b76bfc395e50e06e9958f73",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4067,
+      "sha256": "187e08f076965a1d7dda30ee6dd892e4b84a0ac529e26d8b85e8e2e8e4c99f8e",
+      "previousSha256": "d879861463cb795e1f3dfbb14c534658b2297686c35331af202f8cf58e1dabf9",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--lectura--movil.png",
+      "width": 375,
+      "height": 4874,
+      "sha256": "e9050824c67b1239eb1633accbe38f40661e007499df693ba94f75cd70f26e81",
+      "previousSha256": "7f028e54fa83708cce53819c75d1f217cbaa458f33efdf88f52c6cc528512cc9",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--lectura--tableta.png",
+      "width": 768,
+      "height": 4171,
+      "sha256": "b413856c8591b7837020c8e8792e8b8d3e17c763db13937608ba42fc4fbb4b78",
+      "previousSha256": "ef929fe3dbe5e82f737e3d4f315b193aeba088d5a5adb3a93651149dcda6776f",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--operador-ice24--escritorio.png",
+      "width": 1280,
+      "height": 3858,
+      "sha256": "31a61da8f9a90ae3c6a652d73b4f89a9b90ac1906f24bc23f0ad7f809912de3e",
+      "previousSha256": "d1a5bc6c38f10dce2a24dd5c670667a17cba0bfff027c70eaf2e597984783b12",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--operador-ice24--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3858,
+      "sha256": "f489dd6d82b86e8530e15cafee442237219c64ee6456dadf676bf32a6b23da06",
+      "previousSha256": "f8752e0a6c1c2d66e4249e93d1329629a8ade7473f65ef2d0d66fcb1794265fe",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--operador-ice24--movil.png",
+      "width": 375,
+      "height": 4555,
+      "sha256": "838a35a9433a04379ed8c3f74f9ce46bd35f1f1ee8720330386d1ebd5545550f",
+      "previousSha256": "68125d96f78210f7acef970b0ed9790c23ba5710af350e232d9d28ac0ee77d4e",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--operador-ice24--tableta.png",
+      "width": 768,
+      "height": 3918,
+      "sha256": "07946e7ab3fa0b5da3bc67b6c4e74db31e11d82c1fdc0d0c2229a3bf4a7ef94f",
+      "previousSha256": "37dd7c94ce5364978cec646370168ba89053bac4818a4bb5aea68d053bf6956d",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--solo-lectura--escritorio.png",
+      "width": 1280,
+      "height": 3858,
+      "sha256": "c64955a110bb610e35a0be26689665cf431fce641f9427ac12a404d5e79f9de6",
+      "previousSha256": "fa5453ff01701426d806738b91a935491114328c5ad9c0f604bd29a266abe927",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--solo-lectura--escritorio-amplio.png",
+      "width": 1440,
+      "height": 3858,
+      "sha256": "87835291098fc6bfca6b752a8183e5333eaa7566c53b568d7bc63e38aa5e9d43",
+      "previousSha256": "3fbdf7a73fe48f6e057100836fedb0d57c2a6808b94329b8b9435f06193fd954",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--solo-lectura--movil.png",
+      "width": 375,
+      "height": 4555,
+      "sha256": "c339641142ebd81126983ad1287f7b9519ff2892be950932823304f40d6955bb",
+      "previousSha256": "c4c4b8990b538a179459a91a6bc730f2b9ea9b2356787887f60ca9b71cbce01a",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--solo-lectura--tableta.png",
+      "width": 768,
+      "height": 3918,
+      "sha256": "11f32acf92b741b55b3a07234049943ca7ddf390320dff922c0a1989ce6e0c1c",
+      "previousSha256": "dbfe6760dab69af7ab82fe70a207c94e2b302d4127d3538d82e5b26851f5b65d",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--tecnico--escritorio.png",
+      "width": 1280,
+      "height": 4271,
+      "sha256": "35228720f8a3f2cce719df288319a02c7e428d1f8dab56f558f8c877766773b2",
+      "previousSha256": "fb20779deca35b4e6519a03aaf816bacb4b54a3508f3ccc758d9380fd9d38c41",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--tecnico--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4271,
+      "sha256": "a05c98ba0abd8a25dbcb2f6fd0135ada55068511e48b4a7af6d90d6506b946ee",
+      "previousSha256": "bbafac728e8f0ffc694a12d3d8a41c6cc2d5d9e635a9a8e56d4308b4408d0c8e",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--tecnico--movil.png",
+      "width": 375,
+      "height": 4972,
+      "sha256": "f91e6632056bace520fa4688628de8cc782025838731760ede4f15af9fecf005",
+      "previousSha256": "255a52241dc926ed01350d01f497b055b03d3ac091ca06a9199c76479bacf20b",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--tecnico--tableta.png",
+      "width": 768,
+      "height": 4331,
+      "sha256": "3bba3f6bdc71462634184c2947e40779a442a3968d869661afdf95c1729cdda4",
+      "previousSha256": "9f2cd7a9fb3d76869052319422bcc50ebf6d58788be73163dd6760588350ba51",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--vacio--escritorio.png",
+      "width": 1280,
+      "height": 4332,
+      "sha256": "29e9b5c6fba5ef5bac11de6d3a9f56cf61d868772d88835a6c1238d46d02f557",
+      "previousSha256": "cb9cc53a0dcbbdcf563a9f35cd6f6c16c5cfcc18aa4c67164ba6cf6d847e3035",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--vacio--escritorio-amplio.png",
+      "width": 1440,
+      "height": 4332,
+      "sha256": "852b8523bad2eae4d9bce6675a6be5f317db601c9abae2b9a51b3784d7813847",
+      "previousSha256": "15019e6ee95a0ef18de5608061cb76ed2b8d3078d9f82aa9e5ce1cf36cf07476",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--vacio--movil.png",
+      "width": 375,
+      "height": 4816,
+      "sha256": "0c67bf674f6a839b2a531c270528b84159d343176c40fcf43960bb4d04ba727c",
+      "previousSha256": "4492dde3b4f6d3e5ae808ed4b9750aba2889a9950ea099463b24bf9458edea95",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/ui-wo-04--vacio--tableta.png",
+      "width": 768,
+      "height": 4351,
+      "sha256": "8079ce868977095ca651d3e78b5e0b0178240da2156959d28c499a2aebd244fe",
+      "previousSha256": "6ff0be260e8eca2b728f3958938969fc2a711c254aaf9c814a5df3f880aacc40",
+      "kind": "changed",
+      "reviewerAgent": "root",
+      "observation": "Cabecera compacta, progreso y cuatro apartados ordenados; texto histórico, lecturas/evidencias y versiones conservadas; acciones según rol."
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd25-guided-execution--vacia--escritorio.png",
+      "width": 1280,
+      "height": 5628,
+      "sha256": "c61162335f9d0f07e8223612869e4f2ec807d20b42cd605c15fa40647c1bd117",
+      "previousSha256": null,
+      "kind": "new",
+      "reviewerAgent": "qa",
+      "observation": "Definición ficticia guiada sin respuestas marcadas; cuatro apartados y requisitos visibles. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd25-guided-execution--vacia--escritorio-amplio.png",
+      "width": 1440,
+      "height": 5628,
+      "sha256": "e5ff27e55cc8c84b11c6f006679f2d9fd4c04e207114f11e9e5200b4f076e9fb",
+      "previousSha256": null,
+      "kind": "new",
+      "reviewerAgent": "qa",
+      "observation": "Definición ficticia guiada sin respuestas marcadas; cuatro apartados y requisitos visibles. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd25-guided-execution--vacia--movil.png",
+      "width": 375,
+      "height": 6445,
+      "sha256": "71674fd19ab3a2a348bd308ceeff5814eaa2a358a1aabd187238444adfc6dc76",
+      "previousSha256": null,
+      "kind": "new",
+      "reviewerAgent": "qa",
+      "observation": "Definición ficticia guiada sin respuestas marcadas; cuatro apartados y requisitos visibles. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    },
+    {
+      "path": "tests/visual/__screenshots__/uxd25-guided-execution--vacia--tableta.png",
+      "width": 768,
+      "height": 5647,
+      "sha256": "1fa47b53aaf2b37b36097b84c9994558776ad1f56f59254cccbc63d3d151564b",
+      "previousSha256": null,
+      "kind": "new",
+      "reviewerAgent": "qa",
+      "observation": "Definición ficticia guiada sin respuestas marcadas; cuatro apartados y requisitos visibles. Wrapper de fotos final inspeccionado: desplazamiento vertical de 16 px sin pérdida de contenido."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "img/uxd25-autoria-1280.png",
+      "width": 1280,
+      "height": 3471,
+      "sha256": "ff4d449a010a5fac50652460421842a0729cdf534761f540d59765172b7f2de7",
+      "observation": "Editor abierto con cuatro opciones ficticias, anomalía y permiso sin recomendaciones."
+    },
+    {
+      "path": "img/uxd25-autoria-360.png",
+      "width": 360,
+      "height": 4173,
+      "sha256": "e9a99cad66460a7cfaeb8abd01fc868427de8ead0706f208f02af2e8e0d16f36",
+      "observation": "Editor abierto con cuatro opciones ficticias, anomalía y permiso sin recomendaciones."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-1280.png",
+      "width": 1280,
+      "height": 5606,
+      "sha256": "393250100c896fa2a67a3c0c26351a87476f83f37cc7e6adce4ae8f0511874ed",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-1440.png",
+      "width": 1440,
+      "height": 5606,
+      "sha256": "144833d6c9fa5d665a2e01bfdb3494d4ee32509d4da88d8973fd0c9cfea1e83e",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-1920.png",
+      "width": 1920,
+      "height": 5606,
+      "sha256": "f1f8a78f611c86dca3586065f3ebe9df83ccef970a945841e59649d7846dda5e",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-360.png",
+      "width": 360,
+      "height": 6340,
+      "sha256": "b72e25f8c5b21816c228939b440d78d1ec5af312c765c77ed6da2476479554df",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-375.png",
+      "width": 375,
+      "height": 6273,
+      "sha256": "7f81a09096dc80255f925dbc61fcd21a9507f46046f6e3b0ba7de0d5a4d86cae",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-capturado-768.png",
+      "width": 768,
+      "height": 5644,
+      "sha256": "3b83485c5d2629d68b8290707f1e39ffa9d2bc7c71323a894d382da8be2ab6cb",
+      "observation": "Otro diagnóstico, anomalía, recomendación particular, lecturas, lote, firma y fotos; dobles HTTP explícitos."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-1280.png",
+      "width": 1280,
+      "height": 5628,
+      "sha256": "fe2325c95ac4718e28c1c10b5b17d7a833d287a1545f1654b6b69df72c3a733c",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-1440.png",
+      "width": 1440,
+      "height": 5628,
+      "sha256": "e5ff27e55cc8c84b11c6f006679f2d9fd4c04e207114f11e9e5200b4f076e9fb",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-1920.png",
+      "width": 1920,
+      "height": 5628,
+      "sha256": "16c8eaa045206bf3190f96c29ca7a6b2b4bfbc5d8b0240dac501cd3a0a97ec38",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-360.png",
+      "width": 360,
+      "height": 6522,
+      "sha256": "6ffc8573e98bd12a984a2796a6645b06fff5ac0fe1d8d4931e1b5147d03635c8",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-375.png",
+      "width": 375,
+      "height": 6445,
+      "sha256": "7270d0d12ee641336a2aeb3aa777ea5f7ccea2c8c5b156902f156660661dbb29",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-guiado-vacio-768.png",
+      "width": 768,
+      "height": 5647,
+      "sha256": "839e6efffeeaa4e3a9909f5de7fac198d3e541ebf58124bcfdeee3c8eaa0abe2",
+      "observation": "Ninguna opción ni checklist preseleccionado."
+    },
+    {
+      "path": "img/uxd25-label-200.png",
+      "width": 360,
+      "height": 900,
+      "sha256": "db06d6b984724526d9ddaaafce7aa921122f6f6c6b4a95c106f6265852f279a2",
+      "observation": "Estrés sólo DOM: 200 caracteres sin espacios; scrollWidth 360 = viewport 360."
+    },
+    {
+      "path": "img/uxd25-zoom-200.png",
+      "width": 1280,
+      "height": 12468,
+      "sha256": "0ed52584c274fbc25c4b07aa7bd7a69e373a1509c4a2adfffee2ec51e1bf9085",
+      "observation": "Reflow CSS zoom2; no equivale a zoom manual de navegador."
+    }
+  ],
+  "startedDate": "2026-12-08",
+  "verification": {
+    "variants": 148,
+    "successfulCountsByRun": [126, 21, 1],
+    "finalUnresolved": 0
+  },
+  "hashVerification": "112 baselines y 16 evidencias coinciden con SHA-256 del manifiesto al cierre."
+}

@@ -20,6 +20,7 @@ import {
   workOrderReviewSchema,
   offlinePurgeReportSchema,
   conflictFields,
+  conflictFieldValue,
   conflictResolutionSchema,
   synchronizationConflictSchema,
   conflictExecution,
@@ -219,7 +220,8 @@ export class WorkOrdersStore implements OnModuleDestroy {
     };
     const fields = conflictFields.filter(
       (field) =>
-        JSON.stringify(local.execution[field]) !== JSON.stringify(server.execution?.[field]),
+        JSON.stringify(conflictFieldValue(local.execution, field)) !==
+        JSON.stringify(conflictFieldValue(server.execution, field)),
     );
     await tx.client.query(
       `insert into maintenance.synchronization_conflicts(id,account_id,order_id,operation_id,actor_id,device_id,local_snapshot,server_snapshot,disputed_fields) values($1,$2,$3,$4,$5,$6,$7,$8,$9)`,

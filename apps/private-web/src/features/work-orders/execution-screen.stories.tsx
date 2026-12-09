@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ExecutionScreen } from "./execution-screen";
-import { demoExecutionDefinition } from "../../server/demo/work-order-fixtures";
+import {
+  demoExecutionDefinition,
+  demoGuidedExecutionDefinition,
+} from "../../server/demo/work-order-fixtures";
 import { demoIds, demoUserId } from "../../server/demo/fixtures";
 import type { WorkOrder } from "@ice24/contracts";
 import "./execution.css";
@@ -48,6 +51,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Ejecucion: Story = {};
+export const GuiadaSinRespuestas: Story = {
+  args: { order: { ...order, definition: demoGuidedExecutionDefinition } },
+};
 export const FaltantesDeCierre: Story = { args: { mode: "close" } };
 export const SoloLectura: Story = { args: { detail: { ...meta.args.detail, canExecute: false } } };
 export const Revision: Story = {

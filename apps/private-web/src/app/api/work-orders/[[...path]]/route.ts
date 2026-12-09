@@ -15,6 +15,7 @@ import {
   UUID,
 } from "../../../../server/bff/responses";
 import { callPrivateApi } from "../../../../server/session/supabase-auth";
+import { demoStateOf } from "../../../../server/demo/session";
 import { authorizeWorkOrderBff } from "../../../../features/work-orders/work-orders-authorization";
 type Context = { params: Promise<{ path?: string[] }> };
 const messages = {
@@ -86,12 +87,19 @@ export async function POST(request: Request, context: Context) {
         body: JSON.stringify(parsed.data),
       },
     );
-    if (!response.ok)
+    if (!response.ok) {
+      const demo = demoStateOf(checked.session);
+      if (demo && demo.network !== "error" && response.status === 503)
+        return failure(
+          "No disponible en la demostración. Conservamos los datos del formulario.",
+          503,
+        );
       return upstreamFailure(
         response,
         messages,
         "No fue posible guardar la orden. Conservamos tus datos.",
       );
+    }
     return NextResponse.json(await response.json(), { status: response.status, headers: noStore });
   } catch {
     return failure(

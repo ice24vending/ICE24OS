@@ -19,6 +19,10 @@ import {
   encodeDemoState,
 } from "../../../apps/private-web/src/server/demo/state";
 import { demoIds } from "../../../apps/private-web/src/server/demo/fixtures";
+import {
+  fillGuidedExecution,
+  expectGuidedExecutionRetained,
+} from "../maintenance/guided-execution-flow";
 /** Real Chromium + encrypted IndexedDB + transactional PostgreSQL commands.
  * HTTP/auth bootstrap and object storage are adapters; permission checks, versions,
  * conflicts, evidence references, activity updates and audit are the actual application. */
@@ -45,6 +49,7 @@ export async function fieldCriterion(input: {
   order: WorkOrder;
   accountId: string;
   req: (actor?: string, version?: number, key?: string) => SecurityRequest;
+  guided?: boolean;
 }) {
   const { pool, orders, order, accountId, req } = input;
   const listener = createServer();
@@ -243,15 +248,20 @@ export async function fieldCriterion(input: {
     await page.goto(`${origin}/offline-work.html?order=${order.id}`);
     await expect(page.getByRole("heading", { name: "Trabajo en campo" })).toBeVisible();
     await context.setOffline(true);
-    for (const label of [
-      "Diagnóstico",
-      "Actividades realizadas",
-      "Pruebas realizadas",
-      "Recomendación",
-    ])
-      await page
-        .getByLabel(label, { exact: false })
-        .fill("Servicio realizado sin conexión en campo");
+    let guided: Awaited<ReturnType<typeof fillGuidedExecution>> | undefined;
+    if (input.guided) {
+      await expect(page.locator('main:visible input[type="checkbox"]:checked')).toHaveCount(0);
+      guided = await fillGuidedExecution(page, order.definition, { anomaly: true });
+    } else
+      for (const label of [
+        "Diagnóstico",
+        "Actividades realizadas",
+        "Pruebas realizadas",
+        "Recomendación",
+      ])
+        await page
+          .getByRole("textbox", { name: new RegExp(`^${label}`) })
+          .fill("Servicio realizado sin conexión en campo");
     await page.getByLabel("Desconectar la alimentación", { exact: false }).check();
     await page.getByLabel("Inspeccionar el filtro", { exact: false }).check();
     await page.getByLabel("Temperatura de salida (°C)").fill("2");
@@ -271,9 +281,14 @@ export async function fieldCriterion(input: {
         buffer: Buffer.from(png, "base64"),
       });
     await expect(page.getByText("Foto y original guardados", { exact: false })).toHaveCount(2);
-    await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Estado del trabajo local" })
+        .getByText("Guardado en este dispositivo", { exact: true }),
+    ).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Lote del filtro")).toHaveValue("CAMPO-F7");
+    if (guided) await expectGuidedExecutionRetained(page, guided);
     await page.getByRole("button", { name: /Revisar.*cierre/ }).click();
     await page.getByRole("button", { name: "Confirmar cierre" }).click();
     await expect(
@@ -330,7 +345,21 @@ export async function fieldCriterion(input: {
     await page.getByRole("button", { name: "Revisar resolución" }).click();
     await page.getByRole("button", { name: "Confirmar resolución", exact: true }).click();
     await expect(page.getByText(/Resuelta: Evidencia original/)).toBeVisible();
-    expect((await orders.detail(req(), order.id)).order.state).toBe("completed");
+    expect((await orders.detail(req(), order.id)).order.state).toBe(
+      input.guided ? "with_observations" : "completed",
+    );
+    if (guided) {
+      const closure = (
+        await pool.query(
+          "select execution from maintenance.work_order_executions where order_id=$1 and kind='closure'",
+          [order.id],
+        )
+      ).rows[0]?.execution;
+      expect(closure.guided).toEqual(guided.guided);
+      expect(closure.diagnosis).toBe(guided.diagnosis);
+      expect(closure.parts).toEqual([]);
+      expect(closure.evidence).toHaveLength(5);
+    }
     expect(
       (
         await pool.query(

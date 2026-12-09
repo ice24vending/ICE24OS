@@ -11,7 +11,11 @@ import { evaluateWorkOrderTransition, workOrderTransitions } from "@ice24/domain
 import { isOperationScenario, operationOrders } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
-import { demoOrderDefinition, demoExecutionDefinition } from "./work-order-fixtures";
+import {
+  demoOrderDefinition,
+  demoExecutionDefinition,
+  demoGuidedExecutionDefinition,
+} from "./work-order-fixtures";
 import { demoOfflinePackages, demoOfflineKey, demoReleasedLeases } from "./offline-state";
 export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
   if (isOperationScenario(request.state)) return operationOrders(request);
@@ -57,7 +61,11 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
           templateId: demoIds.catalog(10),
           templateVersion: 1,
           definition: {
-            ...(index === 3 || index === 4 ? demoExecutionDefinition : demoOrderDefinition),
+            ...(request.state.maintenance === "guided" && index === 3
+              ? demoGuidedExecutionDefinition
+              : index === 3 || index === 4
+                ? demoExecutionDefinition
+                : demoOrderDefinition),
             // Varied criticality fills the board; ids, states and dates stay fixed for other suites.
             criticality: (["critical", "medium", "low", "high"] as const)[
               (request.account.machines.indexOf(machine) + index) % 4
@@ -172,6 +180,7 @@ export function demoWorkOrdersResponse(
     revisionId: demoIds.job(9000),
   };
   if (route.endsWith("/execution")) {
+    const synchronized = demoOfflinePackages.get(demoOfflineKey(request, order.id))?.execution;
     const captured =
       ["completed", "with_observations", "nonconforming", "corrected"].includes(order.state) ||
       request.state.maintenance === "downloaded";
@@ -181,7 +190,9 @@ export function demoWorkOrdersResponse(
     return json(
       workOrderExecutionDetailSchema.parse({
         revisions:
-          request.state.maintenance === "empty"
+          !synchronized &&
+          (request.state.maintenance === "empty" ||
+            (request.state.maintenance === "guided" && order.state === "in_progress"))
             ? []
             : [
                 {
@@ -192,8 +203,10 @@ export function demoWorkOrdersResponse(
                   createdAt: new Date(
                     Date.parse(order.createdAt) + 2 * 60 * 60 * 1000,
                   ).toISOString(),
-                  reason: "Registro de demostración",
-                  execution: {
+                  reason: synchronized
+                    ? "Captura sincronizada en la demostración"
+                    : "Registro de demostración",
+                  execution: synchronized ?? {
                     checklist: captured ? order.definition.checklist.map((item) => item.code) : [],
                     fields: {},
                     diagnosis: "Filtro obstruido",
