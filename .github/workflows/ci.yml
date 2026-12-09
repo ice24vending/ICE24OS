@@ -37,7 +37,8 @@ jobs:
 
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # apt mirrors for the browser dependencies have taken ~10 min on their own (09/12/2026).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
