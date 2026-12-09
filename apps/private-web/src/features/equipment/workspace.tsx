@@ -4,6 +4,7 @@ import { LiveRegion, NavigationTabs, PageHeader, PageWidth } from "@ice24/ui";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   activityInputSchema,
+  executionGuideSchema,
   accountMemberSchema,
   machineOverviewSchema,
   moduleConfigurationSchema,
@@ -12,7 +13,7 @@ import {
   type EquipmentConfigurationAccess,
   type ModuleConfiguration,
 } from "@ice24/contracts";
-import { Button, type IconName } from "@ice24/ui";
+import { Button, Dialog, type IconName } from "@ice24/ui";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
@@ -24,6 +25,8 @@ import { MachineList } from "../machines/list-screen";
 import { FilePicker } from "../files/file-picker";
 import { createEquipmentClient } from "./configuration-client";
 import { accountConfigurationMode } from "./configuration-model";
+import { ExecutionGuideEditor } from "./execution-guide-editor";
+import { useUnsavedChanges } from "../context/unsaved-changes";
 
 export type Row = {
   id: string;
@@ -1238,6 +1241,44 @@ function TemplatePanel({
   const [versions, setVersions] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Row>();
   const [impact, setImpact] = useState("");
+  const [templateState, setTemplateState] = useState({ dirty: false, saving: false });
+  const [pendingSelection, setPendingSelection] = useState<
+    { modelId: string } | { version: Row } | null
+  >(null);
+  const versionsRequest = useRef(0);
+  const [selectionMessage, setSelectionMessage] = useState("");
+  function applySelection(next: NonNullable<typeof pendingSelection>) {
+    setPendingSelection(null);
+    setTemplateState({ dirty: false, saving: false });
+    setImpact("");
+    if ("version" in next) {
+      setSelected(next.version);
+      return;
+    }
+    const requestId = ++versionsRequest.current;
+    setModelId(next.modelId);
+    setSelected(undefined);
+    setVersions([]);
+    setSelectionMessage("");
+    if (next.modelId)
+      void get(`technical-models/${next.modelId}/template-versions`).then(
+        (value) => {
+          if (requestId === versionsRequest.current) setVersions(value as Row[]);
+        },
+        () => {
+          if (requestId === versionsRequest.current)
+            setSelectionMessage(
+              "No fue posible cargar las versiones. Vuelve a seleccionar el modelo.",
+            );
+        },
+      );
+  }
+  function requestSelection(next: NonNullable<typeof pendingSelection>) {
+    if (disabled || templateState.saving) return;
+    if ("version" in next && next.version.id === selected?.id) return;
+    if (templateState.dirty) setPendingSelection(next);
+    else applySelection(next);
+  }
   return (
     <article>
       <Editor
@@ -1291,31 +1332,33 @@ function TemplatePanel({
           mutate("admin/technical-models", { ...v, characteristics: {} }, undefined, "POST", k)
         }
       />
-      <label>
-        Modelo para administrar plantillas
-        <select
-          value={modelId}
-          onChange={(e) => {
-            setModelId(e.target.value);
-            setSelected(undefined);
-            if (e.target.value)
-              void get(`technical-models/${e.target.value}/template-versions`).then((v) =>
-                setVersions(v as Row[]),
-              );
-          }}
-        >
-          <option value="">Selecciona modelo</option>
-          {options(models).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Listing
-        rows={versions.map((v) => ({ ...v, name: `Versión ${String(v.version_number)}` }))}
-        select={setSelected}
-      />
+      <fieldset
+        disabled={disabled || templateState.saving}
+        aria-describedby="template-selection-state"
+        style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+      >
+        <legend className="ids-visually-hidden">Seleccionar modelo y versión</legend>
+        <label>
+          Modelo para administrar plantillas
+          <select value={modelId} onChange={(e) => requestSelection({ modelId: e.target.value })}>
+            <option value="">Selecciona modelo</option>
+            {options(models).map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Listing
+          rows={versions.map((v) => ({ ...v, name: `Versión ${String(v.version_number)}` }))}
+          select={(version) => requestSelection({ version })}
+        />
+      </fieldset>
+      <LiveRegion id="template-selection-state">
+        {templateState.saving
+          ? "Guardando la definición. Espera el resultado antes de cambiar de modelo o versión."
+          : selectionMessage}
+      </LiveRegion>
       {modelId && (
         <TemplateEditor
           key={selected?.id ?? modelId}
@@ -1324,6 +1367,7 @@ function TemplatePanel({
           catalog={catalog}
           mutate={mutate}
           disabled={disabled}
+          onStateChange={setTemplateState}
         />
       )}
       {selected && (
@@ -1392,6 +1436,28 @@ function TemplatePanel({
           )}
         </>
       )}
+      <Dialog
+        open={pendingSelection !== null}
+        onClose={() => setPendingSelection(null)}
+        role="alertdialog"
+        title="Tienes cambios sin guardar"
+        description="Cambiar de modelo o versión descartará la definición que estás editando. Puedes seguir editando o descartarla."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPendingSelection(null)}>
+              Seguir editando
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                if (pendingSelection && !templateState.saving) applySelection(pendingSelection);
+              }}
+            >
+              Descartar cambios
+            </Button>
+          </>
+        }
+      />
     </article>
   );
 }
@@ -1401,23 +1467,43 @@ export function TemplateEditor({
   catalog,
   mutate,
   disabled,
+  onStateChange,
 }: {
   modelId: string;
   selected: Row | undefined;
   catalog: Row[];
   mutate: Mutation;
   disabled: boolean;
+  onStateChange?: (state: { dirty: boolean; saving: boolean }) => void;
 }) {
   const [activities, setActivities] = useState<Record<string, unknown>[]>(() =>
     Array.isArray(selected?.definition?.activities)
       ? (selected.definition.activities as Record<string, unknown>[])
       : [],
   );
+  const [guideDrafts, setGuideDrafts] = useState(() =>
+    Object.fromEntries(
+      activities
+        .filter((activity) => activity.executionGuide)
+        .map((activity) => [
+          String(activity.code),
+          executionGuideSchema.parse(activity.executionGuide),
+        ]),
+    ),
+  );
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const templateAttempt = useRef<{ payload: string; key: string } | null>(null);
+  const editorDisabled = disabled || saving;
+  useUnsavedChanges(dirty || saving);
+  useEffect(() => {
+    onStateChange?.({ dirty, saving });
+  }, [dirty, saving, onStateChange]);
   return (
     <>
       <Editor
         title="Agregar actividad a la nueva versión"
-        disabled={disabled}
+        disabled={editorDisabled}
         fields={[
           { key: "code", label: "Código", required: true },
           { key: "name", label: "Actividad", required: true },
@@ -1526,17 +1612,42 @@ export function TemplateEditor({
           if (activities.some((a) => a.code === activity.code))
             throw new Error("El código de actividad ya existe.");
           setActivities((a) => [...a, activity]);
+          setDirty(true);
         }}
       />
       <p>Actividades agregadas: {activities.map((a) => String(a.name)).join(", ") || "Ninguna"}.</p>
+      {activities.map((activity, index) => (
+        <details key={`guide-${String(activity.code)}`} className="equipment-editor">
+          <summary>Opciones de ejecución: {String(activity.name)}</summary>
+          <ExecutionGuideEditor
+            disabled={editorDisabled}
+            value={guideDrafts[String(activity.code)]}
+            onChange={(executionGuide) => {
+              setDirty(true);
+              setGuideDrafts((values) => ({ ...values, [String(activity.code)]: executionGuide }));
+              setActivities((values) =>
+                values.map((entry, i) => (i === index ? { ...entry, executionGuide } : entry)),
+              );
+            }}
+          />
+        </details>
+      ))}
       {activities.map((activity, index) => (
         <Button
           icon="close"
           variant="tertiary"
           type="button"
-          disabled={disabled}
+          disabled={editorDisabled}
           key={String(activity.code)}
-          onClick={() => setActivities((values) => values.filter((_, i) => i !== index))}
+          onClick={() => {
+            setActivities((values) => values.filter((_, i) => i !== index));
+            setGuideDrafts((values) => {
+              const remaining = { ...values };
+              delete remaining[String(activity.code)];
+              return remaining;
+            });
+            setDirty(true);
+          }}
         >
           Quitar {String(activity.name)}
         </Button>
@@ -1545,7 +1656,7 @@ export function TemplateEditor({
         title={
           selected?.status === "draft" ? "Guardar definición del borrador" : "Crear nueva versión"
         }
-        disabled={disabled}
+        disabled={editorDisabled}
         fields={[
           {
             key: "changeSummary",
@@ -1570,22 +1681,38 @@ export function TemplateEditor({
             required: true,
           },
         ]}
-        submit={(v, k) =>
-          mutate(
+        submit={async (v) => {
+          const path =
             selected?.status === "draft"
               ? `admin/template-versions/${selected.id}`
-              : `admin/technical-models/${modelId}/template-versions`,
-            {
-              changeSummary: v.changeSummary,
-              systems: v.systemIds,
-              components: v.componentIds,
-              activities,
-            },
-            selected?.status === "draft" ? selected.row_version : undefined,
-            selected?.status === "draft" ? "PATCH" : "POST",
-            k,
-          )
-        }
+              : `admin/technical-models/${modelId}/template-versions`;
+          const version = selected?.status === "draft" ? selected.row_version : undefined;
+          const body = {
+            changeSummary: v.changeSummary,
+            systems: v.systemIds,
+            components: v.componentIds,
+            activities,
+          };
+          // Options live outside Editor's form; the retry identity must cover the complete command.
+          const payload = JSON.stringify({ path, version, body });
+          if (templateAttempt.current?.payload !== payload)
+            templateAttempt.current = { payload, key: crypto.randomUUID() };
+          setSaving(true);
+          try {
+            const result = await mutate(
+              path,
+              body,
+              version,
+              selected?.status === "draft" ? "PATCH" : "POST",
+              templateAttempt.current.key,
+            );
+            templateAttempt.current = null;
+            setDirty(false);
+            return result;
+          } finally {
+            setSaving(false);
+          }
+        }}
       />
     </>
   );

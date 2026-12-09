@@ -12,10 +12,13 @@ import {
   type MachineComponentConfig,
   type MachineComponents,
   type MachineFrequencies,
+  type ExecutionGuide,
 } from "@ice24/contracts";
 import { FailureError, toFailure, type Failure } from "../../components/system-state/failure";
 import { ServiceState } from "../../components/system-state/service-state";
 import type { EquipmentClient } from "./configuration-client";
+import { ExecutionGuideEditor } from "./execution-guide-editor";
+import { useUnsavedChanges } from "../context/unsaved-changes";
 import {
   ACTIVITY_TYPE_LABELS,
   NOTHING_TO_RESET,
@@ -192,6 +195,9 @@ export function MachineComponentsPanel({
   mode: ConfigurationMode;
   canCreateOwn: boolean;
 }) {
+  const [ownGuide, setOwnGuide] = useState<ExecutionGuide>();
+  const [ownGuideDirty, setOwnGuideDirty] = useState(false);
+  useUnsavedChanges(ownGuideDirty);
   const load = useCallback(
     async () =>
       Promise.all([
@@ -382,6 +388,9 @@ export function MachineComponentsPanel({
                   required: form.has("evidenceRequired"),
                   minimumFiles: Number(form.get("minimumFiles") || 0),
                 },
+                ...(form.get("executionGuide")
+                  ? { executionGuide: JSON.parse(String(form.get("executionGuide"))) }
+                  : {}),
               },
             });
             if (!parsed.success)
@@ -405,6 +414,8 @@ export function MachineComponentsPanel({
               { key },
             );
             reload();
+            setOwnGuide(undefined);
+            setOwnGuideDirty(false);
             return "Componente propio creado y agregado. Su actividad se programa en segundo plano.";
           }}
         >
@@ -443,6 +454,19 @@ export function MachineComponentsPanel({
             Pasos del checklist (uno por línea)
             <textarea name="checklist" required maxLength={4000} />
           </label>
+          <input
+            type="hidden"
+            name="executionGuide"
+            value={ownGuide ? JSON.stringify(ownGuide) : ""}
+          />
+          <ExecutionGuideEditor
+            value={ownGuide}
+            disabled={!editing}
+            onChange={(guide) => {
+              setOwnGuide(guide);
+              setOwnGuideDirty(true);
+            }}
+          />
           <div className="equipment-fields">
             <label className="config-check">
               <input type="checkbox" name="evidenceRequired" defaultChecked />

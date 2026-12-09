@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type { WorkOrder } from "../../../packages/contracts/src/private/maintenance/work-orders";
+import type { WorkOrderExecution } from "../../../packages/contracts/src/private/maintenance/evidence";
 import { demoExecutionDefinition } from "../../../apps/private-web/src/server/demo/work-order-fixtures";
 
 import { demoIds, demoUserId } from "../../../apps/private-web/src/server/demo/fixtures";
@@ -24,8 +25,8 @@ export const executionOrder = (index = 3): WorkOrder => ({
   rowVersion: 1,
   createdAt: "2026-11-03T16:00:00.000Z",
 }); /** Browser/storage doubles; the PostgreSQL suite validates actual state transitions and audit. */
-export async function captureExecution(page: Page) {
-  const order = executionOrder();
+export async function captureExecution(page: Page, order = executionOrder()) {
+  await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
   let next = 0;
   await page.route("**/api/files/upload-sessions", (route) =>
     route.fulfill({
@@ -77,7 +78,7 @@ export async function captureExecution(page: Page) {
       },
     });
   });
-  let submitted: { evidence: unknown[] } | undefined;
+  let submitted: WorkOrderExecution | undefined;
   await page.route(`**/api/work-orders/${order.id}/execution`, async (route) => {
     const r = route.request();
     const form = await new Request(r.url(), {
@@ -117,6 +118,7 @@ export async function captureExecution(page: Page) {
   await page.getByRole("button", { name: "Guardar borrador", exact: true }).click();
   await expect(page.getByText("Borrador guardado en el servidor.")).toBeVisible();
   expect(submitted?.evidence).toHaveLength(5);
+  return submitted;
 }
 export async function closeExecution(page: Page) {
   const order = executionOrder();

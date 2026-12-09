@@ -46,6 +46,14 @@ describe("TASK-F4-18 account catalog scope, isolation and authorization", () => 
     defaultFrequency: { value: 3, unit: "months" },
     checklist: [{ code: "LAMP", label: "Limpiar la lámpara", required: true }],
     evidenceRules: { required: true, minimumFiles: 1 },
+    executionGuide: {
+      version: 1,
+      diagnosis: [{ code: "INITIAL", label: "Condición ficticia inicial" }],
+      activitiesPerformed: [{ code: "CLEAN", label: "Limpieza ficticia realizada" }],
+      tests: [{ code: "CHECK", label: "Comprobación ficticia realizada" }],
+      recommendation: [],
+      allowNoRecommendation: true,
+    },
   };
   const component = {
     code: "UV-LAMP",
@@ -267,6 +275,10 @@ describe("TASK-F4-18 account catalog scope, isolation and authorization", () => 
     ).rows[0];
     expect(stored).toMatchObject({ scope: "ACCOUNT", account_id: a });
     expect(stored.data.schemaVersion).toBe(1);
+    expect(stored.data.maintenanceActivity.executionGuide).toEqual(activity.executionGuide);
+    expect(
+      (await catalog.detail(req("ownerA"), entryA.id)).maintenanceActivity?.executionGuide,
+    ).toEqual(activity.executionGuide);
     const central = (
       await pool.query(
         "select account_id,actor_user_id,operation from audit.events where entity_id=$1",

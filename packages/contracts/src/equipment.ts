@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { evidenceRequirementSchema } from "./private/maintenance/evidence.js";
+import { executionGuideSchema } from "./private/maintenance/execution-guide.js";
 import { createCursorPageSchema, cursorPageRequestSchema } from "./pagination.js";
 
 const name = z.string().trim().min(1).max(200);
@@ -172,6 +173,7 @@ export const activityInputSchema = z
     triggerDescription: z.string().max(1000),
     responsibleRole: name,
     checklist: checklistSchema,
+    executionGuide: executionGuideSchema.optional(),
     procedure: z.string().trim().max(8000).optional(),
     plannedParts: z
       .array(z.strictObject({ code: name, name, quantity: z.number().positive(), unit: name }))
@@ -381,6 +383,7 @@ export const accountMaintenanceActivitySchema = z
     category: z.enum(["maintenance", "sanitation", "inspection"]),
     defaultFrequency: maintenanceFrequencySchema,
     checklist: checklistSchema,
+    executionGuide: executionGuideSchema.optional(),
     evidenceRules: evidenceRulesSchema,
   })
   .refine((v) => requiredEvidenceHasMinimum(v.evidenceRules), "Required evidence needs a minimum");

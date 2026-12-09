@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { guidedExecutionSchema } from "./execution-guide.js";
 
 export const evidenceRequirementSchema = z
   .strictObject({
@@ -72,6 +73,7 @@ export const workOrderExecutionSchema = z
       .max(100),
     tests: z.string().trim().max(8000),
     recommendation: z.string().trim().max(8000),
+    guided: guidedExecutionSchema.optional(),
     evidence: z.array(executionEvidenceSchema).max(100),
     result: z.enum(["conforming", "observations", "nonconforming"]),
     followup: z.string().trim().max(4000),

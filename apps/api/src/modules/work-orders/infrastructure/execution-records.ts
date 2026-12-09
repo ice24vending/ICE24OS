@@ -5,7 +5,7 @@ import {
   type WorkOrder,
   type WorkOrderExecution,
 } from "@ice24/contracts";
-import { assessWorkOrderExecution } from "@ice24/domain";
+import { assessWorkOrderExecution, validateGuidedExecution } from "@ice24/domain";
 import { BadRequestException, ConflictException } from "@nestjs/common";
 import type { PoolClient } from "pg";
 
@@ -66,6 +66,9 @@ export async function appendExecution(
   reason: string,
 ) {
   const data = workOrderExecutionSchema.parse(input);
+  const invalid = validateGuidedExecution(order.definition, data);
+  if (invalid.length)
+    throw new BadRequestException({ message: "Respuestas guiadas no válidas.", missing: invalid });
   const assessment = assessWorkOrderExecution(order.definition, data);
   if (kind !== "draft" && !assessment.complete)
     throw new ConflictException({

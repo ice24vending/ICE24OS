@@ -12,6 +12,20 @@ import {
 import { fieldCriterion } from "../e2e/maintenance-offline/criterion-flow.js";
 import { TicketsStore } from "../../apps/api/src/modules/tickets/infrastructure/tickets.store.js";
 import type { SecurityRequest } from "../../apps/api/src/common/security/security-request.js";
+import type { ExecutionGuide } from "../../packages/contracts/src/private/maintenance/execution-guide.js";
+import { conflictFields } from "../../packages/contracts/src/private/maintenance/conflicts.js";
+
+const syntheticGuide: ExecutionGuide = {
+  version: 1,
+  diagnosis: [{ code: "INITIAL", label: "Condición inicial ficticia" }],
+  activitiesPerformed: [{ code: "SERVICE", label: "Servicio ficticio realizado" }],
+  tests: [
+    { code: "CHECK", label: "Comprobación ficticia realizada" },
+    { code: "ANOMALY", label: "Anomalía ficticia de prueba", anomaly: true },
+  ],
+  recommendation: [{ code: "FOLLOW", label: "Seguimiento ficticio recomendado" }],
+  allowNoRecommendation: true,
+};
 
 describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit", () => {
   let container: StartedPostgreSqlContainer;
@@ -356,8 +370,27 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     expect((await item()).reservedElsewhere).toBe(false);
     expect(() => orders.routeDownloadPlan(req("technician"), { deviceId: "invalid" })).toThrow();
   });
-  async function executionFixture() {
-    const order = await orders.create(req(), createData((await source()).id));
+  async function executionFixture(executionGuide?: ExecutionGuide) {
+    let sourceId: string;
+    if (executionGuide) {
+      sourceId = randomUUID();
+      const machineRow = (
+        await pool.query("select template_id from equipment.machines where id=$1", [machine])
+      ).rows[0];
+      await pool.query(
+        "insert into equipment.scheduled_activities(id,machine_id,template_id,activity_code,definition,due_at,generation_key) values($1::uuid,$2,$3,'MNT-1',$4,now()+interval '2 days',$1::text)",
+        [
+          sourceId,
+          machine,
+          machineRow.template_id,
+          JSON.stringify({ ...demoOrderDefinition, executionGuide }),
+        ],
+      );
+    } else sourceId = (await source()).id;
+    const order = await orders.create(req(), {
+      ...createData(sourceId),
+      sourceType: executionGuide ? "activity" : "ticket",
+    });
     const started = await orders.transition(req("technician"), order.id, { action: "start" });
     const evidence = [];
     for (let i = 0; i < 2; i++) {
@@ -393,6 +426,159 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       },
     };
   }
+  it("UXD-25 validates guided drafts and preserves explicit choices through closure, review and history", async () => {
+    const { order, data } = await executionFixture(syntheticGuide);
+    expect(order.definition.executionGuide).toEqual(syntheticGuide);
+    const guided = {
+      version: 1,
+      diagnosis: ["__other__"],
+      activitiesPerformed: ["SERVICE"],
+      tests: ["ANOMALY"],
+      recommendation: ["__none__"],
+    };
+    const captured = {
+      ...data,
+      diagnosis: "Condición particular ficticia",
+      activitiesPerformed: "",
+      tests: "Anomalía ficticia explicada",
+      recommendation: "",
+      result: "observations",
+      followup: "Seguimiento ficticio requerido",
+      guided,
+    };
+    await expect(
+      orders.saveExecution(req("foreign", order.rowVersion), order.id, captured),
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(orders.execution(req("foreign"), order.id)).rejects.toMatchObject({ status: 404 });
+    await expect(
+      orders.saveExecution(req("technician", order.rowVersion), order.id, {
+        ...captured,
+        guided: { ...guided, diagnosis: ["FOREIGN_OPTION"] },
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect((await orders.execution(req(), order.id)).revisions).toHaveLength(0);
+    const incomplete = await orders.saveExecution(req("technician", order.rowVersion), order.id, {
+      ...captured,
+      guided: { ...guided, tests: [] },
+    });
+    await expect(
+      orders.transition(req("technician", incomplete.rowVersion), order.id, {
+        action: "observe",
+        reason: captured.followup,
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    const saveRequest = req("technician", incomplete.rowVersion);
+    const saved = await orders.saveExecution(saveRequest, order.id, captured);
+    expect(await orders.saveExecution(saveRequest, order.id, captured)).toEqual(saved);
+    await expect(
+      orders.saveExecution(req("technician", incomplete.rowVersion), order.id, captured),
+    ).rejects.toMatchObject({ status: 409 });
+    const closeRequest = req("technician", saved.rowVersion);
+    const closed = await orders.transition(closeRequest, order.id, {
+      action: "observe",
+      reason: captured.followup,
+    });
+    expect(
+      await orders.transition(closeRequest, order.id, {
+        action: "observe",
+        reason: captured.followup,
+      }),
+    ).toEqual(closed);
+    const correction = { ...captured, diagnosis: "Corrección particular ficticia" };
+    const corrected = await orders.review(req("operator", closed.rowVersion), order.id, {
+      action: "correct",
+      reason: "Precisar diagnóstico ficticio",
+      execution: correction,
+    });
+    expect(corrected.state).toBe("corrected");
+    const history = await orders.execution(req(), order.id);
+    expect(history.revisions.map((revision) => revision.kind)).toEqual([
+      "correction",
+      "closure",
+      "draft",
+      "draft",
+    ]);
+    expect(history.revisions[0]?.execution).toEqual(correction);
+    expect(history.revisions[1]?.execution).toEqual(captured);
+    expect(history.revisions.every((revision) => revision.execution.parts.length === 0)).toBe(true);
+  });
+  it("UXD-25 accepts old text-only drafts and rejects guided answers on an old definition", async () => {
+    const { order, data } = await executionFixture();
+    await expect(
+      orders.saveExecution(req("technician", order.rowVersion), order.id, {
+        ...data,
+        guided: { version: 1, diagnosis: ["INITIAL"] },
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    const saved = await orders.saveExecution(req("technician", order.rowVersion), order.id, data);
+    await orders.transition(req("technician", saved.rowVersion), order.id, { action: "complete" });
+    expect((await orders.execution(req(), order.id)).revisions[0]?.execution).toEqual(data);
+  });
+  it("UXD-25 detects a selection-only conflict and combines text with its matching selections exactly once", async () => {
+    const { order, data } = await executionFixture(syntheticGuide);
+    const server = {
+      ...data,
+      guided: {
+        version: 1,
+        diagnosis: ["INITIAL"],
+        activitiesPerformed: ["SERVICE"],
+        tests: ["CHECK"],
+        recommendation: ["__none__"],
+      },
+    };
+    const packet = await orders.downloadOffline(req("technician", order.rowVersion), order.id, {
+      deviceId: randomUUID(),
+    });
+    expect(packet.order.definition.executionGuide).toEqual(syntheticGuide);
+    await orders.releaseOffline(req("owner", order.rowVersion), order.id, {
+      reason: "Revisión concurrente ficticia",
+    });
+    const changed = await orders.saveExecution(
+      req("technician", order.rowVersion),
+      order.id,
+      server,
+    );
+    const local = { ...server, guided: { ...server.guided, diagnosis: ["__other__"] } };
+    const id = randomUUID();
+    const operation = {
+      id,
+      orderId: order.id,
+      leaseId: packet.lease.id,
+      deviceId: packet.lease.deviceId,
+      expectedVersion: packet.order.rowVersion,
+      action: "close",
+      execution: local,
+    };
+    const result = await orders.syncOffline(
+      req("technician", packet.order.rowVersion, id),
+      operation,
+    );
+    if (!("conflictId" in result)) throw Error("Expected guided conflict");
+    expect(
+      await orders.syncOffline(req("technician", packet.order.rowVersion, id), operation),
+    ).toEqual(result);
+    const conflict = (await orders.listConflicts(req())).items.find(
+      (item) => item.id === result.conflictId,
+    )!;
+    expect(conflict.fields).toEqual(["diagnosis"]);
+    expect(conflict.local.execution).toEqual(local);
+    expect(conflict.server.execution).toEqual(server);
+    const resolution = {
+      strategy: "combine",
+      choices: Object.fromEntries(
+        conflictFields.map((field) => [field, field === "diagnosis" ? "local" : "server"]),
+      ),
+      reason: "Selecciones ficticias verificadas",
+      confirmed: true,
+    };
+    const request = req("operator", changed.rowVersion);
+    const resolved = await orders.resolveConflict(request, conflict.id, resolution);
+    expect(resolved.state).toBe("completed");
+    expect(await orders.resolveConflict(request, conflict.id, resolution)).toEqual(resolved);
+    const history = await orders.execution(req(), order.id);
+    expect(history.revisions.filter((revision) => revision.kind === "closure")).toHaveLength(1);
+    expect(history.revisions[0]?.execution).toEqual(local);
+  });
   it("saves immutable drafts, closes with verified evidence and replays without duplicate revisions", async () => {
     const { order, data } = await executionFixture();
     const saved = await orders.saveExecution(req("technician", order.rowVersion), order.id, data);
@@ -1247,6 +1433,30 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     },
     180_000,
   );
+  it.runIf(process.env.ICE24_BROWSER_TESTS === "1")(
+    "criterio UXD-25 guiado",
+    async () => {
+      const machineRow = (
+        await pool.query("select template_id from equipment.machines where id=$1", [machine])
+      ).rows[0];
+      const activityId = randomUUID();
+      await pool.query(
+        "insert into equipment.scheduled_activities(id,machine_id,template_id,activity_code,definition,due_at,generation_key) values($1::uuid,$2,$3,'MNT-1',$4,now()+interval '2 days',$1::text)",
+        [
+          activityId,
+          machine,
+          machineRow.template_id,
+          JSON.stringify({ ...demoExecutionDefinition, executionGuide: syntheticGuide }),
+        ],
+      );
+      const order = await orders.create(req(), {
+        ...createData(activityId),
+        sourceType: "activity",
+      });
+      await fieldCriterion({ pool, orders, order, accountId: a, req, guided: true });
+    },
+    180_000,
+  );
   it("creates from overdue activity preserving original definition and dates", async () => {
     const scheduledDefinition = {
       ...demoOrderDefinition,
@@ -1287,6 +1497,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
   it("does not rewrite a frozen order when the machine moves to a new template version", async () => {
     const ticket = await source(),
       order = await orders.create(req(), createData(ticket.id));
+    const guidedOrder = (await executionFixture(syntheticGuide)).order;
     const original = (
       await pool.query(
         "select t.* from equipment.template_versions t join equipment.machines m on m.template_id=t.id where m.id=$1",
@@ -1302,13 +1513,26 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
         JSON.stringify({
           ...original.definition,
           activities: [
-            { ...demoOrderDefinition, procedure: "Nuevo procedimiento técnico revisado" },
+            {
+              ...demoOrderDefinition,
+              procedure: "Nuevo procedimiento técnico revisado",
+              executionGuide: {
+                ...syntheticGuide,
+                diagnosis: [{ code: "NEW", label: "Nueva opción ficticia" }],
+              },
+            },
           ],
         }),
       ],
     );
     await pool.query("update equipment.machines set template_id=$2 where id=$1", [machine, next]);
     try {
+      expect((await orders.detail(req(), guidedOrder.id)).order.definition.executionGuide).toEqual(
+        syntheticGuide,
+      );
+      expect(
+        (await orders.detail(req(), order.id)).order.definition.executionGuide,
+      ).toBeUndefined();
       expect((await orders.detail(req(), order.id)).order.definition.procedure).toBe(
         demoOrderDefinition.procedure,
       );

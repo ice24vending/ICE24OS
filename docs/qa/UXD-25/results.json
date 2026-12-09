@@ -1,0 +1,196 @@
+{
+  "task": "UXD-25",
+  "date": "2026-12-09",
+  "environment": {
+    "image": "mcr.microsoft.com/playwright:v1.62.1-noble",
+    "node": "24.19.0",
+    "pnpm": "11.24.0",
+    "browser": "Chromium",
+    "locale": "es-MX",
+    "timezone": "America/Mexico_City",
+    "frozenTime": "2026-10-20T16:00:00.000Z",
+    "visualTolerance": 0.001
+  },
+  "checks": [
+    {
+      "id": "browser-postgresql",
+      "command": "ICE24_BROWSER_TESTS=1 node node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts tests/integration/work-orders.test.ts --testNamePattern criterio",
+      "passed": 2,
+      "skippedByFilter": 44,
+      "failed": 0,
+      "exitCode": 0,
+      "seconds": 45.12,
+      "scope": "Criterios histórico y guiado: Chromium, IndexedDB cifrado, PostgreSQL real, conflicto/resolución/replay idempotente y cierre único. Identidad y transporte de objetos usan adaptadores explícitos.",
+      "localLog": "tmp/uxd25-browser-postgres.log"
+    },
+    {
+      "id": "maintenance-e2e",
+      "command": "pnpm exec playwright test --project=maintenance --project=maintenance-offline execution.spec.ts|uxd-guided-execution.spec.ts|offline-field.spec.ts|offline-shell.spec.ts|route-download.spec.ts|lifecycle.spec.ts|connectivity.spec.ts|guided.spec.ts",
+      "passed": 56,
+      "failed": 0,
+      "flaky": 0,
+      "exitCode": 0,
+      "durationReported": "2.1m",
+      "scope": "Orden nueva e histórica, evidencia, reapertura/corrección, cierre/revisión, offline/reload/reconexión/conflicto/reintento, seis anchos, teclado/foco/reflow. Ejecución final después del fix de preparación/desconexión de foto.",
+      "localLog": "tmp/uxd25-e2e-photo-final.log"
+    },
+    {
+      "id": "accessibility",
+      "command": "pnpm exec playwright test --project=accessibility --project=maintenance --grep 'Ejecutar orden|Revisar cierre|Revisión de la ejecución|Ejecución guiada|Editor de orden descargada|Mantenimiento/Ejecución y cierre|Administración ICE24 · Detalle de plantilla|UXD-25 autoría'",
+      "accessibilityPassed": 117,
+      "accessibilityFailed": 0,
+      "combinedPassed": 118,
+      "combinedFailed": 1,
+      "combinedExitCode": 1,
+      "scope": "111 pantallas/roles/estados a 375/1280/1440 y 6 historias. El fallo adicional de autoría a 360 px fue desbordamiento de botones y se corrigió; no fue un fallo de axe.",
+      "localLog": "tmp/uxd25-a11y-authoring.log"
+    },
+    {
+      "id": "authoring-final",
+      "command": "pnpm exec playwright test --project=maintenance --grep 'UXD-25 autoría'",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "seconds": 4.9,
+      "scope": "Autoría de cuatro apartados con anomalía y sin recomendaciones, 360/1280, axe, cero desbordamiento y protección de cambios.",
+      "localLog": "tmp/uxd25-authoring-final.log"
+    },
+    {
+      "id": "offline-unit",
+      "command": "node node_modules/vitest/vitest.mjs run packages/contracts/src/private/maintenance/conflicts.test.ts apps/private-web/src/features/sync packages/offline/src",
+      "passed": 75,
+      "files": 14,
+      "failed": 0,
+      "exitCode": 0,
+      "localLog": "tmp/uxd-25/offline-conflicts-tests.log"
+    },
+    {
+      "id": "authoring-unit",
+      "passed": 35,
+      "files": 4,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Editor de guía, configuración, workspace y protección del cambio de modelo/versión durante edición/guardado.",
+      "localLog": "tmp/uxd-25/authoring-tests.log"
+    },
+    {
+      "id": "postgres-work-orders",
+      "passed": 44,
+      "skippedBrowserCriteria": 2,
+      "failed": 0,
+      "scope": "Integración PostgreSQL comunicada por el agente de backend; ambos criterios omitidos se ejecutaron después en browser-postgresql."
+    },
+    {
+      "id": "postgres-equipment-catalog",
+      "passed": 28,
+      "skippedBrowserCriteria": 1,
+      "failed": 0,
+      "scope": "Equipo y catálogo propio: guía versionada persistida, orden y actividad históricas congeladas. El criterio navegador adicional de equipo no se ejecutó."
+    },
+    {
+      "id": "photo-unit",
+      "passed": 8,
+      "files": 3,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Suite focal del agente offline: incluye tres pruebas nuevas de pending inmediato, preservación de File/DOM durante preparación y desconexión/reconexión, selección de revisión protegida, revocación y error. FileUploader es doble explícito."
+    },
+    {
+      "id": "check-final",
+      "command": "pnpm check",
+      "passed": 1748,
+      "files": 221,
+      "typecheckTasks": 23,
+      "failed": 0,
+      "exitCode": 0,
+      "testSeconds": 51.93,
+      "scope": "Exclusión temporal únicamente .impeccable/ del formateador para conservar dos archivos ajenos; .prettierignore restaurado byte a byte.",
+      "localLog": "tmp/uxd25-check-complete.log"
+    },
+    {
+      "id": "build-final",
+      "command": "pnpm build",
+      "tasksPassed": 14,
+      "failed": 0,
+      "exitCode": 0,
+      "seconds": 18.348,
+      "localLog": "tmp/uxd25-build-complete.log"
+    },
+    {
+      "id": "storybook-final",
+      "command": "pnpm storybook:build",
+      "exitCode": 0,
+      "scope": "Compilación oficial con fuente final, incluidos autoría/padres y fix de foto.",
+      "localLog": "tmp/uxd25-storybook-complete.log"
+    },
+    {
+      "id": "visual-initial-comparison",
+      "total": 148,
+      "passed": 36,
+      "failed": 112,
+      "expectedChanged": 108,
+      "newBaselinesMissing": 4,
+      "exitCode": 1,
+      "localLog": "tmp/uxd25-visual-before.log"
+    },
+    {
+      "id": "visual-final-first",
+      "total": 148,
+      "passed": 126,
+      "failed": 22,
+      "imageDifferences": 11,
+      "environmentErrors": 11,
+      "exitCode": 1,
+      "scope": "Diferencias de wrapper fotos inspeccionadas; once ENOENT de storybook-static/index.json causados por recompilación simultánea. No se considera corrida aprobada.",
+      "localLog": "tmp/uxd25-visual-final.log"
+    },
+    {
+      "id": "visual-recheck",
+      "command": "pnpm exec playwright test --project=visual --output=test-results-uxd25-visual-final --last-failed --retries=0",
+      "total": 22,
+      "passed": 21,
+      "failed": 1,
+      "exitCode": 1,
+      "seconds": 25.6,
+      "scope": "Se resuelven once errores ENOENT y once diferencias de fotos ya inspeccionadas. Técnico a 1440 px genera la última diferencia de wrapper fotos, inspeccionada antes de promover.",
+      "localLog": "tmp/uxd25-visual-recheck.log"
+    },
+    {
+      "id": "visual-last",
+      "command": "pnpm exec playwright test --project=visual --output=test-results-uxd25-visual-final --last-failed --retries=0",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Técnico a 1440 px después de inspeccionar su diferencia de fotos. Las 148 variantes quedan verificadas entre 126 + 21 + 1 aprobaciones, no en una única corrida verde.",
+      "localLog": "tmp/uxd25-visual-last.log",
+      "seconds": 7.9
+    }
+  ],
+  "pending": [
+    "CI completo antes de integrar",
+    "Aprobación UX humana de baselines antes de integrar",
+    "Validación física con teléfono y guantes"
+  ],
+  "limitations": [
+    "Los dobles HTTP online comprueban el payload y la interacción; no acreditan persistencia del demo online.",
+    "CSS zoom=2 comprueba reflow; no representa una sesión manual de zoom del navegador ni un dispositivo físico.",
+    "No se desactivaron reglas axe ni se cambió tolerancia visual.",
+    "Los logs brutos quedan locales; este archivo conserva contadores y alcance sin depender de logs ignorados por Git."
+  ],
+  "completedDate": "2026-12-09",
+  "preservation": {
+    "nextEnvSha256": "0F70629890B72A0A82E91972CC032C04B658B26C265373CB711CF576BFBF8FCC",
+    "serviceWorkerSha256": "AD716529C30F4EFF02ED5E29B84904B6C4B62A5B483BB061AA84F37E20BD7600",
+    "restoredToOriginal": true,
+    "prettierIgnoreUnchanged": true
+  },
+  "startedDate": "2026-12-08",
+  "visualCoverage": {
+    "distinctVariants": 148,
+    "verifiedInRuns": [126, 21, 1],
+    "baselineChanged": 108,
+    "baselineNew": 4,
+    "humanUxApproval": false
+  }
+}

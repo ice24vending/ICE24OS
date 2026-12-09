@@ -32,7 +32,7 @@ test("minimal gated shell reloads a scoped encrypted package without caching pri
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Trabajo en campo" })).toBeVisible();
-  await expect(page.getByLabel("Diagnóstico", { exact: false })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toBeVisible();
   const photo = page.getByLabel("Foto antes · mínimo 1", { exact: true });
   const png = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -168,17 +168,21 @@ for (const width of [390, 768, 1280])
     const saveRegion = page.locator('[data-announcement="offline-save"]');
     const saveNode = await saveRegion.elementHandle();
     await expect(saveRegion).toHaveAttribute("aria-live", "polite");
-    await page.getByLabel("Diagnóstico", { exact: false }).fill("Guardado antes de volver");
+    await page.getByRole("textbox", { name: /^Diagnóstico/ }).fill("Guardado antes de volver");
     await expect(saveRegion).toContainText("Guardado en este dispositivo");
     expect(await saveNode!.evaluate((node) => node.isConnected)).toBe(true);
-    await expect(page.getByText("Guardado en este dispositivo", { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Estado del trabajo local" })
+        .getByText("Guardado en este dispositivo", { exact: true }),
+    ).toBeVisible();
     await back.click();
     await expect(page).toHaveURL(/\/maintenance\/work-orders$/);
     await expect(
       page.getByRole("link", { name: "Trabajar sin conexión", exact: true }),
     ).toHaveCount(count);
     await page.goto(editorHref!);
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
       "Guardado antes de volver",
     );
   });
@@ -219,13 +223,15 @@ for (const failure of ["QuotaExceededError", "InvalidStateError"]) {
         throw new DOMException("Injected storage failure", name);
       };
     }, failure);
-    await page.getByLabel("Diagnóstico", { exact: false }).fill("No perder este cambio");
+    await page.getByRole("textbox", { name: /^Diagnóstico/ }).fill("No perder este cambio");
     await expect(
-      page.getByText(
-        failure === "QuotaExceededError"
-          ? /No se guardó el último cambio/
-          : /No cierres esta página hasta recuperar el guardado/,
-      ),
+      page
+        .getByRole("region", { name: "Estado del trabajo local" })
+        .getByText(
+          failure === "QuotaExceededError"
+            ? /No se guardó el último cambio/
+            : /No cierres esta página hasta recuperar el guardado/,
+        ),
     ).toBeVisible();
     const dialog = page.waitForEvent("dialog");
     const click = back.click();
@@ -234,7 +240,7 @@ for (const failure of ["QuotaExceededError", "InvalidStateError"]) {
     await warning.dismiss();
     await click;
     await expect(page).toHaveURL(editor);
-    await expect(page.getByLabel("Diagnóstico", { exact: false })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: /^Diagnóstico/ })).toHaveValue(
       "No perder este cambio",
     );
   });

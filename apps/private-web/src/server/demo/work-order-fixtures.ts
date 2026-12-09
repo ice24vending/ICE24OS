@@ -1,3 +1,5 @@
+import type { ExecutionGuide } from "@ice24/contracts";
+
 export const demoOrderDefinition = {
   code: "MNT-1",
   name: "Revisar filtro de agua",
@@ -17,6 +19,30 @@ export const demoOrderDefinition = {
   procedure:
     "Aislar el equipo, verificar ausencia de energía y revisar el filtro siguiendo el procedimiento técnico de esta versión.",
   plannedParts: [{ code: "FILTER", name: "Filtro de agua", quantity: 1, unit: "pieza" }],
+};
+
+/** UXD-25 fictitious choices; no real technical catalog or safety limits are supplied here. */
+export const demoExecutionGuide: ExecutionGuide = {
+  version: 1,
+  diagnosis: [
+    { code: "CLEAR", label: "Sin obstrucción visible" },
+    { code: "BLOCKED", label: "Obstrucción observada", requiresExplanation: true, anomaly: true },
+  ],
+  activitiesPerformed: [
+    { code: "INSPECT", label: "Inspección visual realizada" },
+    { code: "CLEAN", label: "Limpieza realizada" },
+  ],
+  tests: [
+    { code: "FLOW", label: "Comprobación de flujo realizada" },
+    {
+      code: "LEAK",
+      label: "Fuga detectada en la prueba",
+      requiresExplanation: true,
+      anomaly: true,
+    },
+  ],
+  recommendation: [{ code: "FOLLOW", label: "Programar revisión de seguimiento" }],
+  allowNoRecommendation: true,
 };
 export const demoExecutionDefinition = {
   ...demoOrderDefinition,
@@ -58,4 +84,10 @@ export const demoExecutionDefinition = {
       },
     ],
   },
+};
+
+export const demoGuidedExecutionDefinition = {
+  ...demoExecutionDefinition,
+  name: "Revisión guiada del filtro · ejemplo ficticio",
+  executionGuide: demoExecutionGuide,
 };
