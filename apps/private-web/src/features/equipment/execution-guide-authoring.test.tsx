@@ -173,7 +173,9 @@ it("includes owner-authored options in account activity payloads and retry keys 
       if (!init?.body) {
         const path = new URL(input, "http://local").searchParams.get("path");
         return Response.json(
-          path === "catalogs" ? [] : { machineId: id(9), current: [], history: [] },
+          path === "catalogs" || path === "technical-models"
+            ? []
+            : { machineId: id(9), current: [], history: [] },
         );
       }
       const form = init.body as FormData;

@@ -3,8 +3,11 @@ import {
   modelInputSchema,
   templateInputSchema,
   transitionInputSchema,
+  updateOfficialCatalogEntrySchema,
+  retireAccountCatalogEntrySchema,
 } from "@ice24/contracts";
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
+import { catalogProjection, validateCatalogModels } from "./catalog-metadata.js";
 import type { PoolClient } from "pg";
 import type { SecurityRequest } from "../../common/security/security-request.js";
 import { EquipmentDatabase, audit, expected, one, versionHeader } from "./equipment.database.js";
@@ -12,6 +15,7 @@ import { EquipmentDatabase, audit, expected, one, versionHeader } from "./equipm
 async function validateDefinition(
   client: PoolClient,
   input: ReturnType<typeof templateInputSchema.parse>,
+  modelId: string,
 ) {
   for (const [kind, ids] of [
     ["system", input.systems],
@@ -19,8 +23,9 @@ async function validateDefinition(
   ] as const) {
     const result = await client.query(
       // Official templates never reference account-owned entries (RF-TPL-005, RF-TPL-013).
-      "select id from equipment.catalog_entries where id=any($1::uuid[]) and kind=$2 and status='active' and scope='OFFICIAL' for share",
-      [ids, kind],
+      `select id from equipment.catalog_entries where id=any($1::uuid[]) and kind=$2 and status='active' and scope='OFFICIAL'
+        and (kind<>'component' or coalesce(data->'compatibleModelIds','[]'::jsonb)='[]'::jsonb or data->'compatibleModelIds' ? $3) for share`,
+      [ids, kind, modelId],
     );
     if (result.rowCount !== ids.length)
       throw new ConflictException("Template references unavailable or duplicate catalog entries");
@@ -46,16 +51,71 @@ export class TemplatesStore {
               order by kind,scope desc,code limit 500`,
               [op.accountId],
             )
-          ).rows;
+          ).rows.map(catalogProjection);
+        await validateCatalogModels(client, input.compatibleModelIds);
         const row = await one(
           client,
           "insert into equipment.catalog_entries(kind,code,data) values($1,$2,$3) returning *",
           [input.kind, input.code, JSON.stringify(input)],
         );
         await audit(client, op, row, "CATALOG_CREATED", "Central catalog entry created");
-        return row;
+        return catalogProjection(row);
       },
       !!input,
+    );
+  }
+  updateCatalog(request: SecurityRequest, id: string, body: unknown, retire = false) {
+    const input = retire
+      ? retireAccountCatalogEntrySchema.parse(body)
+      : updateOfficialCatalogEntrySchema.parse(body);
+    return this.db.run(
+      request,
+      `official-catalog:${id}:${retire ? "retire" : "update"}`,
+      input,
+      true,
+      async (client, op) => {
+        const before = await one(
+          client,
+          "select * from equipment.catalog_entries where id=$1 and scope='OFFICIAL' for update",
+          [id],
+        );
+        expected(before, versionHeader(request));
+        if (before.status !== "active")
+          throw new ConflictException("Retired catalog entries cannot be edited");
+        if (!("reason" in input)) {
+          if (
+            before.kind !== "component" &&
+            (input.isSparePart ||
+              input.compatibleModelIds?.length ||
+              input.partNumber ||
+              input.supplier)
+          )
+            throw new BadRequestException("Only components have spare part metadata");
+          await validateCatalogModels(client, input.compatibleModelIds);
+        }
+        const row =
+          "reason" in input
+            ? await one(
+                client,
+                "update equipment.catalog_entries set status='retired',row_version=row_version+1,updated_at=now() where id=$1 returning *",
+                [id],
+              )
+            : await one(
+                client,
+                "update equipment.catalog_entries set data=$2,row_version=row_version+1,updated_at=now() where id=$1 returning *",
+                [id, JSON.stringify({ ...input, code: before.code, kind: before.kind })],
+              );
+        await audit(
+          client,
+          op,
+          row,
+          retire ? "CATALOG_RETIRED" : "CATALOG_UPDATED",
+          "reason" in input ? input.reason : "Official catalog definition updated",
+          before,
+        );
+        return catalogProjection(row);
+      },
+      true,
     );
   }
   models(request: SecurityRequest, body?: unknown, id?: string) {
@@ -130,7 +190,7 @@ export class TemplatesStore {
           "select * from equipment.technical_models where id=$1 and status='active' for update",
           [modelId],
         );
-        await validateDefinition(client, input);
+        await validateDefinition(client, input, modelId);
         const row = await one(
           client,
           `insert into equipment.template_versions(model_id,version_number,definition)
@@ -166,8 +226,13 @@ export class TemplatesStore {
         if (action === "supersede" ? before.status !== "published" : before.status !== "draft")
           throw new ConflictException("Invalid template transition");
         if (action === "publish")
-          await validateDefinition(client, templateInputSchema.parse(before.definition));
-        if (!action) await validateDefinition(client, templateInputSchema.parse(input));
+          await validateDefinition(
+            client,
+            templateInputSchema.parse(before.definition),
+            before.model_id,
+          );
+        if (!action)
+          await validateDefinition(client, templateInputSchema.parse(input), before.model_id);
         const row = action
           ? await one(
               client,

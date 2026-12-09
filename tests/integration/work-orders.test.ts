@@ -607,6 +607,21 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     const deviceId = randomUUID(),
       request = req("technician", order.rowVersion);
     const packet = await orders.downloadOffline(request, order.id, { deviceId });
+    const frozenDefinition = structuredClone(packet.order.definition);
+    // UXD-27: optional live catalog metadata cannot rewrite an order or an issued packet.
+    await pool.query(
+      "update equipment.catalog_entries set data=data || $2::jsonb, row_version=row_version+1 where id=$1",
+      [
+        component,
+        JSON.stringify({
+          description: "Cambio ficticio posterior a descarga",
+          iconKey: "pump",
+          partNumber: "DEMO-27",
+          supplier: "Proveedor ficticio",
+        }),
+      ],
+    );
+    expect((await orders.detail(req(), order.id)).order.definition).toEqual(frozenDefinition);
     expect(await orders.downloadOffline(request, order.id, { deviceId })).toEqual(packet);
     await expect(
       orders.downloadOffline(req("technician", order.rowVersion), order.id, {

@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Header,
+  HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -10,7 +12,15 @@ import {
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiBody,
+  ApiResponse,
+  ApiHeader,
+  type ApiResponseSchemaHost,
+} from "@nestjs/swagger";
+import { catalogOpenApi } from "@ice24/contracts";
 import { AuthenticationGuard } from "../../common/security/authentication.guard.js";
 import { ApiAccountWriteProtection } from "../../common/authorization/account-write.openapi.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
@@ -63,8 +73,41 @@ export class EquipmentAdminController {
   ) {
     return this.accounts.access(r, id, b, "ACTIVE");
   }
-  @Post("catalogs") catalog(@Req() r: SecurityRequest, @Body() b: unknown) {
+  @Post("catalogs")
+  @ApiBody({ schema: catalogOpenApi.create as ApiResponseSchemaHost["schema"] })
+  @ApiResponse({ status: 201, schema: catalogOpenApi.entry as ApiResponseSchemaHost["schema"] })
+  catalog(@Req() r: SecurityRequest, @Body() b: unknown) {
     return this.templates.catalog(r, b);
+  }
+  @Patch("catalogs/:id")
+  @Header("Cache-Control", "no-store")
+  @ApiHeader({ name: "If-Match", required: true })
+  @ApiHeader({ name: "Idempotency-Key", required: true })
+  @ApiBody({ schema: catalogOpenApi.update as ApiResponseSchemaHost["schema"] })
+  @ApiResponse({ status: 200, schema: catalogOpenApi.entry as ApiResponseSchemaHost["schema"] })
+  @ApiResponse({ status: 403, description: "ICE24 permission and MFA required" })
+  @ApiResponse({ status: 404, description: "Official entry not found" })
+  @ApiResponse({ status: 412, description: "Version conflict" })
+  updateCatalog(
+    @Req() r: SecurityRequest,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() b: unknown,
+  ) {
+    return this.templates.updateCatalog(r, id, b);
+  }
+  @Post("catalogs/:id/retire")
+  @HttpCode(200)
+  @Header("Cache-Control", "no-store")
+  @ApiHeader({ name: "If-Match", required: true })
+  @ApiHeader({ name: "Idempotency-Key", required: true })
+  @ApiBody({ schema: catalogOpenApi.retire as ApiResponseSchemaHost["schema"] })
+  @ApiResponse({ status: 200, schema: catalogOpenApi.entry as ApiResponseSchemaHost["schema"] })
+  retireCatalog(
+    @Req() r: SecurityRequest,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() b: unknown,
+  ) {
+    return this.templates.updateCatalog(r, id, b, true);
   }
   @Post("technical-models") model(@Req() r: SecurityRequest, @Body() b: unknown) {
     return this.templates.models(r, b);

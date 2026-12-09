@@ -8,6 +8,39 @@ import { cx, type StatusTone } from "./shared.js";
  * drop, sync…) live in the same set.
  */
 const PATHS = {
+  component: <path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />,
+  cartridge: (
+    <>
+      <rect x="7" y="5" width="10" height="14" rx="2" />
+      <path d="M9 5V2h6v3M9 19v3h6v-3M10 9h4M10 13h4" />
+    </>
+  ),
+  lamp: <path d="M9 17h6M9 20h6M9 17v-2a6 6 0 1 1 6 0v2M12 2v2M3 7l2 1M21 7l-2 1" />,
+  condenser: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M7 7v10M12 7v10M17 7v10M3 9H1M21 15h2" />
+    </>
+  ),
+  pump: (
+    <>
+      <circle cx="12" cy="12" r="6" />
+      <path d="M6 12H2V8h5M18 12h4v4h-5M8 18v3M16 18v3M10 9l5 3-5 3z" />
+    </>
+  ),
+  valve: <path d="m4 8 8 4-8 4zM20 8l-8 4 8 4zM12 12V4M8 4h8M2 7v10M22 7v10" />,
+  compressor: (
+    <>
+      <rect x="5" y="6" width="14" height="14" rx="5" />
+      <path d="M8 20v2M16 20v2M9 6V2h6v4M5 12H2M19 12h3" />
+    </>
+  ),
+  tank: (
+    <>
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 4 16 4 16 0V5M4 13c0 4 16 4 16 0" />
+    </>
+  ),
   layers: <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />,
   calendar: (
     <>

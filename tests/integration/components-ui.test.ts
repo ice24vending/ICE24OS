@@ -865,7 +865,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         // Account configuration: apply to the model and restore factory values.
         await page.goto(`${origin}/account`);
         await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
-        await page.getByRole("combobox", { name: "Modelo" }).selectOption(model.id);
+        await page.getByRole("combobox", { name: "Modelo", exact: true }).selectOption(model.id);
         await page
           .getByText("3 máquina(s) activas de este modelo en tu cuenta.", { exact: false })
           .waitFor();

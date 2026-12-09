@@ -6,6 +6,9 @@ import {
   maintenanceFrequencySchema,
   retireAccountCatalogEntrySchema,
   updateAccountCatalogEntrySchema,
+  catalogInputSchema,
+  catalogEntrySchema,
+  componentIconSchema,
 } from "./equipment.js";
 
 const activity = {
@@ -19,6 +22,46 @@ const activity = {
 const component = { code: "UV-LAMP", kind: "component", name: "Lámpara UV propia" };
 
 describe("TASK-F4-18 account catalog contracts", () => {
+  it("UXD-27 accepts spare parts without part number or supplier and rejects invented keys", () => {
+    const input = {
+      ...component,
+      description: "Pieza ficticia",
+      iconKey: "filter",
+      isSparePart: true,
+      compatibleModelIds: ["11111111-1111-4111-8111-111111111111"],
+    };
+    for (const schema of [catalogInputSchema, createAccountCatalogEntrySchema]) {
+      expect(schema.parse(input)).not.toHaveProperty("partNumber");
+      expect(
+        schema.parse({ ...input, partNumber: "DEMO-01", supplier: "Proveedor ficticio" }),
+      ).toMatchObject({ partNumber: "DEMO-01" });
+      for (const patch of [
+        { iconKey: "https://image.test/a.png" },
+        { compatibleModelIds: [] },
+        { description: "" },
+        { compatibleModelIds: [...input.compatibleModelIds, ...input.compatibleModelIds] },
+        { photo: "a.png" },
+        { scope: "OFFICIAL" },
+      ])
+        expect(schema.safeParse({ ...input, ...patch }).success).toBe(false);
+    }
+    expect(componentIconSchema.options).toContain("generic");
+  });
+  it("UXD-27 reads old catalog data without fabricating metadata", () => {
+    for (const schemaVersion of [undefined, 1, 2]) {
+      const row = catalogEntrySchema.parse({
+        id: "11111111-1111-4111-8111-111111111111",
+        kind: "component",
+        scope: "OFFICIAL",
+        code: "OLD",
+        status: "active",
+        row_version: 1,
+        data: { name: "Antiguo", ...(schemaVersion ? { schemaVersion } : {}) },
+      });
+      expect(row.data.iconKey).toBeUndefined();
+      expect(row.data.compatibleModelIds).toBeUndefined();
+    }
+  });
   it("accepts components with an optional maintenance activity", () => {
     expect(createAccountCatalogEntrySchema.safeParse(component).success).toBe(true);
     expect(

@@ -18,6 +18,7 @@ import {
   PreconditionFailedException,
 } from "@nestjs/common";
 import type { PoolClient } from "pg";
+import { catalogMetadata, validateCatalogModels } from "./catalog-metadata.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
 import {
   EquipmentDatabase,
@@ -47,6 +48,7 @@ function toEntry(row: CatalogRow): AccountCatalogEntry {
     code: row.code,
     name: text("name") ?? row.code,
     description: text("description"),
+    ...catalogMetadata(data),
     unit: text("unit"),
     maintenanceActivity: activity.success ? activity.data : null,
     status: row.status === "retired" ? "retired" : "active",
@@ -131,6 +133,7 @@ export class AccountCatalogStore {
   async create(request: SecurityRequest, body: unknown): Promise<AccountCatalogEntry> {
     const input = createAccountCatalogEntrySchema.parse(body);
     return this.db.run(request, "account-catalog:create", input, true, async (client, op) => {
+      await validateCatalogModels(client, input.compatibleModelIds);
       const row = (await one(
         client,
         `insert into equipment.catalog_entries(scope,account_id,kind,code,data)
@@ -150,6 +153,15 @@ export class AccountCatalogStore {
         throw new ConflictException("Retired catalog entries cannot be edited");
       if (before.kind !== "component" && input.maintenanceActivity !== undefined)
         throw new BadRequestException("Only components define a maintenance activity");
+      if (
+        before.kind !== "component" &&
+        (input.isSparePart ||
+          input.compatibleModelIds?.length ||
+          input.partNumber ||
+          input.supplier)
+      )
+        throw new BadRequestException("Only components have spare part metadata");
+      await validateCatalogModels(client, input.compatibleModelIds);
       const row = (await one(
         client,
         `update equipment.catalog_entries set data=$2,row_version=row_version+1,updated_at=now()

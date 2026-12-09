@@ -3,12 +3,12 @@
 import { useCallback, useState } from "react";
 import { Select } from "@ice24/ui";
 import type {
-  AccountCatalogPage,
   ApplyModelFrequencyResult,
   FrequencyOverrides,
   ModelFrequencies,
   ModelFrequency,
 } from "@ice24/contracts";
+import { CatalogPanel } from "./catalog-panel";
 import { ServiceState } from "../../components/system-state/service-state";
 import type { EquipmentClient } from "./configuration-client";
 import {
@@ -255,19 +255,19 @@ export function AccountConfiguration({
   client,
   mode,
   models,
-  officialComponents = [],
+  hasMfa = true,
 }: {
   client: EquipmentClient;
   mode: ConfigurationMode;
   models: ModelRow[];
   /** Active official components of the ICE24 catalog (`catalogs` rows, UXD-08). */
   officialComponents?: ModelRow[];
+  hasMfa?: boolean;
 }) {
   const [modelId, setModelId] = useState("");
   const load = useCallback(async () => {
-    const [account, catalog, machines] = await Promise.all([
+    const [account, machines] = await Promise.all([
       client.get<FrequencyOverrides>("account-frequency-overrides"),
-      client.get<AccountCatalogPage>("account-catalog-entries"),
       client.get<MachineRow[]>("machines"),
     ]);
     // Overrides carry only the activity code; the models in use name each activity (UXD-08).
@@ -286,11 +286,11 @@ export function AccountConfiguration({
           ),
       ))
         for (const item of model?.items ?? []) names.set(item.activityCode, item.activityName);
-    return [account, catalog, machines, names] as const;
+    return [account, machines, names] as const;
   }, [client, models]);
   const { data, failure, reload } = useResource(load);
   if (!data) return <SectionState failure={failure} onRetry={reload} />;
-  const [account, catalog, machines, activityNames] = data;
+  const [account, machines, activityNames] = data;
   const editing = mode === "edit";
   const inUse = new Set(
     machines.filter((m) => m.operational_status !== "retired").map((m) => m.model_id),
@@ -375,44 +375,7 @@ export function AccountConfiguration({
           />
         )}
       </section>
-      <section aria-labelledby="config-official">
-        <h2 id="config-official">Catálogo de componentes ICE24</h2>
-        {officialComponents.length === 0 ? (
-          <p>ICE24 aún no publica componentes en el catálogo oficial.</p>
-        ) : (
-          <ul className="config-chips">
-            {officialComponents.map((entry) => (
-              <li key={entry.id}>{modelName(entry)}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section aria-labelledby="config-own">
-        <h2 id="config-own">Componentes propios de la cuenta</h2>
-        {catalog.items.length === 0 ? (
-          <p>
-            Aún no hay componentes propios. Créalos desde la pestaña «Componentes» del expediente de
-            una máquina.
-          </p>
-        ) : (
-          <ul className="config-list">
-            {catalog.items.map((entry) => (
-              <li key={entry.id} className="config-card">
-                <h3>
-                  {entry.name} <span className="config-type">· {entry.code}</span>
-                </h3>
-                <p>
-                  {entry.status === "active" ? "Activo" : "Retirado"}
-                  {entry.maintenanceActivity &&
-                    ` · ${entry.maintenanceActivity.name} cada ${formatFrequency(
-                      entry.maintenanceActivity.defaultFrequency,
-                    )}`}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <CatalogPanel client={client} models={models} canEdit={editing} hasMfa={hasMfa} />
     </div>
   );
 }

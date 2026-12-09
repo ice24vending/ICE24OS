@@ -274,7 +274,7 @@ describe("TASK-F4-18 account catalog scope, isolation and authorization", () => 
       ])
     ).rows[0];
     expect(stored).toMatchObject({ scope: "ACCOUNT", account_id: a });
-    expect(stored.data.schemaVersion).toBe(1);
+    expect(stored.data.schemaVersion).toBe(2);
     expect(stored.data.maintenanceActivity.executionGuide).toEqual(activity.executionGuide);
     expect(
       (await catalog.detail(req("ownerA"), entryA.id)).maintenanceActivity?.executionGuide,
@@ -497,6 +497,125 @@ describe("TASK-F4-18 account catalog scope, isolation and authorization", () => 
       "UV-LAMP",
     ]);
     await expect(catalog.list(req("ownerA"), { cursor: "!!" })).rejects.toThrow("cursor");
+  });
+
+  it("UXD-27 edits official metadata with scope, concurrency, audit and immutable published definitions", async () => {
+    const maker = (await templates.catalog(req("admin"), {
+      code: "MAKER27",
+      name: "Fabricante ficticio",
+      kind: "manufacturer",
+    })) as RecordRow;
+    const model = (await templates.models(req("admin"), {
+      code: "MODEL27",
+      name: "Modelo ficticio",
+      manufacturerId: maker.id,
+      equipmentType: "ice_450",
+      nominalCapacity: 1,
+      characteristics: {},
+    })) as RecordRow;
+    const definition = {
+      changeSummary: "Definición ficticia de prueba",
+      systems: [officialSystem.id],
+      components: [official.id],
+      activities: [
+        {
+          code: "TEST27",
+          name: "Trabajo ficticio",
+          category: "maintenance",
+          triggerType: "time",
+          frequencyDays: 30,
+          triggerDescription: "",
+          responsibleRole: "TC",
+          checklist: [{ code: "CHECK", label: "Comprobar", required: true }],
+          fields: [],
+          evidenceRules: { required: false, minimumFiles: 0 },
+          escalationRules: { afterHours: 24, notifyRole: "OW" },
+          criticality: "low",
+          plannedParts: [{ code: "CMP", name: "Compresor congelado", quantity: 1, unit: "pieza" }],
+        },
+      ],
+    };
+    const draft = (await templates.versions(req("admin"), model.id, definition)) as RecordRow;
+    await templates.template(req("admin"), draft.id, retire, "publish");
+    const frozen = (
+      await pool.query("select definition from equipment.template_versions where id=$1", [draft.id])
+    ).rows[0].definition;
+    const input = {
+      name: "Compresor actualizado",
+      description: "Descripción ficticia del catálogo",
+      iconKey: "compressor",
+      compatibleModelIds: [model.id],
+      isSparePart: true,
+    };
+    for (const actor of ["ownerA", "ownerB", "readerA"])
+      await expect(templates.updateCatalog(req(actor), official.id, input)).rejects.toThrow(
+        "not authorized",
+      );
+    const withoutMfa = req("admin");
+    withoutMfa.identityClaims!.aal = "aal1";
+    await expect(templates.updateCatalog(withoutMfa, official.id, input)).rejects.toThrow(
+      "not authorized",
+    );
+    await expect(
+      templates.updateCatalog(req("admin"), official.id, {
+        ...input,
+        compatibleModelIds: [randomUUID()],
+      }),
+    ).rejects.toThrow("models");
+    const updated = await templates.updateCatalog(req("admin"), official.id, input);
+    expect(updated).toMatchObject({ row_version: 2, scope: "OFFICIAL", data: input });
+    await expect(templates.updateCatalog(req("admin"), official.id, input)).rejects.toThrow(
+      "Version",
+    );
+    expect(
+      ((await templates.catalog(req("ownerA"))) as RecordRow[]).find(
+        (row) => row.id === official.id,
+      )?.data,
+    ).toMatchObject(input);
+    expect(
+      (
+        await pool.query("select definition from equipment.template_versions where id=$1", [
+          draft.id,
+        ])
+      ).rows[0].definition,
+    ).toEqual(frozen);
+    expect(
+      (
+        await pool.query(
+          "select operation from audit.events where entity_id=$1 and operation='CATALOG_UPDATED'",
+          [official.id],
+        )
+      ).rowCount,
+    ).toBe(1);
+    const own = await catalog.create(req("ownerA"), {
+      ...input,
+      code: "SPARE27",
+      kind: "component",
+    });
+    expect(own.partNumber).toBeUndefined();
+    expect(own.supplier).toBeUndefined();
+    await expect(catalog.detail(req("ownerB"), own.id)).rejects.toThrow();
+    await expect(templates.updateCatalog(req("admin"), own.id, input)).rejects.toThrow();
+    await expect(catalog.update(req("ownerB"), own.id, input)).rejects.toThrow();
+    const changed = await catalog.update(req("ownerA"), own.id, {
+      ...input,
+      partNumber: "DEMO27",
+      supplier: "Texto ficticio",
+    });
+    expect(changed).toMatchObject({ version: 2, partNumber: "DEMO27", supplier: "Texto ficticio" });
+    await expect(catalog.update(req("ownerA"), own.id, input)).rejects.toThrow("Version");
+    await catalog.retire(req("ownerA", 2), own.id, retire);
+    // A version-1 record without metadata remains readable with a generic icon and no invented compatibility.
+    const legacyId = randomUUID();
+    await pool.query(
+      "insert into equipment.catalog_entries(id,scope,account_id,kind,code,data) values($1,'ACCOUNT',$2,'component','LEGACY27',$3)",
+      [legacyId, a, JSON.stringify({ schemaVersion: 1, name: "Legado" })],
+    );
+    expect(await catalog.detail(req("ownerA"), legacyId)).toMatchObject({
+      iconKey: "generic",
+      compatibleModelIds: [],
+      description: null,
+    });
   });
 
   it("keeps ACCOUNT_READ_ONLY for account mutations", async () => {

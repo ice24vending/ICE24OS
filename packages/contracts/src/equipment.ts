@@ -120,12 +120,62 @@ export const machineAttentionSchema = z.strictObject({
 });
 export type MachineAttention = z.infer<typeof machineAttentionSchema>;
 export const machineAttentionOpenApi = z.toJSONSchema(machineAttentionSchema);
-export const catalogInputSchema = z.strictObject({
-  code: z.string().regex(/^[A-Z0-9_-]{2,40}$/),
-  name,
-  kind: z.enum(["manufacturer", "system", "component", "characteristic"]),
-  unit: z.string().max(40).optional(),
+/** UXD-27: a spare part is a reusable component, never a stock or consumption record. */
+export const componentIconSchema = z.enum([
+  "generic",
+  "filter",
+  "lamp",
+  "condenser",
+  "pump",
+  "valve",
+  "compressor",
+  "tank",
+]);
+export type ComponentIcon = z.infer<typeof componentIconSchema>;
+export const componentMetadataSchema = z.strictObject({
+  iconKey: componentIconSchema.optional(),
+  isSparePart: z.boolean().optional(),
+  compatibleModelIds: z
+    .array(id)
+    .max(100)
+    .refine((ids) => new Set(ids).size === ids.length, "Duplicate compatible model")
+    .optional(),
+  partNumber: z.string().trim().min(1).max(100).optional(),
+  supplier: z.string().trim().min(1).max(200).optional(),
 });
+const sparePartHasDefinition = (value: {
+  isSparePart?: boolean | undefined;
+  description?: string | null | undefined;
+  compatibleModelIds?: string[] | undefined;
+}) => !value.isSparePart || (!!value.description?.trim() && !!value.compatibleModelIds?.length);
+const componentMetadataOnly = (value: {
+  kind: string;
+  isSparePart?: boolean | undefined;
+  compatibleModelIds?: string[] | undefined;
+  partNumber?: string | undefined;
+  supplier?: string | undefined;
+}) =>
+  value.kind === "component" ||
+  (!value.isSparePart && !value.compatibleModelIds?.length && !value.partNumber && !value.supplier);
+export const catalogInputSchema = z
+  .strictObject({
+    code: z.string().regex(/^[A-Z0-9_-]{2,40}$/),
+    name,
+    kind: z.enum(["manufacturer", "system", "component", "characteristic"]),
+    unit: z.string().max(40).optional(),
+    description: z.string().trim().min(1).max(1000).optional(),
+    ...componentMetadataSchema.shape,
+  })
+  .refine(componentMetadataOnly, "Only components have spare part metadata")
+  .refine(sparePartHasDefinition, "Spare parts require description and compatible models");
+export const updateOfficialCatalogEntrySchema = z
+  .strictObject({
+    name,
+    description: z.string().trim().min(1).max(1000).optional(),
+    unit: z.string().trim().min(1).max(40).optional(),
+    ...componentMetadataSchema.shape,
+  })
+  .refine(sparePartHasDefinition, "Spare parts require description and compatible models");
 export const modelInputSchema = z.strictObject({
   code: z.string().regex(/^[A-Z0-9_-]{2,40}$/),
   name,
@@ -364,7 +414,8 @@ export type TemplateDefinition = z.infer<typeof templateInputSchema>;
 
 // TASK-F4-18 (RA-01, RF-TPL-013): account-owned catalog entries. Additive to /v1; the
 // persisted `data` carries ACCOUNT_CATALOG_DATA_VERSION so future shapes stay readable.
-export const ACCOUNT_CATALOG_DATA_VERSION = 1 as const;
+// Version 2 adds optional metadata. Reads still accept version 1 and pre-versioned rows.
+export const ACCOUNT_CATALOG_DATA_VERSION = 2 as const;
 export const catalogScopeSchema = z.enum(["OFFICIAL", "ACCOUNT"]);
 export const accountCatalogKindSchema = z.enum(["component", "characteristic"]);
 export const accountCatalogStatusSchema = z.enum(["active", "retired"]);
@@ -392,6 +443,7 @@ const accountCatalogDefinition = {
   description: z.string().trim().min(1).max(1000).optional(),
   unit: z.string().trim().min(1).max(40).optional(),
   maintenanceActivity: accountMaintenanceActivitySchema.optional(),
+  ...componentMetadataSchema.shape,
 };
 const onlyComponentsHaveActivity = (v: { kind: string; maintenanceActivity?: unknown }) =>
   v.kind === "component" || v.maintenanceActivity === undefined;
@@ -401,9 +453,13 @@ export const createAccountCatalogEntrySchema = z
     kind: accountCatalogKindSchema,
     ...accountCatalogDefinition,
   })
-  .refine(onlyComponentsHaveActivity, "Only components define a maintenance activity");
+  .refine(onlyComponentsHaveActivity, "Only components define a maintenance activity")
+  .refine(componentMetadataOnly, "Only components have spare part metadata")
+  .refine(sparePartHasDefinition, "Spare parts require description and compatible models");
 /** Replaces the editable definition; code and kind are immutable. */
-export const updateAccountCatalogEntrySchema = z.strictObject(accountCatalogDefinition);
+export const updateAccountCatalogEntrySchema = z
+  .strictObject(accountCatalogDefinition)
+  .refine(sparePartHasDefinition, "Spare parts require description and compatible models");
 export const retireAccountCatalogEntrySchema = z.strictObject({
   reason,
   confirmation: z.literal(true),
@@ -418,6 +474,7 @@ export const accountCatalogEntrySchema = z.strictObject({
   code: z.string(),
   name: z.string(),
   description: z.string().nullable(),
+  ...componentMetadataSchema.shape,
   unit: z.string().nullable(),
   maintenanceActivity: accountMaintenanceActivitySchema.nullable(),
   status: accountCatalogStatusSchema,
@@ -441,6 +498,34 @@ export type UpdateAccountCatalogEntry = z.infer<typeof updateAccountCatalogEntry
 export type AccountCatalogQuery = z.infer<typeof accountCatalogQuerySchema>;
 export type AccountCatalogEntry = z.infer<typeof accountCatalogEntrySchema>;
 export type AccountCatalogPage = z.infer<typeof accountCatalogPageSchema>;
+
+/** Validated projection of the existing /catalogs resource; excludes account ownership data. */
+export const catalogEntrySchema = z.strictObject({
+  id,
+  kind: z.enum(["manufacturer", "system", "component", "characteristic"]),
+  code: z.string(),
+  scope: catalogScopeSchema,
+  status: accountCatalogStatusSchema,
+  row_version: z.number().int().positive(),
+  data: z.strictObject({
+    schemaVersion: z.union([z.literal(1), z.literal(2)]).optional(),
+    code: z.string().optional(),
+    kind: z.string().optional(),
+    name: z.string(),
+    description: z.string().nullable().optional(),
+    unit: z.string().nullable().optional(),
+    maintenanceActivity: accountMaintenanceActivitySchema.optional(),
+    ...componentMetadataSchema.shape,
+  }),
+});
+export type CatalogEntry = z.infer<typeof catalogEntrySchema>;
+export const catalogOpenApi = {
+  list: z.toJSONSchema(catalogEntrySchema.array()),
+  entry: z.toJSONSchema(catalogEntrySchema),
+  create: z.toJSONSchema(catalogInputSchema),
+  update: z.toJSONSchema(updateOfficialCatalogEntrySchema),
+  retire: z.toJSONSchema(retireAccountCatalogEntrySchema),
+};
 
 // TASK-F4-19 (RA-01, RF-TPL-014): components configured on each machine. Origin is derived by
 // the server from the template and the catalog scope; clients never send it.
@@ -484,6 +569,8 @@ export const machineComponentConfigSchema = z.strictObject({
       name: z.string(),
       scope: catalogScopeSchema,
       status: accountCatalogStatusSchema,
+      description: z.string().nullable().optional(),
+      ...componentMetadataSchema.shape,
     })
     .nullable(),
   origin: machineComponentOriginSchema,

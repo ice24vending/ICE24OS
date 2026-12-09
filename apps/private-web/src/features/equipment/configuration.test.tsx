@@ -103,12 +103,22 @@ const components: MachineComponents = {
   history: [],
 };
 const catalog = [
-  { id: COMPONENT, kind: "component", code: "CMP", scope: "OFFICIAL", data: { name: "Compresor" } },
+  {
+    id: COMPONENT,
+    kind: "component",
+    code: "CMP",
+    scope: "OFFICIAL",
+    status: "active",
+    row_version: 1,
+    data: { name: "Compresor" },
+  },
   {
     id: OWN,
     kind: "component",
     code: "UV",
     scope: "ACCOUNT",
+    status: "active",
+    row_version: 1,
     data: {
       name: "Filtro UV",
       maintenanceActivity: {
@@ -126,6 +136,8 @@ const catalog = [
     kind: "component",
     code: "PUMP",
     scope: "OFFICIAL",
+    status: "active",
+    row_version: 1,
     data: { name: "Bomba" },
   },
 ];
@@ -159,6 +171,9 @@ function bff(routes: Record<string, Answer | Answer[] | (() => Answer)>) {
     const route =
       routes[`${method} ${path}`] ??
       routes[path] ??
+      (path === "technical-models"
+        ? { body: [{ id: MODEL, data: { name: "ICE24 450" } }] }
+        : undefined) ??
       (path.endsWith("/schedules") ? { body: [] } : undefined);
     const answer = Array.isArray(route)
       ? (route.shift() ?? { status: 500, body: {} })
@@ -818,7 +833,10 @@ describe("Configuración de cuenta", () => {
     "account-frequency-overrides": {
       body: { current: [override({ scope: "ACCOUNT", machineId: null, activityCode: "FILTER" })] },
     },
-    "account-catalog-entries": { body: { items: [], nextCursor: null } },
+    "account-catalog-entries?limit=100": {
+      body: { items: [], page: { nextCursor: null, hasMore: false } },
+    },
+    catalogs: { body: catalog.filter((row) => row.scope === "OFFICIAL") },
     machines: { body: [{ id: MACHINE, model_id: MODEL, operational_status: "off" }] },
     [`technical-models/${MODEL}/frequencies`]: { body: model },
   });
@@ -910,12 +928,12 @@ describe("Configuración de cuenta", () => {
       /^Limpieza sanitaria/,
     );
     expect(screen.queryByText("CLEAN")).toBeNull();
-    const official = screen.getByRole("region", { name: "Catálogo de componentes ICE24" });
-    expect(
-      within(official)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent),
-    ).toEqual(["Compresor", "Filtro de agua"]);
+    const official = await screen.findByRole("table", {
+      name: "Catálogo de componentes y refacciones",
+    });
+    expect(within(official).getByText("Compresor")).toBeTruthy();
+    expect(within(official).getByText("Bomba")).toBeTruthy();
+    expect(within(official).getAllByText("ICE24")).toHaveLength(2);
     await expectNoAxeViolations(container);
   });
 });

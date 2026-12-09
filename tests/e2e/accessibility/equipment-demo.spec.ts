@@ -162,10 +162,15 @@ for (const width of [375, 1440])
       await accessible(page);
       await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
       await expect(
-        page.getByRole("heading", { name: /Prefiltro de sedimentos de 20 pulgadas/ }),
+        page
+          .getByRole("table", { name: "Catálogo de componentes y refacciones" })
+          .getByText("Prefiltro de sedimentos de 20 pulgadas", { exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByRole("region", { name: "Catálogo de componentes ICE24" }).getByRole("listitem"),
+        page
+          .getByRole("table", { name: "Catálogo de componentes y refacciones" })
+          .getByRole("row")
+          .filter({ hasText: "ICE24" }),
       ).toHaveCount(5);
       await expect(
         page.getByRole("heading", { name: /^Sanitizar depósito de agua/ }),

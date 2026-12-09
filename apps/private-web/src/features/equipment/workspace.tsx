@@ -17,6 +17,7 @@ import { Button, Dialog, type IconName } from "@ice24/ui";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
+import { CatalogPanel } from "./catalog-panel";
 import { AccountConfiguration } from "./account-configuration";
 import { UsersTable } from "../users/users-table";
 import { AccountSummary, type AccountRow } from "./account-summary";
@@ -658,6 +659,7 @@ export function EquipmentWorkspace({
               <AccountConfiguration
                 client={client}
                 mode={accountConfiguration}
+                hasMfa={Boolean(access?.hasMfa)}
                 models={models}
                 officialComponents={catalog.filter(
                   (c) => c.scope === "OFFICIAL" && c.kind === "component",
@@ -723,6 +725,15 @@ export function EquipmentWorkspace({
                 }
               />
             )}
+          {tab === "templates" && (
+            <CatalogPanel
+              client={client}
+              models={models}
+              scope="OFFICIAL"
+              canEdit={!disabled}
+              hasMfa={Boolean(access?.hasMfa)}
+            />
+          )}
           {tab === "templates" && (
             <TemplatePanel
               models={models}
@@ -1282,7 +1293,7 @@ function TemplatePanel({
   return (
     <article>
       <Editor
-        title="Nuevo elemento de catálogo"
+        title="Nuevo fabricante, sistema o característica"
         disabled={disabled}
         fields={[
           {
@@ -1292,7 +1303,6 @@ function TemplatePanel({
             options: [
               { value: "manufacturer", label: "Fabricante" },
               { value: "system", label: "Sistema" },
-              { value: "component", label: "Componente" },
               { value: "characteristic", label: "Característica" },
             ],
           },
