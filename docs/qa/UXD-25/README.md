@@ -14,6 +14,13 @@ pruebas ejecutadas, adaptadores de prueba y validación pendiente; no acredita C
 
 ## Alcance y compatibilidad
 
+Se retiró intencionalmente `<MaintenanceNavigation current="orders" />` de la pantalla
+de ejecución: las pestañas Calendario, Lista, Tickets y Órdenes ocupaban espacio vertical
+en móvil y dificultaban mantener visibles el progreso y las acciones de campo. Permanecen
+«Volver a la orden», los breadcrumbs y el progreso navegable de los cuatro apartados.
+La decisión queda sujeta a la aprobación UX de las baselines. Este ajuste documental
+de revisión no cambia la interfaz ni requiere regenerar capturas.
+
 La ejecución se compone de diagnóstico, actividades realizadas, pruebas y recomendación.
 Las opciones pertenecen a la definición versionada del trabajo. La definición congelada
 en la orden y en el paquete descargado es la fuente para interpretar y validar respuestas.

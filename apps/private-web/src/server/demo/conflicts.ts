@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   conflictFields,
+  conflictFieldValue,
   conflictExecution,
   conflictResolutionSchema,
   synchronizationConflictSchema,
@@ -46,7 +47,8 @@ export function recordDemoConflict(
       server,
       fields: conflictFields.filter(
         (field) =>
-          JSON.stringify(local.execution[field]) !== JSON.stringify(server.execution?.[field]),
+          JSON.stringify(conflictFieldValue(local.execution, field)) !==
+          JSON.stringify(conflictFieldValue(server.execution, field)),
       ),
       state: "conflict",
       resolution: null,
