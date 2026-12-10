@@ -158,6 +158,24 @@ function PrivateShellView({
     };
   }, []);
 
+  // Chrome leaves a partly visible control where it is on focus, even with its center under a
+  // fixed bar (WCAG 2.4.11). Keyboard focus only: moving a clicked link would cancel the click.
+  useEffect(() => {
+    const reveal = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+      const root = getComputedStyle(document.documentElement);
+      const box = target.getBoundingClientRect();
+      const start = Number.parseFloat(root.getPropertyValue("--shell-sticky-start")) || 0;
+      const end =
+        innerHeight - (Number.parseFloat(root.getPropertyValue("--shell-sticky-end")) || 0);
+      if (box.height < end - start && (box.top < start || box.bottom > end))
+        target.scrollIntoView({ block: "nearest" });
+    };
+    document.addEventListener("focusin", reveal);
+    return () => document.removeEventListener("focusin", reveal);
+  }, []);
+
   // Following a row link remembers where the list was read, for its explicit return (UXD-20).
   useEffect(() => {
     const remember = (event: MouseEvent) => {

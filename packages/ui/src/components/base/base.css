@@ -1479,7 +1479,10 @@ th[aria-sort] .ids-table__sort {
 
 .ids-table__cell--mono {
   color: var(--color-text-brand);
-  /* Folios in the reading font with aligned digits: a monospace face read as code (UXD P2). */
+  /* Folios in the reading font with aligned digits: a monospace face read as code (UXD P2).
+     Same size and weight as before, so columns keep their width. */
+  font: var(--font-mono-weight) var(--font-mono-size) / var(--font-mono-line-height)
+    var(--font-family-sans);
   font-variant-numeric: tabular-nums;
   /* A folio is read as one token: never split at its hyphens. */
   white-space: nowrap;
