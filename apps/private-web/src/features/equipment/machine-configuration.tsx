@@ -18,6 +18,12 @@ import { FailureError, toFailure, type Failure } from "../../components/system-s
 import { ServiceState } from "../../components/system-state/service-state";
 import type { EquipmentClient } from "./configuration-client";
 import { ExecutionGuideEditor } from "./execution-guide-editor";
+import {
+  CatalogMetadataFields,
+  ComponentIconView,
+  readCatalogMetadata,
+  type CatalogModel,
+} from "./catalog-metadata";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import {
   ACTIVITY_TYPE_LABELS,
@@ -197,18 +203,20 @@ export function MachineComponentsPanel({
 }) {
   const [ownGuide, setOwnGuide] = useState<ExecutionGuide>();
   const [ownGuideDirty, setOwnGuideDirty] = useState(false);
+  const [chosen, setChosen] = useState("");
   useUnsavedChanges(ownGuideDirty);
   const load = useCallback(
     async () =>
       Promise.all([
         client.get<MachineComponents>(`machines/${machineId}/components`),
         client.get<CatalogRow[]>("catalogs"),
+        client.get<CatalogModel[]>("technical-models"),
       ]),
     [client, machineId],
   );
   const { data, failure, reload } = useResource(load);
   if (!data) return <SectionState failure={failure} onRetry={reload} />;
-  const [components, catalog] = data;
+  const [components, catalog, models] = data;
   const editing = mode === "edit";
   const byId = new Map(catalog.map((row) => [row.id, row]));
   const configured = new Set(components.current.map((row) => row.componentCatalogId));
@@ -239,6 +247,7 @@ export function MachineComponentsPanel({
         />
       ) : (
         <Table
+          className="machine-components-catalog"
           caption="Componentes de la máquina"
           captionHidden
           rows={components.current}
@@ -251,6 +260,15 @@ export function MachineComponentsPanel({
               cell: (row) => (
                 <>
                   <strong>{row.component?.name ?? "Componente de un propietario anterior"}</strong>
+                  {row.component && <ComponentIconView iconKey={row.component.iconKey} />}
+                  {row.component && (
+                    <p>Procedencia: {row.component.scope === "OFFICIAL" ? "ICE24" : "Propio"}</p>
+                  )}
+                  {row.component && (
+                    <p className="catalog-description">
+                      {row.component.description || "Sin descripción registrada."}
+                    </p>
+                  )}
                   <p>{ORIGIN_LABELS[row.origin]}</p>
                   {activityOf(byId.get(row.componentCatalogId)) && (
                     <p>
@@ -342,7 +360,12 @@ export function MachineComponentsPanel({
         >
           <label>
             Componente
-            <select name="componentCatalogId" required defaultValue="">
+            <select
+              name="componentCatalogId"
+              required
+              value={chosen}
+              onChange={(event) => setChosen(event.target.value)}
+            >
               <option value="" disabled>
                 Selecciona un componente
               </option>
@@ -353,6 +376,14 @@ export function MachineComponentsPanel({
               ))}
             </select>
           </label>
+          {chosen && (
+            <div>
+              <ComponentIconView iconKey={byId.get(chosen)?.data?.iconKey} />
+              <p className="catalog-description">
+                {String(byId.get(chosen)?.data?.description || "Sin descripción registrada.")}
+              </p>
+            </div>
+          )}
           {available.length === 0 && (
             <p className="config-hint">
               Todos los componentes del catálogo ya están en la máquina.
@@ -371,6 +402,7 @@ export function MachineComponentsPanel({
               code: String(form.get("code")).trim().toUpperCase(),
               kind: "component",
               name: String(form.get("name")).trim(),
+              ...readCatalogMetadata(form),
               ...(String(form.get("description")).trim()
                 ? { description: String(form.get("description")).trim() }
                 : {}),
@@ -428,10 +460,7 @@ export function MachineComponentsPanel({
               Nombre
               <input name="name" required maxLength={200} />
             </label>
-            <label>
-              Descripción (opcional)
-              <input name="description" maxLength={1000} />
-            </label>
+            <CatalogMetadataFields models={models ?? []} />
             <label>
               Código de la actividad
               <input name="activityCode" required maxLength={40} pattern="[A-Za-z0-9_\-]{2,40}" />

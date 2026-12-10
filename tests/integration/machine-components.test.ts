@@ -694,4 +694,56 @@ describe("TASK-F4-19 machine component configuration", () => {
         .rows[0].n,
     ).toBe(11);
   });
+
+  it("enforces model compatibility on add and projects metadata without changing installed history", async () => {
+    const otherModel = (await templates.models(req("admin"), {
+      code: "OTHER_MODEL",
+      name: "Modelo ficticio incompatible",
+      manufacturerId: ids.MFG,
+      equipmentType: "water_vending",
+      nominalCapacity: 450,
+      characteristics: {},
+    })) as RecordRow;
+    const input = {
+      code: "SPARE_27",
+      name: "Bomba ficticia",
+      kind: "component" as const,
+      description: "Refacción ficticia sin número ni proveedor",
+      iconKey: "pump" as const,
+      isSparePart: true,
+      compatibleModelIds: [otherModel.id],
+    };
+    const part = await catalog.create(req("ownerB"), input);
+    await expect(
+      components.add(req("ownerB"), machine.id, {
+        componentCatalogId: part.id,
+        ...reason,
+      }),
+    ).rejects.toThrow("not compatible");
+    const modelId = (
+      await pool.query("select model_id from equipment.machines where id=$1", [machine.id])
+    ).rows[0].model_id as string;
+    await catalog.update(req("ownerB", part.version), part.id, {
+      name: input.name,
+      description: input.description,
+      iconKey: input.iconKey,
+      isSparePart: true,
+      compatibleModelIds: [modelId],
+    });
+    const added = await components.add(req("ownerB"), machine.id, {
+      componentCatalogId: part.id,
+      ...reason,
+    });
+    expect(added.component).toMatchObject({
+      scope: "ACCOUNT",
+      description: input.description,
+      iconKey: "pump",
+      isSparePart: true,
+      compatibleModelIds: [modelId],
+    });
+    expect(added.component?.partNumber).toBeUndefined();
+    expect(added.component?.supplier).toBeUndefined();
+    const legacy = current(await file("ownerB"), ids.CMP1)!;
+    expect(legacy.component).toMatchObject({ iconKey: "generic", compatibleModelIds: [] });
+  });
 });

@@ -25,6 +25,7 @@ export function administrationCatalog(request: DemoRequest) {
     {
       id: demoIds.catalog(101),
       kind: "system",
+      scope: "OFFICIAL",
       code: "REFRIGERACION",
       data: { name: "Refrigeración" },
       status: "active",
@@ -33,6 +34,7 @@ export function administrationCatalog(request: DemoRequest) {
     {
       id: demoIds.catalog(102),
       kind: "system",
+      scope: "OFFICIAL",
       code: "PURIFICACION",
       data: { name: "Purificación de agua" },
       status: "active",
@@ -41,6 +43,7 @@ export function administrationCatalog(request: DemoRequest) {
     {
       id: demoIds.catalog(103),
       kind: "manufacturer",
+      scope: "OFFICIAL",
       code: "ICE24",
       data: { name: "ICE24" },
       status: "active",

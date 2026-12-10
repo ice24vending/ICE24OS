@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { apiErrorSchema, maintenanceQuerySchema, ticketQuerySchema } from "@ice24/contracts";
+import {
+  accountCatalogQuerySchema,
+  apiErrorSchema,
+  maintenanceQuerySchema,
+  ticketQuerySchema,
+} from "@ice24/contracts";
 import { readBrowserSession, requireValidCsrf } from "../../../server/session/session";
 import { callPrivateApi } from "../../../server/session/supabase-auth";
 
@@ -65,7 +70,22 @@ async function forward(request: Request, write: boolean) {
         return NextResponse.json({ message: "Filtros no válidos." }, { status: 400 });
       path = `tickets?${new URLSearchParams(Object.entries(query.data).map(([key, value]) => [key, String(value)]))}`;
     }
-    if (!maintenance && !tickets && !allowedPath.test(path) && (write || !memberPath.test(path)))
+    const catalog = !write && path.startsWith("account-catalog-entries?");
+    if (catalog) {
+      const query = accountCatalogQuerySchema.safeParse(
+        Object.fromEntries(new URLSearchParams(path.split("?")[1])),
+      );
+      if (!query.success)
+        return NextResponse.json({ message: "Filtros no válidos." }, { status: 400 });
+      path = `account-catalog-entries?${new URLSearchParams(Object.entries(query.data).map(([key, value]) => [key, String(value)]))}`;
+    }
+    if (
+      !catalog &&
+      !maintenance &&
+      !tickets &&
+      !allowedPath.test(path) &&
+      (write || !memberPath.test(path))
+    )
       return NextResponse.json({ message: "Ruta no permitida" }, { status: 400 });
     const response = await callPrivateApi(path, session, init);
     if (!response.ok) {

@@ -48,6 +48,7 @@ docs/qa/phase-6/ux-review/manifest.json
 /.github/hooks/
 /.github/skills/
 /graphify-out/
+/.impeccable/
 /skills-lock.json
 
 # Generated F7 review videos and player

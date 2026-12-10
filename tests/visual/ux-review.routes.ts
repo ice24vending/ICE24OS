@@ -715,6 +715,36 @@ export const matrixRoutes = (entries: readonly StoryEntry[]): ReviewRoute[] =>
     });
 
 export const REVIEW_ROUTES: readonly ReviewRoute[] = [
+  component(
+    "iconos-componentes",
+    "Íconos de catálogo",
+    "base-iconos--juego",
+    "UXD-27: catálogo de íconos lineales, incluidas las ocho categorías de componentes; cada forma acompaña su nombre.",
+  ),
+  {
+    id: "catalogo-componentes",
+    title: "Catálogo · Componentes y refacciones",
+    path: "/account",
+    review:
+      "UXD-27: procedencia, descripción e ícono con texto; detalle oficial de consulta, alta propia con compatibilidad y datos opcionales. Datos ficticios.",
+    states: [
+      {
+        id: "refacciones",
+        label: "Refacciones",
+        steps: [{ click: "Componentes y frecuencias" }, { click: "Refacciones", role: "radio" }],
+      },
+      {
+        id: "oficial",
+        label: "Detalle ICE24",
+        steps: [{ click: "Componentes y frecuencias" }, { click: "Ver Compresor" }],
+      },
+      {
+        id: "alta",
+        label: "Crear componente propio",
+        steps: [{ click: "Componentes y frecuencias" }, { click: "Crear componente propio" }],
+      },
+    ],
+  },
   ...["Componentes", "Frecuencias y alertas", "Calendario"].map((tab, index): ReviewRoute => ({
     id: `machine-record-${["components", "frequencies", "calendar"][index]}`,
     title: `Ficha de máquina · ${tab}`,

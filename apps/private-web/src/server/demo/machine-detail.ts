@@ -6,13 +6,15 @@ import {
   moveInputSchema,
   transitionInputSchema,
   updateMachineComponentSchema,
+  addMachineComponentSchema,
+  machineComponentTransitionSchema,
   type MachineDetail,
   type MachineComponents,
   type ErrorCode,
   type MachineMetadata,
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
-import { equipmentMachine, equipmentComponents } from "./equipment";
+import { equipmentMachine, equipmentComponents, equipmentCatalog } from "./equipment";
 import { at, DEMO_MODELS, demoIds } from "./fixtures";
 
 type DemoMachineDetail = Omit<ReturnType<typeof equipmentMachine>, keyof MachineDetail> &
@@ -68,7 +70,7 @@ export function demoMachineDetailResponse(
   init: RequestInit,
 ): Response | null {
   const match =
-    /^machines\/([0-9a-f-]{36})(?:\/(status|timeline|location-history|ownership-history|components|operational-status|moves|retire)(?:\/([0-9a-f-]{36}))?)?$/.exec(
+    /^machines\/([0-9a-f-]{36})(?:\/(status|timeline|location-history|ownership-history|components|operational-status|moves|retire)(?:\/([0-9a-f-]{36})(?:\/(activate|deactivate))?)?)?$/.exec(
       route,
     );
   if (!match) return null;
@@ -78,7 +80,7 @@ export function demoMachineDetailResponse(
   if (
     method !== "GET" &&
     (section === "components"
-      ? method !== "PATCH" || !match[3]
+      ? method !== "PATCH" && method !== "POST"
       : !["", "operational-status", "moves", "retire"].includes(section ?? ""))
   )
     return null;
@@ -155,7 +157,32 @@ export function demoMachineDetailResponse(
     sessions.set(key, state);
   }
   if (!write) {
-    if (section === "components") return Response.json(state.components);
+    if (section === "components") {
+      const catalog = equipmentCatalog(request);
+      return Response.json({
+        ...state.components,
+        current: state.components.current.map((row) => {
+          const entry = catalog.find((item) => item.id === row.componentCatalogId);
+          return entry
+            ? {
+                ...row,
+                component: {
+                  code: entry.code,
+                  name: entry.data.name,
+                  scope: entry.scope,
+                  status: entry.status,
+                  description: entry.data.description,
+                  iconKey: entry.data.iconKey,
+                  isSparePart: entry.data.isSparePart,
+                  compatibleModelIds: entry.data.compatibleModelIds,
+                  partNumber: entry.data.partNumber,
+                  supplier: entry.data.supplier,
+                },
+              }
+            : row;
+        }),
+      });
+    }
     if (section === "timeline") return Response.json(state.events);
     if (section === "location-history" || section === "ownership-history")
       return Response.json(
@@ -200,6 +227,55 @@ export function demoMachineDetailResponse(
   } catch {
     return fail(400, "VALIDATION_FAILED", "Datos inválidos.");
   }
+  if (section === "components" && method === "POST" && !match[3]) {
+    const parsed = addMachineComponentSchema.safeParse(body);
+    if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa el componente y el motivo.");
+    const entry = equipmentCatalog(request).find(
+      (item) => item.id === parsed.data.componentCatalogId && item.kind === "component",
+    );
+    if (!entry) return fail(404, "NOT_FOUND", "Componente no disponible.");
+    if (
+      state.machine.operational_status === "retired" ||
+      state.components.current.some((row) => row.componentCatalogId === entry.id)
+    )
+      return fail(409, "CONFLICT", "No se puede agregar el componente.");
+    if (
+      entry.data.compatibleModelIds?.length &&
+      !entry.data.compatibleModelIds.includes(fixture.model_id)
+    )
+      return fail(409, "CONFLICT", "El componente no es compatible con este modelo.");
+    const row: MachineComponents["current"][number] = {
+      id: randomUUID(),
+      machineId: fixture.id,
+      componentCatalogId: entry.id,
+      component: {
+        code: entry.code,
+        name: entry.data.name,
+        scope: entry.scope,
+        status: entry.status,
+        description: entry.data.description,
+        iconKey: entry.data.iconKey,
+        isSparePart: entry.data.isSparePart,
+        compatibleModelIds: entry.data.compatibleModelIds,
+        partNumber: entry.data.partNumber,
+        supplier: entry.data.supplier,
+      },
+      origin: entry.scope === "ACCOUNT" ? "ACCOUNT_CUSTOM" : "TEMPLATE_OPTIONAL",
+      status: "active",
+      validFrom: new Date(request.now).toISOString(),
+      validTo: null,
+      actorId: request.subject.userId,
+      reason: parsed.data.reason,
+      version: 1,
+      model: null,
+      installedOn: null,
+      warrantyUntil: null,
+    };
+    state.components.current.push(row);
+    state.components.history.push(row);
+    state.receipts.set(receiptKey, { fingerprint, result: row });
+    return Response.json(row, { status: 201 });
+  }
   const component =
     section === "components"
       ? state.components.current.find((row) => row.componentCatalogId === match[3])
@@ -227,6 +303,37 @@ export function demoMachineDetailResponse(
   const now = new Date(request.now).toISOString();
   let result: unknown;
   if (component) {
+    if (match[4]) {
+      const parsed = machineComponentTransitionSchema.safeParse(body);
+      if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa el motivo.");
+      const active = match[4] === "activate";
+      if (
+        (component.status === "active") === active ||
+        (active &&
+          !equipmentCatalog(request).some((entry) => entry.id === component.componentCatalogId))
+      )
+        return fail(409, "CONFLICT", "El estado del componente no permite el cambio.");
+      const changed = {
+        ...component,
+        id: randomUUID(),
+        status: active ? ("active" as const) : ("inactive" as const),
+        version: component.version + 1,
+        reason: parsed.data.reason,
+        validFrom: now,
+      };
+      state.components = {
+        ...state.components,
+        current: state.components.current.map((row) => (row.id === component.id ? changed : row)),
+        history: [
+          ...state.components.history.map((row) =>
+            row.id === component.id ? { ...row, validTo: now } : row,
+          ),
+          changed,
+        ],
+      };
+      state.receipts.set(receiptKey, { fingerprint, result: changed });
+      return Response.json(changed);
+    }
     const parsed = updateMachineComponentSchema.safeParse(body);
     if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa los datos del componente.");
     const changed = {

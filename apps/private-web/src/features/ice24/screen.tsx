@@ -15,6 +15,7 @@ import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
+import { CatalogPanel } from "../equipment/catalog-panel";
 import {
   AccountEditor,
   Editor,
@@ -450,7 +451,16 @@ export function AdministrationScreen({
             ))}
           {data && canEdit && section === "modelos" && (
             <Card title="Altas de catálogo">
-              <CatalogCreation catalog={data.catalog} mutate={mutate} disabled={disabled} />
+              <>
+                <CatalogPanel
+                  client={client}
+                  models={data.rows}
+                  scope="OFFICIAL"
+                  canEdit={!disabled}
+                  hasMfa={data.access.hasMfa}
+                />
+                <CatalogCreation catalog={data.catalog} mutate={mutate} disabled={disabled} />
+              </>
             </Card>
           )}
           {data && canEdit && permissions.includes("accounts.create") && section === "cuentas" && (

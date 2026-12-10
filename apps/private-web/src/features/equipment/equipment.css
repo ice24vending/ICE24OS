@@ -540,3 +540,111 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* UXD-27: catalog content must wrap even with long identifiers and descriptions. */
+.catalog-panel {
+  display: grid;
+  gap: var(--space-4, 1rem);
+  min-width: 0;
+}
+.catalog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 0.75rem);
+}
+.catalog-description {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-weight: 400;
+}
+.catalog-panel .ids-button,
+.catalog-entry-panel .ids-button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.catalog-panel .ids-table__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalog-form {
+  display: grid;
+  gap: var(--space-4, 1rem);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.catalog-form label {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  min-width: 0;
+}
+.catalog-form .config-check,
+.catalog-models .config-check {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2, 0.5rem);
+}
+.catalog-form input:not([type="checkbox"]),
+.catalog-form textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+}
+.catalog-form textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.catalog-models {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+}
+.catalog-icon-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+}
+/* The added descriptions need the card presentation on tablets too. Scope this to
+   machine components; other tables retain their existing breakpoints. */
+@media (48rem <= width < 64rem) {
+  .machine-components-catalog .ids-table__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .machine-components-catalog :is(.ids-table__table, tbody, tr, td) {
+    display: block;
+    width: auto;
+  }
+  .machine-components-catalog .ids-table__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .machine-components-catalog .ids-table__table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .machine-components-catalog td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font: var(--font-label-sm);
+    margin-block-end: var(--space-2);
+  }
+  .machine-components-catalog .ids-table__cell--title,
+  .machine-components-catalog td[data-label="Acciones"] {
+    grid-column: 1 / -1;
+  }
+  .machine-components-catalog .ids-table__cell--title::before {
+    display: none;
+  }
+}

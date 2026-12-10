@@ -16,6 +16,26 @@ beforeEach(() => {
   fixtures.api.mockResolvedValue(Response.json({ id: "resource" }));
 });
 describe("equipment BFF isolation", () => {
+  it("UXD-27 forwards only validated account catalog pagination and filters", async () => {
+    const read = (query: string) =>
+      GET(
+        new Request(
+          `http://localhost/api/equipment?path=${encodeURIComponent(`account-catalog-entries?${query}`)}`,
+          { headers: { "x-ice24-workspace-context": "context-a" } },
+        ),
+      );
+    expect((await read("limit=100&status=active&cursor=Q09ERQ")).status).toBe(200);
+    expect(fixtures.api.mock.calls[0]![0]).toContain("limit=100");
+    for (const query of [
+      "accountId=other",
+      "scope=OFFICIAL",
+      "limit=1000",
+      "status=deleted",
+      "url=https://example.test",
+    ])
+      expect((await read(query)).status).toBe(400);
+    expect(fixtures.api).toHaveBeenCalledTimes(1);
+  });
   it("forwards branch maintenance only as a validated read", async () => {
     const id = "b0000000-0000-4000-8000-000000000001";
     const response = await GET(

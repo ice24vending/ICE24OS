@@ -29,7 +29,7 @@ export function CatalogCreation({
     <>
       {" "}
       <Editor
-        title="Nuevo elemento de catálogo"
+        title="Nuevo fabricante, sistema o característica"
         disabled={disabled}
         fields={[
           {
@@ -39,7 +39,6 @@ export function CatalogCreation({
             options: [
               { value: "manufacturer", label: "Fabricante" },
               { value: "system", label: "Sistema" },
-              { value: "component", label: "Componente" },
               { value: "characteristic", label: "Característica" },
             ],
           },

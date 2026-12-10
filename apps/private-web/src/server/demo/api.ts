@@ -1,4 +1,5 @@
 import { demoAdministrationResponse } from "./administration";
+import { demoCatalogResponse } from "./catalog";
 import { authorize, canDelegateRole, type AuthorizationDecision } from "@ice24/authorization";
 import {
   SYSTEM_ACTOR_ID,
@@ -1297,6 +1298,8 @@ export async function demoApiResponse(
   if (state.maintenance === "route-downloading" && route.endsWith("/download")) await sleep(1500);
   const request = new DemoRequest(state, now);
   const method = (init.method ?? "GET").toUpperCase();
+  const catalogResponse = demoCatalogResponse(request, route, init);
+  if (catalogResponse) return catalogResponse;
   if (method === "GET" && (route === "files" || /^files\/[0-9a-f-]{36}$/.test(route)))
     return demoFilesResponse(request, route, url.searchParams);
   if (method === "GET" && route === "subscription/payments") return demoPaymentsResponse(request);

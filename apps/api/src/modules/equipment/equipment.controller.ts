@@ -18,7 +18,11 @@ import {
   ApiResponse,
   type ApiResponseSchemaHost,
 } from "@nestjs/swagger";
-import { machineAttentionOpenApi, machineConditionDatesOpenApi } from "@ice24/contracts";
+import {
+  catalogOpenApi,
+  machineAttentionOpenApi,
+  machineConditionDatesOpenApi,
+} from "@ice24/contracts";
 import { AuthenticationGuard } from "../../common/security/authentication.guard.js";
 import { ApiAccountWriteProtection } from "../../common/authorization/account-write.openapi.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
@@ -121,7 +125,9 @@ export class EquipmentController {
   ) {
     return this.membership.permissions(r, id, b);
   }
-  @Get("catalogs") catalog(@Req() r: SecurityRequest) {
+  @Get("catalogs")
+  @ApiResponse({ status: 200, schema: catalogOpenApi.list as ApiResponseSchemaHost["schema"] })
+  catalog(@Req() r: SecurityRequest) {
     return this.templates.catalog(r);
   }
   @Get("technical-models") models(@Req() r: SecurityRequest) {

@@ -1,6 +1,7 @@
 /** UXD-00B: equipment fixtures shaped like the stores in apps/api, with stable IDs and dates. */
 import type {
   AccountCatalogEntry,
+  CatalogEntry,
   ActivityDefinition,
   EffectiveFrequency,
   FrequencyOverride,
@@ -99,17 +100,51 @@ export function equipmentMachine(request: DemoRequest, machine: DemoMachine) {
 }
 
 const OFFICIAL_COMPONENTS = [
-  { code: "COMPRESOR", name: "Compresor" },
-  { code: "CONDENSADOR", name: "Condensador" },
+  { code: "COMPRESOR", name: "Compresor", iconKey: "compressor" as const },
+  { code: "CONDENSADOR", name: "Condensador", iconKey: "condenser" as const },
   { code: "DEPOSITO_HIELO", name: "Depósito de hielo" },
-  { code: "FILTRO_AGUA", name: "Filtro de agua" },
-  { code: "LAMPARA_UV", name: "Lámpara UV" },
+  { code: "FILTRO_AGUA", name: "Filtro de agua", iconKey: "filter" as const },
+  { code: "LAMPARA_UV", name: "Lámpara UV", iconKey: "lamp" as const },
 ];
+
+const catalogChanges = new Map<string, Map<string, CatalogEntry>>();
+/** Session-local fictional edits. Official changes are shared between accounts in that session. */
+export function demoCatalogChanges(request: DemoRequest, official = false) {
+  const key = `${request.state.csrf}:${official ? "OFFICIAL" : request.account.id}:${request.state.scenario ?? "normal"}`;
+  let changes = catalogChanges.get(key);
+  if (!changes) {
+    if (catalogChanges.size >= 200) catalogChanges.delete(catalogChanges.keys().next().value!);
+    changes = new Map();
+    catalogChanges.set(key, changes);
+  }
+  return changes;
+}
+export function demoOwnEntry(row: CatalogEntry, now: number): AccountCatalogEntry {
+  return {
+    id: row.id,
+    scope: "ACCOUNT",
+    kind: row.kind === "characteristic" ? "characteristic" : "component",
+    code: row.code,
+    name: row.data.name,
+    description: row.data.description ?? null,
+    unit: row.data.unit ?? null,
+    maintenanceActivity: row.data.maintenanceActivity ?? null,
+    status: row.status,
+    version: row.row_version,
+    iconKey: row.data.iconKey,
+    isSparePart: row.data.isSparePart,
+    compatibleModelIds: row.data.compatibleModelIds,
+    partNumber: row.data.partNumber,
+    supplier: row.data.supplier,
+    createdAt: new Date(now).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+  };
+}
 
 export function equipmentAccountCatalog(request: DemoRequest): AccountCatalogEntry[] {
   if (empty(request)) return [];
   const base = accountIndex(request) * 100;
-  return [
+  const entries: AccountCatalogEntry[] = [
     {
       id: demoIds.catalog(base + 1),
       scope: "ACCOUNT",
@@ -117,6 +152,9 @@ export function equipmentAccountCatalog(request: DemoRequest): AccountCatalogEnt
       code: "PREFILTRO_20",
       name: "Prefiltro de sedimentos de 20 pulgadas",
       description: "Etapa adicional para agua con alta carga de sedimentos.",
+      iconKey: "filter",
+      isSparePart: true,
+      compatibleModelIds: DEMO_MODELS.map((model) => model.id),
       unit: "pieza",
       maintenanceActivity: {
         code: "CAMBIO_PREFILTRO",
@@ -140,6 +178,11 @@ export function equipmentAccountCatalog(request: DemoRequest): AccountCatalogEnt
       code: "UV_40W",
       name: "Lámpara ultravioleta de 40 W",
       description: "Desinfección complementaria en el depósito.",
+      iconKey: "lamp",
+      isSparePart: true,
+      compatibleModelIds: DEMO_MODELS.map((model) => model.id),
+      partNumber: "DEMO-UV-40",
+      supplier: "Proveedor ficticio del demo",
       unit: "pieza",
       maintenanceActivity: {
         code: "REVISION_UV",
@@ -171,20 +214,39 @@ export function equipmentAccountCatalog(request: DemoRequest): AccountCatalogEnt
       updatedAt: at(request.now, -40),
     },
   ];
+  const changes = demoCatalogChanges(request);
+  return [
+    ...entries.filter((entry) => !changes.has(entry.id)),
+    ...[...changes.values()].map((row) => demoOwnEntry(row, request.now)),
+  ];
 }
 
 /** GET catalogs returns database rows, unlike the typed account-catalog-entries page. */
 export function equipmentCatalog(request: DemoRequest) {
-  return [
+  const official: CatalogEntry[] = [
     ...OFFICIAL_COMPONENTS.map((component, index) => ({
       id: demoIds.catalog(index + 1),
-      kind: "component",
+      kind: "component" as const,
       code: component.code,
-      data: { name: component.name },
-      status: "active",
+      data: {
+        name: component.name,
+        ...(component.iconKey
+          ? {
+              iconKey: component.iconKey,
+              description: "Ejemplo ficticio para revisar la captura del catálogo.",
+              compatibleModelIds: DEMO_MODELS.map((model) => model.id),
+            }
+          : {}),
+      },
+      status: "active" as const,
       row_version: 1,
-      scope: "OFFICIAL",
+      scope: "OFFICIAL" as const,
     })),
+  ];
+  const changes = demoCatalogChanges(request, true);
+  return [
+    ...official.filter((entry) => !changes.has(entry.id)),
+    ...changes.values(),
     ...equipmentAccountCatalog(request).map((entry) => ({
       id: entry.id,
       kind: entry.kind,
@@ -194,12 +256,17 @@ export function equipmentCatalog(request: DemoRequest) {
       row_version: entry.version,
       data: {
         name: entry.name,
+        iconKey: entry.iconKey,
+        isSparePart: entry.isSparePart,
+        compatibleModelIds: entry.compatibleModelIds,
+        partNumber: entry.partNumber,
+        supplier: entry.supplier,
         description: entry.description,
         unit: entry.unit,
         ...(entry.maintenanceActivity ? { maintenanceActivity: entry.maintenanceActivity } : {}),
       },
     })),
-  ];
+  ].filter((entry) => entry.status === "active");
 }
 
 export function equipmentComponents(request: DemoRequest, machine: DemoMachine): MachineComponents {

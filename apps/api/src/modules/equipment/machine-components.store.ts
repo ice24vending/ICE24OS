@@ -14,6 +14,7 @@ import {
   PreconditionFailedException,
 } from "@nestjs/common";
 import type { PoolClient } from "pg";
+import { catalogMetadata } from "./catalog-metadata.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
 import {
   EquipmentDatabase,
@@ -73,6 +74,8 @@ function toConfig(row: ListedRow, accountId: string, ownedSince: Date): MachineC
           name: typeof row.data.name === "string" ? row.data.name : row.code,
           scope: row.scope,
           status: row.catalog_status,
+          description: typeof row.data.description === "string" ? row.data.description : null,
+          ...catalogMetadata(row.data),
         }
       : null,
     origin: row.origin,
@@ -288,6 +291,9 @@ export class MachineComponentsStore {
         );
         if (component.status !== "active")
           throw new ConflictException("Retired components cannot be added");
+        const compatible = catalogMetadata(component.data).compatibleModelIds;
+        if (compatible.length && !compatible.includes(machine.model_id))
+          throw new ConflictException("Component is not compatible with the machine model");
         const open = await client.query(
           "select id from equipment.machine_component_configs where machine_id=$1 and component_catalog_id=$2 and valid_to is null",
           [machine.id, component.id],
