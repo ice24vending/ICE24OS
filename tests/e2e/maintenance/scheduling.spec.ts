@@ -57,7 +57,7 @@ for (const width of [375, 768, 1280, 1440]) {
       ]);
       await page.goto("/summary");
       const kpi = page.getByRole("link", { name: /^Mantenimientos / });
-      await expect(kpi).toContainText("Próximos 7 días");
+      await expect(kpi).toContainText("Según su aviso");
       await expect(kpi).toHaveAttribute("href", "/maintenance?view=list");
       await kpi.click();
       await expect(page).toHaveURL(/\/maintenance\?view=list$/);

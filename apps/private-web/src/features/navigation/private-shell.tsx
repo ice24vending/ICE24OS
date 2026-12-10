@@ -288,7 +288,8 @@ function PrivateShellView({
       </dialog>
 
       <div className="shell-content">
-        {sectionOf(pathname) && (
+        {/* Breadcrumbs already name the place: no section label above them (UXD rule 5.2). */}
+        {sectionOf(pathname) && crumbs.length <= 1 && (
           <PageWidth as="p" className="shell-section">
             {sectionOf(pathname)}
           </PageWidth>

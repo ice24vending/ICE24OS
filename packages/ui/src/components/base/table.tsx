@@ -21,7 +21,7 @@ export interface TableColumn<Row> {
   /** Enables sorting by this column; used for client sorting. */
   readonly sortValue?: (row: Row) => string | number | null | undefined;
   readonly sortable?: boolean;
-  /** Folios, codes and IDs in the monospace font (UI_UX §7.2). */
+  /** Folios, codes and IDs: one unbroken token with tabular digits (UXD-26 replaced monospace). */
   readonly mono?: boolean;
   /** Tabular, right-aligned numbers. */
   readonly numeric?: boolean;

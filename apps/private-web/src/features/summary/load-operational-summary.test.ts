@@ -80,6 +80,10 @@ it("derives exact counts and a top five from the same demo lists, with independe
   expect(counts.openToday).toBe(4);
   expect(counts.today).toHaveLength(7);
   expect(counts.next).toHaveLength(9);
+  // Configured notice per activity, the same set as the attention groups (decision 5e.7).
+  expect(counts.upcoming).toHaveLength(
+    data.attention.data!.reduce((total, row) => total + (row.upcoming ?? 0), 0),
+  );
   expect(counts.overdue).toHaveLength(2);
   expect(counts.assignees).toHaveLength(5);
   expect(unacknowledgedAlerts(data.alerts.data!)).toBe(2);
