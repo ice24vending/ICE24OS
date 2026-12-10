@@ -1,5 +1,20 @@
 # UXD-27 — Componentes y refacciones
 
+## Actualización de baselines del PR #115
+
+El 9 de diciembre de 2026 se regeneraron exclusivamente **17 baselines existentes** en `mcr.microsoft.com/playwright:v1.62.1-noble`, con los datos demo y reloj congelados del proyecto. Resultado: **17/17 pruebas aprobadas**, código 0 (28.2 s). No se ejecutó la suite UI completa.
+
+- `configuracion-cuenta-modelo`: Normal Dueño, Cuenta en modo lectura y Solo lectura Auditor, cada uno a 375, 768, 1280 y 1440 px (12 PNG). Esta ruta no tiene variante de 1920 px.
+- `uxd14-administracion-ice24`: 360, 768, 1280, 1600 y 1920 px (5 PNG).
+
+Se inspeccionaron individualmente las 17 capturas: panel «Componentes y refacciones» completo, sin recortes del catálogo, desbordamiento horizontal visible ni estados de carga. En tableta el texto se ajusta en varias líneas dentro de las columnas. No se modificaron otras baselines, pruebas ni tolerancias. El acumulado de UXD-27 queda en **65 baselines existentes actualizadas y 16 nuevas**; el inventario de abajo documenta la ejecución inicial de 48 existentes y 16 nuevas.
+
+```sh
+node scripts/ui-quality/run.mjs -u --update-snapshots=all --project=visual --project=accessibility tests/visual/screens.visual.ts tests/e2e/accessibility/uxd-visual-adjustments.spec.ts --grep 'Configuración de cuenta . Frecuencias por modelo|administracion-ice24: shared frame'
+```
+
+El PR #115 permanece en borrador. La nueva ejecución de CI y la aprobación UX humana siguen pendientes; la inspección técnica no las sustituye. Se conservan los archivos ajenos y las exclusiones indicadas por el usuario.
+
 ## Actualización para publicación
 
 Por instrucción posterior del usuario se incluye `/.impeccable/` en `.gitignore`. El bloqueo de formato descrito en el registro histórico de abajo quedó resuelto: **pnpm check completo aprobado**, código 0, 224 suites y 1,754 pruebas. No se repitieron E2E ni capturas. Se autorizaron commit con hooks, push y PR contra main; siguen pendientes la fuente del catálogo real, CI completo y aprobación UX de baselines. Sin fusión ni despliegue.
