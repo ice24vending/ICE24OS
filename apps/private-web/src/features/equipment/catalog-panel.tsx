@@ -5,6 +5,7 @@ import {
   Button,
   Dialog,
   FilterPanel,
+  FilterTextField,
   LiveRegion,
   Panel,
   SegmentedControl,
@@ -167,10 +168,13 @@ export function CatalogPanel({
           setOrigin("");
         }}
       >
-        <label>
-          Buscar componente
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
+        <FilterTextField
+          label="Buscar componente"
+          type="search"
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Nombre o número de parte"
+        />
         <Select
           label="Modelo compatible"
           value={model}
@@ -232,8 +236,13 @@ export function CatalogPanel({
             },
           ]}
           rowActions={(row) => (
-            <Button variant="tertiary" icon="chevron-right" onClick={() => setSelected(row)}>
-              Ver {row.data.name}
+            <Button
+              variant="tertiary"
+              icon="chevron-right"
+              aria-label={`Ver ${row.data.name}`}
+              onClick={() => setSelected(row)}
+            >
+              Ver
             </Button>
           )}
           empty={<p>No hay componentes que coincidan con estos filtros.</p>}

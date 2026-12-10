@@ -45,6 +45,11 @@ body:has(.demo-banner) .shell-topbar {
   body:has(.demo-panel) .shell {
     padding-bottom: calc(4.5rem + 4rem);
   }
+
+  /* Keyboard focus and anchors also stop above the closed panel, not only above the bar (UXD-26). */
+  html:has(.shell):has(.demo-panel) {
+    scroll-padding-block-end: calc(var(--shell-sticky-end) + 4rem + var(--space-4));
+  }
 }
 
 /* Desktop shell: the foot of the sidebar is empty, so the closed panel sits there instead of over

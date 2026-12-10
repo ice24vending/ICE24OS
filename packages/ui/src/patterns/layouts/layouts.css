@@ -10,6 +10,8 @@
 
 .ids-layout {
   display: grid;
+  /* One column that never grows past its container (UXD-26: 360 px overflow). */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: var(--space-5);
   align-content: start;
@@ -185,13 +187,15 @@
 
 .ids-detail-layout__main {
   display: grid;
+  /* An implicit track grows to its widest card; a fraction keeps it inside narrow screens. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: var(--space-5);
 }
 
 .ids-detail-layout__summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-4);
 }
 
@@ -456,6 +460,7 @@
   z-index: var(--z-sticky);
   inset-block-end: var(--ids-bottom-offset);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-top: var(--size-border-default) solid var(--color-border-default);
@@ -465,6 +470,14 @@
 
 .ids-field-layout__actions > * {
   width: 100%;
+}
+
+/* Short viewports (200% zoom, landscape phones): the sticky bar would cover most of the fields,
+   so it stays after the last one (UXD-26). */
+@media (height < 30rem) {
+  .ids-field-layout__actions {
+    position: static;
+  }
 }
 
 /* ---------------------------------------------------------------- Tablet and mobile */

@@ -2049,7 +2049,8 @@ th[aria-sort] .ids-table__sort {
   padding: 0 0 var(--space-3);
 }
 
-.ids-table--blocks tbody {
+/* .ids-table__table outweighs the display: block reset above, so the grid applies. */
+.ids-table--blocks .ids-table__table tbody {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-4);
@@ -2085,6 +2086,11 @@ th[aria-sort] .ids-table__sort {
   align-items: baseline;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+/* A block pairs label and value; right-aligned numbers would drift away from their label. */
+.ids-table--blocks .ids-table__table td.ids-table__cell--numeric {
+  text-align: start;
 }
 
 .ids-table--blocks td[data-label]::before {

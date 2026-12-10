@@ -131,11 +131,14 @@ function PrivateShellView({
   // contenido, focused controls) clear their measured size instead of a fixed offset (UXD-15).
   useEffect(() => {
     const root = document.documentElement;
+    // Same breakpoint as navigation.css: on short viewports the header scrolls away.
+    const short = window.matchMedia("(height < 30rem)");
     const update = () => {
       const top = topbar.current;
-      const start = top
-        ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
-        : 0;
+      const start =
+        top && !short.matches
+          ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
+          : 0;
       root.style.setProperty("--shell-sticky-start", `${start}px`);
       root.style.setProperty(
         "--shell-sticky-end",
@@ -145,8 +148,11 @@ function PrivateShellView({
     update();
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
     [topbar.current, bottomBar.current].forEach((bar) => bar && observer?.observe(bar));
+    // The header turns static by viewport height, which does not resize the header itself.
+    short.addEventListener("change", update);
     return () => {
       observer?.disconnect();
+      short.removeEventListener("change", update);
       root.style.removeProperty("--shell-sticky-start");
       root.style.removeProperty("--shell-sticky-end");
     };

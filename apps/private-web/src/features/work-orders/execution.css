@@ -76,6 +76,25 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }
+/* Focused fields stop above the persistent bar, not only above the shell bar (UXD-26, WCAG 2.4.11).
+   Also in the standalone offline app, which has no shell. */
+@media (height >= 30rem) {
+  html:has(.execution-page .execution-action-bar) {
+    scroll-padding-block-end: calc(var(--shell-sticky-end, 0px) + 9rem);
+  }
+}
+@media (height >= 30rem) and (width < 64rem) {
+  html:has(.shell):has(.demo-panel):has(.execution-action-bar) {
+    scroll-padding-block-end: calc(var(--shell-sticky-end) + 4.5rem + 9rem);
+  }
+}
+/* Short viewports (200% zoom, landscape phones): a sticky bar would cover most of the form, so it
+   stays at the end of the page, after the last field. */
+@media (height < 30rem) {
+  .execution-action-bar {
+    position: static;
+  }
+}
 .execution-action-bar p {
   margin: 0;
 }

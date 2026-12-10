@@ -37,6 +37,14 @@ html:has(.shell) {
   background: var(--color-surface-default);
 }
 
+/* Short viewports (200% zoom on a laptop, landscape phones): a sticky header plus the bottom and
+   field bars would leave almost no room for the page, so the header scrolls away (UXD-26). */
+@media (height < 30rem) {
+  .shell-topbar {
+    position: static;
+  }
+}
+
 .shell-icon-button {
   display: inline-flex;
   flex: none;

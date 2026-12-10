@@ -450,9 +450,8 @@
 .machine-frequencies.ids-table--view.ids-table--responsive .ids-table__head {
   display: none;
 }
-/* The shared block rule outweighs its own grid; same correction as Tickets. */
-.machine-frequencies.ids-table--blocks tbody {
-  display: grid;
+/* Wider cards than the shared block grid: activity forms need the room. */
+.machine-frequencies.ids-table--blocks .ids-table__table tbody {
   gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 }
