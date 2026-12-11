@@ -115,10 +115,20 @@ export const useAccountAccess = () => useContext(AccessContext) ?? FALLBACK;
  * Its live region is always mounted so a change reported after the page loaded (a late
  * ACCOUNT_READ_ONLY) is announced. Suspension keeps its own alert.
  */
-export function ReadOnlyBanner() {
+export function ReadOnlyBanner({ consultOnly = false }: { consultOnly?: boolean }) {
   const { mode, notice } = useAccountAccess();
   return (
     <div className="account-banners">
+      {/* A role that cannot change anything otherwise just finds no buttons (UXD-28). */}
+      {consultOnly && mode === "ACTIVE" && (
+        // One line: on a phone a two-paragraph notice pushed every page's title down.
+        <Banner tone="info" className="read-only-banner">
+          <p>
+            <strong>Rol de consulta:</strong> puedes ver la información, pero no crear ni cambiar
+            registros.
+          </p>
+        </Banner>
+      )}
       <ReadOnlyBar
         active={mode === "READ_ONLY"}
         reason={notice.reason}

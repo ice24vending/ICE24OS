@@ -102,12 +102,14 @@ export function Editor({
   submit,
   disabled = false,
   button = "Guardar",
+  defaultOpen = false,
 }: {
   title: string;
   fields: Field[];
   submit: (values: Record<string, unknown>, key: string) => Promise<unknown>;
   disabled?: boolean;
   button?: string;
+  defaultOpen?: boolean;
 }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -149,7 +151,7 @@ export function Editor({
     }
   }
   return (
-    <details className="equipment-editor">
+    <details className="equipment-editor" open={defaultOpen || undefined}>
       <summary>{title}</summary>
       <form onSubmit={send}>
         <fieldset disabled={disabled || pending}>
@@ -223,8 +225,16 @@ export const filterRows = (rows: Row[], text: string) => {
     ).includes(query),
   );
 };
-function Listing({ rows, select }: { rows: Row[]; select?: (row: Row) => void }) {
-  if (!rows.length) return <p>No hay registros en este contexto.</p>;
+function Listing({
+  rows,
+  select,
+  empty = "No hay registros en este contexto.",
+}: {
+  rows: Row[];
+  select?: (row: Row) => void;
+  empty?: string;
+}) {
+  if (!rows.length) return <p>{empty}</p>;
   return (
     <ul className="equipment-list">
       {rows.map((row) => (
@@ -332,6 +342,8 @@ export function EquipmentWorkspace({
 }) {
   const [access, setAccess] = useState<Access>();
   const { syncMode, markReadOnly } = useAccountAccess();
+  // «Solicitar alta de máquina» opens the requests tab with the new request already open.
+  const [requesting, setRequesting] = useState(false);
   const [tab, setTab] = useState(
     initialTab && SECTION_TABS[section].includes(initialTab)
       ? initialTab
@@ -570,6 +582,15 @@ export function EquipmentWorkspace({
           void load();
         }}
         navigation={sectionNav}
+        onRequest={
+          access?.accessMode === "ACTIVE" && access.canManage
+            ? () => {
+                setLoading(true);
+                setRequesting(true);
+                setTab("requests");
+              }
+            : undefined
+        }
       />
     );
   return (
@@ -696,7 +717,13 @@ export function EquipmentWorkspace({
               }}
             />
           ) : (
-            <Listing rows={rows} select={setSelected} />
+            <Listing
+              rows={rows}
+              select={setSelected}
+              {...(tab === "requests"
+                ? { empty: "Aún no hay solicitudes de alta de máquina." }
+                : {})}
+            />
           )}
           {tab === "requests" && (
             <RequestEditor
@@ -705,6 +732,7 @@ export function EquipmentWorkspace({
               catalog={catalog}
               mutate={mutate}
               disabled={disabled}
+              open={requesting && !selected}
             />
           )}
           {tab === "requests" &&
@@ -992,12 +1020,14 @@ function RequestEditor({
   catalog,
   mutate,
   disabled,
+  open = false,
 }: {
   selected: Row | undefined;
   branches: Row[];
   catalog: Row[];
   mutate: Mutation;
   disabled: boolean;
+  open?: boolean;
 }) {
   const [files, setFiles] = useState<string[]>([]);
   const [message, setMessage] = useState("");
@@ -1062,6 +1092,7 @@ function RequestEditor({
       <Editor
         key={selected?.id ?? "new"}
         title={selected ? "Editar solicitud" : "Nueva solicitud"}
+        defaultOpen={open}
         disabled={
           disabled ||
           (!!selected && !["draft", "information_required"].includes(selected.status ?? ""))

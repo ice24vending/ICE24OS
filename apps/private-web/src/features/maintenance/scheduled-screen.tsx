@@ -480,7 +480,9 @@ export function ScheduledScreen({
           <div
             onFocusCapture={(event) => {
               // Reveal the whole action cell, including padding, in a local horizontal scroll.
-              if (event.target instanceof HTMLElement)
+              // Keyboard only: on a mouse press the scroll moved the link before the release and
+              // the click landed on the cell (UXD-28).
+              if (event.target instanceof HTMLElement && event.target.matches(":focus-visible"))
                 event.target
                   .closest("td")
                   ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
