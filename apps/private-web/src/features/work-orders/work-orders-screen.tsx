@@ -408,9 +408,27 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         }
         navigation={<MaintenanceNavigation current="orders" />}
         actions={
-          <ButtonLink icon="sync" variant="secondary" href="/maintenance/synchronization">
-            Centro de sincronización
-          </ButtonLink>
+          <>
+            {/* Starting is the technician's first step: by the title, not under the whole order
+                on a phone (UXD-28). */}
+            {props.mode === "detail" && order && startAction?.allowed && (
+              <form onSubmit={(event) => void submit(event, "transitions")}>
+                <input type="hidden" name="action" value="start" />
+                <Button
+                  icon="play"
+                  variant="primary"
+                  type="submit"
+                  disabled={blocked}
+                  disabledReason={writeReason}
+                >
+                  Iniciar orden
+                </Button>
+              </form>
+            )}
+            <ButtonLink icon="sync" variant="secondary" href="/maintenance/synchronization">
+              Centro de sincronización
+            </ButtonLink>
+          </>
         }
       />
       {props.readOnly && <SystemState kind="read_only" />}
@@ -631,20 +649,6 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   El cierre requiere completar la ejecución y sus evidencias.
                 </p>
                 <div className="work-order-action-links">
-                  {startAction?.allowed && (
-                    <form onSubmit={(event) => void submit(event, "transitions")}>
-                      <input type="hidden" name="action" value="start" />
-                      <Button
-                        icon="play"
-                        variant="primary"
-                        type="submit"
-                        disabled={blocked}
-                        disabledReason={writeReason}
-                      >
-                        Iniciar orden
-                      </Button>
-                    </form>
-                  )}
                   <ButtonLink
                     icon="edit"
                     variant={startAction?.allowed ? "secondary" : "primary"}

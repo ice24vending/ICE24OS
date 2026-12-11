@@ -30,6 +30,10 @@ import "../../features/templates/templates.css";
 
 export const dynamic = "force-dynamic";
 
+/** Permissions that let a role change account records; attending a notice or the own profile
+ * does not count. */
+const WRITE_PERMISSION = /[.-](?:create|edit|manage|upload|execute|assign|review)$/;
+
 /**
  * Shell of every page that works inside an account context: responsive navigation built on the
  * server from the context's capabilities (F6-06, F6-07), the global read-only and offline
@@ -61,7 +65,12 @@ export default async function AccountLayout({ children }: { children: ReactNode 
         selector={shell.selector}
         csrfToken={session.csrfToken}
       >
-        <ReadOnlyBanner />
+        <ReadOnlyBanner
+          consultOnly={
+            shell.capabilities !== null &&
+            !shell.capabilities.permissions.some((code) => WRITE_PERMISSION.test(code))
+          }
+        />
         <OfflineScope
           accountId={shell.selector.current?.accountId ?? null}
           userId={shell.userId}

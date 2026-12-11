@@ -67,7 +67,7 @@ export const DESTINATIONS = [
     icon: "tool",
     permission: "maintenance.read",
     module: "maintenance",
-    placement: "sidebar",
+    placement: "bottom",
   },
   {
     key: "notifications",
@@ -77,7 +77,7 @@ export const DESTINATIONS = [
     icon: "bell",
     permission: "notifications.read",
     module: "notifications",
-    placement: "bottom",
+    placement: "sidebar",
   },
   {
     key: "account",

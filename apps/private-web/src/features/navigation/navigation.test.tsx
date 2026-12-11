@@ -160,14 +160,14 @@ describe("destination registry", () => {
   });
 
   it.each(Object.keys(DEMO_PERSONAS) as DemoPersonaKey[])(
-    "preserves the mobile shortcuts for %s after moving Documentos",
+    "keeps Mantenimiento among the mobile shortcuts for %s; Avisos stays on the top bell (UXD-28)",
     (persona) => {
       expect(
         bottomDestinations(authorizedDestinations(capabilitiesOf(persona))).map((item) => item.key),
       ).toEqual(
         persona === "ice24"
-          ? ["summary", "machines", "notifications", "profile"]
-          : ["summary", "machines", "notifications", "files"],
+          ? ["summary", "machines", "maintenance", "profile"]
+          : ["summary", "machines", "maintenance", "files"],
       );
       expect(BOTTOM_LIMIT).toBe(4);
     },

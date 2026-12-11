@@ -213,7 +213,7 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
           page
             .getByRole("navigation", { name: "Navegación inferior" })
             .getByRole("link", { includeHidden: true }),
-        ).toHaveText(["Resumen", "Máquinas", "Avisos", "Archivos privados"]);
+        ).toHaveText(["Resumen", "Máquinas", "Mantenimiento", "Archivos privados"]);
       }
       expect(await seriousViolations(page)).toEqual([]);
       await expect(page).toHaveScreenshot(`uxd14-menu--${width}.png`, screenshotOptions);
