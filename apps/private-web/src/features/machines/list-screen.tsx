@@ -72,6 +72,7 @@ export function MachineList({
   refresh,
   navigation,
   banner,
+  onRequest,
 }: {
   rows: readonly MachineOverview[];
   loading: boolean;
@@ -80,6 +81,8 @@ export function MachineList({
   refresh: () => void;
   navigation: ReactNode;
   banner?: ReactNode;
+  /** Opens a new machine request; absent without permission to request (UXD-28). */
+  onRequest?: (() => void) | undefined;
 }) {
   const params = useSearchParams();
   const update = useFilterQuery("/machines");
@@ -161,15 +164,23 @@ export function MachineList({
         title="Máquinas"
         description="Consulta el estado, los mantenimientos y los tickets de cada máquina."
         actions={
-          <Button
-            variant="secondary"
-            icon="refresh"
-            loading={loading}
-            aria-busy={loading}
-            onClick={refresh}
-          >
-            Actualizar datos
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              icon="refresh"
+              loading={loading}
+              aria-busy={loading}
+              onClick={refresh}
+            >
+              Actualizar datos
+            </Button>
+            {/* A new machine starts as a request that ICE24 approves (PRD): say so in the action. */}
+            {onRequest && (
+              <Button variant="primary" icon="plus" onClick={onRequest}>
+                Solicitar alta de máquina
+              </Button>
+            )}
+          </>
         }
         navigation={navigation}
         banner={banner}

@@ -1,7 +1,7 @@
 "use client";
 import { Breadcrumbs, LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 import { MaintenanceNavigation } from "./maintenance-navigation";
-import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, ButtonLink, Card, Select, SystemState, type SystemStateKind } from "@ice24/ui";
 import {
   ticketOptionsSchema,
@@ -104,6 +104,17 @@ export function TicketsScreen(props: TicketsScreenProps) {
       if (generation === latest.current) setLoadingOptions(false);
     }
   }
+  // A machine chosen before opening the form (its record, a link) loads its systems once by
+  // itself; the button stays only to retry a failed load (UXD-28).
+  const preselected = useRef(machineId);
+  useEffect(() => {
+    if (!hydrated || !online || !preselected.current) return;
+    const id = preselected.current;
+    preselected.current = "";
+    void loadOptions(id);
+    // loadOptions is recreated each render; this runs once, after hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, online]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (blocked || missing || !props.canCreate) return;
@@ -256,7 +267,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
                       disabled={blocked || loadingOptions}
                       onClick={() => void loadOptions(machineId)}
                     >
-                      {loadingOptions ? "Cargando sistemas…" : "Cargar sistemas de la máquina"}
+                      {loadingOptions ? "Cargando sistemas…" : "Reintentar cargar sistemas"}
                     </Button>
                   )}
                   {evidenceIds.length > 0 && (

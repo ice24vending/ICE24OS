@@ -238,6 +238,191 @@ export function MachineComponentsPanel({
     <section aria-label="Configuración de componentes">
       <h2 id={`components-${machineId}`}>Componentes de la máquina</h2>
       <ModeNotice mode={mode} />
+      {editing && (
+        // Adding comes before the list, as two buttons, not as text at the end (UXD-28).
+        <div className="machine-components-actions">
+          {editing && (
+            <ActionForm
+              summary="Agregar componente del catálogo"
+              trigger="md"
+              submitLabel="Agregar componente"
+              onReload={reload}
+              onSubmit={async (form, key) => {
+                await client.send(
+                  `machines/${machineId}/components`,
+                  {
+                    componentCatalogId: String(form.get("componentCatalogId")),
+                    reason: String(form.get("reason")),
+                    confirmation: true,
+                  },
+                  { key },
+                );
+                reload();
+                return "Componente agregado. El calendario se recalcula en segundo plano.";
+              }}
+            >
+              <label>
+                Componente
+                <select
+                  name="componentCatalogId"
+                  required
+                  value={chosen}
+                  onChange={(event) => setChosen(event.target.value)}
+                >
+                  <option value="" disabled>
+                    Selecciona un componente
+                  </option>
+                  {available.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {catalogName(row)} · {row.scope === "ACCOUNT" ? "propio" : "catálogo ICE24"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {chosen && (
+                <div>
+                  <ComponentIconView iconKey={byId.get(chosen)?.data?.iconKey} />
+                  <p className="catalog-description">
+                    {String(byId.get(chosen)?.data?.description || "Sin descripción registrada.")}
+                  </p>
+                </div>
+              )}
+              {available.length === 0 && (
+                <p className="config-hint">
+                  Todos los componentes del catálogo ya están en la máquina.
+                </p>
+              )}
+            </ActionForm>
+          )}
+          {editing && canCreateOwn && (
+            <ActionForm
+              summary="Crear componente propio"
+              trigger="md"
+              submitLabel="Crear y agregar a la máquina"
+              onReload={reload}
+              onSubmit={async (form, key) => {
+                const frequency = readFrequency(form, "frequency");
+                const parsed = createAccountCatalogEntrySchema.safeParse({
+                  code: String(form.get("code")).trim().toUpperCase(),
+                  kind: "component",
+                  name: String(form.get("name")).trim(),
+                  ...readCatalogMetadata(form),
+                  ...(String(form.get("description")).trim()
+                    ? { description: String(form.get("description")).trim() }
+                    : {}),
+                  maintenanceActivity: {
+                    code: String(form.get("activityCode")).trim().toUpperCase(),
+                    name: String(form.get("activityName")).trim(),
+                    category: String(form.get("category")),
+                    defaultFrequency: frequency,
+                    checklist: String(form.get("checklist"))
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter(Boolean)
+                      .map((label, index) => ({
+                        code: `PASO_${index + 1}`,
+                        label,
+                        required: true,
+                      })),
+                    evidenceRules: {
+                      required: form.has("evidenceRequired"),
+                      minimumFiles: Number(form.get("minimumFiles") || 0),
+                    },
+                    ...(form.get("executionGuide")
+                      ? { executionGuide: JSON.parse(String(form.get("executionGuide"))) }
+                      : {}),
+                  },
+                });
+                if (!parsed.success)
+                  throw new RangeError(
+                    "Revisa los datos: código en mayúsculas (2 a 40 caracteres), nombre, frecuencia, al menos un paso del checklist y, si la evidencia es obligatoria, mínimo un archivo.",
+                  );
+                const entry = await client.send<{ id: string }>(
+                  "account-catalog-entries",
+                  parsed.data,
+                  {
+                    key,
+                  },
+                );
+                await client.send(
+                  `machines/${machineId}/components`,
+                  {
+                    componentCatalogId: entry.id,
+                    reason: String(form.get("reason")),
+                    confirmation: true,
+                  },
+                  { key },
+                );
+                reload();
+                setOwnGuide(undefined);
+                setOwnGuideDirty(false);
+                return "Componente propio creado y agregado. Su actividad se programa en segundo plano.";
+              }}
+            >
+              <div className="equipment-fields">
+                <label>
+                  Código del componente
+                  <input name="code" required maxLength={40} pattern="[A-Za-z0-9_\-]{2,40}" />
+                </label>
+                <label>
+                  Nombre
+                  <input name="name" required maxLength={200} />
+                </label>
+                <CatalogMetadataFields models={models ?? []} />
+                <label>
+                  Código de la actividad
+                  <input
+                    name="activityCode"
+                    required
+                    maxLength={40}
+                    pattern="[A-Za-z0-9_\-]{2,40}"
+                  />
+                </label>
+                <label>
+                  Nombre de la actividad
+                  <input name="activityName" required maxLength={200} />
+                </label>
+                <label>
+                  Tipo de actividad
+                  <select name="category" defaultValue="maintenance">
+                    <option value="maintenance">Mantenimiento</option>
+                    <option value="sanitation">Sanitización</option>
+                    <option value="inspection">Inspección</option>
+                  </select>
+                </label>
+              </div>
+              <FrequencyFields prefix="frequency" legend="Frecuencia de la actividad" />
+              <label>
+                Pasos del checklist (uno por línea)
+                <textarea name="checklist" required maxLength={4000} />
+              </label>
+              <input
+                type="hidden"
+                name="executionGuide"
+                value={ownGuide ? JSON.stringify(ownGuide) : ""}
+              />
+              <ExecutionGuideEditor
+                value={ownGuide}
+                disabled={!editing}
+                onChange={(guide) => {
+                  setOwnGuide(guide);
+                  setOwnGuideDirty(true);
+                }}
+              />
+              <div className="equipment-fields">
+                <label className="config-check">
+                  <input type="checkbox" name="evidenceRequired" defaultChecked />
+                  La evidencia es obligatoria
+                </label>
+                <label>
+                  Evidencias mínimas
+                  <input name="minimumFiles" type="number" min={0} max={20} defaultValue={1} />
+                </label>
+              </div>
+            </ActionForm>
+          )}
+        </div>
+      )}
       {failure && <SectionState failure={failure} onRetry={reload} />}
       {components.current.length === 0 ? (
         <ServiceState
@@ -324,6 +509,7 @@ export function MachineComponentsPanel({
                                 : `Activar ${row.component.name}`
                             }
                             submitLabel={row.status === "active" ? "Desactivar" : "Activar"}
+                            trigger="sm"
                             onSubmit={transition(
                               row,
                               row.status === "active" ? "deactivate" : "activate",
@@ -339,175 +525,6 @@ export function MachineComponentsPanel({
         />
       )}
       <ComponentHistory history={components.history} />
-      {editing && (
-        <ActionForm
-          summary="Agregar componente del catálogo"
-          submitLabel="Agregar componente"
-          onReload={reload}
-          onSubmit={async (form, key) => {
-            await client.send(
-              `machines/${machineId}/components`,
-              {
-                componentCatalogId: String(form.get("componentCatalogId")),
-                reason: String(form.get("reason")),
-                confirmation: true,
-              },
-              { key },
-            );
-            reload();
-            return "Componente agregado. El calendario se recalcula en segundo plano.";
-          }}
-        >
-          <label>
-            Componente
-            <select
-              name="componentCatalogId"
-              required
-              value={chosen}
-              onChange={(event) => setChosen(event.target.value)}
-            >
-              <option value="" disabled>
-                Selecciona un componente
-              </option>
-              {available.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {catalogName(row)} · {row.scope === "ACCOUNT" ? "propio" : "catálogo ICE24"}
-                </option>
-              ))}
-            </select>
-          </label>
-          {chosen && (
-            <div>
-              <ComponentIconView iconKey={byId.get(chosen)?.data?.iconKey} />
-              <p className="catalog-description">
-                {String(byId.get(chosen)?.data?.description || "Sin descripción registrada.")}
-              </p>
-            </div>
-          )}
-          {available.length === 0 && (
-            <p className="config-hint">
-              Todos los componentes del catálogo ya están en la máquina.
-            </p>
-          )}
-        </ActionForm>
-      )}
-      {editing && canCreateOwn && (
-        <ActionForm
-          summary="Crear componente propio"
-          submitLabel="Crear y agregar a la máquina"
-          onReload={reload}
-          onSubmit={async (form, key) => {
-            const frequency = readFrequency(form, "frequency");
-            const parsed = createAccountCatalogEntrySchema.safeParse({
-              code: String(form.get("code")).trim().toUpperCase(),
-              kind: "component",
-              name: String(form.get("name")).trim(),
-              ...readCatalogMetadata(form),
-              ...(String(form.get("description")).trim()
-                ? { description: String(form.get("description")).trim() }
-                : {}),
-              maintenanceActivity: {
-                code: String(form.get("activityCode")).trim().toUpperCase(),
-                name: String(form.get("activityName")).trim(),
-                category: String(form.get("category")),
-                defaultFrequency: frequency,
-                checklist: String(form.get("checklist"))
-                  .split("\n")
-                  .map((line) => line.trim())
-                  .filter(Boolean)
-                  .map((label, index) => ({ code: `PASO_${index + 1}`, label, required: true })),
-                evidenceRules: {
-                  required: form.has("evidenceRequired"),
-                  minimumFiles: Number(form.get("minimumFiles") || 0),
-                },
-                ...(form.get("executionGuide")
-                  ? { executionGuide: JSON.parse(String(form.get("executionGuide"))) }
-                  : {}),
-              },
-            });
-            if (!parsed.success)
-              throw new RangeError(
-                "Revisa los datos: código en mayúsculas (2 a 40 caracteres), nombre, frecuencia, al menos un paso del checklist y, si la evidencia es obligatoria, mínimo un archivo.",
-              );
-            const entry = await client.send<{ id: string }>(
-              "account-catalog-entries",
-              parsed.data,
-              {
-                key,
-              },
-            );
-            await client.send(
-              `machines/${machineId}/components`,
-              {
-                componentCatalogId: entry.id,
-                reason: String(form.get("reason")),
-                confirmation: true,
-              },
-              { key },
-            );
-            reload();
-            setOwnGuide(undefined);
-            setOwnGuideDirty(false);
-            return "Componente propio creado y agregado. Su actividad se programa en segundo plano.";
-          }}
-        >
-          <div className="equipment-fields">
-            <label>
-              Código del componente
-              <input name="code" required maxLength={40} pattern="[A-Za-z0-9_\-]{2,40}" />
-            </label>
-            <label>
-              Nombre
-              <input name="name" required maxLength={200} />
-            </label>
-            <CatalogMetadataFields models={models ?? []} />
-            <label>
-              Código de la actividad
-              <input name="activityCode" required maxLength={40} pattern="[A-Za-z0-9_\-]{2,40}" />
-            </label>
-            <label>
-              Nombre de la actividad
-              <input name="activityName" required maxLength={200} />
-            </label>
-            <label>
-              Tipo de actividad
-              <select name="category" defaultValue="maintenance">
-                <option value="maintenance">Mantenimiento</option>
-                <option value="sanitation">Sanitización</option>
-                <option value="inspection">Inspección</option>
-              </select>
-            </label>
-          </div>
-          <FrequencyFields prefix="frequency" legend="Frecuencia de la actividad" />
-          <label>
-            Pasos del checklist (uno por línea)
-            <textarea name="checklist" required maxLength={4000} />
-          </label>
-          <input
-            type="hidden"
-            name="executionGuide"
-            value={ownGuide ? JSON.stringify(ownGuide) : ""}
-          />
-          <ExecutionGuideEditor
-            value={ownGuide}
-            disabled={!editing}
-            onChange={(guide) => {
-              setOwnGuide(guide);
-              setOwnGuideDirty(true);
-            }}
-          />
-          <div className="equipment-fields">
-            <label className="config-check">
-              <input type="checkbox" name="evidenceRequired" defaultChecked />
-              La evidencia es obligatoria
-            </label>
-            <label>
-              Evidencias mínimas
-              <input name="minimumFiles" type="number" min={0} max={20} defaultValue={1} />
-            </label>
-          </div>
-        </ActionForm>
-      )}
     </section>
   );
 }
@@ -526,6 +543,7 @@ function ComponentDetailsEditor({
   return (
     <ActionForm
       summary={`Editar ${row.component?.name ?? "componente"}`}
+      trigger="sm"
       submitLabel="Guardar componente"
       onReload={reload}
       onSubmit={async (form, key) => {
