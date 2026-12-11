@@ -326,7 +326,12 @@ export function WorkOrdersCollection({
             tabIndex={0}
             onFocusCapture={(event) => {
               // Native focus can leave a control partially clipped when its center is visible.
-              if (event.target !== event.currentTarget)
+              // Keyboard only: scrolling on a mouse press can move the target off the pointer.
+              if (
+                event.target !== event.currentTarget &&
+                event.target instanceof HTMLElement &&
+                event.target.matches(":focus-visible")
+              )
                 event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
           >

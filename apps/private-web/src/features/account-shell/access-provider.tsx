@@ -121,10 +121,11 @@ export function ReadOnlyBanner({ consultOnly = false }: { consultOnly?: boolean 
     <div className="account-banners">
       {/* A role that cannot change anything otherwise just finds no buttons (UXD-28). */}
       {consultOnly && mode === "ACTIVE" && (
-        <Banner tone="info" title="Rol de consulta" className="read-only-banner">
+        // One line: on a phone a two-paragraph notice pushed every page's title down.
+        <Banner tone="info" className="read-only-banner">
           <p>
-            Puedes ver la información de la cuenta, pero no crear ni cambiar registros. Si lo
-            necesitas, pide al Dueño de la cuenta otro rol.
+            <strong>Rol de consulta:</strong> puedes ver la información, pero no crear ni cambiar
+            registros.
           </p>
         </Banner>
       )}
