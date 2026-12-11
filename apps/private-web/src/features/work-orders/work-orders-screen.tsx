@@ -116,11 +116,7 @@ export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"
           <strong>{event.state ? ORDER_LABELS[event.state] : "Actualización"}</strong>
           <p>{event.reason}</p>
           <time dateTime={event.occurredAt}>
-            {new Intl.DateTimeFormat("es-MX", {
-              dateStyle: "short",
-              timeStyle: "short",
-              timeZone: "America/Mexico_City",
-            }).format(new Date(event.occurredAt))}
+            {formatOperationalDate(event.occurredAt, "America/Mexico_City")}
           </time>
         </li>
       ))}

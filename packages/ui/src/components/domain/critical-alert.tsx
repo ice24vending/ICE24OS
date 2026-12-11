@@ -1,7 +1,7 @@
 import { useId, type MouseEvent, type ReactNode } from "react";
 
 import { StatusTag } from "../base/badge.js";
-import { Button } from "../base/button.js";
+import { Button, ButtonLink } from "../base/button.js";
 import { Icon } from "../base/icon.js";
 import { cx, type StatusTone } from "../base/shared.js";
 import { TransitionFeedbackBanner, type TransitionFeedback } from "./feedback.js";
@@ -260,10 +260,11 @@ export function CriticalAlert({
             Ver detalle
           </a>
         )}
+        {/* Same weight as «Ver detalle»: a destination, not a third style in the row (UXD-26). */}
         {action && (
-          <a className="ids-alert__link" href={action.href}>
+          <ButtonLink variant="tertiary" href={action.href}>
             {action.label}
-          </a>
+          </ButtonLink>
         )}
       </div>
       {detailOpen && detail && (

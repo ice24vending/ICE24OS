@@ -131,11 +131,14 @@ function PrivateShellView({
   // contenido, focused controls) clear their measured size instead of a fixed offset (UXD-15).
   useEffect(() => {
     const root = document.documentElement;
+    // Same breakpoint as navigation.css: on short viewports the header scrolls away.
+    const short = window.matchMedia("(height < 30rem)");
     const update = () => {
       const top = topbar.current;
-      const start = top
-        ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
-        : 0;
+      const start =
+        top && !short.matches
+          ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
+          : 0;
       root.style.setProperty("--shell-sticky-start", `${start}px`);
       root.style.setProperty(
         "--shell-sticky-end",
@@ -145,11 +148,32 @@ function PrivateShellView({
     update();
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
     [topbar.current, bottomBar.current].forEach((bar) => bar && observer?.observe(bar));
+    // The header turns static by viewport height, which does not resize the header itself.
+    short.addEventListener("change", update);
     return () => {
       observer?.disconnect();
+      short.removeEventListener("change", update);
       root.style.removeProperty("--shell-sticky-start");
       root.style.removeProperty("--shell-sticky-end");
     };
+  }, []);
+
+  // Chrome leaves a partly visible control where it is on focus, even with its center under a
+  // fixed bar (WCAG 2.4.11). Keyboard focus only: moving a clicked link would cancel the click.
+  useEffect(() => {
+    const reveal = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+      const root = getComputedStyle(document.documentElement);
+      const box = target.getBoundingClientRect();
+      const start = Number.parseFloat(root.getPropertyValue("--shell-sticky-start")) || 0;
+      const end =
+        innerHeight - (Number.parseFloat(root.getPropertyValue("--shell-sticky-end")) || 0);
+      if (box.height < end - start && (box.top < start || box.bottom > end))
+        target.scrollIntoView({ block: "nearest" });
+    };
+    document.addEventListener("focusin", reveal);
+    return () => document.removeEventListener("focusin", reveal);
   }, []);
 
   // Following a row link remembers where the list was read, for its explicit return (UXD-20).
@@ -282,7 +306,8 @@ function PrivateShellView({
       </dialog>
 
       <div className="shell-content">
-        {sectionOf(pathname) && (
+        {/* Breadcrumbs already name the place: no section label above them (UXD rule 5.2). */}
+        {sectionOf(pathname) && crumbs.length <= 1 && (
           <PageWidth as="p" className="shell-section">
             {sectionOf(pathname)}
           </PageWidth>

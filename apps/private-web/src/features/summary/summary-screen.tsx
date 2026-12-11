@@ -224,13 +224,13 @@ export function SummaryScreen({
             label: "Mantenimientos",
             href: "/maintenance?view=list",
             value:
-              counts.next && counts.overdue ? (
+              counts.upcoming && counts.overdue ? (
                 <>
                   <span>{counts.overdue.length} vencidos</span>
-                  <span>{counts.next.length} próximos</span>
+                  <span>{counts.upcoming.length} próximos</span>
                 </>
               ) : null,
-            period: "Próximos 7 días",
+            period: "Según su aviso",
             icon: "calendar",
             tone: "info",
             className: "summary-maintenance-kpi",
@@ -403,7 +403,7 @@ export function SummaryScreen({
               variant="columns"
               summary={
                 counts.next && counts.overdue
-                  ? `${counts.next.length} próximos y ${counts.overdue.length} vencidos por atender`
+                  ? `${counts.next.length} programados en 7 días y ${counts.overdue.length} vencidos por atender`
                   : "No fue posible consultar los mantenimientos"
               }
               items={

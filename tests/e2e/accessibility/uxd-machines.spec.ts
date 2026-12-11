@@ -86,7 +86,17 @@ test.describe("UXD-03 · Máquinas", () => {
             const cell = tag.closest("td")!.getBoundingClientRect();
             return tag.getBoundingClientRect().right > cell.right + 0.5;
           })
-          .map((tag) => tag.textContent);
+          .map((tag) => tag.textContent)
+          // Folios too: main drew «ICE24-MTY-0001» over the name column (UXD-26).
+          .concat(
+            [...table.querySelectorAll("td.ids-table__cell--mono")]
+              .filter((cell) => {
+                const text = document.createRange();
+                text.selectNodeContents(cell);
+                return text.getBoundingClientRect().right > cell.getBoundingClientRect().right;
+              })
+              .map((cell) => cell.textContent),
+          );
         return { split, spilled };
       });
       expect(layout, `${width} px`).toEqual({ split: [], spilled: [] });

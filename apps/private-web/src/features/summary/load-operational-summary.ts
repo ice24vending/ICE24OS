@@ -107,6 +107,9 @@ export function operationalCounts(
         Date.parse(a.dueAt) > now &&
         Date.parse(a.dueAt) <= now + 7 * 86400000,
     ) ?? null;
+  // «Próximas» follow each activity's configured notice, never a fixed window (decision 5e.7).
+  const upcoming =
+    activities?.filter((a) => maintenanceDueMatches(a, "upcoming", new Date(now))) ?? null;
   // Includes work already in progress past its date, as the totals per machine do (UXD-22).
   const overdue =
     activities?.filter((a) => maintenanceDueMatches(a, "overdue", new Date(now))) ?? null;
@@ -122,6 +125,7 @@ export function operationalCounts(
     openToday:
       today?.filter((t) => ["pending_assignment", "in_progress"].includes(t.state)).length ?? null,
     next,
+    upcoming,
     overdue,
     assignees: orders
       ? [...assignees.values()]

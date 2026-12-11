@@ -66,12 +66,16 @@ async function open(page: Page, route: ReviewRoute, state?: ReviewState) {
 async function checkFrame(page: Page, width: number) {
   const geometry = await page.evaluate(() => {
     const box = (selector: string) => {
-      const element = document.querySelector(selector)!;
+      // The section label gives way to breadcrumbs (rule 5.2): measure the one shown.
+      const element = [...document.querySelectorAll<HTMLElement>(selector)].find((candidate) =>
+        candidate.checkVisibility(),
+      )!;
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, width: rect.width };
     };
     return {
-      section: box(".shell-section"),
+      // Without either on narrow details, the title itself carries the frame edge.
+      section: box(".shell-section, .shell-content .ids-breadcrumbs, #main-content h1"),
       title: box("#main-content h1"),
       host: box(".shell-content"),
       overflow: document.documentElement.scrollWidth - window.innerWidth,

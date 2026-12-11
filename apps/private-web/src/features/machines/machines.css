@@ -37,7 +37,11 @@
 /* Widths measured at a 1280 px window (992 px table): «mantenimiento» plus the sort icon needs
    ~161 px and the widest status tag 165 px, so every word fits whole (UXD-19). */
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(1) {
-  width: 10%;
+  width: 11.5%;
+}
+/* A whole folio needs 123 px: here it breaks after a hyphen («ICE24-MTY-» / «0001») (UXD-26). */
+.machines-table .ids-table:not(.ids-table--blocks) .ids-table__cell--mono {
+  white-space: normal;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(2) {
   width: 14.5%;
@@ -53,7 +57,7 @@
   width: 16.5%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(7) {
-  width: 12%;
+  width: 10.5%;
 }
 /* Table layout breaks between words only; compact cards keep the screen's free wrapping. */
 .machines-table .ids-table:not(.ids-table--blocks) :is(th, td, .ids-table__row-link) {

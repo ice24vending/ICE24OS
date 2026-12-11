@@ -200,10 +200,6 @@
   overflow-wrap: normal;
   justify-self: start;
 }
-.uxd-tickets .ids-table--blocks tbody {
-  display: grid;
-  gap: var(--space-4);
-}
 /* There are no sorting controls in these headers; preserve their table semantics. */
 .uxd-tickets .ids-table--blocks .ids-table__head {
   position: absolute;
