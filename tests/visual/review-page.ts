@@ -192,7 +192,7 @@ export async function openReviewState(
         );
         // Machines holds only its data request; let the live shell counter settle too.
         if (state.equipmentRequestState)
-          await page.locator('.alert-bell[aria-label^="Alertas:"]').waitFor();
+          await page.locator('.alert-bell[aria-label^="Avisos:"]').waitFor();
       }
       await alignEquipmentTab(page, route);
       // Match loaded captures: clicking a tab scrolls the surrounding list beneath the

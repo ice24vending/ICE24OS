@@ -191,3 +191,9 @@
     text-align: center;
   }
 }
+
+.alert-table-place {
+  display: block;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}

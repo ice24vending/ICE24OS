@@ -258,3 +258,37 @@ it("keeps an unfinished range while applying another filter and can clear a rang
   expect(screen.queryByLabelText("Desde", { exact: false })).toBeNull();
   expect(change.mock.calls.at(-1)![0].has("due")).toBe(false);
 });
+
+it("shows the component when known, the frequency of the activity and who is missing", () => {
+  const base = {
+    id: person,
+    machineId: machine,
+    branchId: person,
+    machineCode: "ICE24-001",
+    machineName: "Centro",
+    branchName: "Centro",
+    activityCode: "MNT",
+    name: "Revisar filtro",
+    dueAt: null,
+    alertAt: null,
+    timezone: "America/Mexico_City",
+    assigneeId: null,
+    rowVersion: 1,
+  };
+  render(
+    <ScheduledScreen
+      {...props}
+      canReadMachines
+      items={[
+        { ...base, state: "overdue", componentName: "Filtro de agua" },
+        { ...base, id: machine, state: "completed", componentName: null },
+      ]}
+    />,
+  );
+  expect(screen.getAllByText(/^Componente:/)).toHaveLength(1);
+  expect(screen.getAllByRole("link", { name: /^Ver frecuencia/ })[0]!.getAttribute("href")).toBe(
+    `/machines/${machine}?apartado=frequencies`,
+  );
+  const tags = screen.getByRole("table").querySelectorAll('[data-tone="warning"]');
+  expect([...tags].filter((tag) => tag.textContent === "Sin asignar")).toHaveLength(1);
+});

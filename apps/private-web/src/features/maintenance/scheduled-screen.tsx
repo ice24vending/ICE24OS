@@ -25,6 +25,8 @@ import {
 } from "@ice24/contracts";
 import { MaintenanceMachineFilter } from "./machine-filter";
 import { MetricLinks } from "../navigation/metric-links";
+import { SECTION_PARAM } from "../machines/detail-model";
+import { Unassigned } from "../shared/unassigned";
 import { MaintenanceCalendar } from "./maintenance-calendar";
 import { MaintenanceMachineLink } from "./machine-link";
 import { MaintenanceNavigation } from "./maintenance-navigation";
@@ -58,7 +60,28 @@ const columns = (canReadMachines: boolean): readonly TableColumn<ScheduledActivi
     ),
     mobile: "title",
   },
-  { id: "activity", header: "Actividad", cell: (r) => r.name },
+  {
+    id: "activity",
+    header: "Actividad",
+    cell: (r) => (
+      <div className="maintenance-machine-cell">
+        {r.name}
+        {r.componentName && <span>Componente: {r.componentName}</span>}
+        {canReadMachines && (
+          <a
+            className="maintenance-machine-link"
+            href={`/machines/${r.machineId}?${SECTION_PARAM}=frequencies`}
+          >
+            Ver frecuencia
+            <span className="ids-visually-hidden">
+              {" "}
+              de {r.name}, {r.machineCode}
+            </span>
+          </a>
+        )}
+      </div>
+    ),
+  },
   { id: "date", header: "Vencimiento local", cell: date },
   {
     id: "status",
@@ -68,7 +91,14 @@ const columns = (canReadMachines: boolean): readonly TableColumn<ScheduledActivi
   {
     id: "assignee",
     header: "Responsable",
-    cell: (r) => (r.assigneeId ? (r.assigneeName ?? "Responsable no disponible") : "Sin asignar"),
+    cell: (r) =>
+      r.assigneeId ? (
+        (r.assigneeName ?? "Responsable no disponible")
+      ) : r.state === "completed" || r.state === "cancelled" ? (
+        "Sin asignar"
+      ) : (
+        <Unassigned />
+      ),
   },
 ];
 

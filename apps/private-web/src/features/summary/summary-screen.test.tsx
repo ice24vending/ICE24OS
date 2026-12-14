@@ -98,7 +98,7 @@ it("each indicator opens exactly the records it counts", async () => {
   const state = { ...defaultDemoState(), maintenance: "operation" as const };
   render(<SummaryScreen data={await data()} now={now} contextId="ctx" csrfToken="csrf" />);
   for (const [name, api] of [
-    ["Alertas sin enterado", "notifications"],
+    ["Avisos sin enterado", "notifications"],
     ["Tickets abiertos hoy", "tickets"],
     ["Actividades vencidas", "maintenance/activities"],
     ["Próximas a vencer", "maintenance/activities"],

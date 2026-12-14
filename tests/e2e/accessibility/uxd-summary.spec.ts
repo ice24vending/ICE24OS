@@ -38,7 +38,7 @@ test.describe("UXD-01 · Resumen", () => {
       await expect(indicators.getByRole("link", { name: /Máquinas disponibles/ })).toContainText(
         "5",
       );
-      await expect(indicators.getByRole("link", { name: /Alertas sin enterado/ })).toContainText(
+      await expect(indicators.getByRole("link", { name: /Avisos sin enterado/ })).toContainText(
         "2",
       );
       await expect(indicators.getByRole("link", { name: /Tickets abiertos hoy/ })).toContainText(
@@ -87,7 +87,7 @@ test.describe("UXD-01 · Resumen", () => {
         await expect(page.getByRole("button", { name: action, exact: true })).toHaveCount(0);
       for (const [name, href] of [
         ["Máquinas disponibles", "/machines?estado=available"],
-        ["Alertas sin enterado", "/notifications?filtro=urgentes-sin-enterado"],
+        ["Avisos sin enterado", "/notifications?filtro=urgentes-sin-enterado"],
         ["Tickets abiertos hoy", "/maintenance/tickets?metric=open&from=2026-10-20&to=2026-10-20"],
         ["Actividades vencidas", "/maintenance?view=list&due=overdue"],
         ["Próximas a vencer", "/maintenance?view=list&due=upcoming"],

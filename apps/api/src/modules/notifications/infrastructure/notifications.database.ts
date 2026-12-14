@@ -26,7 +26,11 @@ const PINNED = `(e.priority='CRITICAL' and r.acknowledged_at is null and r.statu
 // Explicit projection of the recipient's own row and its event; no origin payload exists.
 const projection = `jsonb_build_object('id',r.id,'type',e.event_type,'priority',e.priority,
   'title',e.title,'message',e.message,'recipientUserId',r.user_id,'sourceType',e.source_type,
-  'sourceId',e.source_id,'status',r.status,'action',e.action_required,
+  'sourceId',e.source_id,'place',coalesce(
+    (select m.machine_code||' · '||coalesce(m.data->>'internalName',m.data->>'name',m.machine_code)
+      from equipment.machines m where m.id=e.machine_id and m.account_id=e.account_id),
+    (select 'Sucursal '||(b.data->>'name') from equipment.branches b
+      where b.id=e.branch_id and b.account_id=e.account_id)),'status',r.status,'action',e.action_required,
   'occurredAt',${iso("e.occurred_at")},'readAt',${iso("r.read_at")},
   'acknowledgedAt',${iso("r.acknowledged_at")},'inProgressAt',${iso("r.in_progress_at")},
   'resolvedAt',${iso("r.resolved_at")},'attentionResource',r.attention_resource,

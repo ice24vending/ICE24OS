@@ -54,7 +54,10 @@ export function maintenanceWhere(subject: AuthorizationSubject, query: Maintenan
         ? "assignee_id is null"
         : `assignee_id=${bind(query.assigneeId)}::uuid`,
     );
-  if (query.activity) clauses.push(`name=${bind(query.activity)}`);
+  if (query.activity) {
+    const value = bind(query.activity);
+    clauses.push(`(name=${value} or component_name=${value})`);
+  }
   if (query.period) {
     const localDue = "(due_at at time zone timezone)";
     const localNow = "(now() at time zone timezone)";
@@ -114,7 +117,7 @@ export class MaintenanceStore implements OnModuleDestroy {
     const rows = (
       await this.pool.query(
         `select id,machine_id as "machineId",branch_id as "branchId",machine_code as "machineCode",
-      machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,criticality,
+      machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,component_name as "componentName",criticality,
       (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",assignee_name as "assigneeName",row_version as "rowVersion",
       to_char(due_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "dueAt",
       to_char(alert_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
@@ -134,7 +137,9 @@ export class MaintenanceStore implements OnModuleDestroy {
     ).rows;
     const activities = (
       await this.pool.query<{ name: string }>(
-        `select distinct name from ${MAINTENANCE_READ_VIEW} where ${scope.sql} order by name`,
+        `select distinct v.name from (select name,component_name from ${MAINTENANCE_READ_VIEW}
+          where ${scope.sql}) a cross join lateral (values (a.name),(a.component_name)) v(name)
+         where v.name is not null order by v.name`,
         scope.values,
       )
     ).rows.map((row) => row.name);

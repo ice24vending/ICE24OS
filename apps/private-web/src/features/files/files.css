@@ -86,6 +86,11 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.file-type {
+  display: block;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
 .file-actions {
   display: flex;
   flex-wrap: wrap;

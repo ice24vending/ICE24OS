@@ -55,6 +55,7 @@ export function demoActivities(request: DemoRequest): ScheduledActivity[] {
         branchName: request.account.branches.find((b) => b.id === m.branchId)!.name,
         activityCode: `MNT-${n + 1}`,
         name: n % 2 ? "Limpiar condensador" : "Revisar filtro de agua",
+        componentName: n % 2 ? null : "Filtro de agua",
         state: states[n]!,
         dueAt: new Date(request.now + [2, -2, -8, -1, 20, 0][n]! * 86400000).toISOString(),
         alertAt: new Date(request.now + ([2, -2, -8, -1, 20, 0][n]! - 7) * 86400000).toISOString(),
@@ -95,9 +96,9 @@ export function demoMaintenanceResponse(
   const query = parsed.data;
   const scoped = demoActivities(request);
   let rows = scoped;
-  const activities = [...new Set(rows.map((row) => row.name))].sort((a, b) =>
-    a.localeCompare(b, "es-MX"),
-  );
+  const activities = [
+    ...new Set(rows.flatMap((row) => [row.name, row.componentName ?? []].flat())),
+  ].sort((a, b) => a.localeCompare(b, "es-MX"));
   const assignees = [
     ...new Map(
       rows.flatMap((row) =>
@@ -117,7 +118,7 @@ export function demoMaintenanceResponse(
         (query.assigneeId === "unassigned"
           ? !row.assigneeId
           : row.assigneeId === query.assigneeId)) &&
-      (!query.activity || row.name === query.activity),
+      (!query.activity || [row.name, row.componentName].includes(query.activity)),
   );
   if (route === "maintenance/summary")
     return json(

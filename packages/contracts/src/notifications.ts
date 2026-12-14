@@ -123,6 +123,8 @@ export const notificationSchema = z.object({
   message: z.string().min(1),
   recipientUserId: uuid,
   relatedResource: z.object({ type: z.string().min(1).max(60), id: uuid }).optional(),
+  /** Machine, or branch, the alert is about; null when it belongs to the whole account. */
+  place: z.string().nullable().optional(),
   status: notificationStatusSchema,
   pinned: z.boolean(),
   sentChannels: z.array(notificationChannelSchema),
@@ -158,6 +160,7 @@ export const notificationRecordSchema = z.object({
   recipientUserId: uuid,
   sourceType: z.string(),
   sourceId: uuid,
+  place: z.string().nullable().optional(),
   status: internalNotificationStatusSchema,
   action: z.object({ href: z.string(), label: z.string() }).nullable(),
   occurredAt: timestamp,
@@ -197,6 +200,7 @@ export function toPublicNotification(value: unknown): z.infer<typeof notificatio
       type: SOURCE_RESOURCE_TYPES[row.sourceType] ?? row.sourceType,
       id: row.sourceId,
     },
+    place: row.place ?? null,
     status: toPublicNotificationStatus(row.status),
     // RF-ALT-006: critical alerts stay pinned until the recipient acknowledges them.
     pinned: row.priority === "CRITICAL" && row.acknowledgedAt === null && row.status !== "RESOLVED",
@@ -240,7 +244,7 @@ export const notificationQuerySchema = cursorPageRequestSchema
       .optional(),
     pinned: flag.optional(),
     unacknowledged: flag.optional(),
-    /** High and critical together: the set behind «Alertas sin enterado» in the account summary. */
+    /** High and critical together: the set behind «Avisos sin enterado» in the account summary. */
     urgent: flag.optional(),
     /** Default `recent`. Priority ties keep the most recent first. */
     sort: z.enum(["recent", "oldest", "priority", "priority-asc"]).optional(),

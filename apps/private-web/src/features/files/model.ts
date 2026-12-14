@@ -1,4 +1,4 @@
-import type { FileObject, FileStatus } from "@ice24/contracts";
+import { FILE_UPLOAD_PURPOSES, type FileObject, type FileStatus } from "@ice24/contracts";
 import type { StatusTone } from "@ice24/ui";
 
 export const fileStatusLabels: Record<FileStatus, string> = {
@@ -123,6 +123,20 @@ export function versionsOf(status: FileStatus): {
 const MiB = 1_048_576;
 export const formatSize = (bytes: number) =>
   bytes >= MiB ? `${(bytes / MiB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+const MEDIA_LABELS: Record<string, string> = {
+  "application/pdf": "PDF",
+  "image/jpeg": "Imagen JPG",
+  "image/png": "Imagen PNG",
+};
+export const fileTypeLabel = (file: Pick<FileObject, "mediaType" | "purpose">) =>
+  `${MEDIA_LABELS[file.mediaType] ?? file.mediaType} · ${FILE_UPLOAD_PURPOSES[file.purpose].label}`;
+
+export const ACCESS_LABELS: Record<FileObject["visibility"], string> = {
+  private: "Privado: sólo personas con permiso",
+  public_derivative: "Versión pública",
+  temporary_export: "Exportación temporal",
+};
 
 const RESOURCE_LABELS: Record<FileObject["relatedResource"]["type"], string> = {
   account: "Cuenta",

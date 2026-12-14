@@ -2,8 +2,10 @@ import type { FileObject, FileStatus } from "@ice24/contracts";
 import { Button, LiveRegion, StatusTag, Table } from "@ice24/ui";
 import { TechnicalDetails } from "../../components/technical-details";
 import {
+  ACCESS_LABELS,
   canChange,
   fileStatusLabels,
+  fileTypeLabel,
   formatSize,
   resourceLabel,
   verdictOf,
@@ -255,6 +257,7 @@ export function FileTable({
           cell: (file) => (
             <>
               <span className="file-name">{file.name}</span>
+              {file.meta && <span className="file-type">{fileTypeLabel(file.meta)}</span>}
               {!panel && <FileDetails file={file} open={file.id === openId} timeZone={timeZone} />}
             </>
           ),
@@ -264,16 +267,23 @@ export function FileTable({
           header: "Vinculado a",
           cell: (file) => (file.meta ? resourceLabel(file.meta) : "—"),
         },
-        { id: "status", header: "Estado", cell: (file) => fileStatusLabels[file.status] },
+        {
+          id: "access",
+          header: "Acceso permitido",
+          cell: (file) => (file.meta ? ACCESS_LABELS[file.meta.visibility] : "—"),
+        },
         {
           id: "verdict",
-          header: "Verificación",
+          header: "Estado y verificación",
           cell: (file) => {
             const verdict = verdictOf(file.status);
             return (
-              <StatusTag tone={verdict.tone} dimension="Verificación antimalware">
-                {verdict.label}
-              </StatusTag>
+              <>
+                <StatusTag tone={verdict.tone} dimension="Verificación antimalware">
+                  {verdict.label}
+                </StatusTag>
+                <span className="file-type">{fileStatusLabels[file.status]}</span>
+              </>
             );
           },
         },

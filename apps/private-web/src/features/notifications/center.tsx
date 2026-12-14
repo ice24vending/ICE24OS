@@ -200,6 +200,7 @@ export function AlertCard({
                 ),
               ]),
             ),
+            "Máquina o sucursal": placeLabel(notification),
             Canales:
               notification.sentChannels.map((channel) => channelLabels[channel]).join(", ") || "—",
             "Condición vinculada": notification.conditionOpen ? "Abierta" : "Cerrada",
@@ -217,6 +218,8 @@ export function AlertCard({
     />
   );
 }
+
+const placeLabel = (notification: Notification) => notification.place ?? "Toda la cuenta";
 
 /**
  * Transitions of an alert (read, acknowledge, attention, resolve) shared by the center and the
@@ -861,7 +864,17 @@ export function NotificationCenter({
                         </StatusTag>
                       ),
                     },
-                    { id: "title", header: "Aviso", mobile: "title", cell: (row) => row.title },
+                    {
+                      id: "title",
+                      header: "Aviso",
+                      mobile: "title",
+                      cell: (row) => (
+                        <>
+                          {row.title}
+                          <span className="alert-table-place">{placeLabel(row)}</span>
+                        </>
+                      ),
+                    },
                     { id: "reading", header: "Lectura", cell: readingLabel },
                     {
                       id: "attention",
@@ -918,6 +931,9 @@ export function NotificationCenter({
                         </div>
                         <h3 id={`alert-title-${notification.id}`}>{notification.title}</h3>
                         <p className="alert-row-message">{notification.message}</p>
+                        {notification.place && (
+                          <p className="alert-row-message">{notification.place}</p>
+                        )}
                         <div className="alert-row-footer">
                           <time dateTime={notification.occurredAt}>
                             {formatOperationalDate(notification.occurredAt, zone)}

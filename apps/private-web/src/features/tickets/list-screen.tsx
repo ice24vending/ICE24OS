@@ -27,6 +27,7 @@ import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { withOrigin } from "../navigation/deep-links";
 import { MetricLinks } from "../navigation/metric-links";
+import { Unassigned } from "../shared/unassigned";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
@@ -157,7 +158,13 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       header: "Antigüedad",
       cell: (row) => ticketAge(row.createdAt, data?.summary?.asOf ?? row.createdAt),
     },
-    { id: "assigned", header: "Asignado a", cell: (row) => row.assignedTo?.name ?? "Sin asignar" },
+    {
+      id: "assigned",
+      header: "Asignado a",
+      cell: (row) =>
+        row.assignedTo?.name ??
+        (["completed", "cancelled"].includes(row.state) ? "Sin asignar" : <Unassigned />),
+    },
   ];
   const selectedMachine = params.get("machineId");
   const machineName = filterOptions?.machines.find((item) => item.id === selectedMachine)?.name;

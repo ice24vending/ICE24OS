@@ -62,14 +62,18 @@
     min-width: 56rem;
   }
   .maintenance-activities-table th:first-child {
-    width: 22%;
+    width: 20%;
   }
   .maintenance-activities-table th:nth-child(2) {
     width: 17%;
   }
   /* «En atención» and «Programada» keep their tag inside the column. */
   .maintenance-activities-table th:nth-child(4) {
-    width: 9.5rem;
+    width: 9rem;
+  }
+  /* «Sin asignar» as a tag, clear of the next column. */
+  .maintenance-activities-table th:nth-child(5) {
+    width: 8.75rem;
   }
   .maintenance-activities-table th:last-child {
     width: 10.5rem;

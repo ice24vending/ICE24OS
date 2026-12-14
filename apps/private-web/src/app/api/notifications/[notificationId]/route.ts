@@ -27,6 +27,6 @@ export async function GET(
       headers: noStore,
     });
   } catch {
-    return failure("El centro de alertas no está disponible. Intenta nuevamente.", 503);
+    return failure("Los avisos no están disponibles. Intenta nuevamente.", 503);
   }
 }

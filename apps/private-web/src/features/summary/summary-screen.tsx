@@ -24,6 +24,7 @@ import { request, toFailure, type Failure } from "../../components/system-state/
 import { ServiceState } from "../../components/system-state/service-state";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
+import { Unassigned } from "../shared/unassigned";
 import { attentionGroups, MachinesAttention } from "./attention";
 import type { MaintenanceTask } from "./maintenance-tasks";
 import type { SummaryMachine } from "./machines";
@@ -99,7 +100,7 @@ const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
     cell: (t) => (
       <>
         {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}
-        <span className="summary-task__assignee">{t.assignee ?? "Sin asignar"}</span>
+        <span className="summary-task__assignee">{t.assignee ?? <Unassigned />}</span>
       </>
     ),
   },
@@ -154,7 +155,7 @@ export function SummaryScreen({
         await request(
           path,
           { cache: "no-store", headers: { "x-ice24-workspace-context": contextId } },
-          "No fue posible consultar las alertas.",
+          "No fue posible consultar los avisos.",
         )
       ).json();
     try {
@@ -164,11 +165,11 @@ export function SummaryScreen({
         parseSummaryAlerts,
       );
       setAlerts(result.data);
-      if (result.data === null) throw new Error("No fue posible consultar las alertas.");
+      if (result.data === null) throw new Error("No fue posible consultar los avisos.");
       setAlertFailure(null);
     } catch (cause) {
       setAlerts(null);
-      setAlertFailure(toFailure(cause, "No fue posible consultar las alertas."));
+      setAlertFailure(toFailure(cause, "No fue posible consultar los avisos."));
     }
   }, [contextId]);
 
@@ -208,7 +209,7 @@ export function SummaryScreen({
     ...(alertsAllowed
       ? [
           {
-            label: "Alertas sin enterado",
+            label: "Avisos sin enterado",
             href: filterHref("urgentes-sin-enterado"),
             value: alerts ? unacknowledgedAlerts(alerts) : null,
             period: "Ahora",
@@ -340,7 +341,7 @@ export function SummaryScreen({
             {pinned && pinned.length > 0 && (
               <section aria-labelledby="summary-pinned" className="alert-section">
                 <h2 id="summary-pinned" className="ids-visually-hidden">
-                  Alertas críticas sin enterado
+                  Avisos críticos sin enterado
                 </h2>
                 <ul className="alert-list">
                   {pinned.map((notification) => (

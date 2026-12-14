@@ -267,6 +267,11 @@ export function subscriptionView(request: DemoRequest) {
       };
 }
 
+function placeOf(request: DemoRequest, resource?: { type: string; id: string }) {
+  const machine = request.machines.find((item) => item.id === resource?.id);
+  return machine ? `${machine.code} · ${machine.name}` : null;
+}
+
 type NotificationStatus = "unread" | "read" | "acknowledged" | "in_progress" | "resolved";
 
 function notification(
@@ -298,6 +303,7 @@ function notification(
     message: input.message,
     recipientUserId: request.subject.userId,
     ...(input.resource ? { relatedResource: input.resource } : {}),
+    place: placeOf(request, input.resource),
     status: input.status,
     pinned:
       input.priority === "critical" && input.status !== "resolved" && !reached("acknowledged"),

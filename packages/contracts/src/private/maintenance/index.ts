@@ -23,6 +23,8 @@ export const scheduledActivitySchema = z.object({
   branchName: z.string(),
   activityCode: z.string(),
   name: z.string(),
+  /** Component the activity was born from; absent for the activities of the machine template. */
+  componentName: z.string().nullable().optional(),
   state: maintenanceStateSchema,
   criticality: z.enum(["low", "normal", "medium", "high", "critical"]).optional(),
   dueAt: z.iso.datetime().nullable(),

@@ -16,7 +16,7 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   NOT_FOUND: "El aviso ya no está disponible en este contexto.",
   STATE_TRANSITION_INVALID: "El aviso cambió de estado. Actualiza la vista.",
   RELATED_CONDITION_NOT_RESOLVED:
-    "Todavía no se puede resolver: la causa de la alerta sigue abierta. Atiende primero la condición vinculada.",
+    "Todavía no se puede resolver: la causa del aviso sigue abierta. Atiende primero la condición vinculada.",
   IDEMPOTENCY_CONFLICT: "La solicitud cambió. Actualiza la vista e intenta de nuevo.",
   PRECONDITION_FAILED:
     "El aviso cambió desde que lo consultaste (otra pestaña o persona). Actualizamos la vista; revisa su estado antes de repetir la acción.",

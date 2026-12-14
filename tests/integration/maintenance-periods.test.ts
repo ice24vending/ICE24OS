@@ -188,6 +188,7 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
         'ICE24-0001'::text as machine_code,'Máquina'::text as machine_name,'Centro'::text as branch_name,
         'MNT'::text as activity_code,
         case when status='completed' then 'Cambiar filtro' else 'Limpiar condensador' end as name,
+        case when status='in_progress' then 'Compresor' end as component_name,
         null::text as assignee_name,1 as row_version from activities`);
     const add = async (status: string, due: string | null, assignee: string | null = null) => {
       const id = randomUUID();
@@ -221,7 +222,7 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
         ids.push(...page.items.map((item) => item.id));
         cursor = page.nextCursor ?? undefined;
         expect(page.totals).toEqual({ overdue: 2, upcoming: 1, inProgress: 1, unassigned: 3 });
-        expect(page.activities).toEqual(["Cambiar filtro", "Limpiar condensador"]);
+        expect(page.activities).toEqual(["Cambiar filtro", "Compresor", "Limpiar condensador"]);
       } while (cursor);
       expect(ids).toEqual([late, working, soon, undated, closed]);
       const list = async (query: object) => (await store.list(request, query)).items.length;
@@ -230,6 +231,7 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
       expect(await list({ state: "in_progress" })).toBe(1);
       expect(await list({ due: "unassigned" })).toBe(3);
       expect(await list({ activity: "Cambiar filtro" })).toBe(1);
+      expect(await list({ activity: "Compresor" })).toBe(1);
     } finally {
       await store.onModuleDestroy();
     }
