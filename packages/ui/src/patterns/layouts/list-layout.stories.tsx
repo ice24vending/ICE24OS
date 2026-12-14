@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { MOBILE } from "../../components/base/stories-kit.js";
 import { componentDocs } from "../../stories/catalog-kit.js";
-import { FilterPanel, ListLayout } from "./list-layout.js";
+import { FilterPanel, ListLayout, MoreFilters } from "./list-layout.js";
 import { Button } from "../../components/base/button.js";
 import { NavigationTabs } from "../../components/base/tabs.js";
 import { Select } from "../../components/base/field.js";
@@ -138,6 +138,19 @@ export const PanelDeFiltrosMovil: Story = {
   name: "Panel de filtros · móvil",
   globals: MOBILE,
   render: filterPanel,
+};
+
+/** Between 768 and 1280 px the secondary filters fold; their applied count stays visible. */
+export const MasFiltros: Story = {
+  name: "Más filtros",
+  render: () => (
+    <FilterPanel>
+      <Select label="Estado" options={[{ value: "", label: "Todos los estados" }]} />
+      <MoreFilters active={1}>
+        <Select label="Responsable" options={[{ value: "ana", label: "Ana Torres" }]} />
+      </MoreFilters>
+    </FilterPanel>
+  ),
 };
 
 export const MatrizDeEstados: Story = {
