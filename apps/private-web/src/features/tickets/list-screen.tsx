@@ -335,7 +335,9 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       >
         <div className="uxd-tickets__toolbar">
           <p>
-            {data?.total !== undefined ? `${data.total} tickets encontrados · ` : ""}
+            {data?.total !== undefined
+              ? `${data.total} ${data.total === 1 ? "ticket encontrado" : "tickets encontrados"} · `
+              : ""}
             {data ? `${data.items.length} en esta página` : "Sin datos de tickets"}
           </p>
           {compact && view === "lista" && <CompactListNote />}
