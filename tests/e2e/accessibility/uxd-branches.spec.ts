@@ -57,12 +57,12 @@ test.describe("UXD-02 · Sucursales", () => {
       });
   test("preserves view and filters and returns focus to the row once", async ({ page }) => {
     await open(page, "/branches?q=Centro&vista=lista");
-    await page.getByRole("radio", { name: "Bloques" }).check();
+    await page.getByRole("radio", { name: "Tarjetas" }).check();
     await expect(page).toHaveURL(/vista=bloques/);
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
-      "Vista de bloques.",
+      "Vista de tarjetas.",
     );
-    await expect(page.getByText("Vista de bloques.", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("Vista de tarjetas.", { exact: true })).toHaveCount(1);
     await page.getByRole("link", { name: `Ver sucursal ${branch.name}`, exact: true }).click();
     await page.getByRole("link", { name: "Volver a Sucursales" }).click();
     await expect(page).toHaveURL(/q=Centro.*vista=bloques/);

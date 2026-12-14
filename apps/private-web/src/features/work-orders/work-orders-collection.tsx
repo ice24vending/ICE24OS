@@ -285,17 +285,16 @@ export function WorkOrdersCollection({
   return (
     <>
       <div className="work-order-toolbar">
+        <p className="work-order-collection-scope">
+          Agrupadas por estado. Cada grupo cuenta sólo las órdenes mostradas.
+        </p>
         <ViewSwitcher
           value={view}
           onChange={onViewChange}
           label="Vista de órdenes"
-          labels={{ lista: "Lista", bloques: "Tablero" }}
+          labels={{ lista: "Tabla", bloques: "Tablero" }}
         />
       </div>
-      <p className="work-order-collection-scope">
-        Agrupadas por su estado actual. Los conteos sólo incluyen las órdenes mostradas con los
-        filtros actuales.
-      </p>
       {view === "lista" ? (
         activeGroups
           .filter((group) => group.orders.length)

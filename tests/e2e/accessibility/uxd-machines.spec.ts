@@ -105,7 +105,7 @@ test.describe("UXD-03 · Máquinas", () => {
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(page.locator(".machines-table .ids-table")).toHaveClass(/ids-table--blocks/);
     await expect(page.locator(".compact-list-note")).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Lista" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Tabla" })).toBeChecked();
     const sort = page.getByRole("button", { name: /Próximo mantenimiento/ });
     await sort.click();
     await expect(page).toHaveURL(/orden=next/);
@@ -147,18 +147,18 @@ test.describe("UXD-03 · Máquinas", () => {
     await expect(page.locator("main a[data-row-link]")).toHaveCount(1);
     const announcement = page.getByRole("status", { name: "Cambio de vista" });
     await expect(announcement).toBeEmpty();
-    await page.getByRole("radio", { name: "Bloques", exact: true }).check();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).check();
     await expect(page).toHaveURL(/vista=bloques/);
-    await expect(announcement).toHaveText("Vista de bloques.");
-    await expect(page.getByText("Vista de bloques.", { exact: true })).toHaveCount(1);
+    await expect(announcement).toHaveText("Vista de tarjetas.");
+    await expect(page.getByText("Vista de tarjetas.", { exact: true })).toHaveCount(1);
     await expect(
       page.getByRole("link", { name: `Ver máquina ${machines[0]!.name}`, exact: true }),
     ).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("radio", { name: "Bloques", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
     await expect(announcement).toBeEmpty();
-    await page.getByRole("radio", { name: "Lista", exact: true }).check();
-    await expect(announcement).toHaveText("Vista de lista.");
+    await page.getByRole("radio", { name: "Tabla", exact: true }).check();
+    await expect(announcement).toHaveText("Vista de tabla.");
     await expect(page.locator(".machine-record")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Ver / editar" })).toHaveCount(0);
   });
@@ -288,7 +288,7 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       // Folded behind «Filtros» on mobile: read the field itself, not its accessible role.
       await expect(page.locator("main input[type=search]")).toHaveValue("ICE24");
       await expect(
-        page.getByRole("radio", { name: view === "lista" ? "Lista" : "Bloques", exact: true }),
+        page.getByRole("radio", { name: view === "lista" ? "Tabla" : "Tarjetas", exact: true }),
       ).toBeChecked();
       if (view === "lista")
         await expect(

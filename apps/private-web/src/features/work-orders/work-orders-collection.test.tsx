@@ -277,8 +277,8 @@ it("keeps the same records, sorting and cancellation disclosure while switching 
     screen.getByRole("button", { name: "Anuladas · 1 orden" }).getAttribute("aria-expanded"),
   ).toBe("true");
   await user.keyboard("{ArrowLeft}");
-  expect(screen.getByRole("radio", { name: "Lista" })).toHaveProperty("checked", true);
-  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Lista" }));
+  expect(screen.getByRole("radio", { name: "Tabla" })).toHaveProperty("checked", true);
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Tabla" }));
   expect(links()).toEqual(listRecords);
 });
 
@@ -369,7 +369,7 @@ it("keeps a newly scheduled critical order neutral and declares the represented 
   expect(pending.querySelector('[data-tone="success"]')).toBeNull();
   expect(within(pending).getByText("Crítica").getAttribute("data-tone")).toBe("warning");
   expect(within(pending).getByText("Programado").getAttribute("data-tone")).toBe("nodata");
-  expect(screen.getByText(/Los conteos sólo incluyen las órdenes mostradas/)).toBeTruthy();
+  expect(screen.getByText(/Cada grupo cuenta sólo las órdenes mostradas/)).toBeTruthy();
 });
 
 it("sorts all loaded records before a visible slice and keeps progress groups stable", () => {

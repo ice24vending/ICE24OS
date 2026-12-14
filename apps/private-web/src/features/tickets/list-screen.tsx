@@ -14,6 +14,7 @@ import {
   DateField,
   Icon,
   ListLayout,
+  MoreFilters,
   PageWidth,
   Select,
   StatusTag,
@@ -234,15 +235,16 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
                     {loading ? "…" : (data?.summary?.[key as keyof typeof METRICS] ?? "—")}
                   </strong>
                   <span className="uxd-tickets__metric-action">
-                    {metric === key ? "Filtro activo · Quitar" : "Ver tickets"}
+                    <span className={metric === key ? undefined : "ids-visually-hidden"}>
+                      {metric === key ? "Quitar filtro" : "Ver tickets"}
+                    </span>
                     <Icon name={metric === key ? "close" : "chevron-right"} size={20} />
                   </span>
                 </Link>
               ))}
             </section>
             <p className="uxd-tickets__hint">
-              Totales de todos los tickets a los que tienes acceso. Alta prioridad incluye alta y
-              crítica abiertas. Hoy se calcula en la zona horaria de la cuenta.
+              Totales de todos tus tickets, sin filtros. «Alta prioridad» incluye los críticos.
             </p>
           </div>
         }
@@ -253,7 +255,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               value={params.get("state") ?? ""}
               onChange={(event) => change({ state: event.target.value, metric: "" })}
               options={[
-                { value: "", label: "Todos los estados" },
+                { value: "", label: "Todos" },
                 ...Object.entries(TICKET_STATES).map(([value, item]) => ({
                   value,
                   label: item.label,
@@ -265,7 +267,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               value={params.get("priority") ?? ""}
               onChange={(event) => change({ priority: event.target.value, metric: "" })}
               options={[
-                { value: "", label: "Todas las prioridades" },
+                { value: "", label: "Todas" },
                 ...Object.entries(PRIORITIES).map(([value, item]) => ({
                   value,
                   label: item.label,
@@ -277,46 +279,50 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               value={params.get("branchId") ?? ""}
               onChange={(event) => change({ branchId: event.target.value, machineId: "" })}
               options={[
-                { value: "", label: "Todas las sucursales" },
+                { value: "", label: "Todas" },
                 ...(filterOptions?.branches ?? []).map((item) => ({
                   value: item.id,
                   label: item.name,
                 })),
               ]}
             />
-            <Select
-              label="Máquina"
-              value={selectedMachine ?? ""}
-              onChange={(event) => change({ machineId: event.target.value })}
-              options={[
-                { value: "", label: "Todas las máquinas" },
-                ...(selectedMachine && !machineName
-                  ? [{ value: selectedMachine, label: "Máquina seleccionada" }]
-                  : []),
-                ...(filterOptions?.machines ?? [])
-                  .filter(
-                    (item) => !params.get("branchId") || item.branchId === params.get("branchId"),
-                  )
-                  .map((item) => ({ value: item.id, label: item.name })),
-              ]}
-            />
-            <DateField
-              label="Reportado desde"
-              help={null}
-              value={dates.from}
-              onChange={(event) =>
-                changeDate("from", event.target.value, event.target.validity.badInput)
-              }
-            />
-            <DateField
-              label="Reportado hasta"
-              help={null}
-              value={dates.to}
-              error={rangeError}
-              onChange={(event) =>
-                changeDate("to", event.target.value, event.target.validity.badInput)
-              }
-            />
+            <MoreFilters
+              active={["machineId", "from", "to"].filter((key) => params.get(key)).length}
+            >
+              <Select
+                label="Máquina"
+                value={selectedMachine ?? ""}
+                onChange={(event) => change({ machineId: event.target.value })}
+                options={[
+                  { value: "", label: "Todas" },
+                  ...(selectedMachine && !machineName
+                    ? [{ value: selectedMachine, label: "Máquina seleccionada" }]
+                    : []),
+                  ...(filterOptions?.machines ?? [])
+                    .filter(
+                      (item) => !params.get("branchId") || item.branchId === params.get("branchId"),
+                    )
+                    .map((item) => ({ value: item.id, label: item.name })),
+                ]}
+              />
+              <DateField
+                label="Reportado desde"
+                help={null}
+                value={dates.from}
+                onChange={(event) =>
+                  changeDate("from", event.target.value, event.target.validity.badInput)
+                }
+              />
+              <DateField
+                label="Reportado hasta"
+                help={null}
+                value={dates.to}
+                error={rangeError}
+                onChange={(event) =>
+                  changeDate("to", event.target.value, event.target.validity.badInput)
+                }
+              />
+            </MoreFilters>
             {rangeError && active.length === 0 && (
               <Button variant="tertiary" onClick={clear}>
                 Limpiar filtros
@@ -367,6 +373,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
             {compact && view === "lista" && <CompactListNote items="los tickets" />}
             <Table
               caption="Tickets"
+              captionHidden
               columns={columns}
               rows={data.items}
               getRowId={(row) => row.id}

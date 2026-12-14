@@ -42,8 +42,7 @@
 @media (48rem <= width < 80rem) {
   .maintenance-table-hint {
     display: block;
-    color: var(--color-text-muted);
-    font: var(--font-body-sm);
+    margin-block-end: var(--space-3);
   }
 }
 /* UXD-16: keep a focused assignment clear of floating panels. With the shell's scroll padding
@@ -131,7 +130,9 @@
   grid-column: 1 / -1;
 }
 .maintenance-summary,
+.maintenance-table-hint,
 .maintenance-calendar__hint {
+  margin-block: 0;
   color: var(--color-text-muted);
   font: var(--font-body-sm);
 }

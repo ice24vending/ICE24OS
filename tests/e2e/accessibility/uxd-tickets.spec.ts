@@ -153,11 +153,11 @@ test.describe("UXD-07 · Tickets", () => {
       page.getByRole("link", { name: "Ver ticket TKT-000007", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("region", { name: "Resumen de tickets" })).toHaveText(kpi!);
-    await page.getByRole("radio", { name: "Bloques", exact: true }).check();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).check();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
-      "Vista de bloques.",
+      "Vista de tarjetas.",
     );
-    await expect(page.getByText("Vista de bloques.", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("Vista de tarjetas.", { exact: true })).toHaveCount(1);
     await page.reload();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toBeEmpty();
   });

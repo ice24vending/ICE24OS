@@ -8,6 +8,7 @@ import {
   DateField,
   ListLayout,
   LiveRegion,
+  MoreFilters,
   PageWidth,
   Select,
   StatusTag,
@@ -340,7 +341,7 @@ export function ScheduledScreen({
               value={query.get("due") ?? query.get("state") ?? ""}
               onChange={(event) => changeState(event.target.value)}
               options={[
-                { value: "", label: "Todos los estados" },
+                { value: "", label: "Todos" },
                 ...Object.entries({ ...MAINTENANCE_LABELS, ...DUE_LABELS }).map(
                   ([value, label]) => ({ value, label }),
                 ),
@@ -359,61 +360,63 @@ export function ScheduledScreen({
               readOnly={Boolean(lockedBranchId)}
               value={query.get("branchId") ?? ""}
               onChange={(event) => changeFilter("branchId", event.target.value)}
-              options={[{ value: "", label: "Todas las sucursales" }, ...branches]}
+              options={[{ value: "", label: "Todas" }, ...branches]}
             />
-            <Select
-              label="Responsable"
-              name="assigneeId"
-              disabled={!ready}
-              value={query.get("assigneeId") ?? ""}
-              onChange={(event) => changeFilter("assigneeId", event.target.value)}
-              options={[
-                { value: "", label: "Todos" },
-                { value: "unassigned", label: "Sin asignar" },
-                ...people,
-              ]}
-            />
-            <Select
-              label="Periodo"
-              name="period"
-              disabled={!ready}
-              value={range.period}
-              onChange={(event) => changeRange({ period: event.target.value })}
-              options={[
-                { value: "", label: "Todas las fechas" },
-                { value: "today", label: "Hoy" },
-                { value: "next7days", label: "Próximos 7 días" },
-                { value: "next30days", label: "Próximos 30 días" },
-                { value: "month", label: "Este mes" },
-                { value: "custom", label: "Rango personalizado" },
-              ]}
-            />
-            {range.period === "custom" && (
-              <>
-                <DateField
-                  name="from"
-                  label="Desde"
-                  value={range.from}
-                  onChange={(event) => changeRange({ from: event.target.value })}
-                  required
-                  help="Fecha local de cada sucursal"
-                />
-                <DateField
-                  name="to"
-                  label="Hasta"
-                  value={range.to}
-                  onChange={(event) => changeRange({ to: event.target.value })}
-                  required
-                  help="Incluye todo el día final"
-                  error={rangeError}
-                />
-              </>
-            )}
-            {range.period === "custom" && chips.length === 0 && (
-              <Button variant="tertiary" icon="close" onClick={clearFilters}>
-                Limpiar filtros
-              </Button>
-            )}
+            <MoreFilters active={["assigneeId", "period"].filter((key) => query.get(key)).length}>
+              <Select
+                label="Responsable"
+                name="assigneeId"
+                disabled={!ready}
+                value={query.get("assigneeId") ?? ""}
+                onChange={(event) => changeFilter("assigneeId", event.target.value)}
+                options={[
+                  { value: "", label: "Todos" },
+                  { value: "unassigned", label: "Sin asignar" },
+                  ...people,
+                ]}
+              />
+              <Select
+                label="Periodo"
+                name="period"
+                disabled={!ready}
+                value={range.period}
+                onChange={(event) => changeRange({ period: event.target.value })}
+                options={[
+                  { value: "", label: "Todas las fechas" },
+                  { value: "today", label: "Hoy" },
+                  { value: "next7days", label: "Próximos 7 días" },
+                  { value: "next30days", label: "Próximos 30 días" },
+                  { value: "month", label: "Este mes" },
+                  { value: "custom", label: "Rango personalizado" },
+                ]}
+              />
+              {range.period === "custom" && (
+                <>
+                  <DateField
+                    name="from"
+                    label="Desde"
+                    value={range.from}
+                    onChange={(event) => changeRange({ from: event.target.value })}
+                    required
+                    help={null}
+                  />
+                  <DateField
+                    name="to"
+                    label="Hasta"
+                    value={range.to}
+                    onChange={(event) => changeRange({ to: event.target.value })}
+                    required
+                    help={null}
+                    error={rangeError}
+                  />
+                </>
+              )}
+              {range.period === "custom" && chips.length === 0 && (
+                <Button variant="tertiary" icon="close" onClick={clearFilters}>
+                  Limpiar filtros
+                </Button>
+              )}
+            </MoreFilters>
           </form>
         }
       >
@@ -439,10 +442,10 @@ export function ScheduledScreen({
           {activeFilters > 0 &&
             `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
           {filters.period === "custom"
-            ? "El rango incluye solo las fechas elegidas; excluye atrasos fuera del rango."
+            ? "Sólo las fechas elegidas, completas y en la hora de cada sucursal."
             : filters.period
-              ? "Este periodo conserva los atrasos pendientes que cumplen los demás filtros."
-              : "Se muestran todas las fechas que cumplen los filtros."}
+              ? "Incluye también los atrasos pendientes."
+              : "Todas las fechas."}
         </p>
         {readOnly && <SystemState kind="read_only" />}
         {failure ? (

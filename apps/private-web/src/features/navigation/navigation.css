@@ -1,10 +1,10 @@
 /*
  * F6-06 private shell (UI_UX §10–11, §16). Mobile first: topbar + bottom bar below `md` (48rem),
- * topbar + drawer on tablets, persistent full-height sidebar with the wordmark (256 px, collapsed
+ * topbar + drawer on tablets, persistent full-height sidebar with the wordmark (224 px, collapsed
  * to 72 px from the topbar menu button) from `lg` (64rem), as in the approved reference (ADR-025).
  */
 .shell {
-  --shell-sidebar-width: 16rem;
+  --shell-sidebar-width: 14rem;
   --shell-sidebar-collapsed: 4.5rem;
   --shell-bottom-height: 4.5rem;
   /* Sticky bars of the layouts (field actions, F6-09) stop above the bottom bar. */
@@ -350,6 +350,11 @@ html:has(.shell) {
   .shell-sidebar__nav {
     flex: 1;
     overflow-y: auto;
+  }
+
+  /* Pointer density: every module fits a 631 px high window without its own scroll. */
+  .shell-sidebar__nav .ids-nav-item {
+    min-height: var(--space-10);
   }
 
   /* Collapsed: only «ICE24» fits in 72 px. */

@@ -23,14 +23,14 @@ const meta = {
       description: {
         component: componentDocs({
           summary:
-            "Elección segmentada Lista | Bloques con radios nativos. El adaptador de la pantalla conserva la URL y su preferencia de vista.",
+            "Elección segmentada Tabla | Tarjetas con radios nativos. El adaptador de la pantalla conserva la URL y su preferencia de vista.",
           use: ["Dos presentaciones del mismo conjunto de registros."],
           avoid: ["Usarlo como navegación entre módulos o como pestañas de contenido distinto."],
           accessibility: [
             "Tab entra a la opción seleccionada; las flechas cambian la opción y el foco.",
             "Un solo anuncio por cambio de la persona; sin anuncio inicial ni al restaurar una preferencia.",
           ],
-          copy: ["Lista", "Bloques", "Vista de los registros"],
+          copy: ["Tabla", "Tarjetas", "Vista de los registros"],
         }),
       },
     },

@@ -107,7 +107,7 @@ describe("UXD-00 template examples", () => {
     render(<ListScreen data={DATA} />);
     const group = screen.getByRole("radiogroup");
     expect(screen.queryByText("Vista de lista activada.")).toBeNull();
-    await userEvent.click(within(group).getByRole("radio", { name: "Bloques" }));
+    await userEvent.click(within(group).getByRole("radio", { name: "Tarjetas" }));
     expect(router.replace).toHaveBeenCalledWith(
       "/plantillas/lista?ejemplo=base&ubicacion=Centro&vista=bloques",
       { scroll: false },

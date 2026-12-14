@@ -5,7 +5,11 @@
   max-width: none;
 }
 .work-orders-screen .work-order-filters > * {
-  flex: 1 1 14rem;
+  flex: 1 1 11rem;
+}
+/* Its options are the longest. */
+.work-orders-screen .work-order-filters > :has([name="view"]) {
+  flex: 2 1 15rem;
 }
 .work-orders-screen .work-order-filters > .ids-button {
   flex: 0 0 auto;
@@ -27,7 +31,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+}
+/* Empty live region and notice keep no row of their own. */
+.work-order-filter-status:empty,
+.work-order-filter-summary:empty {
+  position: absolute;
+}
+@media (width >= 48rem) {
+  .work-orders-screen.ids-layout {
+    gap: var(--space-3);
+  }
 }
 .work-order-group > h2,
 .work-order-board__column h2,

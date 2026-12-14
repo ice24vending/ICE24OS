@@ -32,8 +32,8 @@ describe("branch list", () => {
       />,
     );
     expect(screen.queryByRole("link", { name: "Nueva sucursal" })).toBeNull();
-    await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(screen.getAllByText("Vista de tarjetas.")).toHaveLength(1);
     const blocks = screen.getByRole("region", { name: "Sucursales en bloques" });
     // One visible action per block, named with its branch.
     expect(within(blocks).getAllByRole("link")).toHaveLength(1);

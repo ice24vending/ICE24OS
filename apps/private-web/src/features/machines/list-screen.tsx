@@ -199,7 +199,7 @@ export function MachineList({
               value={branch}
               onChange={(event) => change({ sucursalFiltro: event.target.value })}
               options={[
-                { value: "", label: "Todas las sucursales" },
+                { value: "", label: "Todas" },
                 ...branches.map(([value, label]) => ({ value, label })),
               ]}
             />
@@ -208,7 +208,7 @@ export function MachineList({
               value={state}
               onChange={(event) => change({ estado: event.target.value })}
               options={[
-                { value: "", label: "Todos los estados" },
+                { value: "", label: "Todos" },
                 ...Object.entries(OPERATION).map(([value, status]) => ({
                   value,
                   label: status.label,
@@ -255,6 +255,7 @@ export function MachineList({
             {compact && <CompactListNote items="las máquinas" />}
             <Table
               caption="Máquinas"
+              captionHidden
               columns={columns}
               rows={visible}
               getRowId={(row) => row.id}

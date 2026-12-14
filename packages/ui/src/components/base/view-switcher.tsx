@@ -84,7 +84,7 @@ export interface ViewSwitcherProps {
   /** Visible names of the options; the values stay `lista` and `bloques` (e.g. «Tablero»). */
   readonly labels?: Readonly<Record<CollectionView, string>>;
 }
-const DEFAULT_LABELS = { lista: "Lista", bloques: "Bloques" } as const;
+const DEFAULT_LABELS = { lista: "Tabla", bloques: "Tarjetas" } as const;
 
 /** Controlled view choice. URL/storage belong to the host; only user changes are announced here. */
 export function ViewSwitcher({

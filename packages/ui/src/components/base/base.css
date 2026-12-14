@@ -1820,7 +1820,18 @@ th[aria-sort] .ids-table__sort {
   }
 }
 .ids-view-switcher {
+  position: relative;
   max-width: 100%;
+}
+
+/* The options name themselves; the group name stays for assistive technology (UXD-29). */
+.ids-view-switcher .ids-radio-group > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* UXD-20: exclusive choices look like segments (NavigationTabs' language); radios stay native. */

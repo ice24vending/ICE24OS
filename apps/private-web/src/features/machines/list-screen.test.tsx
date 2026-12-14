@@ -120,8 +120,8 @@ describe("machine list", () => {
     const user = userEvent.setup();
     const view = render(<MachineList {...props} />);
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe("");
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(screen.getAllByText("Vista de tarjetas.")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Máquinas en bloques" })).toBeTruthy();
     const card = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
     expect(card.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
@@ -130,7 +130,9 @@ describe("machine list", () => {
     expect(screen.getAllByRole("link")).toHaveLength(rows.length);
     view.unmount();
     render(<MachineList {...props} />);
-    expect((screen.getByRole("radio", { name: "Bloques" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: "Tarjetas" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe("");
   });
   it("preserves filters in URL when sorting and changing view", async () => {
@@ -142,7 +144,7 @@ describe("machine list", () => {
       expect.stringContaining("estado=available&orden=tickets"),
       { scroll: false },
     );
-    await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Tarjetas" }));
     const next = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
     expect(next.get("estado")).toBe("available");
     expect(next.get("vista")).toBe("bloques");
@@ -156,7 +158,7 @@ describe("machine list", () => {
       screen.getByRole("combobox", { name: "Estado operativo" }),
       "out_of_service",
     );
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Sucursal" }),
       rows[0]!.branch_id,

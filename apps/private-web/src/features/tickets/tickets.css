@@ -9,23 +9,29 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: var(--space-3);
-  margin-block: 0 var(--space-4);
+  margin-block: 0 var(--space-2);
 }
+/* Label above; total and its action share one line, so the list starts in the first screen. */
 .uxd-tickets__metric {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   min-height: var(--size-touch-target);
   color: var(--color-text-default);
   text-decoration: none;
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: var(--size-border-default) solid var(--color-border-control);
   border-radius: var(--radius-lg);
   background: var(--color-surface-default);
 }
+.uxd-tickets__metric > span:first-child {
+  grid-column: 1 / -1;
+}
 .uxd-tickets__metric strong {
-  font: var(--font-heading-1);
+  font: var(--font-heading-2);
   font-variant-numeric: tabular-nums;
 }
 .uxd-tickets__metric[aria-current="true"] {
@@ -38,20 +44,20 @@
 .uxd-tickets__metric-action {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-2);
   font: var(--font-label-md);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .uxd-tickets__hint {
+  margin: 0;
   font: var(--font-body-sm);
   color: var(--color-text-muted);
 }
 @media (width >= 48rem) {
   .uxd-tickets .ids-list-layout__filter-fields > * {
-    /* Keep the complete default priority label beside the select arrow. */
-    flex-basis: 14rem;
+    flex-basis: 11rem;
   }
 }
 .uxd-tickets__toolbar {

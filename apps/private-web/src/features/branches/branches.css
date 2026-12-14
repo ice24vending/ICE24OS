@@ -74,7 +74,11 @@
 .branches-table {
   min-inline-size: 0;
 }
+.branches-table .ids-table:not(.ids-table--blocks) :is(td, th) {
+  padding-inline: var(--space-3);
+}
 /* Whole words in the narrower column; a long code may still wrap at its hyphens. */
+.branches-table .ids-table :is(td, th),
 .branches-columns .ids-table :is(td, th) {
   overflow-wrap: break-word;
 }

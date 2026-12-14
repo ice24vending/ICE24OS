@@ -89,7 +89,7 @@ export function BranchList({
     // Browser zoom can reduce the content while the viewport media query stays wide.
     // Reuse Table's approved card presentation; automatic reflow makes no live announcement.
     const observer = new ResizeObserver(([entry]) =>
-      setCompact((entry?.contentRect.width ?? 0) < 768),
+      setCompact((entry?.contentRect.width ?? 0) < 880),
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -200,6 +200,7 @@ export function BranchList({
             <Table
               view={compact ? "bloques" : "lista"}
               caption="Sucursales"
+              captionHidden
               columns={columns}
               rows={visible}
               getRowId={(row) => row.id}

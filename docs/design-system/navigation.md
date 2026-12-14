@@ -66,7 +66,7 @@ modificar el shell.
 
 Las demás transiciones de página mantienen el foco en el contenido principal. El shell
 no agrega otra región viva para navegar: Next anuncia el título de destino. El alternador
-Lista/Bloques tiene su propio anuncio de elección, sin anunciar restauraciones o hidratación.
+Tabla/Tarjetas tiene su propio anuncio de elección, sin anunciar restauraciones o hidratación.
 Los enlaces nativos conservan la navegación completa del navegador y no simulan un enlace
 mediante un evento sobre una fila.
 
