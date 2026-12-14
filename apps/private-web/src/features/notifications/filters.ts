@@ -10,6 +10,11 @@ export const FILTERS = [
   { id: "todas", label: "Todas", query: "" },
   PINNED_FILTER,
   { id: "criticas", label: "Críticas", query: "priority=critical" },
+  {
+    id: "urgentes-sin-enterado",
+    label: "Alta y crítica sin enterado",
+    query: "urgent=true&unacknowledged=true",
+  },
   { id: "no-enteradas", label: "No enteradas", query: "unacknowledged=true" },
   { id: "en-atencion", label: "En atención", query: "status=in_progress" },
   { id: "resueltas", label: "Resueltas", query: "status=resolved" },

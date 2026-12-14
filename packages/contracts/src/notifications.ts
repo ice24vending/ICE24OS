@@ -240,6 +240,8 @@ export const notificationQuerySchema = cursorPageRequestSchema
       .optional(),
     pinned: flag.optional(),
     unacknowledged: flag.optional(),
+    /** High and critical together: the set behind «Alertas sin enterado» in the account summary. */
+    urgent: flag.optional(),
   })
   .strict();
 export const notificationCursorSchema = z.tuple([z.iso.datetime({ precision: 6 }), uuid]);

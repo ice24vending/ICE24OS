@@ -25,7 +25,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
     test("retains overdue activities, filters across views and reveals assignment with Tab", async ({
       page,
     }) => {
-      await page.goto("/maintenance?view=list&state=overdue&period=next7days");
+      await page.goto("/maintenance?view=list&due=overdue&period=next7days");
       await expect(page.locator("main.maintenance-screen")).toHaveAttribute(
         "data-page-ready",
         "true",
@@ -65,7 +65,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       );
       await page.getByRole("link", { name: "Calendario", exact: true }).click();
       await expect(page).toHaveURL(/view=calendar/);
-      expect(new URL(page.url()).searchParams.get("state")).toBe("overdue");
+      expect(new URL(page.url()).searchParams.get("due")).toBe("overdue");
       expect(new URL(page.url()).searchParams.get("period")).toBe("next7days");
       await expect(page.locator(".maintenance-summary")).toContainText("3 actividades");
       expect(await seriousViolations(page)).toEqual([]);

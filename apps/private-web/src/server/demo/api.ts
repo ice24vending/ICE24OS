@@ -993,6 +993,8 @@ function operationNotificationPage(request: DemoRequest, params: URLSearchParams
         (!query.priority || n.priority === query.priority) &&
         (!query.type || n.type === query.type) &&
         (query.pinned === undefined || n.pinned === query.pinned) &&
+        (query.urgent === undefined ||
+          ["high", "critical"].includes(n.priority) === query.urgent) &&
         (query.unacknowledged === undefined ||
           (n.acknowledgedAt === null && n.status !== "resolved") === query.unacknowledged) &&
         (!query.cursor || n.id > query.cursor),

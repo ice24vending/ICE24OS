@@ -53,6 +53,11 @@ async function MaintenanceContent({
   const values = Object.fromEntries(
     Object.entries(params).filter(([key, value]) => key !== "view" && value !== ""),
   );
+  // «Vencidas» always includes the critical ones; older links filtered by the narrower state.
+  if (values.state === "overdue" || values.state === "upcoming") {
+    values.due ??= values.state;
+    delete values.state;
+  }
   if (session.focus?.branchId) values.branchId = session.focus.branchId;
   if (session.focus?.machineId) values.machineId = session.focus.machineId;
   const parsed = maintenanceQuerySchema.safeParse(values);

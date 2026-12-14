@@ -207,6 +207,7 @@ describe("notification inbox query", () => {
         type: "files.security_alert",
         pinned: "true",
         unacknowledged: "false",
+        urgent: "true",
       }),
     );
     expect(where.startsWith("r.account_id=$1::uuid and r.user_id=$2::uuid")).toBe(true);
@@ -217,7 +218,9 @@ describe("notification inbox query", () => {
       ["INFO", "LOW"],
       "files.security_alert",
       true,
+      true,
     ]);
+    expect(where).toContain("(e.priority in ('HIGH','CRITICAL'))=$7::boolean");
     expect(where).toContain("r.status not in ('UNREAD','READ')");
     expect(where).not.toMatch(/files\.security_alert|IN_PROGRESS/u);
   });

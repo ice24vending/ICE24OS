@@ -19,6 +19,7 @@ import {
 
 import { useAccountAccess } from "../account-shell/access-provider";
 import { AlertCard, useAlertActions } from "../notifications/center";
+import { filterHref } from "../notifications/filters";
 import { request, toFailure, type Failure } from "../../components/system-state/failure";
 import { ServiceState } from "../../components/system-state/service-state";
 import { withOrigin } from "../navigation/deep-links";
@@ -89,6 +90,16 @@ const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
       <>
         {t.label}
         <span className="ids-visually-hidden">, {t.machine}</span>
+      </>
+    ),
+  },
+  {
+    id: "kind",
+    header: "Tipo y responsable",
+    cell: (t) => (
+      <>
+        {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}
+        <span className="summary-task__assignee">{t.assignee ?? "Sin asignar"}</span>
       </>
     ),
   },
@@ -181,11 +192,13 @@ export function SummaryScreen({
     data.activities.data,
     data.orders.data,
     now,
+    data.timeZone,
   );
+  const today = summaryDay(now, data.timeZone);
   const kpis: KpiCardProps[] = [
     {
       label: "Máquinas disponibles",
-      href: "/machines",
+      href: "/machines?estado=available",
       value: machines ? counts.available : null,
       period: "Ahora",
       context: machines ? `de ${total} en tu contexto` : undefined,
@@ -196,7 +209,7 @@ export function SummaryScreen({
       ? [
           {
             label: "Alertas sin enterado",
-            href: "/notifications",
+            href: filterHref("urgentes-sin-enterado"),
             value: alerts ? unacknowledgedAlerts(alerts) : null,
             period: "Ahora",
             context: "Alta y Crítica",
@@ -209,7 +222,7 @@ export function SummaryScreen({
       ? [
           {
             label: "Tickets abiertos hoy",
-            href: "/maintenance/tickets",
+            href: `/maintenance/tickets?metric=open&from=${today}&to=${today}`,
             value: counts.openToday,
             period: "Hoy",
             context: "Pendientes y en atención",
@@ -221,19 +234,21 @@ export function SummaryScreen({
     ...(maintenanceAllowed
       ? [
           {
-            label: "Mantenimientos",
-            href: "/maintenance?view=list",
-            value:
-              counts.upcoming && counts.overdue ? (
-                <>
-                  <span>{counts.overdue.length} vencidos</span>
-                  <span>{counts.upcoming.length} próximos</span>
-                </>
-              ) : null,
+            label: "Actividades vencidas",
+            href: "/maintenance?view=list&due=overdue",
+            value: counts.overdue?.length ?? null,
+            period: "Ahora",
+            context: "Incluye críticas",
+            icon: "warning",
+            tone: "danger",
+          } satisfies KpiCardProps,
+          {
+            label: "Próximas a vencer",
+            href: "/maintenance?view=list&due=upcoming",
+            value: counts.upcoming?.length ?? null,
             period: "Según su aviso",
             icon: "calendar",
             tone: "info",
-            className: "summary-maintenance-kpi",
           } satisfies KpiCardProps,
         ]
       : []),

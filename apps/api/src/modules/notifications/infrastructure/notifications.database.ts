@@ -57,6 +57,8 @@ export function notificationsWhere(scope: NotificationScope, query: Partial<Noti
     );
   if (query.type) clauses.push(`e.event_type=${bind(query.type)}`);
   if (query.pinned !== undefined) clauses.push(`${PINNED}=${bind(query.pinned)}::boolean`);
+  if (query.urgent !== undefined)
+    clauses.push(`(e.priority in ('HIGH','CRITICAL'))=${bind(query.urgent)}::boolean`);
   if (query.unacknowledged !== undefined)
     clauses.push(
       query.unacknowledged ? "r.status in ('UNREAD','READ')" : "r.status not in ('UNREAD','READ')",

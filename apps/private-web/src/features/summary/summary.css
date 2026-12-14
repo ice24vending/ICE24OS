@@ -24,10 +24,10 @@
 .summary-screen .ids-kpi__value {
   font: var(--font-heading-1);
 }
-.summary-maintenance-kpi .ids-kpi__value {
-  display: grid;
-  font: var(--font-heading-3);
-  gap: var(--space-1);
+.summary-task__assignee {
+  display: block;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
 }
 /* By the space available, not the viewport: at 200 % zoom the groups stack. */
 .summary-attention__groups {

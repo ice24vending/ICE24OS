@@ -1387,7 +1387,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "maintenance-overdue",
     section: "maintenance",
     title: "Actividades vencidas desde Resumen",
-    path: "/maintenance?view=list&state=overdue",
+    path: "/maintenance?view=list&due=overdue",
     review: "Los atrasos aparecen sin filtro de próximos 7 días y no desaparecen al recalcular.",
     states: [normal],
   },

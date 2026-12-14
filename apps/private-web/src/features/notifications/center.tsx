@@ -315,6 +315,11 @@ const matchesFilter = (notification: Notification, filter: FilterId) => {
       return notification.priority === "critical";
     case "criticas-sin-enterado":
       return notification.pinned;
+    case "urgentes-sin-enterado":
+      return (
+        ["high", "critical"].includes(notification.priority) &&
+        (notification.status === "unread" || notification.status === "read")
+      );
     case "no-enteradas":
       return notification.status === "unread" || notification.status === "read";
     case "en-atencion":

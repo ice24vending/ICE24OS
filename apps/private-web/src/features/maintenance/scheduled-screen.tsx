@@ -107,7 +107,7 @@ export function RoutedScheduledScreen(props: ScheduledScreenProps) {
   );
 }
 const DUE_LABELS: Record<string, string> = {
-  overdue: "Vencidas",
+  overdue: "Vencidas (incluye críticas)",
   upcoming: "Próximas a vencer",
 };
 const PERIOD_LABELS: Record<string, string> = {
@@ -190,6 +190,14 @@ export function ScheduledScreen({
     else next.delete(key);
     apply(next);
   };
+  // One field for both: `due` groups by date (with the critical ones); `state` is a single state.
+  const changeState = (value: string) => {
+    const next = new URLSearchParams(query);
+    next.delete("state");
+    next.delete("due");
+    if (value) next.set(value in DUE_LABELS ? "due" : "state", value);
+    apply(next);
+  };
   const changeRange = (patch: Partial<Pick<typeof range, "period" | "from" | "to">>) => {
     const nextRange = { ...range, ...patch };
     setRange(nextRange);
@@ -244,10 +252,7 @@ export function ScheduledScreen({
           },
         ]
       : []),
-    // Comes from a machine's totals; it has no field of its own and is removed here.
-    ...(query.get("due")
-      ? [{ id: "due", label: `Vencimiento: ${DUE_LABELS[query.get("due")!]}` }]
-      : []),
+    ...(query.get("due") ? [{ id: "due", label: `Estado: ${DUE_LABELS[query.get("due")!]}` }] : []),
     ...(query.get("machineId") && !lockedMachineId
       ? [
           {
@@ -332,11 +337,13 @@ export function ScheduledScreen({
               label="Estado"
               name="state"
               disabled={!ready}
-              value={query.get("state") ?? ""}
-              onChange={(event) => changeFilter("state", event.target.value)}
+              value={query.get("due") ?? query.get("state") ?? ""}
+              onChange={(event) => changeState(event.target.value)}
               options={[
                 { value: "", label: "Todos los estados" },
-                ...Object.entries(MAINTENANCE_LABELS).map(([value, label]) => ({ value, label })),
+                ...Object.entries({ ...MAINTENANCE_LABELS, ...DUE_LABELS }).map(
+                  ([value, label]) => ({ value, label }),
+                ),
               ]}
             />
             <MaintenanceMachineFilter

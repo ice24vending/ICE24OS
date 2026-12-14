@@ -135,7 +135,7 @@ test.describe("UXD-18 · Avisos", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "/notifications", announcement);
     const filters = page.getByRole("radiogroup", { name: "Filtrar alertas" });
-    await expect(filters.getByRole("radio")).toHaveCount(6);
+    await expect(filters.getByRole("radio")).toHaveCount(7);
     await filters.getByRole("radio", { name: /^Críticas sin enterado(?: \(\d+\))?$/u }).click();
     await expect(page).toHaveURL(/filtro=criticas-sin-enterado/u);
     await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);

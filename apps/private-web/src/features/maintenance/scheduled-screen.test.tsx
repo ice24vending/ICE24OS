@@ -200,8 +200,9 @@ it("replaces the routed query without scrolling and preserves focused controls a
   expect(options).toEqual({ scroll: false });
   expect(new URL(href, "http://test").searchParams.get("context")).toBe("active");
   navigation.query = new URL(href, "http://test").search;
-  view.rerender(<RoutedScheduledScreen {...props} filters={{ limit: 50, state: "overdue" }} />);
+  view.rerender(<RoutedScheduledScreen {...props} filters={{ limit: 50, due: "overdue" }} />);
   expect(screen.getByRole("combobox", { name: "Estado" })).toBe(state);
+  expect(state).toHaveProperty("value", "overdue");
   expect(document.activeElement).toBe(state);
 });
 it("shows unavailable responsible selection without exposing its UUID", () => {
@@ -225,7 +226,9 @@ it("shows the due filter of a machine total as a removable chip", () => {
       onFiltersChange={onFiltersChange}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Quitar Vencimiento: Vencidas" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Quitar Estado: Vencidas (incluye críticas)" }),
+  );
   expect(onFiltersChange.mock.calls[0]![0].has("due")).toBe(false);
 });
 it("keeps an unfinished range while applying another filter and can clear a range without chips", () => {
@@ -245,17 +248,13 @@ it("keeps an unfinished range while applying another filter and can clear a rang
   expect(Object.fromEntries(change.mock.calls.at(-1)![0])).toEqual({
     view: "list",
     limit: "50",
-    state: "overdue",
+    due: "overdue",
   });
   view.rerender(
-    <ScheduledScreen
-      {...props}
-      filters={{ limit: 50, state: "overdue" }}
-      onFiltersChange={change}
-    />,
+    <ScheduledScreen {...props} filters={{ limit: 50, due: "overdue" }} onFiltersChange={change} />,
   );
   expect(screen.getByLabelText("Desde", { exact: false })).toHaveProperty("value", "2026-10-20");
   fireEvent.click(screen.getAllByRole("button", { name: "Limpiar filtros" })[0]!);
   expect(screen.queryByLabelText("Desde", { exact: false })).toBeNull();
-  expect(change.mock.calls.at(-1)![0].has("state")).toBe(false);
+  expect(change.mock.calls.at(-1)![0].has("due")).toBe(false);
 });

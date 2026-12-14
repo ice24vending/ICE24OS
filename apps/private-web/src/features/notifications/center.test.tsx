@@ -110,11 +110,11 @@ describe("notification center states (F5-11, F5-12, UXD-18)", () => {
 });
 
 describe("reliable alert selection and filters (UXD-18)", () => {
-  it("offers six distinct filters once and identifies the active one beyond color", () => {
+  it("offers distinct filters once and identifies the active one beyond color", () => {
     wideScreen(true);
     render(element([critical], null, "criticas-sin-enterado"));
     const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
-    expect(within(filters).getAllByRole("radio")).toHaveLength(6);
+    expect(within(filters).getAllByRole("radio")).toHaveLength(FILTERS.length);
     for (const option of FILTERS)
       expect(within(filters).getByRole("radio", { name: filterName(option.label) })).toBeTruthy();
     expect(

@@ -77,13 +77,13 @@ export function unacknowledgedAlerts(items: readonly Notification[]) {
   return items.filter(
     (n) =>
       (n.priority === "high" || n.priority === "critical") &&
-      n.acknowledgedAt === null &&
-      n.status !== "resolved",
+      (n.status === "unread" || n.status === "read"),
   ).length;
 }
-export const summaryDay = (value: string | number) =>
+const DEFAULT_ZONE = "America/Mexico_City";
+export const summaryDay = (value: string | number, timeZone = DEFAULT_ZONE) =>
   new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Mexico_City",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -97,8 +97,10 @@ export function operationalCounts(
   activities: readonly ScheduledActivity[] | null,
   orders: readonly WorkOrder[] | null,
   now: number,
+  timeZone = DEFAULT_ZONE,
 ) {
-  const today = tickets?.filter((t) => summaryDay(t.createdAt) === summaryDay(now)) ?? null;
+  const today =
+    tickets?.filter((t) => summaryDay(t.createdAt, timeZone) === summaryDay(now, timeZone)) ?? null;
   const next =
     activities?.filter(
       (a) =>
@@ -123,7 +125,9 @@ export function operationalCounts(
     available: machines?.filter((m) => m.status === "available").length ?? null,
     today,
     openToday:
-      today?.filter((t) => ["pending_assignment", "in_progress"].includes(t.state)).length ?? null,
+      today?.filter((t) =>
+        ["pending_assignment", "in_progress"].includes(t.displayState ?? t.state),
+      ).length ?? null,
     next,
     upcoming,
     overdue,
@@ -146,6 +150,8 @@ export async function loadOperationalSummary(
   },
 ) {
   const now = Date.now();
+  // The account zone that the ticket filters use: «hoy» must mean the same day on both screens.
+  let timeZone = DEFAULT_ZONE;
   const can = (permission: string) => options.permissions?.includes(permission) ?? false;
   const filters = new URLSearchParams();
   if (options.machineId) filters.set("machineId", options.machineId);
@@ -165,7 +171,16 @@ export async function loadOperationalSummary(
         ? readSummaryList(call, "notifications", parseSummaryAlerts)
         : skipped<Notification>(),
       can("maintenance.tickets-read")
-        ? readSummaryList(call, "tickets", (v) => ticketPageSchema.parse(v), filters)
+        ? readSummaryList(
+            call,
+            "tickets",
+            (v) => {
+              const page = ticketPageSchema.parse(v);
+              timeZone = page.summary?.timeZone ?? timeZone;
+              return page;
+            },
+            filters,
+          )
         : skipped<Ticket>(),
       can("maintenance.read")
         ? readSummaryList(
@@ -208,6 +223,7 @@ export async function loadOperationalSummary(
       : null;
   return {
     now,
+    timeZone,
     machines,
     machineSource: machineRows,
     branchSource: branches,
