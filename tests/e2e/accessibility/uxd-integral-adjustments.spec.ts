@@ -44,7 +44,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
     }
     // Original/adjusted frequency, source and warranty warning are all still stated.
     const first = cards.first();
-    for (const label of ["Frecuencia de fábrica", "Frecuencia ajustada", "Alertas configuradas"])
+    for (const label of ["Frecuencia vigente", "Procedencia", "Aviso anticipado"])
       await expect(first.locator(`td[data-label="${label}"]`)).toBeVisible();
     const summary = first.locator("summary").first();
     await summary.focus();

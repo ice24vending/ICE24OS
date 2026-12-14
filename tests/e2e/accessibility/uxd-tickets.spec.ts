@@ -131,7 +131,7 @@ test.describe("UXD-07 · Tickets", () => {
     await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
     const historyLength = await page.evaluate(() => history.length);
     await page.getByRole("link", { name: /^Abiertos/ }).click();
-    await expect(page.locator('main a[aria-current="true"]')).toContainText("Filtro activo");
+    await expect(page.locator('main a[aria-current="true"]')).toContainText("Quitar filtro");
     await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
     await expect(page).not.toHaveURL(/machineId=|metric=|priority=/);
     await expect.poll(() => page.evaluate(() => history.length)).toBe(historyLength);

@@ -198,7 +198,9 @@ for (const width of [375, 1440])
         await expect(
           page.getByRole("table", { name: "Componentes de la máquina" }).locator("tbody tr"),
         ).toHaveCount(3);
-        await expect(page.locator("main tbody summary")).toHaveCount(role === "admin" ? 6 : 0);
+        await expect(page.locator("main tbody summary.ids-button")).toHaveCount(
+          role === "admin" ? 6 : 0,
+        );
         await expect(
           page.locator("summary").filter({ hasText: "Crear componente propio" }),
         ).toHaveCount(0);
@@ -206,7 +208,8 @@ for (const width of [375, 1440])
         await expect(
           page.getByText("Revisar filtro de agua", { exact: true }).first(),
         ).toBeVisible();
-        if (role !== "admin") await expect(page.locator("main tbody summary")).toHaveCount(0);
+        if (role !== "admin")
+          await expect(page.locator("main tbody summary.ids-button")).toHaveCount(0);
         await accessible(page);
         if (role !== "readonly") {
           await page.goto("/account");
@@ -257,7 +260,7 @@ for (const width of [375, 1440])
       await expect(
         page.getByRole("table", { name: "Componentes de la máquina" }).locator("tbody tr"),
       ).toHaveCount(3);
-      await expect(page.locator("main tbody summary")).toHaveCount(0);
+      await expect(page.locator("main tbody summary.ids-button")).toHaveCount(0);
       await expect(
         page.getByText(/La cuenta está en modo lectura: puedes consultar/),
       ).toBeVisible();

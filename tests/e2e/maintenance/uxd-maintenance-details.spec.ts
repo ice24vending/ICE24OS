@@ -102,6 +102,7 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
       await expect(page.locator("main:visible [aria-sort]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Cargar más órdenes" })).toBeVisible();
       await fits(page);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       expect(await seriousViolations(page)).toEqual([]);
     });
 

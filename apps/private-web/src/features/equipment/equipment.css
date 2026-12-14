@@ -693,6 +693,17 @@
 .component-name > svg {
   flex-shrink: 0;
 }
+.machine-frequencies td a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+}
+/* Same distance from the tabs to the title as the list screens beside these ones. */
+@media (width >= 48rem) {
+  .equipment-shell.ids-layout {
+    gap: var(--space-3);
+  }
+}
 .component-detail > summary {
   min-block-size: var(--size-touch-target);
   color: var(--color-text-link);

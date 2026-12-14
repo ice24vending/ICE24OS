@@ -38,6 +38,8 @@ Historial atómico en `audit.events`, reporte original conservado, versión incr
 
 La UI `/maintenance?view=calendar` agrupa por fecha local de sucursal; `view=list` conserva filtros en URL. Los atrasos siguen disponibles fuera del periodo de próximos. El Resumen enlaza al listado con `period=next7days`. Estados temporales se calculan al leer, sin reescribir historia. La versión de fila se expone para futuros comandos; P1 no incorpora mutaciones de órdenes.
 
+La lista ordena primero el trabajo abierto, por fecha límite. `activity` filtra por nombre exacto y `due=unassigned`, por pendientes sin responsable. `totals` cuenta vencidas (críticas incluidas), próximas, en atención y sin asignar; respeta sólo sucursal y máquina. En tickets, `state=order_assigned` son los que ya tienen orden sin iniciar y `pending_assignment`, los que no tienen ninguna (UXD-29).
+
 El worker reutiliza recálculo F4, frecuencia efectiva y componentes propios activos. La instalación opcional ancla el primer calendario; cambios de plantilla/configuración posteriores se respetan. Se opera en zona IANA y se prueban saltos y ambigüedades DST. F7-D05/D06 siguen siendo propuestas visibles. La relación de componentes oficiales con actividades de plantilla continúa pendiente del modelo, sin inventar filtros.
 
 Validación y límites en [F7-01](../tasks/task-f7-01.md); operación y reversión en [runbook](../runbooks/maintenance.md).

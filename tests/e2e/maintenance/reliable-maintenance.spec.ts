@@ -30,7 +30,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "data-page-ready",
         "true",
       );
-      await expect(page.locator(".maintenance-summary")).toContainText("3 actividades");
+      await expect(page.locator(".maintenance-summary")).toContainText("4 actividades");
       const filters = page.getByRole("button", { name: "Filtros (2)", exact: true });
       if (width < 768) await expect(filters).toBeVisible();
       const firstMachine = page
@@ -59,6 +59,8 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         fits,
         "assignment fully visible inside the scroll region with a complete touch target",
       ).toBe(true);
+      // Focusing scrolled the page: tabs half under the fixed bar are not small targets.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       expect(await seriousViolations(page)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -67,7 +69,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(page).toHaveURL(/view=calendar/);
       expect(new URL(page.url()).searchParams.get("due")).toBe("overdue");
       expect(new URL(page.url()).searchParams.get("period")).toBe("next7days");
-      await expect(page.locator(".maintenance-summary")).toContainText("3 actividades");
+      await expect(page.locator(".maintenance-summary")).toContainText("4 actividades");
       expect(await seriousViolations(page)).toEqual([]);
       await page.getByRole("link", { name: "Lista", exact: true }).click();
       await assign.focus();
@@ -89,6 +91,10 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
           await expect(toggle).toBeEnabled();
           if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
           await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        }
+        if (width >= 768 && width < 1280) {
+          const more = page.getByRole("button", { name: /^Más filtros/u });
+          if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
         }
       };
       await expand();
@@ -112,9 +118,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       );
       await page.getByLabel("Desde", { exact: false }).fill("2026-10-20");
       await expect(page).toHaveURL(/period=custom.*from=2026-10-20.*to=2026-10-20/);
-      await expect(page.locator(".maintenance-summary")).toContainText(
-        "excluye atrasos fuera del rango",
-      );
+      await expect(page.locator(".maintenance-summary")).toContainText("Sólo las fechas elegidas");
       await page.goto(
         `/maintenance?view=list&state=cancelled&assigneeId=${demoUserId("technician")}`,
       );

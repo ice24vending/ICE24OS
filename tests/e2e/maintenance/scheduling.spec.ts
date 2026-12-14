@@ -56,7 +56,7 @@ for (const width of [375, 768, 1280, 1440]) {
         },
       ]);
       await page.goto("/summary");
-      const kpi = page.getByRole("link", { name: /^Mantenimientos / });
+      const kpi = page.getByRole("link", { name: /^Próximas a vencer/ });
       await expect(kpi).toContainText("Según su aviso");
       await expect(kpi).toHaveAttribute("href", "/maintenance?view=list&due=upcoming");
       await kpi.click();
@@ -67,6 +67,7 @@ for (const width of [375, 768, 1280, 1440]) {
         await expect(toggle).toBeVisible();
         await toggle.click();
       }
+      if (width === 768) await page.getByRole("button", { name: "Más filtros" }).click();
       await expect(page.getByLabel("Periodo", { exact: true })).toBeVisible();
       await page.getByLabel("Periodo", { exact: true }).selectOption("next7days");
       await expect(page).toHaveURL(/period=next7days/);
