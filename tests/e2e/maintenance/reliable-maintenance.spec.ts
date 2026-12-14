@@ -38,6 +38,8 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         .first();
       await firstMachine.focus();
       await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: /^Ver frecuencia/ }).first()).toBeFocused();
+      await page.keyboard.press("Tab");
       const assign = page.getByRole("link", { name: "Asignar técnico", exact: true }).first();
       await expect(assign).toBeFocused();
       const fits = await assign.evaluate((button) => {

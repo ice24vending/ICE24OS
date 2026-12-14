@@ -133,7 +133,7 @@ export const fileTypeLabel = (file: Pick<FileObject, "mediaType" | "purpose">) =
   `${MEDIA_LABELS[file.mediaType] ?? file.mediaType} · ${FILE_UPLOAD_PURPOSES[file.purpose].label}`;
 
 export const ACCESS_LABELS: Record<FileObject["visibility"], string> = {
-  private: "Privado: sólo personas con permiso",
+  private: "Sólo con permiso",
   public_derivative: "Versión pública",
   temporary_export: "Exportación temporal",
 };

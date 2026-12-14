@@ -269,7 +269,7 @@ export function FileTable({
         },
         {
           id: "access",
-          header: "Acceso permitido",
+          header: "Acceso",
           cell: (file) => (file.meta ? ACCESS_LABELS[file.meta.visibility] : "—"),
         },
         {
