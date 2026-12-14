@@ -211,12 +211,10 @@ export function CatalogPanel({
               header: "Componente",
               mobile: "title",
               cell: (row) => (
-                <>
-                  <ComponentIconView iconKey={row.data.iconKey} /> <strong>{row.data.name}</strong>
-                  <p className="catalog-description">
-                    {row.data.description || "Sin descripción registrada."}
-                  </p>
-                </>
+                <span className="component-name">
+                  <ComponentIconView iconKey={row.data.iconKey} />
+                  <strong>{row.data.name}</strong>
+                </span>
               ),
             },
             {

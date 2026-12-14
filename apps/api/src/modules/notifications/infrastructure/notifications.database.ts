@@ -43,6 +43,25 @@ const projection = `jsonb_build_object('id',r.id,'type',e.event_type,'priority',
 const FROM = `from notifications.notification_recipients r
   join notifications.notification_events e on e.id=r.notification_event_id`;
 
+const PRIORITY_RANK =
+  "array_position(array['INFO','LOW','MEDIUM','HIGH','CRITICAL'],e.priority::text)";
+/** Order and its keyset: every column of a keyset runs in the same direction. */
+const ORDERS = {
+  recent: { rank: "", after: "<", sql: "r.created_at desc, r.id desc" },
+  oldest: { rank: "", after: ">", sql: "r.created_at, r.id" },
+  priority: {
+    rank: PRIORITY_RANK,
+    after: "<",
+    sql: `${PRIORITY_RANK} desc, r.created_at desc, r.id desc`,
+  },
+  "priority-asc": {
+    rank: `-${PRIORITY_RANK}`,
+    after: "<",
+    sql: `${PRIORITY_RANK}, r.created_at desc, r.id desc`,
+  },
+} as const;
+const orderOf = (query: Partial<NotificationQuery>) => ORDERS[query.sort ?? "recent"];
+
 export function notificationsWhere(scope: NotificationScope, query: Partial<NotificationQuery>) {
   const values: unknown[] = [scope.accountId, scope.userId];
   const clauses = ["r.account_id=$1::uuid", "r.user_id=$2::uuid"];
@@ -72,8 +91,14 @@ export function notificationsWhere(scope: NotificationScope, query: Partial<Noti
     }
     const decoded = notificationCursorSchema.safeParse(cursor);
     if (!decoded.success) throw new BadRequestException("Invalid notification cursor");
+    const { rank, after } = orderOf(query);
+    const at = bind(decoded.data[0]);
+    const id = bind(decoded.data[1]);
+    // The rank is read again from the row: the public cursor keeps its two values.
     clauses.push(
-      `(r.created_at,r.id)<(${bind(decoded.data[0])}::timestamptz,${bind(decoded.data[1])}::uuid)`,
+      rank
+        ? `(${rank},r.created_at,r.id)${after}((select ${rank} ${FROM} where r.id=${id}::uuid),${at}::timestamptz,${id}::uuid)`
+        : `(r.created_at,r.id)${after}(${at}::timestamptz,${id}::uuid)`,
     );
   }
   return { values, where: clauses.join(" and ") };
@@ -96,7 +121,7 @@ export class NotificationsDatabase extends NotificationsPort implements OnModule
     values.push(query.limit + 1);
     const result = await this.pool.query<{ value: unknown; cursor_time: string; id: string }>(
       `select ${projection} as value, r.id, ${iso("r.created_at")} as cursor_time
-       ${FROM} where ${where} order by r.created_at desc, r.id desc limit $${values.length}`,
+       ${FROM} where ${where} order by ${orderOf(query).sql} limit $${values.length}`,
       values,
     );
     const hasMore = result.rows.length > query.limit;

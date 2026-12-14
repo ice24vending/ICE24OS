@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), query: "" }));
@@ -109,7 +109,7 @@ describe("machine list", () => {
     const link = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
     expect(link.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
     expect(link.id).toBe(`fila-${rows[0]!.id}`);
-    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
+    expect(screen.getAllByRole("link", { name: /^Ver máquina / })).toHaveLength(rows.length);
     expect(screen.getByText("Fuera de servicio", { selector: ".ids-tag" })).toBeTruthy();
     expect(screen.getByText("Sin registro")).toBeTruthy();
     expect(screen.queryByText("Ver / editar")).toBeNull();
@@ -127,7 +127,7 @@ describe("machine list", () => {
     expect(card.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
     expect(card.id).toBe(`fila-${rows[0]!.id}`);
     // One link per card: the visible «Ver máquina» action, not also the title.
-    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
+    expect(screen.getAllByRole("link", { name: /^Ver máquina / })).toHaveLength(rows.length);
     view.unmount();
     render(<MachineList {...props} />);
     expect((screen.getByRole("radio", { name: "Tarjetas" }) as HTMLInputElement).checked).toBe(
@@ -168,10 +168,19 @@ describe("machine list", () => {
     expect(next.get("vista")).toBe("bloques");
     expect(next.get("sucursalFiltro")).toBe(rows[0]!.branch_id);
   });
+  it("totals every state of the context and filters the list to what each one counts", () => {
+    render(<MachineList {...props} />);
+    const totals = within(screen.getByRole("region", { name: "Resumen de máquinas" }));
+    const available = rows.filter((row) => row.operational_status === "available").length;
+    expect(totals.getByRole("link", { name: /^Total/ }).textContent).toContain(String(rows.length));
+    const link = totals.getByRole("link", { name: /^Disponible/ });
+    expect(link.textContent).toContain(String(available));
+    expect(link.getAttribute("href")).toBe("/machines?estado=available");
+  });
   it("opens rows and cards with the list as read, without navigation markers", () => {
     navigation.query = `q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc&volverA=fila-x&desde=%2Fotro`;
     render(<MachineList {...props} />);
-    const href = screen.getAllByRole("link")[0]!.getAttribute("href")!;
+    const href = screen.getAllByRole("link", { name: /^Ver máquina / })[0]!.getAttribute("href")!;
     const from = new URL(href, "http://local").searchParams.get("desde")!;
     expect(from).toBe(
       `/machines?q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc`,

@@ -60,7 +60,7 @@ export class TicketsController {
   @ApiQuery({
     name: "state",
     required: false,
-    enum: ["pending_assignment", "in_progress", "completed", "cancelled"],
+    enum: ["pending_assignment", "order_assigned", "in_progress", "completed", "cancelled"],
   })
   @ApiQuery({ name: "priority", required: false, enum: ["low", "normal", "high", "critical"] })
   @ApiQuery({

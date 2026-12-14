@@ -14,6 +14,7 @@ import {
   notificationPageSchema,
   notificationSchema,
   notificationSummarySchema,
+  type Notification,
 } from "@ice24/contracts";
 import { NotificationsController } from "../../apps/api/src/modules/notifications/interface/notifications.controller.js";
 import { NotificationsService } from "../../apps/api/src/modules/notifications/application/notifications.service.js";
@@ -520,6 +521,27 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
     expect(first.page.hasMore).toBe(true);
     const second = await inbox(`?limit=1&cursor=${first.page.nextCursor}`);
     expect(second.items[0]!.id).not.toBe(first.items[0]!.id);
+    // Every order pages through all the alerts once, in the order it promises.
+    const rank = ["info", "warning", "high", "critical"];
+    for (const sort of ["recent", "oldest", "priority", "priority-asc"]) {
+      const seen: Notification[] = [];
+      let next: string | null = null;
+      do {
+        const page = await inbox(`?limit=1&sort=${sort}${next ? `&cursor=${next}` : ""}`);
+        seen.push(...page.items);
+        next = page.page.nextCursor;
+      } while (next);
+      const all = await inbox(`?limit=100&sort=${sort}`);
+      expect(
+        seen.map((item) => item.id),
+        sort,
+      ).toEqual(all.items.map((item) => item.id));
+      expect(new Set(seen.map((item) => item.id)).size, sort).toBe(seen.length);
+      const ranks = seen.map((item) => rank.indexOf(item.priority));
+      if (sort === "priority") expect(ranks).toEqual([...ranks].sort((a, b) => b - a));
+      if (sort === "priority-asc") expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    }
+    expect((await call("notifications?sort=otro")).status).toBe(400);
   });
 
   it("documents NOT-001 to NOT-006 and the summary in OpenAPI", async () => {
@@ -631,7 +653,7 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         });
         await bell.waitFor();
         await bell.click();
-        await page.getByRole("heading", { name: "Centro de alertas", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Avisos", exact: true }).waitFor();
         const pinnedCandidate = page
           .locator(".alert-row", { hasText: "Pago de suscripción rechazado" })
           .filter({ has: page.locator(".alert-row-pinned") });
@@ -645,9 +667,9 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         });
         await pinned.getByRole("heading", { name: "Pago de suscripción rechazado" }).waitFor();
         // One filter set; counts are authorized totals, separate from the loaded page.
-        await page.getByRole("radio", { name: /^Críticas sin enterado \(1\)$/u }).waitFor();
-        await page.getByRole("radio", { name: /^En atención \(\d+\)$/u }).waitFor();
-        await page.getByRole("radio", { name: /^Resueltas \(\d+\)$/u }).waitFor();
+        await page.getByRole("link", { name: /^Críticas pendientes de enterado\s*1/u }).waitFor();
+        await page.getByRole("link", { name: /^En atención\s*\d/u }).waitFor();
+        await page.getByRole("link", { name: /^Resueltas\s*\d/u }).waitFor();
         await mkdir("docs/qa/phase-5/evidence", { recursive: true });
         await page.screenshot({
           path: "docs/qa/phase-5/evidence/20261003-f5-11-desktop.png",
@@ -662,7 +684,7 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         expect(new URL(page.url()).pathname).toBe("/notifications");
         // Reading is confirmed by the server; the alert remains pinned until acknowledgement.
         await pinned
-          .locator(".alert-row-status", { hasText: /^Leída$/u })
+          .locator(".alert-row-status", { hasText: /Leído, sin enterado$/u })
           .first()
           .waitFor();
         expect(await panel.getByText(/Fijada hasta que marques «Enterado»/u).count()).toBe(1);
@@ -678,10 +700,10 @@ describe("F5-11 notification center: persistent alerts and their lifecycle", () 
         await resolve.waitFor();
         expect(await resolve.isDisabled()).toBe(true);
         await card.getByText(/Se podrá resolver cuando la causa esté cerrada/u).waitFor();
-        await page.getByRole("radio", { name: /^En atención \(\d+\)$/u }).click();
+        await page.getByRole("link", { name: /^En atención\s*\d/u }).click();
         await page.locator('.alert-row[data-status="in_progress"]').first().waitFor();
-        expect(await page.locator(".alert-row .alert-row-status").allTextContents()).toContain(
-          "En atención",
+        expect(await page.locator(".alert-row").first().textContent()).toContain(
+          "Atención: En atención",
         );
         await page.setViewportSize({ width: 375, height: 812 });
         expect(

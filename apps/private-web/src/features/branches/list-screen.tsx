@@ -22,12 +22,25 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
 import { withOrigin } from "../navigation/deep-links";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
+import { filteredHref, MetricLinks } from "../navigation/metric-links";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
 import { BranchDetailScreen } from "./detail-screen";
-import { address, branchRows, machineTotal, OPERATION } from "./model";
+import {
+  address,
+  branchRows,
+  machineTotal,
+  OPERATION,
+  OUT_OF_SERVICE,
+  outOfService,
+} from "./model";
 
+const STATE_FILTERS: Record<string, string> = {
+  active: "Activas",
+  archived: "Archivadas",
+  [OUT_OF_SERVICE]: "Con máquinas fuera de servicio",
+};
 export function BranchStatus({ row }: { row: BranchOverview }) {
   return (
     <StatusTag tone={row.status === "active" ? "success" : "nodata"} dimension="Sucursal">
@@ -113,12 +126,23 @@ export function BranchList({
       ? [
           {
             id: "state",
-            label: `Estado: ${state === "active" ? "Activas" : "Archivadas"}`,
+            label: `Estado: ${STATE_FILTERS[state] ?? state}`,
             onRemove: () => change({ estado: "" }),
           },
         ]
       : []),
   ];
+  const metric = (id: string, label: string, value: number) => {
+    const values = { estado: state === id ? "" : id };
+    return {
+      id: id || "total",
+      label,
+      value,
+      current: id !== "" && state === id,
+      href: filteredHref("/branches", params.toString(), values),
+      onSelect: () => change(values),
+    };
+  };
   return (
     <PageWidth
       as="main"
@@ -142,6 +166,29 @@ export function BranchList({
             )}
           </>
         }
+        summary={
+          !failure && (
+            <MetricLinks
+              label="Resumen de sucursales"
+              action="Ver sucursales"
+              loading={loading}
+              items={[
+                metric("", "Total", rows.length),
+                metric("active", "Activas", rows.filter((row) => row.status === "active").length),
+                metric(
+                  "archived",
+                  "Archivadas",
+                  rows.filter((row) => row.status === "archived").length,
+                ),
+                metric(
+                  OUT_OF_SERVICE,
+                  "Con máquinas fuera de servicio",
+                  rows.filter((row) => outOfService(row) > 0).length,
+                ),
+              ]}
+            />
+          )
+        }
         filters={
           <>
             <FilterTextField
@@ -158,8 +205,7 @@ export function BranchList({
               onChange={(event) => change({ estado: event.target.value })}
               options={[
                 { value: "", label: "Todas" },
-                { value: "active", label: "Activas" },
-                { value: "archived", label: "Archivadas" },
+                ...Object.entries(STATE_FILTERS).map(([value, label]) => ({ value, label })),
               ]}
             />
           </>
@@ -182,6 +228,7 @@ export function BranchList({
             {visible.length} {visible.length === 1 ? "sucursal" : "sucursales"}
             {updatedAt && <> · Actualizado a las {updatedAt}</>}
           </p>
+          {compact && view === "lista" && <CompactListNote />}
           <ViewSwitcher value={view} onChange={changeView} label="Vista de sucursales" />
         </div>
         {!visible.length ? (
@@ -196,7 +243,6 @@ export function BranchList({
           />
         ) : view === "lista" ? (
           <div ref={tableContainer} className="branches-table">
-            {compact && <CompactListNote items="las sucursales" />}
             <Table
               view={compact ? "bloques" : "lista"}
               caption="Sucursales"
@@ -225,7 +271,7 @@ export function BranchList({
                 as="article"
                 key={row.id}
                 title={row.data.name}
-                description={address(row)}
+                description={[row.data.city, row.data.state].filter(Boolean).join(", ")}
                 icon="building"
                 footer={
                   <ButtonLink
@@ -241,7 +287,6 @@ export function BranchList({
               >
                 <div className="branches-stack">
                   <BranchStatus row={row} />
-                  <p>Código: {row.data.code || "Sin capturar"}</p>
                   <p>Responsable: {row.responsible}</p>
                   <strong>
                     {machineTotal(row)} {machineTotal(row) === 1 ? "máquina" : "máquinas"}

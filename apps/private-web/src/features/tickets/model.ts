@@ -9,6 +9,14 @@ export const TICKET_STATES = {
   completed: { label: "Resuelto", tone: "success" },
   cancelled: { label: "Cancelado", tone: "nodata" },
 } as const;
+/** Every state a row can show is also a filter. */
+export const STATE_FILTERS: Record<string, string> = {
+  pending_assignment: TICKET_STATES.pending_assignment.label,
+  order_assigned: "Orden asignada",
+  in_progress: TICKET_STATES.in_progress.label,
+  completed: TICKET_STATES.completed.label,
+  cancelled: TICKET_STATES.cancelled.label,
+};
 export const PRIORITIES = {
   low: { label: "Baja", tone: "nodata" },
   normal: { label: "Normal", tone: "info" },

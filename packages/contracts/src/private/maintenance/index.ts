@@ -39,18 +39,21 @@ export const maintenancePeriodSchema = z.enum([
   "month",
   "custom",
 ]);
-export const maintenanceDueSchema = z.enum(["overdue", "upcoming"]);
+export const maintenanceDueSchema = z.enum(["overdue", "upcoming", "unassigned"]);
 export const maintenanceQuerySchema = z
   .object({
     state: maintenanceStateSchema.optional(),
     /**
      * Open work (pending or in progress) by due date, the set behind the per-machine counts:
-     * `overdue` is already due; `upcoming` entered its configured notice and is not due yet.
+     * `overdue` is already due; `upcoming` entered its configured notice and is not due yet;
+     * `unassigned` has nobody responsible, whatever its date.
      */
     due: maintenanceDueSchema.optional(),
     machineId: z.uuid().optional(),
     branchId: z.uuid().optional(),
     assigneeId: z.union([z.uuid(), z.literal("unassigned")]).optional(),
+    /** Exact activity name, e.g. «Cambio de lámpara UV»: the same work across machines. */
+    activity: z.string().min(1).max(200).optional(),
     period: maintenancePeriodSchema.optional(),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
@@ -83,11 +86,23 @@ export const maintenancePageSchema = z.object({
   nextCursor: z.uuid().nullable(),
   /** All responsible people referenced in the authorized scope, independent of row filters/cursor. */
   assignees: z.array(maintenanceAssigneeSchema).default([]),
+  /** Activity names in the authorized scope, independent of row filters/cursor. */
+  activities: z.array(z.string()).default([]),
+  /** Open work of the chosen branch and machine, independent of the other filters/cursor. */
+  totals: z
+    .object({
+      overdue: z.number().int().nonnegative(),
+      upcoming: z.number().int().nonnegative(),
+      inProgress: z.number().int().nonnegative(),
+      unassigned: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export const maintenanceSummarySchema = z.object({
   upcoming: z.number().int().nonnegative(),
   asOf: z.iso.datetime(),
 });
+export type MaintenancePage = z.infer<typeof maintenancePageSchema>;
 export type ScheduledActivity = z.infer<typeof scheduledActivitySchema>;
 export type MaintenanceQuery = z.infer<typeof maintenanceQuerySchema>;
 export type MaintenanceState = z.infer<typeof maintenanceStateSchema>;

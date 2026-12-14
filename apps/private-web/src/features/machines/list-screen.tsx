@@ -22,6 +22,7 @@ import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
 import { withOrigin } from "../navigation/deep-links";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
+import { filteredHref, MetricLinks } from "../navigation/metric-links";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { machineRows, maintenanceDate, OPERATION } from "./model";
 
@@ -152,6 +153,15 @@ export function MachineList({
         ]
       : []),
   ];
+  // Every state with machines, so the totals always add up to «Total».
+  const metrics = [
+    { id: "", label: "Total", value: rows.length },
+    ...Object.entries(OPERATION).map(([id, { label }]) => ({
+      id,
+      label,
+      value: rows.filter((row) => row.operational_status === id).length,
+    })),
+  ].filter((item) => item.value > 0 || ["", "available", "out_of_service"].includes(item.id));
   return (
     <PageWidth
       as="main"
@@ -162,7 +172,7 @@ export function MachineList({
     >
       <ListLayout
         title="Máquinas"
-        description="Consulta el estado, los mantenimientos y los tickets de cada máquina."
+        description="Estado y mantenimiento de cada equipo."
         actions={
           <>
             <Button
@@ -184,6 +194,25 @@ export function MachineList({
         }
         navigation={navigation}
         banner={banner}
+        summary={
+          !failure && (
+            <MetricLinks
+              label="Resumen de máquinas"
+              action="Ver máquinas"
+              loading={loading}
+              items={metrics.map((item) => {
+                const values = { estado: state === item.id ? "" : item.id };
+                return {
+                  ...item,
+                  id: item.id || "total",
+                  current: item.id !== "" && state === item.id,
+                  href: filteredHref("/machines", params.toString(), values),
+                  onSelect: () => change(values),
+                };
+              })}
+            />
+          )
+        }
         filters={
           <>
             <FilterTextField
@@ -235,6 +264,7 @@ export function MachineList({
             {visible.length} {visible.length === 1 ? "máquina" : "máquinas"}
             {updatedAt && <> · Actualizado a las {updatedAt}</>}
           </p>
+          {compact && view === "lista" && <CompactListNote />}
           <ViewSwitcher value={view} onChange={changeView} label="Vista de máquinas" />
         </div>
         {rows.length === 200 && (
@@ -252,7 +282,6 @@ export function MachineList({
           />
         ) : view === "lista" ? (
           <div ref={tableContainer} className="machines-table">
-            {compact && <CompactListNote items="las máquinas" />}
             <Table
               caption="Máquinas"
               captionHidden
@@ -282,7 +311,6 @@ export function MachineList({
                 key={row.id}
                 icon="machine"
                 title={row.name}
-                description={row.machine_code}
                 footer={
                   // The card's only link: a visible action, named with the machine for readers.
                   <ButtonLink
@@ -297,8 +325,10 @@ export function MachineList({
                 }
               >
                 <div className="machines-stack">
-                  <p>{row.branchName}</p>
                   <MachineStatus row={row} />
+                  <p>
+                    {row.machine_code} · {row.branchName}
+                  </p>
                   <p>
                     Próximo mantenimiento:{" "}
                     {maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin programar")}

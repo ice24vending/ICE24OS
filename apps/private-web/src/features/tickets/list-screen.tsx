@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import {
   ticketPageSchema,
   ticketQuerySchema,
@@ -12,7 +11,6 @@ import {
   Button,
   ButtonLink,
   DateField,
-  Icon,
   ListLayout,
   MoreFilters,
   PageWidth,
@@ -28,6 +26,7 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { MaintenanceNavigation } from "../maintenance/maintenance-navigation";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { withOrigin } from "../navigation/deep-links";
+import { MetricLinks } from "../navigation/metric-links";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
@@ -36,7 +35,7 @@ import {
   LIST_PATH,
   METRICS,
   PRIORITIES,
-  TICKET_STATES,
+  STATE_FILTERS,
   changeFilters,
   listHref,
   ticketAge,
@@ -164,7 +163,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
   const machineName = filterOptions?.machines.find((item) => item.id === selectedMachine)?.name;
   const metric = params.get("metric");
   const filterLabels: Record<(typeof FILTER_KEYS)[number], string> = {
-    state: `Estado: ${TICKET_STATES[params.get("state") as keyof typeof TICKET_STATES]?.label ?? params.get("state")}`,
+    state: `Estado: ${STATE_FILTERS[params.get("state") ?? ""] ?? params.get("state")}`,
     priority: `Prioridad: ${PRIORITIES[params.get("priority") as keyof typeof PRIORITIES]?.label ?? params.get("priority")}`,
     branchId: `Sucursal: ${filterOptions?.branches.find((item) => item.id === params.get("branchId"))?.name ?? "seleccionada"}`,
     machineId: `Máquina: ${machineName ?? "seleccionada"}`,
@@ -203,46 +202,22 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
         navigation={<MaintenanceNavigation current="tickets" />}
         summary={
           <div className="uxd-tickets__overview">
-            <section aria-label="Resumen de tickets" className="uxd-tickets__metrics">
-              {Object.entries(METRICS).map(([key, label]) => (
-                <Link
-                  key={key}
-                  href={changeFilters(new URLSearchParams(params), {
-                    metric: metric === key ? "" : key,
-                    state: "",
-                    priority: "",
-                  })}
-                  scroll={false}
-                  replace
-                  onClick={(event) => {
-                    if (
-                      event.defaultPrevented ||
-                      event.button !== 0 ||
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.altKey ||
-                      event.shiftKey
-                    )
-                      return;
-                    event.preventDefault();
-                    change({ metric: metric === key ? "" : key, state: "", priority: "" });
-                  }}
-                  aria-current={metric === key ? "true" : undefined}
-                  className="uxd-tickets__metric"
-                >
-                  <span>{label}</span>
-                  <strong>
-                    {loading ? "…" : (data?.summary?.[key as keyof typeof METRICS] ?? "—")}
-                  </strong>
-                  <span className="uxd-tickets__metric-action">
-                    <span className={metric === key ? undefined : "ids-visually-hidden"}>
-                      {metric === key ? "Quitar filtro" : "Ver tickets"}
-                    </span>
-                    <Icon name={metric === key ? "close" : "chevron-right"} size={20} />
-                  </span>
-                </Link>
-              ))}
-            </section>
+            <MetricLinks
+              label="Resumen de tickets"
+              action="Ver tickets"
+              loading={loading}
+              items={Object.entries(METRICS).map(([key, label]) => {
+                const values = { metric: metric === key ? "" : key, state: "", priority: "" };
+                return {
+                  id: key,
+                  label,
+                  value: data?.summary?.[key as keyof typeof METRICS],
+                  current: metric === key,
+                  href: changeFilters(new URLSearchParams(params), values),
+                  onSelect: () => change(values),
+                };
+              })}
+            />
             <p className="uxd-tickets__hint">
               Totales de todos tus tickets, sin filtros. «Alta prioridad» incluye los críticos.
             </p>
@@ -256,10 +231,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               onChange={(event) => change({ state: event.target.value, metric: "" })}
               options={[
                 { value: "", label: "Todos" },
-                ...Object.entries(TICKET_STATES).map(([value, item]) => ({
-                  value,
-                  label: item.label,
-                })),
+                ...Object.entries(STATE_FILTERS).map(([value, label]) => ({ value, label })),
               ]}
             />
             <Select
@@ -366,11 +338,11 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
             {data?.total !== undefined ? `${data.total} tickets encontrados · ` : ""}
             {data ? `${data.items.length} en esta página` : "Sin datos de tickets"}
           </p>
+          {compact && view === "lista" && <CompactListNote />}
           <ViewSwitcher label="Vista de tickets" value={view} onChange={changeView} />
         </div>
         {data?.items.length ? (
           <div ref={table}>
-            {compact && view === "lista" && <CompactListNote items="los tickets" />}
             <Table
               caption="Tickets"
               captionHidden

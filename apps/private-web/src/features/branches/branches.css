@@ -63,7 +63,7 @@
   padding: 0;
   margin: 0;
 }
-.branches-screen a {
+.branches-screen a:not(.metric-links__item) {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--size-touch-target);

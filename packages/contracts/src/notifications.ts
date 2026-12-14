@@ -242,6 +242,8 @@ export const notificationQuerySchema = cursorPageRequestSchema
     unacknowledged: flag.optional(),
     /** High and critical together: the set behind «Alertas sin enterado» in the account summary. */
     urgent: flag.optional(),
+    /** Default `recent`. Priority ties keep the most recent first. */
+    sort: z.enum(["recent", "oldest", "priority", "priority-asc"]).optional(),
   })
   .strict();
 export const notificationCursorSchema = z.tuple([z.iso.datetime({ precision: 6 }), uuid]);

@@ -99,6 +99,8 @@ async function MaintenanceContent({
             }))
           : []
       }
+      activityOptions={page?.success ? page.data.activities : []}
+      totals={page?.success ? page.data.totals : undefined}
       calendar={params.view !== "list"}
       canAssign={shell.capabilities?.permissions.includes("maintenance.orders-assign") ?? false}
       canReadMachines={shell.destinations.some((destination) => destination.key === "machines")}

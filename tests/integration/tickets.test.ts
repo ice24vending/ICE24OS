@@ -278,6 +278,12 @@ describe("F7-02 tickets: tenant scope, replay, evidence and atomic audit", () =>
     const low = await tickets.list(req(), { priority: "low", state: "pending_assignment" });
     expect(low.items.every((item) => item.priority === "low")).toBe(true);
     expect(low.summary?.open).toBe(owner.summary?.open);
+    // Every state a row can show is a filter: with an order it is no longer «sin asignar».
+    const pending = await tickets.list(req(), { state: "pending_assignment", limit: 100 });
+    const ordered = await tickets.list(req(), { state: "order_assigned", limit: 100 });
+    expect(pending.items.length).toBeGreaterThan(0);
+    expect(pending.items.every((item) => item.workOrderId === null)).toBe(true);
+    expect(ordered.items.every((item) => item.workOrderId !== null)).toBe(true);
     const branchPage = await tickets.list(req("operator"), {});
     expect(branchPage.items.every((item) => item.branchId === branch)).toBe(true);
     expect(branchPage.filters?.branches.map((item) => item.id)).toEqual([branch]);

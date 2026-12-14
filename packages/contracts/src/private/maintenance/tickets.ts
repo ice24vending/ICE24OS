@@ -75,7 +75,11 @@ export const ticketQuerySchema = z
   .object({
     machineId: z.uuid().optional(),
     branchId: z.uuid().optional(),
-    state: ticketStateSchema.optional(),
+    /**
+     * State as the list shows it: `order_assigned` already has a work order that has not started;
+     * `pending_assignment` has none.
+     */
+    state: z.enum([...ticketStateSchema.options, "order_assigned"]).optional(),
     priority: ticketPrioritySchema.optional(),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),

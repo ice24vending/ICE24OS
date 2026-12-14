@@ -635,9 +635,9 @@
   align-items: center;
   gap: var(--space-3, 0.75rem);
 }
-/* The added descriptions need the card presentation on tablets too. Scope this to
+/* The added descriptions need the card presentation on tablets and compact desktops too. Scope this to
    machine components; other tables retain their existing breakpoints. */
-@media (48rem <= width < 64rem) {
+@media (48rem <= width < 80rem) {
   .machine-components-catalog .ids-table__head {
     position: absolute;
     width: 1px;
@@ -651,7 +651,7 @@
   }
   .machine-components-catalog .ids-table__row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: var(--space-4);
     padding: var(--space-5);
     border-bottom: 1px solid var(--color-border-subtle);
@@ -682,4 +682,19 @@
   padding-block: var(--space-2);
   white-space: normal;
   text-align: center;
+}
+
+/* Library icon and name on one line (UXD-29). */
+.component-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.component-name > svg {
+  flex-shrink: 0;
+}
+.component-detail > summary {
+  min-block-size: var(--size-touch-target);
+  color: var(--color-text-link);
+  cursor: pointer;
 }

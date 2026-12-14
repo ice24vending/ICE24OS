@@ -47,6 +47,14 @@
 .machine-detail__form {
   max-inline-size: var(--ids-page-reading-width);
 }
+/* Two by two on phones: the sections stay near the header. */
+@media (width < 48rem) {
+  .machine-detail__totals {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+}
 @media (width >= 48rem) {
   .machine-detail__totals {
     grid-template-columns: none;
@@ -59,7 +67,7 @@
   .machine-detail__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .machine-detail__columns > :only-child {
+  .machine-detail__columns > :is(:only-child, .machine-detail__wide, :nth-child(2):last-child) {
     grid-column: 1 / -1;
   }
 }

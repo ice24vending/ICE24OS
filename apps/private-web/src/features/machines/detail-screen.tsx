@@ -155,7 +155,13 @@ export function MachineDetailScreen({
         identifier={machine?.machine_code}
         description={machine?.branchName ?? "Sin registro de sucursal"}
         breadcrumbs={[
-          { label: "Máquinas", href: back.name === "Máquinas" ? back.href : "/machines" },
+          // Opened from its branch: Sucursales › Cumbres › Purificadora Cumbres.
+          ...(back.name === "la sucursal" && machine
+            ? [
+                { label: "Sucursales", href: "/branches" },
+                { label: machine.branchName ?? "Sucursal", href: back.href },
+              ]
+            : [{ label: "Máquinas", href: back.name === "Máquinas" ? back.href : "/machines" }]),
           { label: name },
         ]}
         backLink={<ReturnLink href={back.href} linkId={rowLinkId(id)} listName={back.name} />}
@@ -201,15 +207,12 @@ export function MachineDetailScreen({
         summary={
           machine &&
           access && (
-            <>
-              <Totals
-                id={id}
-                totals={data?.attention ?? null}
-                maintenance={access.maintenance}
-                tickets={access.tickets}
-              />
-              <Condition machine={machine} />
-            </>
+            <Totals
+              id={id}
+              totals={data?.attention ?? null}
+              maintenance={access.maintenance}
+              tickets={access.tickets}
+            />
           )
         }
         defaultTab={params.get(SECTION_PARAM) ?? undefined}
@@ -222,6 +225,10 @@ export function MachineDetailScreen({
                   label: "Resumen",
                   content: (
                     <div className="machine-detail__columns">
+                      {/* Here and not above the tabs: the sections stay near the header (UXD-29). */}
+                      <div className="machine-detail__wide">
+                        <Condition machine={machine} />
+                      </div>
                       <MachineGeneralData
                         machine={machine}
                         branches={data.branches}

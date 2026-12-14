@@ -2,7 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { maintenancePageSchema, type BranchDetail, type ScheduledActivity } from "@ice24/contracts";
-import { Button, Card, DetailLayout, PageWidth, StatusTag, Table } from "@ice24/ui";
+import {
+  Banner,
+  Button,
+  ButtonLink,
+  Card,
+  DetailLayout,
+  PageWidth,
+  StatusTag,
+  Table,
+} from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
 import type { EquipmentClient } from "../equipment/configuration-client";
@@ -107,6 +116,26 @@ function Maintenance({
     </Card>
   );
 }
+function Facts({
+  title,
+  facts,
+}: {
+  title: string;
+  facts: Record<string, string | null | undefined>;
+}) {
+  return (
+    <Card title={title}>
+      <dl className="branches-data">
+        {Object.entries(facts).map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{value || "Sin capturar"}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
 export function BranchDetailScreen({
   detail,
   create,
@@ -174,7 +203,31 @@ export function BranchDetailScreen({
             <ReturnLink href={back} linkId={rowLinkId(branch.id)} listName="Sucursales" />
           ) : undefined
         }
+        description={
+          branch &&
+          `${[branch.data.city, branch.data.state].filter(Boolean).join(", ")} · ${detail!.machines.length} ${detail!.machines.length === 1 ? "máquina" : "máquinas"}`
+        }
         statuses={branch && <BranchStatus row={branch} />}
+        banner={
+          branch?.status === "active" &&
+          !editing &&
+          !detail!.machines.length && (
+            <Banner
+              tone="warning"
+              title="Falta vincular una máquina"
+              actions={
+                canEdit && (
+                  <ButtonLink variant="secondary" icon="plus" href="/machines?pestana=requests">
+                    Solicitar alta de máquina
+                  </ButtonLink>
+                )
+              }
+            >
+              Esta sucursal todavía no tiene máquinas. ICE24 revisa y aprueba cada solicitud de
+              alta.
+            </Banner>
+          )
+        }
         actions={
           !create &&
           !editing &&
@@ -216,35 +269,6 @@ export function BranchDetailScreen({
             ) : (
               branch && (
                 <div className="branches-columns">
-                  <Card title="Datos de la sucursal">
-                    <dl className="branches-data">
-                      {Object.entries({
-                        Nombre: branch.data.name,
-                        Código: branch.data.code,
-                        Dirección: branch.data.address,
-                        Ciudad: branch.data.city,
-                        "Entidad federativa": branch.data.state,
-                        "Zona horaria": timeZoneLabel(branch.data.timezone),
-                        Responsable: branch.responsible,
-                        "Teléfono público": branch.data.publicPhone,
-                        "Horario de atención": branch.data.schedule,
-                        Coordenadas: `${branch.data.latitude}, ${branch.data.longitude}`,
-                        "Temperatura de referencia":
-                          branch.data.referenceTemperature === null
-                            ? "Sin capturar"
-                            : `${branch.data.referenceTemperature} °C`,
-                        "Publicación del teléfono del propietario": branch.data.ownerPhonePublic
-                          ? "Autorizada"
-                          : "No autorizada",
-                        Notas: branch.data.notes,
-                      }).map(([key, value]) => (
-                        <div key={key}>
-                          <dt>{key}</dt>
-                          <dd>{value || "Sin capturar"}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </Card>
                   <div className="branches-stack">
                     <Card title="Máquinas de la sucursal">
                       <Table
@@ -298,6 +322,36 @@ export function BranchDetailScreen({
                       />
                     </Card>
                     <Maintenance id={branch.id} client={client} machineHref={machineHref} />
+                  </div>
+                  <div className="branches-stack">
+                    <Facts
+                      title="Responsable y contacto"
+                      facts={{
+                        Responsable: branch.responsible,
+                        "Teléfono público": branch.data.publicPhone,
+                        "Horario de atención": branch.data.schedule,
+                      }}
+                    />
+                    <Facts
+                      title="Datos administrativos"
+                      facts={{
+                        Nombre: branch.data.name,
+                        Código: branch.data.code,
+                        Dirección: branch.data.address,
+                        Ciudad: branch.data.city,
+                        "Entidad federativa": branch.data.state,
+                        "Zona horaria": timeZoneLabel(branch.data.timezone),
+                        Coordenadas: `${branch.data.latitude}, ${branch.data.longitude}`,
+                        "Temperatura de referencia":
+                          branch.data.referenceTemperature === null
+                            ? "Sin capturar"
+                            : `${branch.data.referenceTemperature} °C`,
+                        "Publicación del teléfono del propietario": branch.data.ownerPhonePublic
+                          ? "Autorizada"
+                          : "No autorizada",
+                        Notas: branch.data.notes,
+                      }}
+                    />
                   </div>
                 </div>
               )

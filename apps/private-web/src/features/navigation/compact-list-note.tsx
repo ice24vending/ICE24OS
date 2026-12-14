@@ -1,7 +1,7 @@
 /**
- * B: the «Lista» view reflows to cards when its container is narrow (also at browser zoom). The
- * selector keeps saying «Lista», so the change of representation is stated in visible text.
+ * B: the «Tabla» view reflows to cards when its container is narrow (also at browser zoom). The
+ * selector keeps saying «Tabla», so the change of representation is stated in visible text.
  */
-export function CompactListNote({ items }: { items: string }) {
-  return <p className="compact-list-note">En este ancho, {items} se muestran como tarjetas.</p>;
+export function CompactListNote() {
+  return <p className="compact-list-note">Por el ancho, se muestran como tarjetas.</p>;
 }

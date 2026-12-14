@@ -19,10 +19,12 @@ import {
 } from "@ice24/ui";
 import {
   maintenanceQuerySchema,
+  type MaintenancePage,
   type ScheduledActivity,
   type MaintenanceQuery,
 } from "@ice24/contracts";
 import { MaintenanceMachineFilter } from "./machine-filter";
+import { MetricLinks } from "../navigation/metric-links";
 import { MaintenanceCalendar } from "./maintenance-calendar";
 import { MaintenanceMachineLink } from "./machine-link";
 import { MaintenanceNavigation } from "./maintenance-navigation";
@@ -77,6 +79,9 @@ export interface ScheduledScreenProps {
   machineOptions?: readonly { value: string; label: string }[];
   branchOptions?: readonly { value: string; label: string }[];
   assigneeOptions?: readonly { value: string; label: string }[];
+  activityOptions?: readonly string[];
+  /** Open work of the chosen branch and machine; absent when the query failed. */
+  totals?: MaintenancePage["totals"];
   validationError?: string | undefined;
   items: readonly ScheduledActivity[];
   filters: MaintenanceQuery;
@@ -110,6 +115,7 @@ export function RoutedScheduledScreen(props: ScheduledScreenProps) {
 const DUE_LABELS: Record<string, string> = {
   overdue: "Vencidas (incluye críticas)",
   upcoming: "Próximas a vencer",
+  unassigned: "Pendientes sin asignar",
 };
 const PERIOD_LABELS: Record<string, string> = {
   today: "Hoy",
@@ -129,6 +135,8 @@ export function ScheduledScreen({
   machineOptions,
   branchOptions,
   assigneeOptions = [],
+  activityOptions = [],
+  totals,
   validationError,
   canAssign,
   canReadMachines = false,
@@ -228,6 +236,7 @@ export function ScheduledScreen({
       "machineId",
       "branchId",
       "assigneeId",
+      "activity",
       "period",
       "from",
       "to",
@@ -278,6 +287,9 @@ export function ScheduledScreen({
           },
         ]
       : []),
+    ...(query.get("activity")
+      ? [{ id: "activity", label: `Actividad o componente: ${query.get("activity")}` }]
+      : []),
     ...(query.get("period")
       ? [
           {
@@ -293,6 +305,27 @@ export function ScheduledScreen({
         ? changeRange({ period: "", from: "", to: "" })
         : changeFilter(chip.id, ""),
   }));
+  const metric = (id: string, label: string, value: number | undefined) => {
+    const key = id in DUE_LABELS ? "due" : "state";
+    const current = query.get(key) === id;
+    const next = new URLSearchParams(query);
+    // A total counts the branch and machine only: leaving another filter on would not match it.
+    for (const name of ["state", "due", "assigneeId", "activity", "period", "from", "to", "cursor"])
+      next.delete(name);
+    if (!current) next.set(key, id);
+    return {
+      id,
+      label,
+      value,
+      current,
+      href: `/maintenance?${next}`,
+      onSelect: () => {
+        setRange({ source: dateSource, period: "", from: "", to: "" });
+        setRangeError(undefined);
+        apply(next);
+      },
+    };
+  };
   const activeFilters = chips.length;
   if (!online) failure = "offline";
   const href = (view: string) => {
@@ -321,6 +354,20 @@ export function ScheduledScreen({
             calendarHref={href("calendar")}
             listHref={href("list")}
           />
+        }
+        summary={
+          !failure && (
+            <MetricLinks
+              label="Resumen de actividades"
+              action="Ver actividades"
+              items={[
+                metric("overdue", "Vencidas", totals?.overdue),
+                metric("upcoming", "Próximas a vencer", totals?.upcoming),
+                metric("in_progress", "En atención", totals?.inProgress),
+                metric("unassigned", "Sin asignar", totals?.unassigned),
+              ]}
+            />
+          )
         }
         filters={
           <form
@@ -362,7 +409,25 @@ export function ScheduledScreen({
               onChange={(event) => changeFilter("branchId", event.target.value)}
               options={[{ value: "", label: "Todas" }, ...branches]}
             />
-            <MoreFilters active={["assigneeId", "period"].filter((key) => query.get(key)).length}>
+            <MoreFilters
+              active={["activity", "assigneeId", "period"].filter((key) => query.get(key)).length}
+            >
+              <Select
+                label="Actividad o componente"
+                name="activity"
+                disabled={!ready}
+                value={query.get("activity") ?? ""}
+                onChange={(event) => changeFilter("activity", event.target.value)}
+                options={[
+                  { value: "", label: "Todas" },
+                  ...[
+                    ...new Set([
+                      ...activityOptions,
+                      ...(query.get("activity") ? [query.get("activity")!] : []),
+                    ]),
+                  ].map((name) => ({ value: name, label: name })),
+                ]}
+              />
               <Select
                 label="Responsable"
                 name="assigneeId"
@@ -424,7 +489,7 @@ export function ScheduledScreen({
           {filtering
             ? "Actualizando actividades…"
             : range.period === "custom" && (!range.from || !range.to)
-              ? "Elige ambas fechas para aplicar el rango."
+              ? `Falta elegir ${range.from ? "la fecha «Hasta»" : range.to ? "la fecha «Desde»" : "las fechas «Desde» y «Hasta»"} para aplicar el rango.`
               : ""}
         </LiveRegion>
         {(lockedMachineId || lockedBranchId) && (
@@ -436,9 +501,8 @@ export function ScheduledScreen({
           </Banner>
         )}
         <p className="maintenance-summary">
-          {items.length} actividades en esta página ·{" "}
-          {items.filter((item) => item.state === "critical" || item.state === "overdue").length}{" "}
-          vencidas sin iniciar.{" "}
+          {items.length} {items.length === 1 ? "actividad" : "actividades"} en esta página, primero
+          las de fecha más antigua.{" "}
           {activeFilters > 0 &&
             `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
           {filters.period === "custom"

@@ -1655,7 +1655,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   },
   {
     id: "avisos",
-    title: "Centro de avisos",
+    title: "Avisos",
     path: "/notifications",
     review:
       "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",

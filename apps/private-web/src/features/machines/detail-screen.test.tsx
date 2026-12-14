@@ -139,7 +139,13 @@ describe("UXD-04 single machine detail", () => {
     expect(url.searchParams.get("volverA")).toBe(`fila-${id}`);
     url.searchParams.delete("volverA");
     expect(url.pathname + url.search).toBe(from);
-    expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe("/machines");
+    // The trail follows the way in: the branch, when the record was opened from it.
+    if (from.startsWith("/branches"))
+      expect(screen.getByRole("link", { name: "Sucursales" }).getAttribute("href")).toBe(
+        "/branches",
+      );
+    else
+      expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe("/machines");
   });
   it("links each total to its exact list and opens the requested section", async () => {
     search.query = "apartado=frequencies";
