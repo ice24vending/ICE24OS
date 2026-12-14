@@ -236,6 +236,7 @@ export function ProfileScreen({
                     canEdit && (
                       <Button
                         variant="secondary"
+                        icon="edit"
                         disabledReason={blocked}
                         onClick={() => {
                           setActionFailure(null);

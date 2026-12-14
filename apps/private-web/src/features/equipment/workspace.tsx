@@ -658,7 +658,8 @@ export function EquipmentWorkspace({
           onRetry={() => void load()}
         />
       ) : (
-        <section className="content-card">
+        // «Mi cuenta» already reads in cards: a frame around them only took room.
+        <section className={tab === "account" ? undefined : "content-card"}>
           {tab === "dashboard" ? (
             <Dashboard get={get} />
           ) : tab === "account" ? (
