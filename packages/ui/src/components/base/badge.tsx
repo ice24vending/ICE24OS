@@ -23,6 +23,8 @@ export function Badge({ tone = "neutral", label, className, children, ...rest }:
 
 export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
   readonly tone: StatusTone;
+  /** Align comparable labels in lists. Leave inline annotations at their natural size. */
+  readonly family?: "status" | "priority" | "due";
   /** Visible state text. Color is never the only signal (UI_UX §6.5). */
   readonly children: ReactNode;
   /**
@@ -39,6 +41,7 @@ export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
 /** State chip: icon + text in the tone's colors (UI_UX §13.4 "Chip de estado"). */
 export function StatusTag({
   tone,
+  family,
   dimension,
   icon,
   variant = "subtle",
@@ -55,6 +58,7 @@ export function StatusTag({
         className,
       )}
       data-tone={tone}
+      data-family={family}
       {...rest}
     >
       <Icon name={icon ?? TONE_ICONS[tone]} size={16} />

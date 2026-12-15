@@ -1520,7 +1520,8 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "sucursales",
     title: "Sucursales",
     path: "/branches",
-    review: "UXD-02: filas ordenables, filtros en URL, alcance por sucursal y alta según permiso.",
+    review:
+      "UXD-30. Filtros compactos, indicadores del alcance autorizado y filas ordenables con un acceso a la ficha.",
     states: [
       normal,
       loading,
@@ -1537,7 +1538,8 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "sucursales-bloques",
     title: "Sucursales · Tarjetas",
     path: "/branches?vista=bloques",
-    review: "Tarjetas con dirección, responsable y resumen de estados de las máquinas.",
+    review:
+      "Tarjetas con ciudad, responsable, estado, equipos totales y fuera de servicio. El nombre y Ver sucursal comparten un enlace.",
     states: [
       normal,
       { id: "administrador", label: "Administrador de sucursal", demo: { persona: "admin" } },

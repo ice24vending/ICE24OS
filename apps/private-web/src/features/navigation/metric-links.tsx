@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@ice24/ui";
+import { Icon, type IconName, type StatusTone } from "@ice24/ui";
 
 export interface MetricLink {
   id: string;
   label: string;
+  accent?: { icon: IconName; tone: StatusTone | "brand" };
   /** «—» while the total is unknown; never a guessed zero. */
   value: number | null | undefined;
   current: boolean;
@@ -55,7 +56,14 @@ export function MetricLinks({
           aria-current={item.current ? "true" : undefined}
           className="metric-links__item"
         >
-          <span>{item.label}</span>
+          <span>
+            {item.label}
+            {item.accent && (
+              <span className={`ids-card__icon ids-card__icon--${item.accent.tone}`}>
+                <Icon name={item.accent.icon} size={16} />
+              </span>
+            )}
+          </span>
           <strong>{loading ? "…" : (item.value ?? "—")}</strong>
           <span className="metric-links__action">
             <span className={item.current ? undefined : "ids-visually-hidden"}>

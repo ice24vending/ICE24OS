@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Radio, RadioGroup } from "./choice.js";
 import { LiveRegion } from "./live-region.js";
@@ -42,6 +42,29 @@ export function SegmentedControl<Value extends string>({
   className,
 }: SegmentedControlProps<Value>) {
   const id = useId();
+  const indicator = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const bar = indicator.current;
+    const group = bar?.parentElement;
+    const selected = group?.querySelector<HTMLElement>(".ids-choice__row:has(input:checked)");
+    if (!bar || !group || typeof ResizeObserver === "undefined") return;
+    if (!selected) {
+      bar.hidden = true;
+      return;
+    }
+    // Segments have different widths and can wrap. Measure within the group, even under zoom.
+    const place = () => {
+      bar.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
+      bar.style.width = `${selected.offsetWidth}px`;
+      bar.style.height = `${selected.offsetHeight}px`;
+      bar.hidden = false;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(group);
+    group.querySelectorAll(".ids-choice__row").forEach((row) => observer.observe(row));
+    return () => observer.disconnect();
+  }, [value, options]);
   const select = (next: string) => {
     const option = options.find((candidate) => candidate.value === next);
     if (!disabled && option && option.value !== value) onChange(option.value);
@@ -67,6 +90,7 @@ export function SegmentedControl<Value extends string>({
       disabled={disabled}
       className={cx("ids-segmented", className)}
     >
+      <span ref={indicator} aria-hidden hidden className="ids-segmented__indicator" />
       {options.map((option) => (
         <Radio key={option.value} value={option.value} label={option.label} onKeyDown={move} />
       ))}

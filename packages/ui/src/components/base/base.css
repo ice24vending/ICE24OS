@@ -630,6 +630,27 @@
   vertical-align: middle;
 }
 
+.ids-tag[data-family] {
+  box-sizing: border-box;
+  inline-size: var(--ids-tag-width, 11rem);
+  max-inline-size: 100%;
+  min-block-size: var(--space-8);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ids-tag[data-family="priority"] {
+  inline-size: 7rem;
+}
+
+.ids-tag[data-family="due"] {
+  inline-size: 12rem;
+}
+
+.ids-tag[data-family] > svg {
+  flex: none;
+}
+
 .ids-tag--success {
   border-color: var(--color-status-success-border);
   background: var(--color-status-success-bg);
@@ -1425,8 +1446,8 @@
 .ids-table__head th {
   padding: var(--space-3) var(--space-5);
   border-block: var(--size-border-default) solid var(--color-border-subtle);
-  background: var(--color-surface-canvas);
-  color: var(--color-text-muted);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-brand);
   font: var(--font-label-sm);
   text-align: start;
   white-space: nowrap;
@@ -1467,6 +1488,24 @@ th[aria-sort] .ids-table__sort {
 
 .ids-table--compact .ids-table__table td {
   padding-block: var(--space-2);
+}
+
+@media (width >= 48rem) {
+  :where(.ids-table:not(.ids-table--blocks)) .ids-table__row:nth-child(even) td {
+    background: var(--color-surface-canvas);
+  }
+
+  .ids-table--scrollable:not(.ids-table--blocks) .ids-table__scroll {
+    max-block-size: 60svh;
+    overflow-y: auto;
+    scroll-padding-block-start: 5rem;
+  }
+
+  .ids-table--scrollable:not(.ids-table--blocks) .ids-table__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+  }
 }
 
 .ids-table__row:hover td {
@@ -1846,6 +1885,8 @@ th[aria-sort] .ids-table__sort {
 }
 
 .ids-segmented .ids-radio-group__options {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   max-width: 100%;
   flex-wrap: wrap;
@@ -1888,10 +1929,33 @@ th[aria-sort] .ids-table__sort {
   display: none;
 }
 
-/* Selected: raised surface plus a bar, so the choice does not depend on color alone. */
-.ids-segmented .ids-radio:has(input:checked) .ids-choice__row {
+/* Keep a static selection before hydration and without ResizeObserver. */
+.ids-segmented__indicator,
+.ids-segmented:has(.ids-segmented__indicator[hidden])
+  .ids-radio:has(input:checked)
+  .ids-choice__row {
   background: var(--color-surface-default);
   box-shadow: inset 0 -3px var(--color-border-selected);
+}
+
+.ids-segmented__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ids-segmented__indicator {
+    transition-property: transform, width, height;
+    transition-duration: var(--motion-duration-base);
+    transition-timing-function: var(--motion-easing-standard);
+  }
+}
+
+.ids-segmented .ids-radio:has(input:checked) .ids-choice__row {
+  background: transparent;
   color: var(--color-text-default);
 }
 

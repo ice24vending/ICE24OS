@@ -31,8 +31,10 @@ export interface ListLayoutProps {
   readonly actions?: ReactNode;
   /** Section tabs above the title; see PageHeader. */
   readonly navigation?: ReactNode;
-  /** Two to five metrics above the filters (UI_UX §11.3). */
+  /** Two to five metrics (UI_UX §11.3). */
   readonly summary?: ReactNode;
+  /** Put search first when the metrics themselves filter the results. */
+  readonly filtersFirst?: boolean;
   /** Filter fields; on mobile they fold behind a «Filtros» button (UI_UX §16.3). */
   readonly filters?: ReactNode;
   /** Active filters, shown on the mobile button so a hidden filter is never forgotten. */
@@ -193,11 +195,7 @@ export interface MoreFiltersProps {
   readonly active?: number;
 }
 
-/**
- * Secondary filters of a FilterPanel (UXD-29). They fold behind «Más filtros» only between 768 and
- * 1280 px, where they would push the results out of the first screen. Wider screens have room, and
- * on mobile the panel already folds every field behind «Filtros».
- */
+/** The fields remain mounted so a folded filter keeps its value and validation. */
 export function MoreFilters({ children, active = 0 }: MoreFiltersProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -205,8 +203,9 @@ export function MoreFilters({ children, active = 0 }: MoreFiltersProps) {
   return (
     <>
       <Button
-        variant="tertiary"
+        variant="secondary"
         icon={open ? "chevron-up" : "chevron-down"}
+        iconPosition="end"
         className="ids-more-filters__toggle"
         aria-expanded={open}
         aria-controls={id}
@@ -222,6 +221,21 @@ export function MoreFilters({ children, active = 0 }: MoreFiltersProps) {
   );
 }
 
+/** Keep a date pair together without taking over the host's date fields or range validation. */
+export function FilterRange({
+  children,
+  label = "Rango de fechas",
+}: {
+  readonly children: ReactNode;
+  readonly label?: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="ids-filter-range">
+      {children}
+    </div>
+  );
+}
+
 /** List page (F6-09, UI_UX §11.3): header, actions, filters, table → cards, pagination. */
 export function ListLayout({
   title,
@@ -230,6 +244,7 @@ export function ListLayout({
   actions,
   navigation,
   summary,
+  filtersFirst = false,
   filters,
   activeFilters = 0,
   filterChips,
@@ -240,6 +255,7 @@ export function ListLayout({
   pagination,
   className,
 }: ListLayoutProps) {
+  const metrics = summary && <div className="ids-list-layout__summary">{summary}</div>;
   return (
     <div className={cx("ids-layout ids-list-layout", className)}>
       <PageHeader
@@ -249,12 +265,13 @@ export function ListLayout({
         actions={actions}
         navigation={navigation}
       />
-      {summary && <div className="ids-list-layout__summary">{summary}</div>}
+      {!filtersFirst && metrics}
       {filters && (
         <FilterPanel activeFilters={activeFilters} chips={filterChips} onClear={onClearFilters}>
           {filters}
         </FilterPanel>
       )}
+      {filtersFirst && metrics}
       {banner}
       {status ?? (
         <>

@@ -3,10 +3,10 @@ import { useState } from "react";
 
 import { MOBILE } from "../../components/base/stories-kit.js";
 import { componentDocs } from "../../stories/catalog-kit.js";
-import { FilterPanel, ListLayout, MoreFilters } from "./list-layout.js";
+import { FilterPanel, FilterRange, ListLayout, MoreFilters } from "./list-layout.js";
 import { Button } from "../../components/base/button.js";
 import { NavigationTabs } from "../../components/base/tabs.js";
-import { Select } from "../../components/base/field.js";
+import { DateField, Select } from "../../components/base/field.js";
 import { FilterTextField } from "../../components/base/filter-text-field.js";
 import { PageHeader } from "./page-header.js";
 import { LayoutMatrix, ListSample } from "./stories-kit.js";
@@ -140,7 +140,7 @@ export const PanelDeFiltrosMovil: Story = {
   render: filterPanel,
 };
 
-/** Between 768 and 1280 px the secondary filters fold; their applied count stays visible. */
+/** Los secundarios mantienen el conteo al plegarse. El periodo agrupa dos campos nativos. */
 export const MasFiltros: Story = {
   name: "Más filtros",
   render: () => (
@@ -148,6 +148,10 @@ export const MasFiltros: Story = {
       <Select label="Estado" options={[{ value: "", label: "Todos los estados" }]} />
       <MoreFilters active={1}>
         <Select label="Responsable" options={[{ value: "ana", label: "Ana Torres" }]} />
+        <FilterRange>
+          <DateField label="Desde" help={null} />
+          <DateField label="Hasta" help={null} />
+        </FilterRange>
       </MoreFilters>
     </FilterPanel>
   ),

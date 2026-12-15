@@ -201,6 +201,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Datos: Story = {};
+export const DesplazamientoPropio: Story = {
+  name: "Encabezado fijo en una lista larga",
+  render: () => (
+    <Table
+      caption="Máquinas de la cuenta"
+      columns={COLUMNS}
+      scrollable
+      getRowId={(row) => row.code}
+      rows={Array.from({ length: 20 }, (_, index) => ({
+        ...ROWS[index % ROWS.length]!,
+        code: `ICE24-${100100 + index}`,
+      }))}
+    />
+  ),
+};
 export const Seleccion: Story = { name: "Selección", args: { selectable: true } };
 export const Compacta: Story = { args: { density: "compact" } };
 export const Carga: Story = { args: { state: "carga" } };

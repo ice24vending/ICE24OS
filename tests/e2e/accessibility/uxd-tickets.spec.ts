@@ -111,6 +111,7 @@ test.describe("UXD-07 · Tickets", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, `${list.path}?machineId=${machine}`);
+    await page.getByRole("button", { name: "Más filtros (1)" }).click();
     await expect(page.getByRole("combobox", { name: "Máquina", exact: true })).toHaveValue(machine);
     await expect(page.getByRole("group", { name: "Filtros activos" })).toContainText(
       "Máquina: ICE24-MTY-0001",

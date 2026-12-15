@@ -114,10 +114,6 @@
   .ids-list-layout {
     gap: var(--space-3);
   }
-
-  .ids-list-layout__filters {
-    padding: var(--space-3) var(--space-4);
-  }
 }
 
 .ids-list-layout__summary {
@@ -127,55 +123,59 @@
 }
 
 .ids-list-layout__filters {
-  padding: var(--space-4);
-  border: var(--size-border-default) solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-default);
+  min-inline-size: 0;
 }
 
 .ids-list-layout__filters-toggle {
   display: none;
 }
 
-.ids-list-layout__filter-fields {
+.ids-list-layout__filter-fields,
+.ids-more-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-3);
   align-items: flex-end;
 }
 
-.ids-list-layout__filter-fields > * {
-  flex: 1 1 12rem;
+.ids-list-layout__filter-fields > *,
+.ids-more-filters > * {
+  flex: 1 1 10rem;
   max-width: 20rem;
 }
 
-/* Its fields take part in the parent row or grid as if the wrapper did not exist. */
-.ids-more-filters {
-  display: contents;
+.ids-list-layout__filter-fields .ids-field {
+  gap: var(--space-1);
 }
 
-.ids-more-filters__toggle {
+.ids-list-layout__filter-fields .ids-more-filters__toggle {
+  flex: 0 0 auto;
+  justify-self: start;
+}
+
+.ids-list-layout__filter-fields .ids-more-filters {
+  grid-column: 1 / -1;
+  flex: 1 0 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.ids-more-filters:not([data-open]) {
   display: none;
 }
 
-.ids-list-layout__filter-fields > .ids-more-filters > * {
-  flex: 1 1 12rem;
-  max-width: 20rem;
+.ids-list-layout__filter-fields .ids-filter-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  flex: 1 1 21rem;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 28rem;
+  align-items: start;
 }
 
-@media (48rem <= width < 80rem) {
-  .ids-more-filters__toggle {
-    display: inline-flex;
-    justify-self: start;
-  }
-
-  .ids-list-layout__filter-fields > .ids-more-filters__toggle {
-    flex: 0 0 auto;
-  }
-
-  .ids-more-filters:not([data-open]) {
-    display: none;
-  }
+.ids-filter-range > * {
+  min-width: 0;
 }
 
 /* Applied filters remain outside the field group folded on mobile. */

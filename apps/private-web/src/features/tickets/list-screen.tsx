@@ -11,6 +11,7 @@ import {
   Button,
   ButtonLink,
   DateField,
+  FilterRange,
   ListLayout,
   MoreFilters,
   PageWidth,
@@ -284,23 +285,25 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
                     .map((item) => ({ value: item.id, label: item.name })),
                 ]}
               />
-              <DateField
-                label="Reportado desde"
-                help={null}
-                value={dates.from}
-                onChange={(event) =>
-                  changeDate("from", event.target.value, event.target.validity.badInput)
-                }
-              />
-              <DateField
-                label="Reportado hasta"
-                help={null}
-                value={dates.to}
-                error={rangeError}
-                onChange={(event) =>
-                  changeDate("to", event.target.value, event.target.validity.badInput)
-                }
-              />
+              <FilterRange label="Fecha de reporte">
+                <DateField
+                  label="Reportado desde"
+                  help={null}
+                  value={dates.from}
+                  onChange={(event) =>
+                    changeDate("from", event.target.value, event.target.validity.badInput)
+                  }
+                />
+                <DateField
+                  label="Reportado hasta"
+                  help={null}
+                  value={dates.to}
+                  error={rangeError}
+                  onChange={(event) =>
+                    changeDate("to", event.target.value, event.target.validity.badInput)
+                  }
+                />
+              </FilterRange>
             </MoreFilters>
             {rangeError && active.length === 0 && (
               <Button variant="tertiary" onClick={clear}>
