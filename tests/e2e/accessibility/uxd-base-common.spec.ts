@@ -245,6 +245,10 @@ test.describe("UXD-00 · Base común", () => {
       await open(page, list.path, { id: persona, label: persona, demo: { persona } });
       const permissions = ROLE_PERMISSIONS[DEMO_PERSONAS[persona].role];
       const menu = page.locator(".shell-sidebar");
+      const administration = menu.getByRole("button", { name: "Administración", exact: true });
+      if (permissions.includes("audit.read") || permissions.includes("subscriptions.read"))
+        await administration.click();
+      else await expect(administration).toHaveCount(0);
       await expect(menu.getByRole("link", { name: "Suscripción", exact: true })).toHaveCount(
         permissions.includes("subscriptions.read") ? 1 : 0,
       );

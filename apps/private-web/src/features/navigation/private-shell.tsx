@@ -1,7 +1,7 @@
 "use client";
 import { Breadcrumbs, Icon, NavItem, PageWidth } from "@ice24/ui";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ContextSelector, FocusLostBanner } from "../context/context-selector";
 import type { ContextSelectorData } from "../context/model";
@@ -11,13 +11,16 @@ import {
   readOfflinePresentation,
   type OfflinePresentation,
 } from "./offline-presentation";
+import { NavigationHelp, type HelpTips } from "./navigation-help";
 import { NotificationBell } from "../notifications/bell";
 import { focusPageWhenReady } from "./page-focus";
 import { rememberListPosition, RETURN_FOCUS_PARAM } from "./return-focus";
 import {
   breadcrumbsFor,
   bottomDestinations,
+  currentDestination,
   destinationOf,
+  linkLabel,
   sectionOf,
   groupsOf,
   type NavDestination,
@@ -26,6 +29,7 @@ import {
 export interface PrivateShellProps {
   /** Authorized destinations, already filtered by the server (F6-07). */
   readonly destinations: readonly NavDestination[];
+  readonly tips: HelpTips;
   /** False when the API could not say what the context may open: the menu explains it. */
   readonly menuAvailable: boolean;
   readonly userName: string | null;
@@ -101,6 +105,57 @@ function toggleSidebar() {
   collapsedListeners.forEach((listener) => listener());
 }
 
+function Submenu({
+  label,
+  icon,
+  items,
+  active,
+  collapsed,
+}: {
+  label: string;
+  icon: NavDestination["icon"];
+  items: readonly NavDestination[];
+  active: NavDestination | undefined;
+  collapsed: boolean;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(Boolean(active));
+  const expanded = open && !collapsed;
+  function toggle() {
+    if (collapsed) toggleSidebar();
+    setOpen(!expanded);
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={id}
+        className={`ids-nav-item ids-nav-item--sidebar shell-menu__parent${collapsed ? " ids-nav-item--collapsed" : ""}`}
+        data-active={active ? "" : undefined}
+        title={collapsed ? label : undefined}
+        onClick={toggle}
+      >
+        <Icon name={icon} size={24} className="ids-nav-item__icon" />
+        <span className={collapsed ? "ids-visually-hidden" : "ids-nav-item__label"}>{label}</span>
+        {!collapsed && <Icon name="chevron-down" size={16} className="shell-menu__arrow" />}
+      </button>
+      <ul className="shell-menu__children" id={id} aria-label={label} hidden={!expanded}>
+        {items.map((item) => (
+          <li key={item.key}>
+            <NavItem
+              href={item.href}
+              label={linkLabel(item)}
+              current={active === item}
+              icon={item.group === "Administración" || item.key === "ice24" ? item.icon : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
 /**
  * Private shell (F6-06, UI_UX §10–11): full-height desktop sidebar with the wordmark and sections
  * (approved reference, ADR-025), collapsed to 72 px from the topbar menu button; the user lives
@@ -110,6 +165,7 @@ function toggleSidebar() {
  */
 function PrivateShellView({
   destinations,
+  tips,
   menuAvailable,
   userName,
   contextId,
@@ -120,12 +176,33 @@ function PrivateShellView({
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const shownPath = useRef(pathname);
-  const current = destinationOf(pathname, destinations);
+  const current = currentDestination(pathname, useSearchParams(), destinations);
+  const profile = destinations.find((item) => item.key === "profile");
+  const shortcuts = bottomDestinations(destinations);
+  const shortcut = destinationOf(pathname, shortcuts);
   const crumbs = breadcrumbsFor(pathname, destinations);
 
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const topbar = useRef<HTMLElement>(null);
   const bottomBar = useRef<HTMLElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+
+  // Reveal the active child on short screens without moving the page or taking keyboard focus.
+  function revealCurrent(nav: HTMLElement | null) {
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !link) return;
+    const frame = nav.getBoundingClientRect();
+    const target = link.getBoundingClientRect();
+    if (target.bottom > frame.bottom) nav.scrollTop += target.bottom - frame.bottom;
+    if (target.top < frame.top) nav.scrollTop += target.top - frame.top;
+  }
+  function openDrawer() {
+    drawer.current?.showModal();
+    revealCurrent(drawer.current);
+  }
+  useEffect(() => {
+    if (!collapsed) revealCurrent(sidebar.current);
+  }, [current, collapsed]);
 
   // Sticky bars change height with width, zoom and long names; scrolled-to targets (Ir al
   // contenido, focused controls) clear their measured size instead of a fixed offset (UXD-15).
@@ -164,6 +241,7 @@ function PrivateShellView({
     const reveal = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+      if (target.closest(".shell-help, .shell-guide")) return;
       const root = getComputedStyle(document.documentElement);
       const box = target.getBoundingClientRect();
       const start = Number.parseFloat(root.getPropertyValue("--shell-sticky-start")) || 0;
@@ -202,37 +280,35 @@ function PrivateShellView({
   const home = destinations[0]?.href ?? "/access/context";
   const menu = (variant: "sidebar" | "drawer") =>
     menuAvailable ? (
-      <div className="shell-menu">
-        {groupsOf(destinations).map(([group, items], index) => {
-          const id = `shell-${variant}-group-${index}`;
-          return (
-            <div key={group} className="shell-menu__section">
-              <p
-                id={id}
-                className={
-                  variant === "sidebar" && collapsed ? "ids-visually-hidden" : "shell-menu__group"
-                }
-              >
-                {group}
-              </p>
-              <ul aria-labelledby={id}>
-                {items.map((destination) => (
-                  <li key={destination.key}>
-                    <NavItem
-                      href={destination.href}
-                      label={destination.label}
-                      icon={destination.icon}
-                      current={destination === current}
-                      collapsed={variant === "sidebar" && collapsed}
-                      title={variant === "sidebar" && collapsed ? destination.label : undefined}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <ul className="shell-menu" key={current?.key}>
+        {groupsOf(destinations).map(([parent, items]) => {
+          const compact = variant === "sidebar" && collapsed;
+          return "href" in parent ? (
+            <li
+              key={parent.key}
+              className={parent.key === "templates" ? "shell-menu__demo" : undefined}
+            >
+              {parent.key === "templates" && !compact && <p className="shell-menu__group">Demo</p>}
+              <NavItem
+                href={parent.href}
+                label={parent.label}
+                icon={parent.icon}
+                current={parent === current}
+                collapsed={compact}
+                title={compact ? parent.label : undefined}
+              />
+            </li>
+          ) : (
+            <Submenu
+              key={parent.label}
+              {...parent}
+              items={items}
+              active={items.find((item) => item === current)}
+              collapsed={compact}
+            />
           );
         })}
-      </div>
+      </ul>
     ) : (
       <p className="shell-menu__unavailable" role="status">
         No fue posible cargar tu menú. Recarga la página; cada pantalla sigue validando tu permiso.
@@ -247,7 +323,7 @@ function PrivateShellView({
           className="shell-icon-button shell-topbar__menu"
           aria-label="Abrir menú"
           aria-haspopup="dialog"
-          onClick={() => drawer.current?.showModal()}
+          onClick={openDrawer}
         >
           <Icon name="menu" />
         </button>
@@ -265,20 +341,29 @@ function PrivateShellView({
         <Wordmark className="shell-wordmark shell-topbar__wordmark" href={home} />
         <ContextSelector data={selector} csrfToken={csrfToken} />
         <div className="shell-topbar__actions">
+          {current && (
+            <NavigationHelp key={current.key} destination={current} tip={tips[current.key]} />
+          )}
           <NotificationBell contextId={contextId} />
-          <a className="shell-user" href="/profile">
-            <Avatar name={userName} />
-            <span className="shell-user__name">{userName ?? "Mi perfil"}</span>
-            {userName && <span className="ids-visually-hidden">, Mi perfil</span>}
-            <Icon name="chevron-right" size={16} className="shell-user__chevron" />
-          </a>
+          {profile && (
+            <a
+              className="shell-user"
+              href={profile.href}
+              aria-current={profile === current ? "page" : undefined}
+            >
+              <Avatar name={userName} />
+              <span className="shell-user__name">{userName ?? "Mi perfil"}</span>
+              {userName && <span className="ids-visually-hidden">, Mi perfil</span>}
+              <Icon name="chevron-right" size={16} className="shell-user__chevron" />
+            </a>
+          )}
         </div>
       </header>
 
       <aside id="shell-sidebar" className="shell-sidebar ids-inverse">
         <div className="shell-sidebar__inner">
           <Wordmark className="shell-wordmark shell-sidebar__brand" href={home} />
-          <nav aria-label="Navegación principal" className="shell-sidebar__nav">
+          <nav ref={sidebar} aria-label="Navegación principal" className="shell-sidebar__nav">
             {menu("sidebar")}
           </nav>
         </div>
@@ -324,14 +409,14 @@ function PrivateShellView({
 
       <nav ref={bottomBar} aria-label="Navegación inferior" className="shell-bottom">
         <ul>
-          {bottomDestinations(destinations).map((destination) => (
+          {shortcuts.map((destination) => (
             <li key={destination.key}>
               <NavItem
                 variant="bottom"
                 href={destination.href}
                 label={destination.label}
                 icon={destination.icon}
-                current={destination === current}
+                current={destination === shortcut}
               />
             </li>
           ))}
@@ -340,7 +425,8 @@ function PrivateShellView({
               type="button"
               className="ids-nav-item ids-nav-item--bottom shell-bottom__more"
               aria-haspopup="dialog"
-              onClick={() => drawer.current?.showModal()}
+              aria-current={current && !shortcut ? "location" : undefined}
+              onClick={openDrawer}
             >
               <Icon name="menu" size={24} className="ids-nav-item__icon" />
               <span className="ids-nav-item__label">Más</span>

@@ -132,10 +132,10 @@ export function DemoPanel(props: DemoPanelProps) {
           <Choice name="network" label="Conexión" value={props.network} options={props.networks} />
           <Choice
             name="scenario"
-            label="Escenario de plantillas"
+            label="Escenario de ejemplos"
             value={props.scenario}
             options={props.scenarios}
-            help="Solo aplica a las pantallas del menú «Plantillas»."
+            help="Solo aplica a las pantallas del menú «Ejemplos de interfaz»."
           />
           <div className="demo-panel__actions">
             <Choice

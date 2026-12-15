@@ -9,6 +9,8 @@ export default async function Page({
   searchParams: Promise<{ pestana?: string | string[] }>;
 }) {
   // «Cancelar» and «Volver a Usuarios» of UXD-09 land on the Usuarios tab.
-  const tab = (await searchParams).pestana === "usuarios" ? "users" : undefined;
+  const { pestana } = await searchParams;
+  const tab =
+    pestana === "usuarios" ? "users" : pestana === "transferencias" ? "transfers" : undefined;
   return <EquipmentSectionPage section="account" initialTab={tab} />;
 }

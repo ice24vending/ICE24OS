@@ -47,64 +47,48 @@ test.describe("Shell", () => {
     const menu = page
       .locator("#shell-sidebar")
       .getByRole("navigation", { name: "Navegación principal", exact: true });
-    const links = await menu
-      .getByRole("link")
-      .filter({ visible: true })
-      .evaluateAll((nodes) =>
-        nodes.map((node) => ({
-          href: node.getAttribute("href"),
-          name: node.textContent?.trim() ?? "",
-        })),
-      );
-    expect(links.length, "El menú lateral tiene enlaces visibles").toBeGreaterThan(0);
-    const files = menu.getByRole("link", { name: "Archivos privados", exact: true });
-    const accountLink = menu
-      .getByRole("list", { name: "Mi cuenta", exact: true })
-      .getByRole("link")
-      .first();
-    const filesIndex = links.findIndex((link) => link.name === "Archivos privados");
-    expect(filesIndex).toBeGreaterThanOrEqual(0);
-    expect(
-      links[filesIndex + 1]?.href,
-      "Archivos privados precede al primer enlace de Mi cuenta",
-    ).toBe(await accountLink.getAttribute("href"));
-    expect(
-      await files.evaluate((link) =>
-        link
-          .closest(".shell-menu__section")
-          ?.nextElementSibling?.querySelector(".shell-menu__group")
-          ?.textContent?.trim(),
-      ),
-      "El grupo que sigue a Archivos privados es Mi cuenta",
-    ).toBe("Mi cuenta");
-    const stops: string[] = [];
-    const visited = new Set<string>();
-    const limit = links.length + 10;
-    let enteredMenu = false;
-    for (let i = 0; i < limit && visited.size < links.length; i++) {
+    const controls = menu.locator("button, a");
+    const expected = await controls.allTextContents();
+    expect(expected).toEqual([
+      "Resumen",
+      "Sucursales",
+      "Directorio",
+      "Máquinas",
+      "Inventario",
+      "Solicitudes",
+      "Mantenimiento",
+      "Calendario",
+      "Actividades",
+      "Tickets",
+      "Órdenes",
+      "Avisos",
+      "Documentos",
+      "Archivos privados",
+      "Administración",
+      "Configuración",
+      "Usuarios",
+      "Transferencias",
+      "Suscripción",
+      "Auditoría",
+      "Ejemplos de interfaz",
+    ]);
+    const visited: string[] = [];
+    for (let i = 0; i < expected.length + 12 && visited.length < expected.length; i++) {
       await page.keyboard.press("Tab");
       const stop = await focused(page);
       expect(stop.outline, `Foco visible en «${stop.name}»`).not.toBe("none");
-      stops.push(stop.name);
-      const href = await menu.evaluate((nav) =>
-        nav.contains(document.activeElement) ? document.activeElement?.getAttribute("href") : null,
-      );
-      if (href) {
-        enteredMenu = true;
-        visited.add(href);
-      } else if (enteredMenu) {
-        break;
+      const control = menu.locator(":focus");
+      if (!(await control.count())) {
+        if (visited.length) break;
+        continue;
+      }
+      visited.push(stop.name);
+      if ((await control.getAttribute("aria-expanded")) === "false") {
+        await page.keyboard.press("Enter");
+        await expect(control).toHaveAttribute("aria-expanded", "true");
       }
     }
-    expect(
-      [...visited],
-      `El foco debe recorrer todos los enlaces antes de salir del menú o alcanzar ${limit} pulsaciones. Faltan: ${links
-        .filter((link) => !visited.has(link.href ?? ""))
-        .map((link) => link.name)
-        .join(", ")}`,
-    ).toEqual(links.map((link) => link.href));
-    for (const destination of ["Máquinas", "Avisos", "Archivos privados"])
-      expect(stops.some((stop) => stop.includes(destination))).toBe(true);
+    expect(visited).toEqual(expected);
   });
 
   test("tablet drawer: opens with Enter, closes with Escape and returns focus", async ({

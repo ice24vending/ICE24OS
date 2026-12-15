@@ -83,7 +83,10 @@ for (const width of [375, 768, 1280, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await page.getByRole("link", { name: "Calendario", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Mantenimiento", exact: true })
+        .getByRole("link", { name: "Calendario", exact: true })
+        .click();
       await expect(
         page.getByRole("heading", { name: "Calendario de mantenimiento" }),
       ).toBeVisible();

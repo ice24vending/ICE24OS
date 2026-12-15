@@ -95,15 +95,3 @@
 .job-layout .ids-table {
   position: relative;
 }
-
-/* Keep the existing shell within the viewport for these administrative screens at 200%. */
-.shell:has(.job-layout) .shell-topbar__actions {
-  min-width: 0;
-  flex-shrink: 1;
-}
-.shell:has(.job-layout) .shell-user {
-  min-width: var(--size-touch-target);
-}
-.shell:has(.job-layout) .shell-user__name {
-  min-width: 0;
-}

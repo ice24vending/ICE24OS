@@ -60,6 +60,16 @@ export const DESTINATIONS = [
     placement: "bottom",
   },
   {
+    key: "requests",
+    group: "Operación",
+    href: "/machines?pestana=solicitudes",
+    label: "Solicitudes",
+    icon: "inbox",
+    permission: "equipment.read",
+    module: "equipment",
+    placement: "sidebar",
+  },
+  {
     key: "maintenance",
     group: "Operación",
     href: "/maintenance",
@@ -68,6 +78,36 @@ export const DESTINATIONS = [
     permission: "maintenance.read",
     module: "maintenance",
     placement: "bottom",
+  },
+  {
+    key: "activities",
+    group: "Operación",
+    href: "/maintenance?view=list",
+    label: "Actividades",
+    icon: "list",
+    permission: "maintenance.read",
+    module: "maintenance",
+    placement: "sidebar",
+  },
+  {
+    key: "tickets",
+    group: "Operación",
+    href: "/maintenance/tickets",
+    label: "Tickets",
+    icon: "inbox",
+    permission: "maintenance.tickets-read",
+    module: "maintenance",
+    placement: "sidebar",
+  },
+  {
+    key: "orders",
+    group: "Operación",
+    href: "/maintenance/work-orders",
+    label: "Órdenes",
+    icon: "tool",
+    permission: "maintenance.orders-read",
+    module: "maintenance",
+    placement: "sidebar",
   },
   {
     key: "notifications",
@@ -80,11 +120,43 @@ export const DESTINATIONS = [
     placement: "sidebar",
   },
   {
+    key: "files",
+    group: "Documentos",
+    href: "/files",
+    label: "Archivos privados",
+    icon: "document",
+    permission: "files.read",
+    module: "files",
+    placement: "sidebar",
+  },
+  {
     key: "account",
     group: "Administración",
     href: "/account",
     label: "Configuración de cuenta",
     icon: "sliders",
+    permission: "equipment.read",
+    requiresAccountWide: true,
+    module: "equipment",
+    placement: "sidebar",
+  },
+  {
+    key: "users",
+    group: "Administración",
+    href: "/account?pestana=usuarios",
+    label: "Usuarios",
+    icon: "users",
+    permission: "equipment.read",
+    requiresAccountWide: true,
+    module: "equipment",
+    placement: "sidebar",
+  },
+  {
+    key: "transfers",
+    group: "Administración",
+    href: "/account?pestana=transferencias",
+    label: "Transferencias",
+    icon: "transfer",
     permission: "equipment.read",
     requiresAccountWide: true,
     module: "equipment",
@@ -132,16 +204,6 @@ export const DESTINATIONS = [
     placement: "sidebar",
   },
   {
-    key: "files",
-    group: "Documentos",
-    href: "/files",
-    label: "Archivos privados",
-    icon: "document",
-    permission: "files.read",
-    module: "files",
-    placement: "bottom",
-  },
-  {
     key: "profile",
     group: "Mi cuenta",
     href: "/profile",
@@ -161,17 +223,17 @@ export const BOTTOM_LIMIT = 4;
 /** What the browser receives: only the drawing data of authorized destinations. */
 export type NavDestination = Pick<
   Destination,
-  "key" | "href" | "label" | "icon" | "group" | "placement"
->;
+  "href" | "label" | "icon" | "group" | "placement"
+> & { readonly key: DestinationKey | "templates" };
 
 /**
- * «Plantillas» (F6-09/F6-10): example screens of every layout and state. Only demo sessions get
+ * «Ejemplos de interfaz» (F6-09/F6-10): example screens of every layout and state. Only demo sessions get
  * it, so it never reaches a real account; its pages answer 404 outside the demo too.
  */
 export const TEMPLATES_DESTINATION: NavDestination = {
   key: "templates",
   href: "/plantillas",
-  label: "Plantillas",
+  label: "Ejemplos de interfaz",
   icon: "archive",
   group: "Demo",
   placement: "sidebar",
@@ -194,16 +256,84 @@ export const authorizedDestinations = (capabilities: ContextCapabilities): NavDe
     }),
   );
 
-/** Destinations by sidebar section, in first-appearance order. */
+interface MenuParent {
+  readonly label: string;
+  readonly icon: IconName;
+}
+const PARENTS = {
+  branches: { label: "Sucursales", icon: "building" },
+  machines: { label: "Máquinas", icon: "machine" },
+  maintenance: { label: "Mantenimiento", icon: "tool" },
+  documents: { label: "Documentos", icon: "document" },
+  administration: { label: "Administración", icon: "sliders" },
+} as const satisfies Record<string, MenuParent>;
+
+const parentOf = (item: NavDestination) => {
+  if (item.group === "Administración" || item.key === "ice24") return PARENTS.administration;
+  if (item.key === "files") return PARENTS.documents;
+  if (item.href.startsWith("/maintenance")) return PARENTS.maintenance;
+  if (item.key === "machines" || item.key === "requests") return PARENTS.machines;
+  if (item.key === "branches") return PARENTS.branches;
+  return undefined;
+};
+
+export const linkLabel = (item: NavDestination) => {
+  switch (item.key) {
+    case "branches":
+      return "Directorio";
+    case "machines":
+      return "Inventario";
+    case "maintenance":
+      return "Calendario";
+    case "account":
+      return "Configuración";
+    default:
+      return item.label;
+  }
+};
+
+/** A parent appears only after its first authorized child. Profile lives in the avatar and bottom bar. */
 export const groupsOf = (destinations: readonly NavDestination[]) => {
-  const groups = new Map<string, NavDestination[]>();
-  for (const destination of destinations)
-    groups.set(destination.group, [...(groups.get(destination.group) ?? []), destination]);
+  const groups = new Map<MenuParent | NavDestination, NavDestination[]>();
+  for (const item of destinations) {
+    if (item.key === "profile") continue;
+    const parent = parentOf(item);
+    if (!parent) groups.set(item, []);
+    else groups.set(parent, [...(groups.get(parent) ?? []), item]);
+  }
   return [...groups];
 };
 
 export const bottomDestinations = (destinations: readonly NavDestination[]) =>
   destinations.filter((destination) => destination.placement === "bottom").slice(0, BOTTOM_LIMIT);
+
+/** Tabs share paths. Details inherit their list, even on a direct visit or browser Back. */
+export function currentDestination(
+  pathname: string,
+  query: Pick<URLSearchParams, "getAll">,
+  destinations: readonly NavDestination[],
+) {
+  const tab = query.getAll("pestana");
+  const section = tab.length === 1 ? tab[0] : undefined;
+  const view = query.getAll("view");
+  const byKey = (key: DestinationKey) => destinations.find((item) => item.key === key);
+  if (pathname === "/machines" && (section === "requests" || section === "solicitudes"))
+    return byKey("requests");
+  if (pathname === "/account" && section === "transferencias") return byKey("transfers");
+  if ((pathname === "/account" && section === "usuarios") || pathname.startsWith("/account/users/"))
+    return byKey("users");
+  if (pathname === "/maintenance" && view.length === 1 && view[0] === "list")
+    return byKey("activities");
+  if (pathname === "/maintenance/tickets" || pathname.startsWith("/maintenance/tickets/"))
+    return byKey("tickets");
+  if (
+    pathname === "/maintenance/work-orders" ||
+    pathname.startsWith("/maintenance/work-orders/") ||
+    pathname === "/maintenance/synchronization"
+  )
+    return byKey("orders");
+  return destinationOf(pathname, destinations);
+}
 
 /** Destination that owns a path: its first segment. */
 export const destinationOf = <T extends Pick<Destination, "href">>(

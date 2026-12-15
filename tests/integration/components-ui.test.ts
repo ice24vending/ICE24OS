@@ -899,9 +899,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         // other branch.
         const operator = await login("operatorA");
         page = operator.page;
-        expect(
-          await page.getByRole("link", { name: "Configuración de cuenta", exact: true }).count(),
-        ).toBe(0);
+        expect(await page.locator('.shell-menu a[href^="/account"]').count()).toBe(0);
         expect(await page.getByText(m2.machine_code, { exact: true }).count()).toBe(0);
         await openMachine(page, m1);
         await tab(page, "Frecuencias y alertas");

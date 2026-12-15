@@ -324,6 +324,11 @@ const SECTION_TABS: Record<WorkspaceSection, readonly string[]> = {
   account: ["account", "users", "transfers", "configuration"],
   ice24: ["templates", "admin", "admin/accounts", "dashboard"],
 };
+const TAB_QUERY: Readonly<Record<string, string>> = {
+  requests: "solicitudes",
+  users: "usuarios",
+  transfers: "transferencias",
+};
 
 export function EquipmentWorkspace({
   csrfToken,
@@ -344,11 +349,24 @@ export function EquipmentWorkspace({
   const { syncMode, markReadOnly } = useAccountAccess();
   // «Solicitar alta de máquina» opens the requests tab with the new request already open.
   const [requesting, setRequesting] = useState(initialTab === "requests");
+  const requestedTab =
+    section === "machines" && initialTab === "solicitudes" ? "requests" : initialTab;
   const [tab, setTab] = useState(
-    initialTab && SECTION_TABS[section].includes(initialTab)
-      ? initialTab
+    requestedTab && SECTION_TABS[section].includes(requestedTab)
+      ? requestedTab
       : SECTION_TABS[section][0]!,
   );
+  function selectTab(next: string, newRequest = false) {
+    setTab(next);
+    setRequesting(newRequest);
+    if (section === "ice24") return;
+    // Reflect local tabs in the shell without remounting the workspace or dropping list filters.
+    const url = new URL(window.location.href);
+    const value = newRequest ? "requests" : TAB_QUERY[next];
+    if (value) url.searchParams.set("pestana", value);
+    else url.searchParams.delete("pestana");
+    window.history.replaceState(null, "", url);
+  }
   const [rows, setRows] = useState<Row[]>([]);
   const [machineOverview, setMachineOverview] = useState<MachineOverview[]>([]);
   const [branches, setBranches] = useState<Row[]>([]);
@@ -557,7 +575,7 @@ export function EquipmentWorkspace({
         current: tab === item.id,
         onSelect: () => {
           setLoading(true);
-          setTab(item.id);
+          selectTab(item.id);
           if (tab === item.id) void load();
         },
       }))}
@@ -586,8 +604,7 @@ export function EquipmentWorkspace({
           access?.accessMode === "ACTIVE" && access.canManage
             ? () => {
                 setLoading(true);
-                setRequesting(true);
-                setTab("requests");
+                selectTab("requests", true);
               }
             : undefined
         }
