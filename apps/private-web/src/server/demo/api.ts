@@ -1333,7 +1333,7 @@ export async function demoApiResponse(
     /^branches\/[0-9a-f-]{36}(?:\/overview)?$/.test(route) ||
     (route === "branches" && method !== "GET")
   )
-    return demoBranchesResponse(request, route, init);
+    return demoBranchesResponse(request, route, init, url.searchParams);
   if (route.startsWith("synchronization/"))
     return demoOfflineResponse(request, route, init, url.searchParams);
   if (method === "POST" && /^tickets\/[0-9a-f-]{36}\/diagnosis$/.test(route))

@@ -521,6 +521,13 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     expect(Object.values(own[0]!.machineCounts).reduce((a, b) => a + b, 0)).toBe(1);
     const owner = (await accounts.branchOverview(req("ownerA"))) as typeof own;
     expect(owner.find((row) => row.id === branchA.id)!.responsible).toBe("branchAdmin");
+    expect(await accounts.branchOverview(req("ownerA"), undefined, owner[0]!.id)).toEqual(
+      owner.slice(1),
+    );
+    for (const actor of ["branchAdmin", "ownerB"])
+      await expect(accounts.branchOverview(req(actor), undefined, branchA2.id)).rejects.toThrow(
+        "Resource not found",
+      );
     const readOnly = (await accounts.branchOverview(req("reader"))) as typeof own;
     expect(readOnly.find((row) => row.id === branchA.id)!.responsible).toBe("branchAdmin");
     await expect(accounts.branchOverview(req("branchAdmin"), branchA2.id)).rejects.toThrow(
@@ -1317,5 +1324,30 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     } finally {
       await pool.query("update identity.accounts set disabled_modules='{}' where id=$1", [a]);
     }
+  });
+  it("UXD-30 pages the authorized directory over a shared creation timestamp", async () => {
+    // All inserted rows have the same creation time. A timestamp-only cursor would skip rows.
+    await pool.query(
+      "insert into equipment.branches(account_id,data) select $1,$2 from generate_series(1,201)",
+      [a, branchData],
+    );
+    const expected = await pool.query<{ id: string }>(
+      "select id from equipment.branches where account_id=$1 order by created_at,id",
+      [a],
+    );
+    const read = (query = "") =>
+      fetch(`${baseUrl}/v1/branches/overview${query}`, {
+        headers: {
+          authorization: "Bearer ownerA",
+          "x-ice24-context-id": actors.get("ownerA")!.context,
+        },
+      });
+    const first: { id: string }[] = await (await read()).json();
+    expect(first).toHaveLength(200);
+    const second: { id: string }[] = await (await read(`?cursor=${first.at(-1)!.id}`)).json();
+    expect([...first, ...second].map((row) => row.id)).toEqual(expected.rows.map((row) => row.id));
+    expect((await read(`?cursor=${branchB.id}`)).status).toBe(404);
+    expect((await read("?cursor=invalid")).status).toBe(400);
+    expect((await read(`?accountId=${b}`)).status).toBe(400);
   });
 });

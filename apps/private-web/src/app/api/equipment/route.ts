@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   accountCatalogQuerySchema,
   apiErrorSchema,
+  branchOverviewQuerySchema,
   maintenanceQuerySchema,
   ticketQuerySchema,
 } from "@ice24/contracts";
@@ -52,6 +53,14 @@ async function forward(request: Request, write: boolean) {
         body: String(form.get("body") ?? "{}"),
       };
     }
+    const directory = !write && path.startsWith("branches/overview?");
+    if (directory) {
+      const params = new URLSearchParams(path.slice("branches/overview?".length));
+      const query = branchOverviewQuerySchema.safeParse(Object.fromEntries(params));
+      if (!query.success || !query.data.cursor || params.size !== 1)
+        return NextResponse.json({ message: "Cursor no válido." }, { status: 400 });
+      path = `branches/overview?cursor=${query.data.cursor}`;
+    }
     const maintenance = !write && path.startsWith("maintenance/activities?");
     if (maintenance) {
       const query = maintenanceQuerySchema.safeParse(
@@ -80,6 +89,7 @@ async function forward(request: Request, write: boolean) {
       path = `account-catalog-entries?${new URLSearchParams(Object.entries(query.data).map(([key, value]) => [key, String(value)]))}`;
     }
     if (
+      !directory &&
       !catalog &&
       !maintenance &&
       !tickets &&
