@@ -16,7 +16,7 @@ Los [recorridos de UXD-31](../../../tests/e2e/accessibility/uxd-navigation.spec.
 | Reportes de Operación, Mantenimiento y Sanitario                                     | Pendiente                              | UXD-38 incorporará el menú y la guía.                                                                                                                                                                                                                                                                                     |
 | Documentos con Archivos privados                                                     | Cumplido                               | Se accede desde la barra lateral o desde Más. La [integración con navegador](../../../tests/integration/ui-services.test.ts) y el recorrido móvil comprueban el acceso.                                                                                                                                                   |
 | Administración al final del menú operativo                                           | Cumplido                               | [Menú de Administración](../../../tests/visual/__screenshots__/uxd14-menu--1280.png) con Configuración, Usuarios, Transferencias, Suscripción y Auditoría. Centro de trabajos y Administración ICE24 sólo aparecen para quien tiene permiso. Demo queda separado.                                                         |
-| Avatar y Perfil con datos, seguridad, sesiones, alcance y actividad                  | Cumplido                               | El recorrido verifica los cinco apartados existentes y el acceso desde la barra inferior. A 320, 360 y 375 px comprueba los cinco controles, su ancho y el área táctil de al menos 44 × 44 px.                                                                                                                            |
+| Avatar y Perfil con datos, seguridad, sesiones, alcance y actividad                  | Cumplido                               | El avatar enlaza a Perfil [incluso sin menú](#perfil-cuando-falla-el-menú). El recorrido verifica los cinco apartados y el acceso inferior. A 320, 360 y 375 px comprueba cinco controles, su ancho y el área táctil mínima de 44 × 44 px.                                                                                |
 | Ejemplos de interfaz en Demo, íconos y ruta activa al volver                         | Cumplido                               | El [índice](../../../tests/visual/__screenshots__/ejemplos-interfaz--normal--escritorio.png) conserva `/plantillas`. El regreso desde Demo reactiva Usuarios. Se mantienen los íconos, tipografía y paleta del producto.                                                                                                  |
 | Ayuda con dos o tres pasos visuales según rol, sin perder contexto                   | Cumplido para los destinos disponibles | [Técnico](../../../tests/visual/__screenshots__/ayuda-navegacion--tecnico--escritorio.png) y [consulta](../../../tests/visual/__screenshots__/ayuda-navegacion--consulta--movil.png). Se comprueban Esc, Cerrar, Entendido, retorno del foco, desplazamiento, filtros, selección de Avisos, zoom al 200 % y nombre largo. |
 
@@ -36,7 +36,26 @@ Los [recorridos de UXD-31](../../../tests/e2e/accessibility/uxd-navigation.spec.
 3. A 320 y 360 px, abrir Más, recorrer Mantenimiento y Documentos, cerrar el menú y entrar en Perfil desde la barra inferior. Repetir con teclado y comprobar el foco. En escritorio seleccionar un aviso y verificar que su detalle permanece abierto tras cerrar la ayuda.
 4. En Órdenes, comparar la guía de Dueño, Técnico, Sólo lectura y una cuenta en modo lectura. Usar zoom al 200 % y comprobar el texto, el botón de cierre y el retorno del foco.
 
-## Validación local
+## Perfil cuando falla el menú
+
+La revisión de `9ed779fa` detectó que el avatar desaparecía cuando la API no devolvía las capacidades de la cuenta. En `1aafc431`, la [barra superior](../../../apps/private-web/src/features/navigation/private-shell.tsx) conserva el enlace a `/profile` y marca `aria-current="page"` según la ruta. El menú mantiene su filtrado y la [página de Perfil](<../../../apps/private-web/src/app/(account)/profile/page.tsx>) sigue comprobando la sesión, el contexto y el permiso en el servidor.
+
+Para reproducirlo en la demo, simular un error del servicio y abrir Avisos. Comprobar el mensaje de menú no disponible y abrir Perfil con el avatar. En Máquinas, volver a la conexión normal y comprobar la ayuda junto a la campana.
+
+| Comprobación de la corrección     | Resultado                                                                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitest de navegación              | La prueba con `menuAvailable={false}` y `destinations={[]}` falló antes de la corrección porque faltaba `href="/profile"` (49 de 50). Después pasaron las 50 en 2.09 s, incluida la comprobación de `aria-current`. |
+| `VITEST_MAX_WORKERS=3 pnpm check` | Código 0. Pasaron las 1779 pruebas de 224 archivos en 190.01 s de Vitest.                                                                                                                                           |
+| Regeneración visual               | `node scripts/ui-quality/run.mjs -u --update-snapshots=all --project=visual` pasó los 2460 casos en 19.2 min.                                                                                                       |
+| Regeneración de accesibilidad     | Los dos archivos que generan referencias, `uxd-machines.spec.ts` y `uxd-visual-adjustments.spec.ts`, pasaron 151 de 151 en 2.0 min.                                                                                 |
+| Comparación visual completa       | `node scripts/ui-quality/run.mjs --project=visual` pasó los 2460 casos en 16.4 min.                                                                                                                                 |
+| Comparación de accesibilidad      | Los mismos dos archivos pasaron 151 de 151 en 2.0 min.                                                                                                                                                              |
+
+Las cuatro ejecuciones de Playwright finalizaron con código 0, sin reintentos ni omisiones. Se usaron ocho procesos en el [contenedor oficial](../phase-6/ui-quality.md) con el reloj de demo y las pruebas originales. La tolerancia de `0.001` podía ocultar la ausencia del avatar o de la ayuda en una captura de página completa. Se forzó la escritura durante la regeneración y se mantuvo la tolerancia en las comparaciones sin actualización. Las huellas SHA-256 de los 2634 PNG coincidieron entre el contenedor y la carpeta local antes y después de la comparación.
+
+Se inspeccionó el avatar de `shell--error` en [375](../../../tests/visual/__screenshots__/shell--error--movil.png), [768](../../../tests/visual/__screenshots__/shell--error--tableta.png), [1280](../../../tests/visual/__screenshots__/shell--error--escritorio.png) y [1440 px](../../../tests/visual/__screenshots__/shell--error--escritorio-amplio.png). Se corrigió la referencia móvil. En tableta era idéntica y en escritorio ya se veía «Mi perfil». Se conservaron ambas referencias de escritorio porque sólo variaba el selector Tabla/Tarjetas. En Máquinas a 768 px se ve «¿Cómo funciona?» en [regresión visual](../../../tests/visual/__screenshots__/maquinas--normal--tableta.png) y [accesibilidad](../../../tests/visual/__screenshots__/uxd14-maquinas--768.png).
+
+## Validación local inicial
 
 El commit de implementación es `4ff7a54d`. Se cotejaron los 28 archivos de código y pruebas de esta entrega con los del contenedor mediante SHA-256. Las imágenes originales de las fases 5 y 6 y los cambios previos de `next-env.d.ts` y `public/sw.js` se conservaron fuera de los commits.
 
@@ -78,7 +97,17 @@ El recorrido de UXD-23 a 375 px perdió el foco de la fila del ticket una vez. L
 
 ## Capturas
 
-Se verificaron las huellas SHA-256 de los 2634 PNG del contenedor y del árbol de trabajo antes y después de la comparación visual. Cambiaron **1748 capturas** de 111 identificadores, 1736 existentes y 12 nuevas. El [inventario completo](capturas.txt) y el [resumen por pantalla y ancho](archivos.md) incluyen los nombres y los archivos de implementación y pruebas. Las nuevas cubren dos roles en la guía de Órdenes y el índice de Ejemplos de interfaz a 375, 768, 1280 y 1440 px.
+La corrección cambió **244 referencias** de 58 identificadores frente a `9ed779fa`. De ellas, 91 ya figuraban en el inventario inicial y se incorporaron 153. Las 244 conservan sus dimensiones.
+
+| Proyecto      | PNG con diferencias | Conservados | Restaurados |
+| ------------- | ------------------: | ----------: | ----------: |
+| Visual        |                 818 |         237 |         581 |
+| Accesibilidad |                  19 |           7 |          12 |
+| **Total**     |             **837** |     **244** |     **593** |
+
+Se restauraron por ruta explícita los 593 originales en la copia aislada. En 544 sólo variaba el borde del aviso de demo. Los otros 49 incluían diferencias ajenas a la navegación y estados transitorios, como filtros deshabilitados o una orden sin conexión que aún se estaba abriendo.
+
+Frente a `88db9923`, la rama acumula **1901 capturas** de 112 identificadores, 1889 existentes y 12 nuevas. El [inventario completo](capturas.txt) y el [resumen por pantalla y ancho](archivos.md) incluyen los nombres y los archivos de implementación y pruebas. Las nuevas cubren dos roles en la guía de Órdenes y el índice de Ejemplos de interfaz a 375, 768, 1280 y 1440 px.
 
 La inspección combinó comparación de píxeles y hojas de contacto. Se agruparon las regiones idénticas del encabezado, menú lateral y barra inferior, y se revisaron aparte las imágenes con diferencias en el resto de la página. Además del menú, cambiaron los textos de Demo y las migas de los ejemplos. Algunas referencias anteriores aún mostraban las tablas sin el sombreado de filas alternas de UXD-30. Esta entrega conserva el estilo existente del componente compartido.
 
