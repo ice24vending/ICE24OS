@@ -175,7 +175,8 @@ for (const width of [375, 1280]) {
       syncBox = await sync.boundingBox();
     expect(tabsBox).not.toBeNull();
     expect(syncBox).not.toBeNull();
-    expect(syncBox!.y - tabsBox!.y - tabsBox!.height).toBeGreaterThanOrEqual(16);
+    // UXD-29: compact list spacing (12 px) so results start in the first screen.
+    expect(syncBox!.y - tabsBox!.y - tabsBox!.height).toBeGreaterThanOrEqual(12);
     await page.getByRole("button", { name: "Ver mi ruta", exact: true }).click();
     const notice =
       "Si cierras el navegador, necesitarás conexión para volver a abrir tus descargas.";

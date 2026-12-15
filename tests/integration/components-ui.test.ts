@@ -716,7 +716,11 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         let page = owner.page;
         await openMachine(page, m1);
         await tab(page, "Componentes");
-        await page.getByText("Fábrica (plantilla del modelo)").first().waitFor();
+        // UXD-29: the origin lives in «Ver detalle», present but folded.
+        await page
+          .getByText("Fábrica (plantilla del modelo)")
+          .first()
+          .waitFor({ state: "attached" });
         const create = await openForm(page, "Crear componente propio");
         await create.getByLabel("Código del componente").fill("UVX");
         await create.getByLabel("Nombre", { exact: true }).fill("Filtro UV");
@@ -731,7 +735,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await create.getByRole("button", { name: "Crear y agregar a la máquina" }).click();
         await page.getByText(/Componente propio creado y agregado/).waitFor();
         await page.getByText("Filtro UV", { exact: true }).first().waitFor();
-        await page.getByText("Propio de la cuenta").first().waitFor();
+        await page.getByText("Propio de la cuenta").first().waitFor({ state: "attached" });
 
         await tab(page, "Frecuencias y alertas");
         await page.getByRole("heading", { name: "Componente propio: Filtro UV" }).waitFor();
@@ -779,13 +783,13 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await restored
           .getByRole("row", { name: /Limpieza/ })
           .getByRole("cell")
-          .nth(2)
+          .nth(3)
           .filter({ hasText: /7 días/ })
           .waitFor();
-        await restored
-          .getByRole("row", { name: /Limpieza/ })
-          .getByText("Sin cambios", { exact: true })
-          .waitFor();
+        // UXD-29: «Frecuencia vigente» shows the factory value only when they differ.
+        expect(await restored.getByRole("row", { name: /Limpieza/ }).textContent()).not.toContain(
+          "De fábrica:",
+        );
         expect(await restored.getByRole("row", { name: /Limpieza/ }).textContent()).not.toContain(
           "Sin programar",
         );
@@ -944,7 +948,11 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await openMachine(page, m1);
         await tab(page, "Componentes");
         await page.getByText(/Modo consulta: tu rol puede ver/).waitFor();
-        await page.getByText("Fábrica (plantilla del modelo)").first().waitFor();
+        // UXD-29: the origin lives in «Ver detalle», present but folded.
+        await page
+          .getByText("Fábrica (plantilla del modelo)")
+          .first()
+          .waitFor({ state: "attached" });
         expect(await page.locator("summary", { hasText: "Agregar componente" }).count()).toBe(0);
         await tab(page, "Frecuencias y alertas");
         await page.getByRole("table", { name: "Frecuencias de la máquina" }).waitFor();
