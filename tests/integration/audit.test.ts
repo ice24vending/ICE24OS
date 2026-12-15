@@ -630,6 +630,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
           .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
           .waitFor();
         await page.getByLabel("Tipo de evento", { exact: true }).selectOption("FileReadDenied");
+        await page.getByRole("button", { name: /^Más filtros/ }).click();
         await page.getByLabel("Estado", { exact: true }).selectOption("FAILED");
         await page.getByLabel("Desde", { exact: true }).fill("2026-10-02");
         await page.getByLabel("Hasta", { exact: true }).fill("2026-10-02");
@@ -680,6 +681,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
           .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
           .waitFor();
         await page.getByRole("button", { name: /^Filtros/ }).click();
+        await page.getByRole("button", { name: /^Más filtros/ }).click();
         await page.route("**/api/audit?**", (route) =>
           route.fulfill({
             status: 503,

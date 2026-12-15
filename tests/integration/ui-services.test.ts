@@ -1344,6 +1344,7 @@ describe("F5-15 account services UI end to end", () => {
           });
         else await route.continue();
       });
+      await page.getByRole("button", { name: /^Más filtros/ }).click();
       await page.getByLabel("Estado", { exact: true }).selectOption("SUCCESS");
       const failed = page.getByRole("alert").filter({ hasText: "Folio para soporte" });
       await failed.getByText(correlation).waitFor();
