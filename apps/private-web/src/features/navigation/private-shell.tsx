@@ -177,7 +177,6 @@ function PrivateShellView({
   const drawer = useRef<HTMLDialogElement>(null);
   const shownPath = useRef(pathname);
   const current = currentDestination(pathname, useSearchParams(), destinations);
-  const profile = destinations.find((item) => item.key === "profile");
   const shortcuts = bottomDestinations(destinations);
   const shortcut = destinationOf(pathname, shortcuts);
   const crumbs = breadcrumbsFor(pathname, destinations);
@@ -345,18 +344,16 @@ function PrivateShellView({
             <NavigationHelp key={current.key} destination={current} tip={tips[current.key]} />
           )}
           <NotificationBell contextId={contextId} />
-          {profile && (
-            <a
-              className="shell-user"
-              href={profile.href}
-              aria-current={profile === current ? "page" : undefined}
-            >
-              <Avatar name={userName} />
-              <span className="shell-user__name">{userName ?? "Mi perfil"}</span>
-              {userName && <span className="ids-visually-hidden">, Mi perfil</span>}
-              <Icon name="chevron-right" size={16} className="shell-user__chevron" />
-            </a>
-          )}
+          <a
+            className="shell-user"
+            href="/profile"
+            aria-current={pathname === "/profile" ? "page" : undefined}
+          >
+            <Avatar name={userName} />
+            <span className="shell-user__name">{userName ?? "Mi perfil"}</span>
+            {userName && <span className="ids-visually-hidden">, Mi perfil</span>}
+            <Icon name="chevron-right" size={16} className="shell-user__chevron" />
+          </a>
         </div>
       </header>
 

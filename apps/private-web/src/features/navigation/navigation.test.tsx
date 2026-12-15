@@ -249,7 +249,7 @@ describe("PrivateShell", () => {
   const render = (persona: DemoPersonaKey, menuAvailable = true) =>
     renderToStaticMarkup(
       <PrivateShell
-        destinations={authorizedDestinations(capabilitiesOf(persona))}
+        destinations={menuAvailable ? authorizedDestinations(capabilitiesOf(persona)) : []}
         tips={{}}
         menuAvailable={menuAvailable}
         userName="Laura Méndez"
@@ -321,5 +321,13 @@ describe("PrivateShell", () => {
     const html = render("owner", false);
     expect(html).toContain("No fue posible cargar tu menú");
     expect(html).not.toContain('href="/audit"');
+  });
+
+  it("keeps the topbar profile link when the menu is unavailable", () => {
+    pathname = "/profile";
+    const profile = render("owner", false);
+    pathname = "/audit";
+    expect(render("owner", false)).toContain('href="/profile"');
+    expect(profile).toMatch(/<a [^>]*href="\/profile"[^>]*aria-current="page"/);
   });
 });
