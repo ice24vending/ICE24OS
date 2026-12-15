@@ -2,6 +2,7 @@ import { authorize, type AuthorizationSubject } from "@ice24/authorization";
 import {
   accountDetailsSchema,
   assignableRoleCodeSchema,
+  BRANCH_OVERVIEW_PAGE_SIZE,
   branchInputSchema,
   branchUpdateSchema,
   type BranchOverview,
@@ -183,12 +184,14 @@ export class AccountsStore {
     });
   }
   /** Same equipment.read gate and branch scope as branches(); no membership data escapes. */
-  branchOverview(request: SecurityRequest, id?: string) {
+  branchOverview(request: SecurityRequest, id?: string, cursor?: string) {
     return this.db.run(request, "branch-overview", null, false, async (client, op) => {
-      if (id)
+      if (id || cursor)
         scope(
           op,
-          await one(client, "select * from equipment.branches where id=$1", [id]),
+          await one(client, "select id,account_id from equipment.branches where id=$1", [
+            id ?? cursor,
+          ]),
           "branch",
         );
       // GET account-users uses equipment.read plus account-wide scope (see members below).
@@ -213,8 +216,19 @@ export class AccountsStore {
               and s.valid_from<=now() and (s.valid_to is null or s.valid_to>now())
             having count(*)>0),'Sin responsable asignado') as responsible
         from equipment.branches b where b.account_id=$1 and ($2 or b.id=any($3::uuid[]))
-          and ($5::uuid is null or b.id=$5) order by b.created_at,b.id limit 200`,
-          [op.accountId, op.subject.accountWide, [...op.subject.branchIds], names, id ?? null],
+          and ($5::uuid is null or b.id=$5)
+          and ($6::uuid is null or (b.created_at,b.id) >
+            (select created_at,id from equipment.branches where account_id=$1 and id=$6))
+          order by b.created_at,b.id limit $7`,
+          [
+            op.accountId,
+            op.subject.accountWide,
+            [...op.subject.branchIds],
+            names,
+            id ?? null,
+            cursor ?? null,
+            BRANCH_OVERVIEW_PAGE_SIZE,
+          ],
         )
       ).rows;
       if (!id) return rows;

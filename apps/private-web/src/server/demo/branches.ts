@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   branchInputSchema,
+  BRANCH_OVERVIEW_PAGE_SIZE,
+  branchOverviewQuerySchema,
   branchUpdateSchema,
   type BranchOverview,
   type BranchInput,
@@ -96,6 +98,7 @@ export function demoBranchesResponse(
   request: DemoRequest,
   route: string,
   init: RequestInit,
+  params: URLSearchParams,
 ): Response {
   const method = (init.method ?? "GET").toUpperCase();
   const fail = (
@@ -142,10 +145,16 @@ export function demoBranchesResponse(
         : "Asignado",
   });
   if (!write) {
-    if (!id)
-      return Response.json(
-        request.state.scenario === "empty" ? [] : store.rows.filter(inScope).map(visible),
-      );
+    if (!id) {
+      const rows = request.state.scenario === "empty" ? [] : store.rows.filter(inScope);
+      if (route !== "branches/overview") return Response.json(rows.map(visible));
+      const query = branchOverviewQuerySchema.safeParse(Object.fromEntries(params));
+      if (!query.success) return fail(400, "VALIDATION_FAILED", "Cursor no válido.");
+      const { cursor } = query.data;
+      const start = cursor ? rows.findIndex((row) => row.id === cursor) + 1 : 0;
+      if (cursor && !start) return fail(404, "NOT_FOUND", "Sucursal no disponible.");
+      return Response.json(rows.slice(start, start + BRANCH_OVERVIEW_PAGE_SIZE).map(visible));
+    }
     if (parts[2] !== "overview") return Response.json(visible(current!));
     return Response.json({
       branch: visible(current!),

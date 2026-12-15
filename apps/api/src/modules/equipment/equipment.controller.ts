@@ -15,10 +15,13 @@ import {
   ApiBearerAuth,
   ApiTags,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   type ApiResponseSchemaHost,
 } from "@nestjs/swagger";
 import {
+  branchOverviewOpenApi,
+  branchOverviewQuerySchema,
   catalogOpenApi,
   machineAttentionOpenApi,
   machineConditionDatesOpenApi,
@@ -72,8 +75,26 @@ export class EquipmentController {
   @Post("branches") createBranch(@Req() r: SecurityRequest, @Body() b: unknown) {
     return this.accounts.branches(r, b);
   }
-  @Get("branches/overview") branchOverview(@Req() r: SecurityRequest) {
-    return this.accounts.branchOverview(r);
+  @Get("branches/overview")
+  @ApiQuery({
+    name: "cursor",
+    required: false,
+    schema: { type: "string", format: "uuid" },
+    description: "Última sucursal de la página anterior, en orden de creación e ID.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Hasta 200 sucursales autorizadas. Una página corta indica el final.",
+    schema: branchOverviewOpenApi as ApiResponseSchemaHost["schema"],
+  })
+  @ApiResponse({ status: 400, description: "Consulta no válida." })
+  @ApiResponse({ status: 404, description: "Cursor no disponible en este contexto." })
+  branchOverview(@Req() r: SecurityRequest, @Query() query: unknown) {
+    return this.accounts.branchOverview(
+      r,
+      undefined,
+      branchOverviewQuerySchema.parse(query).cursor,
+    );
   }
   @Get("branches/:id/overview") branchDetail(
     @Req() r: SecurityRequest,

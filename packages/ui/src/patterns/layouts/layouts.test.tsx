@@ -10,7 +10,7 @@ import { expectNoAxeViolations } from "../../components/base/axe.test-utils.js";
 import { SystemState } from "../status/system-state.js";
 import { DashboardLayout, KpiCard } from "./dashboard-layout.js";
 import { DetailLayout } from "./detail-layout.js";
-import { FilterPanel, ListLayout, MoreFilters } from "./list-layout.js";
+import { FilterPanel, FilterRange, ListLayout, MoreFilters } from "./list-layout.js";
 import { MobileOperationalLayout } from "./mobile-operational-layout.js";
 import { PageHeader } from "./page-header.js";
 import { WizardLayout } from "./wizard-layout.js";
@@ -58,6 +58,27 @@ describe("PageHeader", () => {
 });
 
 describe("MoreFilters", () => {
+  it("keeps the named FilterRange and its date values when folded", async () => {
+    const user = userEvent.setup();
+    render(
+      <FilterPanel>
+        <MoreFilters>
+          <FilterRange>
+            <input type="date" aria-label="Desde" defaultValue="2026-12-01" />
+            <input type="date" aria-label="Hasta" defaultValue="2026-12-15" />
+          </FilterRange>
+        </MoreFilters>
+      </FilterPanel>,
+    );
+    const toggle = screen.getByRole("button", { name: "Más filtros" });
+    await user.click(toggle);
+    const range = screen.getByRole("group", { name: "Rango de fechas" });
+    expect(range.closest(".ids-more-filters")?.id).toBe(toggle.getAttribute("aria-controls"));
+    await user.click(toggle);
+    await user.click(toggle);
+    expect(within(range).getByLabelText("Desde")).toHaveProperty("value", "2026-12-01");
+    expect(within(range).getByLabelText("Hasta")).toHaveProperty("value", "2026-12-15");
+  });
   it("counts applied secondary filters while folded and announces its state", async () => {
     render(
       <MoreFilters active={2}>

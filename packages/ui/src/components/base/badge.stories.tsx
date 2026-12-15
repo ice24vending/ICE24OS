@@ -42,6 +42,7 @@ const meta = {
   },
   argTypes: {
     tone: { control: "select", options: TONES },
+    family: { control: "select", options: [undefined, "status", "priority", "due"] },
     icon: { control: "select", options: [undefined, ...ICON_NAMES] },
     variant: { control: "inline-radio", options: ["subtle", "solid"] },
     dimension: {
@@ -63,6 +64,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Familias: Story = {
+  render: () => (
+    <>
+      <Showcase title="Estado">
+        <StatusTag family="status" tone="success">
+          Activa
+        </StatusTag>
+        <StatusTag family="status" tone="nodata">
+          Archivada
+        </StatusTag>
+      </Showcase>
+      <Showcase title="Prioridad">
+        <StatusTag family="priority" tone="warning">
+          Alta
+        </StatusTag>
+        <StatusTag family="priority" tone="danger">
+          Crítica
+        </StatusTag>
+      </Showcase>
+      <Showcase title="Vencimiento">
+        <StatusTag family="due" tone="info">
+          En periodo de aviso
+        </StatusTag>
+        <StatusTag family="due" tone="warning">
+          Fecha límite superada
+        </StatusTag>
+      </Showcase>
+    </>
+  ),
+};
 
 export const Estados: Story = {
   render: () => (

@@ -94,10 +94,8 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
           if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
           await expect(toggle).toHaveAttribute("aria-expanded", "true");
         }
-        if (width >= 768 && width < 1280) {
-          const more = page.getByRole("button", { name: /^Más filtros/u });
-          if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
-        }
+        const more = page.getByRole("button", { name: /^Más filtros/u });
+        if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
       };
       await expand();
       const machine = page.getByRole("combobox", { name: "Máquina", exact: true });

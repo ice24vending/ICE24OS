@@ -22,6 +22,9 @@ describe("UXD-02 demo branches", () => {
     expect(admin.map((row) => row.id)).toEqual([s.branch]);
     expect(admin[0]!.responsible).toBe("Asignado");
     expect(admin[0]!.machineCounts).toEqual(owner[0]!.machineCounts);
+    const next = `branches/overview?cursor=${owner[1]!.id}`;
+    expect(await (await demoApiResponse(next, {}, s)).json()).toEqual(owner.slice(2));
+    expect((await demoApiResponse(next, {}, adminState)).status).toBe(404);
     expect(
       (await demoApiResponse(`branches/${owner[1]!.id}/overview`, {}, adminState)).status,
     ).toBe(404);

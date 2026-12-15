@@ -7,6 +7,7 @@ import {
   ButtonLink,
   Card,
   ListLayout,
+  MoreFilters,
   PageWidth,
   Select,
   StatusTag,
@@ -22,16 +23,17 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { createEquipmentClient } from "../equipment/configuration-client";
 import { withOrigin } from "../navigation/deep-links";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
-import { filteredHref, MetricLinks } from "../navigation/metric-links";
+import { filteredHref, MetricLinks, type MetricLink } from "../navigation/metric-links";
 import { CompactListNote } from "../navigation/compact-list-note";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
 import { BranchDetailScreen } from "./detail-screen";
 import {
-  address,
   branchRows,
+  loadBranches,
   machineTotal,
-  OPERATION,
+  matchingBranches,
+  matchesState,
   OUT_OF_SERVICE,
   outOfService,
 } from "./model";
@@ -43,13 +45,23 @@ const STATE_FILTERS: Record<string, string> = {
 };
 export function BranchStatus({ row }: { row: BranchOverview }) {
   return (
-    <StatusTag tone={row.status === "active" ? "success" : "nodata"} dimension="Sucursal">
+    <StatusTag
+      family="status"
+      tone={row.status === "active" ? "success" : "nodata"}
+      dimension="Sucursal"
+    >
       {row.status === "active" ? "Activa" : "Archivada"}
     </StatusTag>
   );
 }
 const columns: TableColumn<BranchOverview>[] = [
-  { id: "name", header: "Nombre", cell: (row) => row.data.name, sortable: true, mobile: "title" },
+  {
+    id: "name",
+    header: "Nombre",
+    cell: (row) => <strong>{row.data.name}</strong>,
+    sortable: true,
+    mobile: "title",
+  },
   {
     id: "code",
     header: "Código",
@@ -57,16 +69,29 @@ const columns: TableColumn<BranchOverview>[] = [
     sortable: true,
     mono: true,
   },
-  { id: "address", header: "Dirección / ciudad", cell: address, sortable: true },
   {
-    id: "machines",
-    header: "Máquinas",
-    cell: (row) =>
-      `${machineTotal(row)} en total · ${row.machineCounts.out_of_service ?? 0} fuera de servicio`,
+    id: "address",
+    header: "Dirección / ciudad",
+    cell: (row) => (
+      <>
+        {row.data.address}
+        <span className="branches-city">
+          {[row.data.city || "Ciudad sin capturar", row.data.state].filter(Boolean).join(", ")}
+        </span>
+      </>
+    ),
     sortable: true,
   },
   { id: "responsible", header: "Responsable", cell: (row) => row.responsible, sortable: true },
   { id: "status", header: "Estado", cell: (row) => <BranchStatus row={row} />, sortable: true },
+  { id: "machines", header: "Equipos", cell: machineTotal, numeric: true, sortable: true },
+  {
+    id: OUT_OF_SERVICE,
+    header: "Fuera de servicio",
+    cell: outOfService,
+    numeric: true,
+    sortable: true,
+  },
 ];
 export function BranchList({
   rows,
@@ -90,12 +115,17 @@ export function BranchList({
   const [compact, setCompact] = useState(false);
   const query = params.get("q") ?? "";
   const state = params.get("estado") ?? "";
+  const city = params.get("ciudad") ?? "";
+  const cities = [...new Set(rows.flatMap((row) => (row.data.city ? [row.data.city] : [])))].sort(
+    (a, b) => a.localeCompare(b, "es-MX"),
+  );
   const [filterReset, setFilterReset] = useState(0);
   const sort: TableSort = {
     columnId: params.get("orden") ?? "name",
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
   };
-  const visible = branchRows(rows, query, state, sort);
+  const matching = matchingBranches(rows, query, city);
+  const visible = branchRows(matching, state, sort);
   useEffect(() => {
     const element = tableContainer.current;
     if (!element || typeof ResizeObserver === "undefined") return;
@@ -122,6 +152,9 @@ export function BranchList({
           },
         ]
       : []),
+    ...(city
+      ? [{ id: "city", label: `Ciudad: ${city}`, onRemove: () => change({ ciudad: "" }) }]
+      : []),
     ...(state
       ? [
           {
@@ -132,12 +165,17 @@ export function BranchList({
         ]
       : []),
   ];
-  const metric = (id: string, label: string, value: number) => {
+  const metric = (
+    id: string,
+    label: string,
+    accent: NonNullable<MetricLink["accent"]>,
+  ): MetricLink => {
     const values = { estado: state === id ? "" : id };
     return {
       id: id || "total",
       label,
-      value,
+      accent,
+      value: matching.filter((row) => matchesState(row, id)).length,
       current: id !== "" && state === id,
       href: filteredHref("/branches", params.toString(), values),
       onSelect: () => change(values),
@@ -152,6 +190,7 @@ export function BranchList({
       className="branches-screen"
     >
       <ListLayout
+        filtersFirst
         title="Sucursales"
         description="Consulta las ubicaciones y el estado de sus máquinas."
         actions={
@@ -173,18 +212,13 @@ export function BranchList({
               action="Ver sucursales"
               loading={loading}
               items={[
-                metric("", "Total", rows.length),
-                metric("active", "Activas", rows.filter((row) => row.status === "active").length),
-                metric(
-                  "archived",
-                  "Archivadas",
-                  rows.filter((row) => row.status === "archived").length,
-                ),
-                metric(
-                  OUT_OF_SERVICE,
-                  "Con máquinas fuera de servicio",
-                  rows.filter((row) => outOfService(row) > 0).length,
-                ),
+                metric("", "Total", { icon: "building", tone: "brand" }),
+                metric("active", "Activas", { icon: "check-circle", tone: "success" }),
+                metric("archived", "Archivadas", { icon: "archive", tone: "nodata" }),
+                metric(OUT_OF_SERVICE, "Con máquinas fuera de servicio", {
+                  icon: "danger",
+                  tone: "danger",
+                }),
               ]}
             />
           )
@@ -208,12 +242,24 @@ export function BranchList({
                 ...Object.entries(STATE_FILTERS).map(([value, label]) => ({ value, label })),
               ]}
             />
+            <MoreFilters active={city ? 1 : 0}>
+              <Select
+                label="Ciudad"
+                value={city}
+                onChange={(event) => change({ ciudad: event.target.value })}
+                options={[
+                  { value: "", label: "Todas" },
+                  ...(city && !cities.includes(city) ? [{ value: city, label: city }] : []),
+                  ...cities.map((value) => ({ value, label: value })),
+                ]}
+              />
+            </MoreFilters>
           </>
         }
         filterChips={filterChips}
         onClearFilters={() => {
           setFilterReset((value) => value + 1);
-          change({ q: "", estado: "" });
+          change({ q: "", estado: "", ciudad: "" });
         }}
         status={
           loading ? (
@@ -224,11 +270,14 @@ export function BranchList({
         }
       >
         <div className="branches-toolbar">
-          <p>
-            {visible.length} {visible.length === 1 ? "sucursal" : "sucursales"}
-            {updatedAt && <> · Actualizado a las {updatedAt}</>}
-          </p>
-          {compact && view === "lista" && <CompactListNote />}
+          <div>
+            <h2>Sucursales registradas</h2>
+            <p>
+              {visible.length} {visible.length === 1 ? "sucursal" : "sucursales"}
+              {updatedAt && <> · Actualizado a las {updatedAt}</>}
+            </p>
+            {compact && view === "lista" && <CompactListNote />}
+          </div>
           <ViewSwitcher value={view} onChange={changeView} label="Vista de sucursales" />
         </div>
         {!visible.length ? (
@@ -247,6 +296,8 @@ export function BranchList({
               view={compact ? "bloques" : "lista"}
               caption="Sucursales"
               captionHidden
+              density={compact ? "comfortable" : "compact"}
+              scrollable={visible.length > 8}
               columns={columns}
               rows={visible}
               getRowId={(row) => row.id}
@@ -269,9 +320,13 @@ export function BranchList({
             {visible.map((row) => (
               <Card
                 as="article"
+                padding="md"
+                titleAs="h3"
                 key={row.id}
                 title={row.data.name}
-                description={[row.data.city, row.data.state].filter(Boolean).join(", ")}
+                description={[row.data.city || "Ciudad sin capturar", row.data.state]
+                  .filter(Boolean)
+                  .join(", ")}
                 icon="building"
                 footer={
                   <ButtonLink
@@ -285,22 +340,15 @@ export function BranchList({
                   </ButtonLink>
                 }
               >
-                <div className="branches-stack">
-                  <BranchStatus row={row} />
-                  <p>Responsable: {row.responsible}</p>
-                  <strong>
-                    {machineTotal(row)} {machineTotal(row) === 1 ? "máquina" : "máquinas"}
-                  </strong>
-                  <ul className="branches-counts">
-                    {Object.entries(row.machineCounts).map(([state, count]) => (
-                      <li key={state}>
-                        <StatusTag tone={OPERATION[state]?.tone ?? "nodata"}>
-                          {count} {OPERATION[state]?.label.toLowerCase() ?? "sin clasificar"}
-                        </StatusTag>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p>{row.data.address}</p>
+                <p>Responsable: {row.responsible}</p>
+                <BranchStatus row={row} />
+                <dl className="branches-counts">
+                  <dt>Equipos</dt>
+                  <dd>{machineTotal(row)}</dd>
+                  <dt>Fuera de servicio</dt>
+                  <dd>{outOfService(row)}</dd>
+                </dl>
               </Card>
             ))}
           </section>
@@ -342,9 +390,9 @@ export function BranchesScreen({
           ),
           create
             ? Promise.resolve(null)
-            : client.get<BranchOverview[] | BranchDetail>(
-                id ? `branches/${id}/overview` : "branches/overview",
-              ),
+            : id
+              ? client.get<BranchDetail>(`branches/${id}/overview`)
+              : loadBranches(client),
         ]);
         if (!active) return;
         syncMode(access.accessMode);

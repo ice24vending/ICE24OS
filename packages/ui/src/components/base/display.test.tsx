@@ -52,6 +52,27 @@ describe("Banner", () => {
 });
 
 describe("StatusTag and Badge", () => {
+  it("keeps family dimensions independent from the label and tone", () => {
+    const { container } = render(
+      <>
+        <StatusTag family="status" tone="success">
+          Activa
+        </StatusTag>
+        <StatusTag family="status" tone="nodata">
+          Archivada
+        </StatusTag>
+        <StatusTag family="priority" tone="danger">
+          Crítica
+        </StatusTag>
+        <StatusTag family="due" tone="warning">
+          Fecha límite superada
+        </StatusTag>
+      </>,
+    );
+    expect(
+      [...container.querySelectorAll(".ids-tag")].map((tag) => tag.getAttribute("data-family")),
+    ).toEqual(["status", "status", "priority", "due"]);
+  });
   it("reads the dimension before the state", () => {
     render(
       <StatusTag tone="danger" dimension="Técnico">

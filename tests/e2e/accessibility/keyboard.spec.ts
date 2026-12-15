@@ -187,6 +187,7 @@ test.describe("Forms", () => {
     await open(page, "/audit");
     // Advanced text filters submit with Enter without moving focus to an Apply button.
     await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
+    await page.getByRole("button", { name: "Más filtros" }).press("Enter");
     await page.getByText("Filtros avanzados por identificador", { exact: true }).click();
     const correlation = page.getByLabel("Correlación", { exact: true });
     await correlation.fill("11111111-1111-4111-8111-111111111111");

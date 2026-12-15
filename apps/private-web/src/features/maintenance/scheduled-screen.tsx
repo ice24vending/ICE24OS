@@ -6,6 +6,7 @@ import {
   ButtonLink,
   Banner,
   DateField,
+  FilterRange,
   ListLayout,
   LiveRegion,
   MoreFilters,
@@ -486,7 +487,7 @@ export function ScheduledScreen({
                 ]}
               />
               {range.period === "custom" && (
-                <>
+                <FilterRange>
                   <DateField
                     name="from"
                     label="Desde"
@@ -504,7 +505,7 @@ export function ScheduledScreen({
                     help={null}
                     error={rangeError}
                   />
-                </>
+                </FilterRange>
               )}
               {range.period === "custom" && chips.length === 0 && (
                 <Button variant="tertiary" icon="close" onClick={clearFilters}>

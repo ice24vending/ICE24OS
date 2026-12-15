@@ -11,6 +11,7 @@ import {
   Button,
   ButtonLink,
   ListLayout,
+  FilterRange,
   LiveRegion,
   MoreFilters,
   Select,
@@ -424,8 +425,10 @@ export function AuditViewer({
               <LiveRegion as="div" role="alert" className="audit-form-errors">
                 {Object.keys(errors).length ? <p>Revisa los filtros indicados.</p> : null}
               </LiveRegion>
-              {field("from", "date")}
-              {field("to", "date")}
+              <FilterRange>
+                {field("from", "date")}
+                {field("to", "date")}
+              </FilterRange>
               {select("operation", EVENT_GROUPS)}
               <MoreFilters
                 active={

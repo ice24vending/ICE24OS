@@ -35,9 +35,11 @@ export interface TableColumn<Row> {
 }
 
 export interface TableProps<Row> {
-  /** Accessible name of the table; visually hidden with `captionHidden`. */
+  /** Block title. Use captionHidden only when a visible heading already names the block. */
   readonly caption: string;
   readonly captionHidden?: boolean | undefined;
+  /** Give long lists their own scroll region with pinned column headers in table view. */
+  readonly scrollable?: boolean;
   readonly columns: readonly TableColumn<Row>[];
   readonly rows: readonly Row[];
   readonly getRowId: (row: Row) => string;
@@ -116,6 +118,7 @@ function followRowLink(event: MouseEvent<HTMLTableRowElement>) {
 export function Table<Row>({
   caption,
   captionHidden = false,
+  scrollable = false,
   columns,
   rows,
   getRowId,
@@ -180,6 +183,7 @@ export function Table<Row>({
     <div
       className={cx(
         "ids-table",
+        scrollable && "ids-table--scrollable",
         responsive && "ids-table--responsive",
         view === "bloques" && "ids-table--blocks",
         view !== undefined && "ids-table--view",

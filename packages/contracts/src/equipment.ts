@@ -57,15 +57,24 @@ export const branchUpdateSchema = branchInputSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, "Indica al menos un campo para actualizar.");
 export type BranchInput = z.infer<typeof branchInputSchema>;
-export interface BranchOverview {
-  id: string;
-  account_id: string;
-  row_version: number;
-  status: "active" | "archived";
-  data: BranchInput;
-  machineCounts: Record<string, number>;
-  responsible: string;
-}
+/** The directory keeps its array response. A full page continues after its last branch ID. */
+export const BRANCH_OVERVIEW_PAGE_SIZE = 200;
+export const branchOverviewQuerySchema = z.strictObject({ cursor: id.optional() });
+export const branchOverviewPageSchema = z
+  .array(
+    z.object({
+      id,
+      account_id: id,
+      row_version: z.number().int().positive(),
+      status: z.enum(["active", "archived"]),
+      data: branchInputSchema.strip(),
+      machineCounts: z.record(z.string(), z.number().int().nonnegative()),
+      responsible: z.string(),
+    }),
+  )
+  .max(BRANCH_OVERVIEW_PAGE_SIZE);
+export const branchOverviewOpenApi = z.toJSONSchema(branchOverviewPageSchema, { io: "input" });
+export type BranchOverview = z.infer<typeof branchOverviewPageSchema>[number];
 export interface BranchMachine {
   id: string;
   machine_code: string;
