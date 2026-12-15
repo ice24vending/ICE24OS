@@ -120,7 +120,7 @@ La referencia funcional es `/plantillas/detalle/[id]`; las instrucciones están 
 `/plantillas/detalle?ejemplo=base`. Véase [retorno y foco](navigation.md#retorno-con-foco-uxd-00)
 para la validación del origen y el caso en que la fila dejó de existir.
 
-### Alternador Lista/Bloques
+### Alternador Tabla/Tarjetas
 
 `ViewSwitcher` recibe `value` (`lista` o `bloques`) y `onChange`. Es un grupo de opciones
 con nombre, operable con Tab y flechas. Su única región viva, «Cambio de vista», anuncia
@@ -172,6 +172,6 @@ y Administrador de sucursal (`OP`). No agregan operaciones de escritura.
 
 Los cuatro patrones tienen historias y pruebas unitarias: `Layouts/Ancho de página`,
 `Layouts/Detalle` (Ruta propia), `Base/Alternador de vista` y `Base/Table` (Filas con detalle
-y Bloques con detalle). `tests/e2e/accessibility/uxd-base-common.spec.ts` comprueba los
+y Tarjetas con detalle). `tests/e2e/accessibility/uxd-base-common.spec.ts` comprueba los
 recorridos, la persistencia, los anuncios, los permisos y la adaptación a móvil y zoom.
 Las rutas registradas entran también en el análisis de accesibilidad y la regresión visual.

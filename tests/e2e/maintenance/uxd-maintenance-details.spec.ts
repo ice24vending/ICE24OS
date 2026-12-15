@@ -95,13 +95,14 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
       });
       expect(query.has("orden")).toBe(false);
       expect(query.has("direccion")).toBe(false);
-      await page.getByRole("radio", { name: "Lista", exact: true }).click();
+      await page.getByRole("radio", { name: "Tabla", exact: true }).click();
       await expect(page).toHaveURL(/vista=lista/);
       await ready(page);
       await expect(page.locator("main:visible a[data-row-link]")).toHaveCount(20);
       await expect(page.locator("main:visible [aria-sort]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Cargar más órdenes" })).toBeVisible();
       await fits(page);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       expect(await seriousViolations(page)).toEqual([]);
     });
 
@@ -228,7 +229,7 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
           await expect.poll(() => lane.evaluate((element) => element.scrollTop)).toBe(laneBefore.y);
         }
         await expect(
-          page.getByRole("radio", { name: view === "lista" ? "Lista" : "Tablero", exact: true }),
+          page.getByRole("radio", { name: view === "lista" ? "Tabla" : "Tablero", exact: true }),
         ).toBeChecked();
         await expect(page.getByRole("button", { name: /^Anuladas ·/ })).toHaveAttribute(
           "aria-expanded",

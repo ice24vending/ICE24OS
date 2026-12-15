@@ -67,15 +67,15 @@ Recursos vinculables (`relatedResource`, `resolutionResource`): `subscription`, 
 
 ## API y permisos
 
-| Ruta                                              | Permiso                | Respuesta y errores                                                                                                       |
-| ------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/notifications`                       | `notifications.read`   | 200 `CursorPage<Notification>`. Filtros `status`, `priority`, `type`, `pinned`, `unacknowledged`, `cursor`, `limit`. 400. |
-| `GET /api/v1/notifications/summary`               | `notifications.read`   | 200 `{badge, unread, pinned, acknowledged, inProgress, resolved}` (aditivo).                                              |
-| `GET /api/v1/notifications/{id}`                  | `notifications.read`   | 200 `Notification` (no marca leída). 404 si no es propia o de otra cuenta.                                                |
-| `POST /api/v1/notifications/{id}/read`            | `notifications.attend` | 200. 409 `IDEMPOTENCY_CONFLICT`.                                                                                          |
-| `POST /api/v1/notifications/{id}/acknowledge`     | `notifications.attend` | 200. 409 `STATE_TRANSITION_INVALID`.                                                                                      |
-| `POST /api/v1/notifications/{id}/start-attention` | `notifications.attend` | 200 con `{relatedResource}`. 400 recurso inválido o ajeno. 409.                                                           |
-| `POST /api/v1/notifications/{id}/resolve`         | `notifications.attend` | 200 con `{resolutionResource}`. 409 `RELATED_CONDITION_NOT_RESOLVED` o `STATE_TRANSITION_INVALID`.                        |
+| Ruta                                              | Permiso                | Respuesta y errores                                                                                                                                                                          |
+| ------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/notifications`                       | `notifications.read`   | 200 `CursorPage<Notification>`. Filtros `status`, `priority`, `type`, `pinned`, `unacknowledged`, `urgent`, `sort` (`recent`, `oldest`, `priority`, `priority-asc`), `cursor`, `limit`. 400. |
+| `GET /api/v1/notifications/summary`               | `notifications.read`   | 200 `{badge, unread, pinned, acknowledged, inProgress, resolved}` (aditivo).                                                                                                                 |
+| `GET /api/v1/notifications/{id}`                  | `notifications.read`   | 200 `Notification` (no marca leída). 404 si no es propia o de otra cuenta.                                                                                                                   |
+| `POST /api/v1/notifications/{id}/read`            | `notifications.attend` | 200. 409 `IDEMPOTENCY_CONFLICT`.                                                                                                                                                             |
+| `POST /api/v1/notifications/{id}/acknowledge`     | `notifications.attend` | 200. 409 `STATE_TRANSITION_INVALID`.                                                                                                                                                         |
+| `POST /api/v1/notifications/{id}/start-attention` | `notifications.attend` | 200 con `{relatedResource}`. 400 recurso inválido o ajeno. 409.                                                                                                                              |
+| `POST /api/v1/notifications/{id}/resolve`         | `notifications.attend` | 200 con `{resolutionResource}`. 409 `RELATED_CONDITION_NOT_RESOLVED` o `STATE_TRANSITION_INVALID`.                                                                                           |
 
 - El destinatario siempre es el usuario autenticado y la cuenta, la del contexto activo; nunca vienen del cliente. Lo ajeno responde 404.
 - Todas las transiciones exigen `Idempotency-Key` e `If-Match` con `audit.version` (F5-15). `notifications.transition_expected` bloquea la fila del destinatario, responde a una clave ya registrada y solo entonces compara la versión: un cambio desde otra pestaña o persona responde 412 `PRECONDITION_FAILED` y no registra nada; el centro se actualiza y lo explica.
@@ -85,7 +85,7 @@ Recursos vinculables (`relatedResource`, `resolutionResource`): `subscription`, 
 
 ## Interfaz
 
-- `/notifications` (UI-ALT-01 «Centro de alertas»): resumen «N críticas sin enterado · N en atención · N resueltas», sección fija «Críticas sin enterado», filtros Todas, Críticas, No enteradas, En atención y Resueltas, tarjetas con prioridad y estado escritos (no sólo color), tiempo transcurrido, «Ver detalle» (marca leída, nunca enterado), «Marcar enterado», «Atender», «Marcar resuelta» (deshabilitada con explicación mientras la causa siga abierta) y enlace de acción. Explica la diferencia entre «Enterado» y «Resuelta».
+- `/notifications` (UI-ALT-01 «Avisos»): resumen «N críticas sin enterado · N en atención · N resueltas», sección fija «Críticas sin enterado», filtros Todas, Críticas, No enteradas, En atención y Resueltas, tarjetas con prioridad y estado escritos (no sólo color), tiempo transcurrido, «Ver detalle» (marca leída, nunca enterado), «Marcar enterado», «Atender», «Marcar resuelta» (deshabilitada con explicación mientras la causa siga abierta) y enlace de acción. Explica la diferencia entre «Enterado» y «Resuelta».
 - Campana en el espacio de trabajo: el badge cuenta alertas relevantes (no leídas más críticas fijadas), no el historial.
 - Indicadores en vivo: el resumen y las listas se actualizan cada 30 s mientras la pestaña está visible y al volver a ella. Push del navegador y SSE quedan fuera de F5-11.
 - BFF `/api/notifications` (lista o `view=summary`) y `/api/notifications/{id}/{read|acknowledge|start-attention|resolve}` con sesión, contexto de pestaña, CSRF e `Idempotency-Key`; mensajes en español por código, sin eco del upstream.

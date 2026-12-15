@@ -55,7 +55,7 @@ body:has(.demo-banner) .shell-topbar {
   }
 
   body:has(.shell) .demo-panel:not(:has(details[open])) {
-    max-inline-size: calc(16rem - 2 * var(--space-3));
+    max-inline-size: calc(14rem - 2 * var(--space-3));
   }
 
   body:has(.demo-panel) .shell-sidebar__inner {

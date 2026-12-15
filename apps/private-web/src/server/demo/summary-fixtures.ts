@@ -118,6 +118,7 @@ export function operationActivities(r: DemoRequest): ScheduledActivity[] {
         branchName: r.account.branches.find((b) => b.id === m.branchId)!.name,
         activityCode: `MNT-${n + 1}`,
         name: names[n % names.length]!,
+        componentName: n % names.length ? null : "Filtro de agua",
         state,
         ...(n === 8 ? {} : { criticality: criticalities[n % 4]! }),
         dueAt: date(r, days),

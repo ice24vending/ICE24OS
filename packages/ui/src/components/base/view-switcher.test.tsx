@@ -20,7 +20,9 @@ describe("ViewSwitcher", () => {
     const { rerender } = render(<ViewSwitcher value="bloques" onChange={change} />);
     const status = screen.getByRole("status", { name: "Cambio de vista" });
     expect(status.textContent).toBe("");
-    expect((screen.getByRole("radio", { name: "Bloques" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: "Tarjetas" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
     rerender(<ViewSwitcher value="lista" onChange={change} />);
     expect(status.textContent).toBe("");
     expect(change).not.toHaveBeenCalled();
@@ -33,9 +35,9 @@ describe("ViewSwitcher", () => {
     const messages: string[] = [];
     const observer = new MutationObserver(() => messages.push(status.textContent ?? ""));
     observer.observe(status, { childList: true, characterData: true, subtree: true });
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(messages).toEqual(["Vista de bloques."]);
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(messages).toEqual(["Vista de tarjetas."]);
     expect(screen.getAllByRole("status")).toEqual([status]);
     observer.disconnect();
   });
@@ -43,8 +45,8 @@ describe("ViewSwitcher", () => {
   it("moves selection and focus with all four arrows and wraps within the group", async () => {
     const user = userEvent.setup();
     render(<Example />);
-    const list = screen.getByRole("radio", { name: "Lista" });
-    const blocks = screen.getByRole("radio", { name: "Bloques" });
+    const list = screen.getByRole("radio", { name: "Tabla" });
+    const blocks = screen.getByRole("radio", { name: "Tarjetas" });
     await user.tab();
     expect(document.activeElement).toBe(list);
     for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]) {
@@ -65,11 +67,11 @@ describe("ViewSwitcher", () => {
     const messages: string[] = [];
     const observer = new MutationObserver(() => messages.push(status.textContent ?? ""));
     observer.observe(status, { childList: true, subtree: true, characterData: true });
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
     rerender(<ViewSwitcher value="bloques" onChange={change} />);
     rerender(<ViewSwitcher value="lista" onChange={change} />);
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(messages).toEqual(["Vista de bloques.", "Vista de bloques."]);
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(messages).toEqual(["Vista de tarjetas.", "Vista de tarjetas."]);
     observer.disconnect();
   });
 
@@ -77,7 +79,7 @@ describe("ViewSwitcher", () => {
     const change = vi.fn();
     const { container } = render(<ViewSwitcher value="lista" onChange={change} disabled />);
     expect(screen.getByRole("radiogroup", { name: "Vista de los registros" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("radio", { name: "Bloques" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Tarjetas" }));
     expect(change).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
   });
@@ -89,7 +91,7 @@ describe("ViewSwitcher", () => {
       <ViewSwitcher
         value="lista"
         onChange={change}
-        labels={{ lista: "Lista", bloques: "Tablero" }}
+        labels={{ lista: "Tabla", bloques: "Tablero" }}
       />,
     );
     await user.click(screen.getByRole("radio", { name: "Tablero" }));

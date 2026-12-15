@@ -227,7 +227,7 @@ it.each([25, 94])(
     });
     expect(next.searchParams.has("mostrar")).toBe(false);
     expect(next.searchParams.has("orden")).toBe(false);
-    fireEvent.click(screen.getByRole("radio", { name: "Lista" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Tabla" }));
     expect(document.querySelectorAll(".ids-table__row--linked")).toHaveLength(20);
     expect(screen.getByRole("button", { name: "Cargar más órdenes" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Siguiente página" })).toBeNull();

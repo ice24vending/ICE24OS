@@ -224,7 +224,11 @@ export function demoTicketsResponse(
       (ticket) =>
         (!query.machineId || ticket.machineId === query.machineId) &&
         (!query.branchId || ticket.branchId === query.branchId) &&
-        (!query.state || ticket.state === query.state) &&
+        (!query.state ||
+          (query.state === "order_assigned"
+            ? ticket.state === "pending_assignment" && !!ticket.workOrderId
+            : ticket.state === query.state &&
+              (query.state !== "pending_assignment" || !ticket.workOrderId))) &&
         (!query.priority || ticket.priority === query.priority) &&
         (!query.from || day(ticket.createdAt) >= query.from) &&
         (!query.to || day(ticket.createdAt) <= query.to) &&

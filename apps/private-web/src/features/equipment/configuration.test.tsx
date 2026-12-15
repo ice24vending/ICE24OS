@@ -286,11 +286,15 @@ describe("Frecuencias y alertas", () => {
       expect.stringContaining("Cargando"),
     );
     const card = (await screen.findByText("Cambio de filtro")).closest("tr")!;
-    expect(within(card).getByText("30 días")).toBeTruthy();
-    expect(within(card).getByText("2 semanas")).toBeTruthy();
+    expect(within(card).getByText(/De fábrica: cada\s+30 días/)).toBeTruthy();
+    expect(within(card).getByText(/^Cada\s+2 semanas/)).toBeTruthy();
     expect(within(card).getByText("Configuración de la cuenta")).toBeTruthy();
     expect(within(card).getByText(/puede afectar la garantía/)).toBeTruthy();
-    expect(within(card).getByText("Fábrica ICE24")).toBeTruthy();
+    expect(within(card).getByText("Plantilla ICE24")).toBeTruthy();
+    expect(
+      within(card).queryByRole("link", { name: /ver vencimientos/ }),
+      "without a date there is nothing to open",
+    ).toBeNull();
     await expectNoAxeViolations(container);
   });
 
@@ -501,7 +505,7 @@ describe("Frecuencias y alertas", () => {
     expect(
       await screen.findByRole("heading", { name: "Componente propio: Filtro UV" }),
     ).toBeTruthy();
-    expect(screen.getByText("Valor por defecto (propio)")).toBeTruthy();
+    expect(screen.getByText("Esta máquina")).toBeTruthy();
     await user.click(
       screen.getByText("Restablecer valores de fábrica del componente Filtro UV", {
         selector: "summary",

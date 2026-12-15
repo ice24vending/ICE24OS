@@ -8,6 +8,13 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-4);
 }
+/* Three frequent filters and «Más filtros» share the first row (UXD-29). */
+@media (48rem <= width < 80rem) {
+  .audit-filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    align-items: end;
+  }
+}
 .audit-layout .audit-filters {
   flex-basis: 100%;
   max-inline-size: none;

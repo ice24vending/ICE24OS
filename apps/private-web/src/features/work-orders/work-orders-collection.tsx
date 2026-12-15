@@ -68,7 +68,7 @@ const STATE_TONES = {
 } satisfies Record<WorkOrder["state"], StatusTone>;
 const GROUP_TONES = ["neutral", "info", "info", "info", "success", "neutral"] as const;
 const PRIORITY: Record<string, { label: string; tone: StatusTone; rank: number }> = {
-  critical: { label: "Crítica", tone: "warning", rank: 0 },
+  critical: { label: "Crítica", tone: "danger", rank: 0 },
   high: { label: "Alta", tone: "warning", rank: 1 },
   medium: { label: "Media", tone: "info", rank: 2 },
   low: { label: "Baja", tone: "info", rank: 3 },
@@ -126,23 +126,29 @@ const orderColumns = (now: number | undefined): readonly TableColumn<WorkOrder>[
   },
   { id: "machine", header: "Máquina", cell: (o) => o.machineCode, sortValue: (o) => o.machineCode },
   {
-    id: "activity",
-    header: "Actividad",
-    cell: (o) => o.definition.name,
-    sortValue: (o) => o.definition.name,
-  },
-  {
     id: "state",
     header: "Estado",
+    cell: stateTag,
+    sortValue: (o) => ORDER_LABELS[o.state],
+  },
+  {
+    id: "priority",
+    header: "Prioridad",
+    cell: (o) => <PriorityTag order={o} />,
+    sortValue: (o) => PRIORITY[orderPriority(o) ?? ""]?.rank,
+  },
+  {
+    id: "due",
+    header: "Fecha límite",
+    // The date carries its own warning: «Programado» is the progress, not the deadline.
     cell: (order) => (
       <div className="work-order-card__tags">
-        {stateTag(order)}
+        <span>{dueDate(order)}</span>
         <TimingTag order={order} now={now} />
       </div>
     ),
-    sortValue: (o) => ORDER_LABELS[o.state],
+    sortValue: (o) => o.dueAt,
   },
-  { id: "due", header: "Fecha límite", cell: dueDate, sortValue: (o) => o.dueAt },
   {
     id: "assignee",
     header: "Responsable",
@@ -150,11 +156,10 @@ const orderColumns = (now: number | undefined): readonly TableColumn<WorkOrder>[
     sortValue: (o) => o.assigneeName,
   },
   {
-    id: "priority",
-    header: "Prioridad",
-    cell: (o) => <PriorityTag order={o} />,
-    sortValue: (o) => PRIORITY[orderPriority(o) ?? ""]?.rank,
-    priority: "low",
+    id: "activity",
+    header: "Actividad",
+    cell: (o) => o.definition.name,
+    sortValue: (o) => o.definition.name,
   },
 ];
 const countLabel = (count: number) => (count === 1 ? "1 orden" : `${count} órdenes`);
@@ -186,6 +191,8 @@ export function sortWorkOrders(items: readonly WorkOrder[], sort: TableSort | nu
 
 interface CollectionProps {
   items: readonly WorkOrder[];
+  /** Everything loaded: each group says «20 de 24» while part of it is still folded. */
+  loadedItems?: readonly WorkOrder[] | undefined;
   actions: (order: WorkOrder) => ReactNode;
   /** The screen controls this when its visible count includes the folded group. */
   showCancelled?: boolean;
@@ -205,6 +212,7 @@ export function RoutedWorkOrdersCollection(props: CollectionProps) {
 /** Both views apply critical-first/date ordering until the user chooses a column. */
 export function WorkOrdersCollection({
   items,
+  loadedItems = items,
   actions,
   view,
   onViewChange,
@@ -231,7 +239,12 @@ export function WorkOrdersCollection({
     label,
     index,
     orders: sortedItems.filter((order) => orderGroup(order) === index),
+    loaded: loadedItems.filter((order) => orderGroup(order) === index).length,
   }));
+  const groupCount = (group: (typeof groups)[number]) =>
+    group.orders.length < group.loaded
+      ? `${group.orders.length} de ${countLabel(group.loaded)}`
+      : countLabel(group.loaded);
   const activeGroups = groups.filter((group) => group.index !== CANCELLED_GROUP);
   const cancelled = groups[CANCELLED_GROUP]!;
   const table = (group: (typeof groups)[number]) => (
@@ -260,10 +273,10 @@ export function WorkOrdersCollection({
             {order.machineCode} · {order.definition.name}
           </p>
           <p>Fecha límite: {dueDate(order)}</p>
+          <TimingTag order={order} now={now} />
           <p>Responsable: {order.assigneeName}</p>
           <div className="work-order-card__tags">
             {stateTag(order)}
-            <TimingTag order={order} now={now} />
             <PriorityTag order={order} />
           </div>
           {order.state === "corrected" && <p>Consulta el resultado en la ejecución.</p>}
@@ -285,17 +298,16 @@ export function WorkOrdersCollection({
   return (
     <>
       <div className="work-order-toolbar">
+        <p className="work-order-collection-scope">
+          Agrupadas por estado. Cada grupo cuenta sólo las órdenes cargadas con estos filtros.
+        </p>
         <ViewSwitcher
           value={view}
           onChange={onViewChange}
           label="Vista de órdenes"
-          labels={{ lista: "Lista", bloques: "Tablero" }}
+          labels={{ lista: "Tabla", bloques: "Tablero" }}
         />
       </div>
-      <p className="work-order-collection-scope">
-        Agrupadas por su estado actual. Los conteos sólo incluyen las órdenes mostradas con los
-        filtros actuales.
-      </p>
       {view === "lista" ? (
         activeGroups
           .filter((group) => group.orders.length)
@@ -306,7 +318,7 @@ export function WorkOrdersCollection({
               aria-labelledby={`${id}-group-${group.index}`}
             >
               <h2 id={`${id}-group-${group.index}`}>
-                {group.label} <span>· {countLabel(group.orders.length)}</span>
+                {group.label} <span>· {groupCount(group)}</span>
               </h2>
               <p className="work-order-group__description">{GROUP_DESCRIPTIONS[group.index]}</p>
               {table(group)}
@@ -345,7 +357,7 @@ export function WorkOrdersCollection({
                   >
                     <section aria-labelledby={headingId}>
                       <h2 id={headingId}>
-                        {group.label} <span>· {countLabel(group.orders.length)}</span>
+                        {group.label} <span>· {groupCount(group)}</span>
                       </h2>
                       <p className="work-order-group__description">
                         {GROUP_DESCRIPTIONS[group.index]}

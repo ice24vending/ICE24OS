@@ -10,7 +10,13 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const id = machineDetailSchema.shape.id.safeParse((await searchParams).machineId);
+  const params = await searchParams;
+  const id = machineDetailSchema.shape.id.safeParse(params.machineId);
   if (id.success) redirect(`/machines/${id.data.toLowerCase()}`);
-  return <EquipmentSectionPage section="machines" />;
+  return (
+    <EquipmentSectionPage
+      section="machines"
+      initialTab={typeof params.pestana === "string" ? params.pestana : undefined}
+    />
+  );
 }

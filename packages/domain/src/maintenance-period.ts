@@ -64,12 +64,19 @@ export function maintenancePeriodMatches(
 
 /** Mirrors maintenanceDueSql in the API: open work already due, or inside its configured notice. */
 export function maintenanceDueMatches(
-  row: { dueAt: string | null; alertAt: string | null; state: string },
-  due: "overdue" | "upcoming" | undefined,
+  row: {
+    dueAt: string | null;
+    alertAt: string | null;
+    state: string;
+    assigneeId?: string | null;
+  },
+  due: "overdue" | "upcoming" | "unassigned" | undefined,
   now: Date,
 ): boolean {
   if (!due) return true;
-  if (!row.dueAt || !(isPendingMaintenance(row.state) || row.state === "in_progress")) return false;
+  if (!(isPendingMaintenance(row.state) || row.state === "in_progress")) return false;
+  if (due === "unassigned") return !row.assigneeId;
+  if (!row.dueAt) return false;
   const pastDue = new Date(row.dueAt) <= now;
   return due === "overdue"
     ? pastDue

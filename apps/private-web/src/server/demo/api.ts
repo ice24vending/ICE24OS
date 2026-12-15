@@ -267,6 +267,11 @@ export function subscriptionView(request: DemoRequest) {
       };
 }
 
+function placeOf(request: DemoRequest, resource?: { type: string; id: string }) {
+  const machine = request.machines.find((item) => item.id === resource?.id);
+  return machine ? `${machine.code} · ${machine.name}` : null;
+}
+
 type NotificationStatus = "unread" | "read" | "acknowledged" | "in_progress" | "resolved";
 
 function notification(
@@ -298,6 +303,7 @@ function notification(
     message: input.message,
     recipientUserId: request.subject.userId,
     ...(input.resource ? { relatedResource: input.resource } : {}),
+    place: placeOf(request, input.resource),
     status: input.status,
     pinned:
       input.priority === "critical" && input.status !== "resolved" && !reached("acknowledged"),
@@ -993,11 +999,20 @@ function operationNotificationPage(request: DemoRequest, params: URLSearchParams
         (!query.priority || n.priority === query.priority) &&
         (!query.type || n.type === query.type) &&
         (query.pinned === undefined || n.pinned === query.pinned) &&
+        (query.urgent === undefined ||
+          ["high", "critical"].includes(n.priority) === query.urgent) &&
         (query.unacknowledged === undefined ||
-          (n.acknowledgedAt === null && n.status !== "resolved") === query.unacknowledged) &&
-        (!query.cursor || n.id > query.cursor),
+          (n.acknowledgedAt === null && n.status !== "resolved") === query.unacknowledged),
     )
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => {
+      const rank = (n: typeof a) => ["info", "warning", "high", "critical"].indexOf(n.priority);
+      const recent = b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id);
+      if (query.sort === "oldest") return -recent;
+      if (query.sort === "priority") return rank(b) - rank(a) || recent;
+      if (query.sort === "priority-asc") return rank(a) - rank(b) || recent;
+      return recent;
+    });
+  if (query.cursor) rows.splice(0, rows.findIndex((n) => n.id === query.cursor) + 1);
   const items = rows.slice(0, query.limit);
   const hasMore = rows.length > query.limit;
   return json({ items, page: { hasMore, nextCursor: hasMore ? items.at(-1)!.id : null } });

@@ -95,7 +95,7 @@ export const walkthroughs: readonly Walkthrough[] = [
       },
       {
         label: "3. Quitar el periodo y consultar vencidos",
-        path: "/maintenance?view=list&state=overdue",
+        path: "/maintenance?view=list&due=overdue",
         heading: "Actividades programadas",
       },
     ],

@@ -56,24 +56,25 @@ for (const width of [375, 768, 1280, 1440]) {
         },
       ]);
       await page.goto("/summary");
-      const kpi = page.getByRole("link", { name: /^Mantenimientos / });
+      const kpi = page.getByRole("link", { name: /^Próximas a vencer/ });
       await expect(kpi).toContainText("Según su aviso");
-      await expect(kpi).toHaveAttribute("href", "/maintenance?view=list");
+      await expect(kpi).toHaveAttribute("href", "/maintenance?view=list&due=upcoming");
       await kpi.click();
-      await expect(page).toHaveURL(/\/maintenance\?view=list$/);
+      await expect(page).toHaveURL(/\/maintenance\?view=list&due=upcoming$/);
       await expect(page.getByRole("heading", { name: "Actividades programadas" })).toBeVisible();
       const toggle = page.getByRole("button", { name: /^Filtros/ });
       if (width === 375) {
         await expect(toggle).toBeVisible();
         await toggle.click();
       }
+      if (width === 768) await page.getByRole("button", { name: "Más filtros" }).click();
       await expect(page.getByLabel("Periodo", { exact: true })).toBeVisible();
       await page.getByLabel("Periodo", { exact: true }).selectOption("next7days");
       await expect(page).toHaveURL(/period=next7days/);
       if (width === 375) await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await page.getByLabel("Periodo", { exact: true }).selectOption("");
       await page.getByLabel("Estado", { exact: true }).selectOption("overdue");
-      await expect(page).toHaveURL(/state=overdue/);
+      await expect(page).toHaveURL(/due=overdue/);
       await expect(page.locator(".ids-tag").filter({ hasText: "Vencida" }).first()).toBeVisible();
       await page.reload();
       await expect(page.getByLabel("Estado", { exact: true })).toHaveValue("overdue");
@@ -112,7 +113,7 @@ for (const width of [375, 768, 1280, 1440]) {
       await expect(page.getByRole("heading", { name: "Mantenimientos", exact: true })).toHaveCount(
         0,
       );
-      await expect(page.getByRole("link", { name: /^Mantenimientos / })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /^Próximas a vencer / })).toHaveCount(0);
       await page.goto("/maintenance");
       await expect(page.getByRole("heading", { name: "Sin permiso" })).toBeVisible();
     });

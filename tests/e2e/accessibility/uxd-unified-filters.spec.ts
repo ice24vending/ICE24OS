@@ -102,7 +102,7 @@ for (const width of [360, 768, 1280, 1920]) {
       await expect.poll(() => pathAndQuery(page)).toBe(original);
       await expect(page.locator(`[id="${id}"]`)).toBeFocused();
       await expect(
-        page.getByRole("radio", { name: view === "lista" ? "Lista" : "Bloques", exact: true }),
+        page.getByRole("radio", { name: view === "lista" ? "Tabla" : "Tarjetas", exact: true }),
       ).toBeChecked();
       await fold(page, width, 3);
 
@@ -182,7 +182,7 @@ for (const width of [360, 768, 1280, 1920]) {
       await expect(
         width < 768 ? toggle(page) : page.getByRole("combobox", { name: "Estado", exact: true }),
       ).toBeFocused();
-      await expect(page.getByRole("radio", { name: "Bloques", exact: true })).toBeChecked();
+      await expect(page.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
     });
 
     test("Auditoría: select inmediato y fichas plegadas conservan el ámbito global", async ({

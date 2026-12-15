@@ -13,6 +13,9 @@ export const OPERATION: Record<
 };
 export const machineTotal = (row: BranchOverview) =>
   Object.values(row.machineCounts).reduce((sum, count) => sum + count, 0);
+/** Value of the list's state filter for branches with machines out of service. */
+export const OUT_OF_SERVICE = "fuera-de-servicio";
+export const outOfService = (row: BranchOverview) => row.machineCounts.out_of_service ?? 0;
 export const address = (row: BranchOverview) =>
   [row.data.address, row.data.city, row.data.state].filter(Boolean).join(", ");
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -36,7 +39,7 @@ export function branchRows(rows: BranchOverview[], query: string, state: string,
   return rows
     .filter(
       (row) =>
-        (!state || row.status === state) &&
+        (!state || (state === OUT_OF_SERVICE ? outOfService(row) > 0 : row.status === state)) &&
         fold([row.data.name, row.data.code, address(row), row.responsible].join(" ")).includes(
           fold(query.trim()),
         ),

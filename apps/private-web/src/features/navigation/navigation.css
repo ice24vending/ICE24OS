@@ -1,10 +1,10 @@
 /*
  * F6-06 private shell (UI_UX §10–11, §16). Mobile first: topbar + bottom bar below `md` (48rem),
- * topbar + drawer on tablets, persistent full-height sidebar with the wordmark (256 px, collapsed
+ * topbar + drawer on tablets, persistent full-height sidebar with the wordmark (224 px, collapsed
  * to 72 px from the topbar menu button) from `lg` (64rem), as in the approved reference (ADR-025).
  */
 .shell {
-  --shell-sidebar-width: 16rem;
+  --shell-sidebar-width: 14rem;
   --shell-sidebar-collapsed: 4.5rem;
   --shell-bottom-height: 4.5rem;
   /* Sticky bars of the layouts (field actions, F6-09) stop above the bottom bar. */
@@ -352,6 +352,11 @@ html:has(.shell) {
     overflow-y: auto;
   }
 
+  /* Pointer density: every module fits a 631 px high window without its own scroll. */
+  .shell-sidebar__nav .ids-nav-item {
+    min-height: var(--space-10);
+  }
+
   /* Collapsed: only «ICE24» fits in 72 px. */
   .shell[data-collapsed] .shell-sidebar__brand {
     justify-content: center;
@@ -385,7 +390,57 @@ html:has(.shell) {
 
 /* B: visible note when a «Lista» view reflows to cards for lack of width. */
 .compact-list-note {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   color: var(--color-text-muted);
   font: var(--font-body-sm);
+}
+
+/* Totals above a list (metric-links.tsx). The layout slot holds a single group. */
+.ids-list-layout__summary > .metric-links {
+  grid-column: 1 / -1;
+}
+.metric-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+/* Label above; total and its action share one line, so the list starts in the first screen. */
+.metric-links__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--size-touch-target);
+  color: var(--color-text-default);
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-3) var(--space-4);
+  border: var(--size-border-default) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-default);
+}
+.metric-links__item > span:first-child {
+  grid-column: 1 / -1;
+}
+.metric-links__item strong {
+  font: var(--font-heading-2);
+  font-variant-numeric: tabular-nums;
+}
+.metric-links__item[aria-current="true"] {
+  border-color: var(--color-border-selected);
+  background: var(--color-surface-subtle);
+}
+.metric-links__item:hover {
+  border-color: var(--color-border-selected);
+}
+.metric-links__action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font: var(--font-label-md);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }

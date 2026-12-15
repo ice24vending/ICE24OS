@@ -246,6 +246,7 @@ describe("TASK-F4-21 calendar recalculation", () => {
       "20261024000100_phase6_account_modules.sql",
       "20261102000100_phase7_scheduling.sql",
       "20261201000100_uxd16_maintenance_assignee_names.sql",
+      "20261214000100_uxd29_maintenance_component_names.sql",
     ])
       await pool.query(await migration(file));
     process.env.DATABASE_URL = container.getConnectionUri();
@@ -650,6 +651,15 @@ describe("TASK-F4-21 calendar recalculation", () => {
       const storedPriorities = await pool.query(
         "select id, criticality from maintenance.scheduled_activity_read",
       );
+      const components = await pool.query<{ id: string; name: string }>(
+        `select a.id,c.data->>'name' as name from equipment.scheduled_activities a
+         join equipment.catalog_entries c on c.id=a.component_catalog_id`,
+      );
+      expect(page.items.some((item) => item.componentName)).toBe(true);
+      for (const item of page.items)
+        expect(item.componentName).toBe(
+          components.rows.find((row) => row.id === item.id)?.name ?? null,
+        );
       for (const item of page.items)
         expect(item.criticality).toBe(
           storedPriorities.rows.find((row) => row.id === item.id)?.criticality,

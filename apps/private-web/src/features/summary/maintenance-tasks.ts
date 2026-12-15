@@ -1,6 +1,9 @@
 import { orderPriority, type ScheduledActivity, type WorkOrder } from "@ice24/contracts";
 export interface MaintenanceTask {
   id: string;
+  kind: "order" | "activity";
+  /** Null means nobody is assigned yet. */
+  assignee: string | null;
   label: string;
   machine: string;
   branch: string;
@@ -30,6 +33,8 @@ export function maintenanceTasks(
     )
     .map((order) => ({
       id: order.id,
+      kind: "order" as const,
+      assignee: order.assigneeName,
       label: order.folio + " · " + order.definition.name,
       machine: order.machineCode,
       branch: String(branches.find((b) => b.id === order.branchId)?.name ?? "Sin sucursal"),
@@ -45,6 +50,8 @@ export function maintenanceTasks(
         .filter((item) => item.state in urgency && !linked.has(item.id))
         .map((item) => ({
           id: item.id,
+          kind: "activity" as const,
+          assignee: item.assigneeId ? (item.assigneeName ?? "Responsable no disponible") : null,
           label: item.name,
           machine: item.machineCode,
           branch: item.branchName,

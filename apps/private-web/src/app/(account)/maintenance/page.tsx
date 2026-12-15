@@ -53,6 +53,11 @@ async function MaintenanceContent({
   const values = Object.fromEntries(
     Object.entries(params).filter(([key, value]) => key !== "view" && value !== ""),
   );
+  // «Vencidas» always includes the critical ones; older links filtered by the narrower state.
+  if (values.state === "overdue" || values.state === "upcoming") {
+    values.due ??= values.state;
+    delete values.state;
+  }
   if (session.focus?.branchId) values.branchId = session.focus.branchId;
   if (session.focus?.machineId) values.machineId = session.focus.machineId;
   const parsed = maintenanceQuerySchema.safeParse(values);
@@ -94,6 +99,8 @@ async function MaintenanceContent({
             }))
           : []
       }
+      activityOptions={page?.success ? page.data.activities : []}
+      totals={page?.success ? page.data.totals : undefined}
       calendar={params.view !== "list"}
       canAssign={shell.capabilities?.permissions.includes("maintenance.orders-assign") ?? false}
       canReadMachines={shell.destinations.some((destination) => destination.key === "machines")}

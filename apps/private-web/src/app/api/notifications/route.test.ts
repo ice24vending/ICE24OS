@@ -172,7 +172,7 @@ describe("notification center BFF", () => {
     );
     expect(response.status).toBe(409);
     const body = (await response.json()) as { message: string; code: string };
-    expect(body.message).toContain("la causa de la alerta sigue abierta");
+    expect(body.message).toContain("la causa del aviso sigue abierta");
     expect(body.message).not.toContain("upstream");
     expect(body.code).toBe("RELATED_CONDITION_NOT_RESOLVED");
   });

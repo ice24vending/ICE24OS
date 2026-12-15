@@ -12,6 +12,7 @@ import {
   ButtonLink,
   ListLayout,
   LiveRegion,
+  MoreFilters,
   Select,
   StatusTag,
   Table,
@@ -426,44 +427,52 @@ export function AuditViewer({
               {field("from", "date")}
               {field("to", "date")}
               {select("operation", EVENT_GROUPS)}
-              {select("entityType", ENTITY_GROUPS)}
-              <Select
-                className="audit-field"
-                label="Estado"
-                id="audit-result"
-                name="result"
-                value={draft.result ?? ""}
-                onChange={(event) => changeField("result", event.target.value)}
-                placeholder="Todos los estados"
-                options={Object.entries(OUTCOMES).map(([value, label]) => ({ value, label }))}
-              />
-              {canGlobal && (
-                <>
-                  <Select
-                    className="audit-field"
-                    label="Ámbito"
-                    id="audit-scope"
-                    name="scope"
-                    value={draft.scope ?? "account"}
-                    onChange={(event) =>
-                      changeField("scope", event.target.value === "global" ? "global" : "")
-                    }
-                    options={[
-                      { value: "account", label: "Cuenta actual" },
-                      { value: "global", label: "Global ICE24" },
-                    ]}
-                  />
-                  {field("accountId")}
-                </>
-              )}
-              <details
-                className="audit-advanced"
-                open={advancedOpen}
-                onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+              <MoreFilters
+                active={
+                  chips.filter((chip) => !["from", "to", "operation"].includes(chip.id)).length
+                }
               >
-                <summary>Filtros avanzados por identificador</summary>
-                <div className="audit-advanced__fields">{ID_FIELDS.map((name) => field(name))}</div>
-              </details>
+                {select("entityType", ENTITY_GROUPS)}
+                <Select
+                  className="audit-field"
+                  label="Estado"
+                  id="audit-result"
+                  name="result"
+                  value={draft.result ?? ""}
+                  onChange={(event) => changeField("result", event.target.value)}
+                  placeholder="Todos los estados"
+                  options={Object.entries(OUTCOMES).map(([value, label]) => ({ value, label }))}
+                />
+                {canGlobal && (
+                  <>
+                    <Select
+                      className="audit-field"
+                      label="Ámbito"
+                      id="audit-scope"
+                      name="scope"
+                      value={draft.scope ?? "account"}
+                      onChange={(event) =>
+                        changeField("scope", event.target.value === "global" ? "global" : "")
+                      }
+                      options={[
+                        { value: "account", label: "Cuenta actual" },
+                        { value: "global", label: "Global ICE24" },
+                      ]}
+                    />
+                    {field("accountId")}
+                  </>
+                )}
+                <details
+                  className="audit-advanced"
+                  open={advancedOpen}
+                  onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+                >
+                  <summary>Filtros avanzados por identificador</summary>
+                  <div className="audit-advanced__fields">
+                    {ID_FIELDS.map((name) => field(name))}
+                  </div>
+                </details>
+              </MoreFilters>
               {(hasErrors || hasDraftChanges) && chips.length === 0 && (
                 <Button variant="tertiary" icon="close" onClick={clearFilters}>
                   Limpiar filtros
@@ -513,6 +522,7 @@ export function AuditViewer({
             <LiveRegion as="p">{`${data.items.length} ${data.items.length === 1 ? "evento" : "eventos"} · Página ${pagination.page + 1}`}</LiveRegion>
             <Table
               caption="Eventos de auditoría, más recientes primero"
+              captionHidden
               columns={auditColumns(data.timeZone)}
               rows={data.items}
               getRowId={(event) => event.id}

@@ -13,6 +13,7 @@ vi.mock("../notifications/center", () => ({
     setActionFailure: vi.fn(),
   }),
 }));
+import { filterOf, parseFilter } from "../notifications/filters";
 import { SummaryScreen } from "./summary-screen";
 import { loadOperationalSummary } from "./load-operational-summary";
 import { demoApiResponse } from "../../server/demo/api";
@@ -25,7 +26,7 @@ const data = () =>
     (p) => demoApiResponse(p, {}, { ...defaultDemoState(), maintenance: "operation" }, now),
     { permissions: ROLE_PERMISSIONS.OW },
   );
-it("preserves the shell contract, one h1, four links and four equivalent tables", async () => {
+it("preserves the shell contract, one h1, five links and four equivalent tables", async () => {
   const props = { data: await data(), now, contextId: "ctx", csrfToken: "csrf" };
   expect(renderToString(<SummaryScreen {...props} />)).toContain('data-page-ready="false"');
   render(<SummaryScreen {...props} />);
@@ -33,7 +34,7 @@ it("preserves the shell contract, one h1, four links and four equivalent tables"
   expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true");
   expect(
     within(screen.getByRole("region", { name: "Indicadores" })).getAllByRole("link"),
-  ).toHaveLength(4);
+  ).toHaveLength(5);
   expect(
     within(screen.getByRole("region", { name: "Tablero operativo" })).getAllByRole("table"),
   ).toHaveLength(4);
@@ -43,6 +44,8 @@ it("does not invent priority when an activity lacks criticality", async () => {
   result.tasks = [
     {
       id: "task",
+      kind: "activity",
+      assignee: null,
       label: "Inspeccionar conexiones",
       machine: "MTY-01",
       branch: "Centro",
@@ -89,3 +92,29 @@ it.each([0, 1, 7])(
     }
   },
 );
+
+it("each indicator opens exactly the records it counts", async () => {
+  // Audit of 2026-12-12: «Tickets abiertos hoy» said 1 and opened 8.
+  const state = { ...defaultDemoState(), maintenance: "operation" as const };
+  render(<SummaryScreen data={await data()} now={now} contextId="ctx" csrfToken="csrf" />);
+  for (const [name, api] of [
+    ["Avisos sin enterado", "notifications"],
+    ["Tickets abiertos hoy", "tickets"],
+    ["Actividades vencidas", "maintenance/activities"],
+    ["Próximas a vencer", "maintenance/activities"],
+  ] as const) {
+    const link = screen.getByRole("link", { name: new RegExp(`^${name}`) });
+    const url = new URL(link.getAttribute("href")!, "http://test");
+    const query =
+      api === "notifications"
+        ? new URLSearchParams(filterOf(parseFilter(url.searchParams.get("filtro"))).query)
+        : url.searchParams;
+    query.delete("view");
+    const response = await demoApiResponse(`${api}?${query}`, {}, state, now);
+    const { items } = (await response.json()) as { items: unknown[] };
+    expect(link.querySelector(".ids-kpi__value")!.textContent, name).toBe(String(items.length));
+  }
+  expect(screen.getByRole("link", { name: /^Máquinas disponibles/ }).getAttribute("href")).toBe(
+    "/machines?estado=available",
+  );
+});

@@ -178,40 +178,40 @@ test.describe("UXD-00 · Base común", () => {
         characterData: true,
       });
     });
-    await group.getByRole("radio", { name: "Lista", exact: true }).focus();
+    await group.getByRole("radio", { name: "Tabla", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(group.getByRole("radio", { name: "Bloques", exact: true })).toBeChecked();
-    await expect(group.getByRole("radio", { name: "Bloques", exact: true })).toBeFocused();
-    await expect(announcement).toHaveText("Vista de bloques.");
+    await expect(group.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
+    await expect(group.getByRole("radio", { name: "Tarjetas", exact: true })).toBeFocused();
+    await expect(announcement).toHaveText("Vista de tarjetas.");
     await expect(page).toHaveURL(/vista=bloques/);
-    await page.getByRole("radio", { name: "Bloques", exact: true }).click();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).click();
     expect(
       await page.evaluate(
         () => (window as unknown as { uxdAnnouncements: string[] }).uxdAnnouncements,
       ),
-    ).toEqual(["Vista de bloques."]);
+    ).toEqual(["Vista de tarjetas."]);
     await page.keyboard.press("ArrowLeft");
-    await expect(announcement).toHaveText("Vista de lista.");
+    await expect(announcement).toHaveText("Vista de tabla.");
     expect(
       await page.evaluate(
         () => (window as unknown as { uxdAnnouncements: string[] }).uxdAnnouncements,
       ),
-    ).toEqual(["Vista de bloques.", "Vista de lista."]);
+    ).toEqual(["Vista de tarjetas.", "Vista de tabla."]);
   });
 
   test("la URL prevalece sobre la preferencia guardada y restaurarla no se anuncia", async ({
     page,
   }) => {
     await open(page, `${list.path}&q=MTY`);
-    await page.getByRole("radio", { name: "Bloques", exact: true }).check();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).check();
     await expect(page).toHaveURL(/vista=bloques/);
     expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe("bloques");
     await page.goto(`${list.path}&q=MTY`);
-    await expect(page.getByRole("radio", { name: "Bloques", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
     await expect(page).toHaveURL(/vista=bloques/);
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText("");
     await page.goto(`${list.path}&vista=lista&q=MTY`);
-    await expect(page.getByRole("radio", { name: "Lista", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Tabla", exact: true })).toBeChecked();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText("");
     expect(new URL(page.url()).searchParams.get("q")).toBe("MTY");
   });
@@ -232,9 +232,9 @@ test.describe("UXD-00 · Base común", () => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await open(page);
-    await page.getByRole("radio", { name: "Bloques", exact: true }).check();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).check();
     await expect(page).toHaveURL(/vista=bloques/);
-    await expect(page.getByRole("radio", { name: "Bloques", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
     expect(errors).toEqual([]);
   });
 

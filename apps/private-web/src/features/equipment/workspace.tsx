@@ -343,7 +343,7 @@ export function EquipmentWorkspace({
   const [access, setAccess] = useState<Access>();
   const { syncMode, markReadOnly } = useAccountAccess();
   // «Solicitar alta de máquina» opens the requests tab with the new request already open.
-  const [requesting, setRequesting] = useState(false);
+  const [requesting, setRequesting] = useState(initialTab === "requests");
   const [tab, setTab] = useState(
     initialTab && SECTION_TABS[section].includes(initialTab)
       ? initialTab
@@ -658,7 +658,8 @@ export function EquipmentWorkspace({
           onRetry={() => void load()}
         />
       ) : (
-        <section className="content-card">
+        // «Mi cuenta» already reads in cards: a frame around them only took room.
+        <section className={tab === "account" ? undefined : "content-card"}>
           {tab === "dashboard" ? (
             <Dashboard get={get} />
           ) : tab === "account" ? (

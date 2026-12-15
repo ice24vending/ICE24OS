@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), query: "" }));
@@ -109,7 +109,7 @@ describe("machine list", () => {
     const link = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
     expect(link.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
     expect(link.id).toBe(`fila-${rows[0]!.id}`);
-    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
+    expect(screen.getAllByRole("link", { name: /^Ver máquina / })).toHaveLength(rows.length);
     expect(screen.getByText("Fuera de servicio", { selector: ".ids-tag" })).toBeTruthy();
     expect(screen.getByText("Sin registro")).toBeTruthy();
     expect(screen.queryByText("Ver / editar")).toBeNull();
@@ -120,17 +120,19 @@ describe("machine list", () => {
     const user = userEvent.setup();
     const view = render(<MachineList {...props} />);
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe("");
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(screen.getAllByText("Vista de tarjetas.")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Máquinas en bloques" })).toBeTruthy();
     const card = screen.getByRole("link", { name: `Ver máquina ${rows[0]!.name}` });
     expect(card.getAttribute("href")).toBe(`/machines/${rows[0]!.id}?desde=%2Fmachines`);
     expect(card.id).toBe(`fila-${rows[0]!.id}`);
     // One link per card: the visible «Ver máquina» action, not also the title.
-    expect(screen.getAllByRole("link")).toHaveLength(rows.length);
+    expect(screen.getAllByRole("link", { name: /^Ver máquina / })).toHaveLength(rows.length);
     view.unmount();
     render(<MachineList {...props} />);
-    expect((screen.getByRole("radio", { name: "Bloques" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: "Tarjetas" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe("");
   });
   it("preserves filters in URL when sorting and changing view", async () => {
@@ -142,7 +144,7 @@ describe("machine list", () => {
       expect.stringContaining("estado=available&orden=tickets"),
       { scroll: false },
     );
-    await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Tarjetas" }));
     const next = new URL(navigation.replace.mock.lastCall![0], "http://local").searchParams;
     expect(next.get("estado")).toBe("available");
     expect(next.get("vista")).toBe("bloques");
@@ -156,7 +158,7 @@ describe("machine list", () => {
       screen.getByRole("combobox", { name: "Estado operativo" }),
       "out_of_service",
     );
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Sucursal" }),
       rows[0]!.branch_id,
@@ -166,10 +168,19 @@ describe("machine list", () => {
     expect(next.get("vista")).toBe("bloques");
     expect(next.get("sucursalFiltro")).toBe(rows[0]!.branch_id);
   });
+  it("totals every state of the context and filters the list to what each one counts", () => {
+    render(<MachineList {...props} />);
+    const totals = within(screen.getByRole("region", { name: "Resumen de máquinas" }));
+    const available = rows.filter((row) => row.operational_status === "available").length;
+    expect(totals.getByRole("link", { name: /^Total/ }).textContent).toContain(String(rows.length));
+    const link = totals.getByRole("link", { name: /^Disponible/ });
+    expect(link.textContent).toContain(String(available));
+    expect(link.getAttribute("href")).toBe("/machines?estado=available");
+  });
   it("opens rows and cards with the list as read, without navigation markers", () => {
     navigation.query = `q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc&volverA=fila-x&desde=%2Fotro`;
     render(<MachineList {...props} />);
-    const href = screen.getAllByRole("link")[0]!.getAttribute("href")!;
+    const href = screen.getAllByRole("link", { name: /^Ver máquina / })[0]!.getAttribute("href")!;
     const from = new URL(href, "http://local").searchParams.get("desde")!;
     expect(from).toBe(
       `/machines?q=Juarez&sucursalFiltro=${rows[0]!.branch_id}&estado=available&orden=next&direccion=desc`,

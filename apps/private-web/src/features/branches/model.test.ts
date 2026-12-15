@@ -10,6 +10,9 @@ describe("branch list model", () => {
     expect(branchRows(rows, "", "", { columnId: "machines", direction: "ascending" })[0]!.id).toBe(
       "b",
     );
+    expect(
+      branchRows(rows, "", "fuera-de-servicio", { columnId: "name", direction: "ascending" }),
+    ).toEqual([branch]);
     expect(machineTotal(branch)).toBe(4);
   });
   it("preserves list filters but rejects unrelated return paths", () => {

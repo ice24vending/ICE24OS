@@ -256,7 +256,10 @@ export class TicketsStore implements OnModuleDestroy {
           select s.* from scoped_tickets s cross join clock
           where ($5::uuid is null or "machineId"=$5)
             and ($6::uuid is null or "branchId"=$6)
-            and ($7::text is null or "displayState"=$7)
+            and ($7::text is null
+              or ($7='order_assigned' and "displayState"='pending_assignment' and "workOrderId" is not null)
+              or ($7='pending_assignment' and "displayState"=$7 and "workOrderId" is null)
+              or ($7 not in ('order_assigned','pending_assignment') and "displayState"=$7))
             and ($8::text is null or priority=$8)
             and ($9::date is null or "createdAt"::timestamptz >= ($9::date::timestamp at time zone clock.zone))
             and ($10::date is null or "createdAt"::timestamptz < (($10::date+1)::timestamp at time zone clock.zone))

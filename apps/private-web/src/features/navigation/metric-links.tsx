@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { Icon } from "@ice24/ui";
+
+export interface MetricLink {
+  id: string;
+  label: string;
+  /** «—» while the total is unknown; never a guessed zero. */
+  value: number | null | undefined;
+  current: boolean;
+  /** Filters that list exactly the counted records; the current total removes them instead. */
+  href: string;
+  onSelect?: () => void;
+}
+
+/** Totals above a list. Each one filters the list to what it counts (UXD-29). */
+export function MetricLinks({
+  label,
+  items,
+  loading = false,
+  action,
+  onSelect,
+}: {
+  label: string;
+  items: readonly MetricLink[];
+  loading?: boolean;
+  /** Name of the link for assistive technology, e.g. «Ver tickets». */
+  action: string;
+  /** One handler for every total, instead of one per item. */
+  onSelect?: (id: string) => void;
+}) {
+  return (
+    <section aria-label={label} className="metric-links">
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          href={item.href}
+          scroll={false}
+          replace
+          onClick={(event) => {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.altKey ||
+              event.shiftKey
+            )
+              return;
+            event.preventDefault();
+            item.onSelect?.();
+            onSelect?.(item.id);
+          }}
+          aria-current={item.current ? "true" : undefined}
+          className="metric-links__item"
+        >
+          <span>{item.label}</span>
+          <strong>{loading ? "…" : (item.value ?? "—")}</strong>
+          <span className="metric-links__action">
+            <span className={item.current ? undefined : "ids-visually-hidden"}>
+              {item.current ? "Quitar filtro" : action}
+            </span>
+            <Icon name={item.current ? "close" : "chevron-right"} size={20} />
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+/** The same list with some filters changed, for the link of a total. */
+export function filteredHref(
+  pathname: string,
+  params: URLSearchParams | string,
+  values: Record<string, string>,
+) {
+  const next = new URLSearchParams(params);
+  next.delete("cursor");
+  next.delete("volverA");
+  for (const [key, value] of Object.entries(values))
+    if (value) next.set(key, value);
+    else next.delete(key);
+  return next.size ? `${pathname}?${next}` : pathname;
+}

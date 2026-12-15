@@ -13,7 +13,12 @@ import "../../../features/notifications/notifications.css";
 import { guardDestination } from "../../../server/account/shell";
 import { DestinationDenied } from "../../../features/navigation/destination-denied";
 import { upstreamCorrelation } from "../../../server/bff/responses";
-import { filterOf, parseCursor, parseFilter } from "../../../features/notifications/filters";
+import {
+  apiQuery,
+  parseCursor,
+  parseFilter,
+  parsePresentation,
+} from "../../../features/notifications/filters";
 import { notificationRequestTime } from "../../../server/notifications/time-zone";
 
 export const metadata = { title: "Avisos" };
@@ -22,12 +27,13 @@ export const dynamic = "force-dynamic";
 export default async function NotificationCenterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filtro?: string | string[]; cursor?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   // Unknown or repeated values fall back to «Todas»; only the fixed filter queries reach the API.
   const params = await searchParams;
   const filter = parseFilter(params.filtro);
   const cursor = parseCursor(params.cursor);
+  const presentation = parsePresentation(params.orden, params.vista);
   const session = await readBrowserSession();
   if (!session) redirect("/?error=expired");
   if (!session.contextId) redirect("/access/context");
@@ -41,7 +47,7 @@ export default async function NotificationCenterPage({
   try {
     const call = (path: string) =>
       callPrivateApi(path, session, { signal: AbortSignal.timeout(10000) });
-    const query = new URLSearchParams(filterOf(filter).query);
+    const query = new URLSearchParams(apiQuery(filter, presentation.sort));
     query.set("limit", "20");
     if (cursor) query.set("cursor", cursor);
     const [summaryResponse, pinnedResponse, listResponse] = await Promise.all([
@@ -62,13 +68,13 @@ export default async function NotificationCenterPage({
             }
           : listResponse.status === 401
             ? { kind: "session", message: "Tu sesión expiró. Inicia sesión nuevamente." }
-            : { kind: "error", message: "No fue posible cargar las alertas. Intenta nuevamente." };
+            : { kind: "error", message: "No fue posible cargar los avisos. Intenta nuevamente." };
     if (failure?.kind === "error")
       failure = { ...failure, correlationId: await upstreamCorrelation(listResponse) };
   } catch {
     failure = {
       kind: "error",
-      message: "El centro de alertas no está disponible. Intenta nuevamente.",
+      message: "Los avisos no están disponibles. Intenta nuevamente.",
     };
   }
   return (
@@ -82,6 +88,7 @@ export default async function NotificationCenterPage({
       initialFailure={failure}
       initialFilter={filter}
       initialCursor={cursor}
+      initialPresentation={presentation}
       timeZone={summary?.timeZone ?? null}
       initialNow={notificationRequestTime()}
     />

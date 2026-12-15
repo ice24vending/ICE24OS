@@ -1023,7 +1023,7 @@ describe("F5-15 account services UI end to end", () => {
       expect(new URL(page.url()).pathname).toBe("/notifications");
       // Reading preserves the pinned row until the server confirms acknowledgement.
       await pinned
-        .locator(".alert-row-status", { hasText: /^Leída$/u })
+        .locator(".alert-row-status", { hasText: /^Lectura: Leído, sin enterado$/u })
         .first()
         .waitFor();
       expect(await pinned.locator(".alert-row-pinned").count()).toBe(1);

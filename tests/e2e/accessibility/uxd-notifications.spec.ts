@@ -134,18 +134,16 @@ test.describe("UXD-18 · Avisos", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, "/notifications", announcement);
-    const filters = page.getByRole("radiogroup", { name: "Filtrar alertas" });
-    await expect(filters.getByRole("radio")).toHaveCount(6);
-    await filters.getByRole("radio", { name: /^Críticas sin enterado(?: \(\d+\))?$/u }).click();
+    const filters = page.getByRole("combobox", { name: "Filtrar avisos" });
+    await expect(filters.getByRole("option")).toHaveCount(7);
+    await filters.selectOption({ label: "Críticas sin enterado" });
     await expect(page).toHaveURL(/filtro=criticas-sin-enterado/u);
     await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
-    await expect(
-      filters.getByRole("radio", { name: /^Críticas sin enterado(?: \(\d+\))?$/u }),
-    ).toBeChecked();
+    await expect(filters).toHaveValue("criticas-sin-enterado");
     await expect(page.locator(".alert-row")).toHaveCount(1);
-    await filters.getByRole("radio", { name: "Todas", exact: true }).click();
+    await filters.selectOption({ label: "Todas" });
     await expect(page).toHaveURL(/\/notifications$/u);
-    await expect(filters.getByRole("radio", { name: "Todas", exact: true })).toBeChecked();
+    await expect(filters).toHaveValue("todas");
   });
 
   for (const width of [1440, 768])
@@ -200,7 +198,7 @@ test.describe("UXD-18 · Avisos", () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, "/notifications", { id: persona, label: persona, demo: { persona } });
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);
-      await expect(page.getByRole("radio", { name: /^En atención(?: \(\d+\))?$/u })).toBeVisible();
+      await expect(page.getByRole("combobox", { name: "Filtrar avisos" })).toBeVisible();
       await page.goto(detail);
       await expect(page.locator(`main#main-content[data-page-ready="true"]`)).toHaveCount(1);
       await expect(page.locator('[data-state="forbidden"]')).toHaveCount(0);

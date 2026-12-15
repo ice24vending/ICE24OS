@@ -72,7 +72,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
-.machines-screen a {
+.machines-screen a:not(.metric-links__item) {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--size-touch-target);

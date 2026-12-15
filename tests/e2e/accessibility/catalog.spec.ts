@@ -162,5 +162,9 @@ test("UXD-27 · ICE24 edita el oficial y el Dueño lo consulta", async ({ page }
   await page.goto("/account");
   await expect(page.locator('[data-page-ready="true"]')).toBeVisible();
   await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
-  await expect(table).toContainText("Descripción oficial ficticia actualizada por ICE24");
+  // UXD-29: the row shows icon and name; the description lives in the detail.
+  await table.getByRole("button", { name: "Ver Compresor", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Compresor", exact: true })).toContainText(
+    "Descripción oficial ficticia actualizada por ICE24",
+  );
 });

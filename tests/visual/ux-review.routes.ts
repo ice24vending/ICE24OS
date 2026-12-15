@@ -572,7 +572,7 @@ const BASE_COMMON_ROUTES: readonly ReviewRoute[] = [
     "base-comun-alternador",
     "Base común · Alternador de vista",
     "base-alternador-de-vista--normal",
-    "Grupo de opciones Lista/Bloques accesible por teclado; una región viva anuncia cada elección una sola vez.",
+    "Grupo de opciones Tabla/Tarjetas accesible por teclado; una región viva anuncia cada elección una sola vez.",
     "patrones",
   ),
   story(
@@ -601,12 +601,12 @@ const BASE_COMMON_ROUTES: readonly ReviewRoute[] = [
     title: "Base común · Lista",
     path: "/plantillas/lista?ejemplo=base",
     review:
-      "Lista de ancho completo; enlace real en la primera celda, fila que amplía el clic, ordenamiento y alternador Lista/Bloques. Las acciones respetan el permiso de cada persona.",
+      "Lista de ancho completo; enlace real en la primera celda, fila que amplía el clic, ordenamiento y alternador Tabla/Tarjetas. Las acciones respetan el permiso de cada persona.",
     states: BASE_COMMON_STATES,
   },
   {
     id: "base-comun-bloques",
-    title: "Base común · Bloques",
+    title: "Base común · Tarjetas",
     path: "/plantillas/lista?ejemplo=base&vista=bloques",
     review:
       "La misma consulta se presenta en bloques con identidad, estados escritos y enlace al detalle; la URL conserva la vista elegida.",
@@ -1153,7 +1153,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   ...(["lista", "bloques"] as const).map((view): ReviewRoute => ({
     id: `work-orders-followup-${view === "lista" ? "list" : "board"}`,
     section: "maintenance",
-    title: `UXD-23 · Avance de órdenes · ${view === "lista" ? "Lista" : "Tablero"}`,
+    title: `UXD-23 · Avance de órdenes · ${view === "lista" ? "Tabla" : "Tablero"}`,
     path: `/maintenance/work-orders?view=assigned&vista=${view}`,
     review:
       "Todos los estados reales se conservan: pendientes de iniciar, en atención, con seguimiento, cierre conforme y correcciones registradas; anuladas aparte. No conforme nunca se presenta como satisfactorio. El carril indica continuación sin desbordar la página y cada tarjeta tiene Ver orden.",
@@ -1387,7 +1387,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "maintenance-overdue",
     section: "maintenance",
     title: "Actividades vencidas desde Resumen",
-    path: "/maintenance?view=list&state=overdue",
+    path: "/maintenance?view=list&due=overdue",
     review: "Los atrasos aparecen sin filtro de próximos 7 días y no desaparecen al recalcular.",
     states: [normal],
   },
@@ -1490,7 +1490,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       "UXD-03: lista y bloques con mantenimiento y tickets, filtros por texto/sucursal/estado y alcance por rol; Solicitudes conserva su flujo.",
     states: [
       normal,
-      { id: "bloques", label: "Bloques", steps: [{ click: "Bloques", role: "radio" }] },
+      { id: "bloques", label: "Tarjetas", steps: [{ click: "Tarjetas", role: "radio" }] },
       {
         id: "carga",
         label: "Cargando",
@@ -1535,7 +1535,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   },
   {
     id: "sucursales-bloques",
-    title: "Sucursales · Bloques",
+    title: "Sucursales · Tarjetas",
     path: "/branches?vista=bloques",
     review: "Tarjetas con dirección, responsable y resumen de estados de las máquinas.",
     states: [
@@ -1655,7 +1655,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   },
   {
     id: "avisos",
-    title: "Centro de avisos",
+    title: "Avisos",
     path: "/notifications",
     review:
       "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",

@@ -103,7 +103,8 @@ test.describe("UXD-15 · Marco común", () => {
     for (const width of WIDTHS)
       for (const view of ["lista", "bloques"])
         for (const path of ["/maintenance/tickets", "/maintenance/tickets?metric=unassigned"]) {
-          await page.setViewportSize({ width, height: 900 });
+          // Shorter than the shortest list: the space measured is the page's own, not leftover.
+          await page.setViewportSize({ width, height: 700 });
           await open(page, `${path}${path.includes("?") ? "&" : "?"}vista=${view}`);
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
           const geometry = await page.evaluate(() => {

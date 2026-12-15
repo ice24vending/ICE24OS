@@ -860,6 +860,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             <section aria-label="Órdenes de trabajo" className="work-order-list">
               <WorkOrdersCollection
                 items={visibleItems}
+                loadedItems={loadedItems}
                 now={props.now}
                 getOrderHref={(item) => withOrigin(`/maintenance/work-orders/${item.id}`, origin)}
                 getOrderLinkId={(item) => rowLinkId(item.id)}

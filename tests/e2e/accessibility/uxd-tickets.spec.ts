@@ -131,7 +131,7 @@ test.describe("UXD-07 · Tickets", () => {
     await expect(page.locator("main#main-content")).toHaveAttribute("data-page-ready", "true");
     const historyLength = await page.evaluate(() => history.length);
     await page.getByRole("link", { name: /^Abiertos/ }).click();
-    await expect(page.locator('main a[aria-current="true"]')).toContainText("Filtro activo");
+    await expect(page.locator('main a[aria-current="true"]')).toContainText("Quitar filtro");
     await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
     await expect(page).not.toHaveURL(/machineId=|metric=|priority=/);
     await expect.poll(() => page.evaluate(() => history.length)).toBe(historyLength);
@@ -153,11 +153,11 @@ test.describe("UXD-07 · Tickets", () => {
       page.getByRole("link", { name: "Ver ticket TKT-000007", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("region", { name: "Resumen de tickets" })).toHaveText(kpi!);
-    await page.getByRole("radio", { name: "Bloques", exact: true }).check();
+    await page.getByRole("radio", { name: "Tarjetas", exact: true }).check();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toHaveText(
-      "Vista de bloques.",
+      "Vista de tarjetas.",
     );
-    await expect(page.getByText("Vista de bloques.", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("Vista de tarjetas.", { exact: true })).toHaveCount(1);
     await page.reload();
     await expect(page.getByRole("status", { name: "Cambio de vista" })).toBeEmpty();
   });

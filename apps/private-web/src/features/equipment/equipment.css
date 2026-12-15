@@ -83,6 +83,21 @@
 .machine-components-actions > details[open] {
   flex-basis: 100%;
 }
+/* The confirmation reads as one line: box, text, and the button below. */
+.equipment-editor label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--size-touch-target);
+  margin-block: var(--space-3);
+}
+.equipment-editor label > input[type="checkbox"] {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  min-block-size: 0;
+  margin: 0;
+}
 .equipment-editor fieldset {
   border: 0;
   margin: 0;
@@ -635,9 +650,9 @@
   align-items: center;
   gap: var(--space-3, 0.75rem);
 }
-/* The added descriptions need the card presentation on tablets too. Scope this to
+/* The added descriptions need the card presentation on tablets and compact desktops too. Scope this to
    machine components; other tables retain their existing breakpoints. */
-@media (48rem <= width < 64rem) {
+@media (48rem <= width < 80rem) {
   .machine-components-catalog .ids-table__head {
     position: absolute;
     width: 1px;
@@ -651,7 +666,7 @@
   }
   .machine-components-catalog .ids-table__row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: var(--space-4);
     padding: var(--space-5);
     border-bottom: 1px solid var(--color-border-subtle);
@@ -675,6 +690,24 @@
   .machine-components-catalog .ids-table__cell--title::before {
     display: none;
   }
+  .machine-components-catalog .ids-table__row:hover td {
+    background: none;
+  }
+  /* Short actions share a line; an opened form takes the whole row. */
+  .machine-components-catalog td[data-label="Acciones"] > .ids-table__value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .machine-components-catalog
+    td
+    .equipment-editor:has(> summary.ids-button)
+    + .equipment-editor:has(> summary.ids-button) {
+    margin-block: 0;
+  }
+  .machine-components-catalog td .equipment-editor[open] {
+    flex: 1 1 100%;
+  }
 }
 /* Row actions carry the component's name: wrap inside the button instead of spilling. */
 .machine-components-catalog td summary.ids-button {
@@ -682,4 +715,30 @@
   padding-block: var(--space-2);
   white-space: normal;
   text-align: center;
+}
+
+/* Library icon and name on one line (UXD-29). */
+.component-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.component-name > svg {
+  flex-shrink: 0;
+}
+.machine-frequencies td a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+}
+/* Same distance from the tabs to the title as the list screens beside these ones. */
+@media (width >= 48rem) {
+  .equipment-shell.ids-layout {
+    gap: var(--space-3);
+  }
+}
+.component-detail > summary {
+  min-block-size: var(--size-touch-target);
+  color: var(--color-text-link);
+  cursor: pointer;
 }

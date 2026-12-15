@@ -186,6 +186,42 @@ export function FilterPanel({
   );
 }
 
+export interface MoreFiltersProps {
+  /** Secondary fields; the frequent ones stay outside. */
+  readonly children: ReactNode;
+  /** Applied secondary filters, so a folded one is never forgotten. */
+  readonly active?: number;
+}
+
+/**
+ * Secondary filters of a FilterPanel (UXD-29). They fold behind «Más filtros» only between 768 and
+ * 1280 px, where they would push the results out of the first screen. Wider screens have room, and
+ * on mobile the panel already folds every field behind «Filtros».
+ */
+export function MoreFilters({ children, active = 0 }: MoreFiltersProps) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const hydrated = useSyncExternalStore(noChanges, clientReady, serverReady);
+  return (
+    <>
+      <Button
+        variant="tertiary"
+        icon={open ? "chevron-up" : "chevron-down"}
+        className="ids-more-filters__toggle"
+        aria-expanded={open}
+        aria-controls={id}
+        disabled={!hydrated}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {active > 0 ? `Más filtros (${active})` : "Más filtros"}
+      </Button>
+      <div id={id} className="ids-more-filters" data-open={open || undefined}>
+        {children}
+      </div>
+    </>
+  );
+}
+
 /** List page (F6-09, UI_UX §11.3): header, actions, filters, table → cards, pagination. */
 export function ListLayout({
   title,

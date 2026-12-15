@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Table, StatusTag } from "@ice24/ui";
-import { recordDate } from "../machines/detail-model";
+import { ButtonLink, Table, StatusTag } from "@ice24/ui";
+import { recordDate, SECTION_PARAM } from "../machines/detail-model";
 import { formatOperationalDate } from "../shared/operational-time";
 import { nextSchedule, scheduleState, type MachineSchedule } from "./schedule-state";
 import {
@@ -204,6 +204,7 @@ export function MachineComponentsPanel({
   const [ownGuide, setOwnGuide] = useState<ExecutionGuide>();
   const [ownGuideDirty, setOwnGuideDirty] = useState(false);
   const [chosen, setChosen] = useState("");
+  const [added, setAdded] = useState(false);
   useUnsavedChanges(ownGuideDirty);
   const load = useCallback(
     async () =>
@@ -258,6 +259,7 @@ export function MachineComponentsPanel({
                   { key },
                 );
                 reload();
+                setAdded(true);
                 return "Componente agregado. El calendario se recalcula en segundo plano.";
               }}
             >
@@ -356,6 +358,7 @@ export function MachineComponentsPanel({
                 reload();
                 setOwnGuide(undefined);
                 setOwnGuideDirty(false);
+                setAdded(true);
                 return "Componente propio creado y agregado. Su actividad se programa en segundo plano.";
               }}
             >
@@ -423,6 +426,15 @@ export function MachineComponentsPanel({
           )}
         </div>
       )}
+      <p>
+        <ButtonLink
+          variant={added ? "primary" : "secondary"}
+          icon="calendar"
+          href={`/machines/${machineId}?${SECTION_PARAM}=frequencies`}
+        >
+          Configurar frecuencia y alertas
+        </ButtonLink>
+      </p>
       {failure && <SectionState failure={failure} onRetry={reload} />}
       {components.current.length === 0 ? (
         <ServiceState
@@ -443,28 +455,10 @@ export function MachineComponentsPanel({
               header: "Nombre",
               mobile: "title",
               cell: (row) => (
-                <>
-                  <strong>{row.component?.name ?? "Componente de un propietario anterior"}</strong>
+                <span className="component-name">
                   {row.component && <ComponentIconView iconKey={row.component.iconKey} />}
-                  {row.component && (
-                    <p>Procedencia: {row.component.scope === "OFFICIAL" ? "ICE24" : "Propio"}</p>
-                  )}
-                  {row.component && (
-                    <p className="catalog-description">
-                      {row.component.description || "Sin descripción registrada."}
-                    </p>
-                  )}
-                  <p>{ORIGIN_LABELS[row.origin]}</p>
-                  {activityOf(byId.get(row.componentCatalogId)) && (
-                    <p>
-                      Actividad propia: {activityOf(byId.get(row.componentCatalogId))!.name} · cada{" "}
-                      {formatFrequency(
-                        activityOf(byId.get(row.componentCatalogId))!.defaultFrequency,
-                      )}{" "}
-                      · {activityOf(byId.get(row.componentCatalogId))!.checklist.length} pasos
-                    </p>
-                  )}
-                </>
+                  <strong>{row.component?.name ?? "Componente de un propietario anterior"}</strong>
+                </span>
               ),
             },
             { id: "model", header: "Modelo", cell: (row) => row.model || "Sin registro" },
@@ -487,6 +481,39 @@ export function MachineComponentsPanel({
                   {row.status === "active" ? "Activo" : "Inactivo"}
                 </StatusTag>
               ),
+            },
+            {
+              id: "detail",
+              header: "Detalle",
+              cell: (row) => {
+                const activity = activityOf(byId.get(row.componentCatalogId));
+                return (
+                  <details className="component-detail">
+                    <summary>
+                      Ver detalle
+                      <span className="ids-visually-hidden"> de {row.component?.name}</span>
+                    </summary>
+                    {row.component && (
+                      <>
+                        <p>
+                          Procedencia: {row.component.scope === "OFFICIAL" ? "ICE24" : "Propio"}
+                        </p>
+                        <p className="catalog-description">
+                          {row.component.description || "Sin descripción registrada."}
+                        </p>
+                      </>
+                    )}
+                    <p>{ORIGIN_LABELS[row.origin]}</p>
+                    {activity && (
+                      <p>
+                        Actividad propia: {activity.name} · cada{" "}
+                        {formatFrequency(activity.defaultFrequency)} · {activity.checklist.length}{" "}
+                        pasos
+                      </p>
+                    )}
+                  </details>
+                );
+              },
             },
             ...(editing
               ? [
@@ -772,27 +799,21 @@ export function MachineFrequenciesPanel({
                     },
                   },
                   {
-                    id: "factory",
-                    header: "Frecuencia de fábrica",
-                    cell: (item) => (
-                      <>
-                        {formatFrequency(item.factory.frequency)}
-                        <p>
-                          {item.warrantyApplies ? "Fábrica ICE24" : "Valor por defecto (propio)"}
-                        </p>
-                      </>
-                    ),
+                    id: "component",
+                    header: "Componente",
+                    cell: () => name ?? "Plantilla ICE24",
                   },
                   {
-                    id: "adjusted",
-                    header: "Frecuencia ajustada",
+                    id: "frequency",
+                    header: "Frecuencia vigente",
                     cell: (item) => (
                       <>
-                        {item.source === "TEMPLATE"
-                          ? "Sin cambios"
-                          : formatFrequency(item.frequency)}
-                        {item.source !== "TEMPLATE" && (
-                          <p>{sourceLabel(item.source, !!item.componentCatalogId)}</p>
+                        Cada {formatFrequency(item.frequency)}
+                        {item.differsFromFactory && (
+                          <p>
+                            {item.warrantyApplies ? "De fábrica" : "Por defecto"}: cada{" "}
+                            {formatFrequency(item.factory.frequency)}
+                          </p>
                         )}
                         {item.warrantyApplies && item.differsFromFactory && (
                           <p className="config-warning">
@@ -805,18 +826,32 @@ export function MachineFrequenciesPanel({
                     ),
                   },
                   {
+                    id: "source",
+                    header: "Procedencia",
+                    cell: (item) => sourceLabel(item.source, !!item.componentCatalogId),
+                  },
+                  {
                     id: "next",
-                    header: "Vencimiento",
+                    header: "Próximo vencimiento",
                     cell: (item) => {
                       const due = next(item)?.due_at;
-                      return due
-                        ? formatOperationalDate(due, timezone, { dateOnly: true })
-                        : "Sin programar";
+                      return due ? (
+                        <a
+                          href={`/maintenance?${new URLSearchParams({ view: "list", machineId, activity: item.activityName })}`}
+                        >
+                          {formatOperationalDate(due, timezone, { dateOnly: true })}
+                          <span className="ids-visually-hidden">
+                            : ver vencimientos de {item.activityName}
+                          </span>
+                        </a>
+                      ) : (
+                        "Sin programar"
+                      );
                     },
                   },
                   {
                     id: "alerts",
-                    header: "Alertas configuradas",
+                    header: "Aviso anticipado",
                     cell: (item) => formatFrequency(item.alertLead, "Sin aviso anticipado"),
                   },
                 ]}

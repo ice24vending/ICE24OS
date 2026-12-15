@@ -37,7 +37,7 @@ Tres estados independientes de la máquina (RF-EQP-012, RF-SAN-010, UI_UX §6.4 
 
 ## CriticalAlert
 
-Tarjeta de alerta (UI_UX §13.7 «Tarjeta de alerta crítica», §26; F5-11). La usa el Centro de alertas.
+Tarjeta de alerta (UI_UX §13.7 «Tarjeta de alerta crítica», §26; F5-11). La usa Avisos.
 
 | Prop                                                                       | Uso                                                                                                                           |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -139,7 +139,7 @@ Preguntas abiertas de F6-04 resueltas por el responsable del proyecto con el cri
 | Pantalla                | Antes                                    | Ahora                                                                                                                                                                               |
 | ----------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shell de cuenta (todas) | `Banner tone="readonly"` armado a mano   | `ReadOnlyBanner` con el motivo y la acción de F5-03; «Ver suscripción» como botón-enlace                                                                                            |
-| Centro de alertas       | Tarjeta propia (`alert-card`, chips CSS) | `CriticalAlert`; el 412 y los errores de una transición se explican en la tarjeta afectada (si la tarjeta salió de la vista, en la página) y «Reintentar» reutiliza versión y clave |
+| Avisos                  | Tarjeta propia (`alert-card`, chips CSS) | `CriticalAlert`; el 412 y los errores de una transición se explican en la tarjeta afectada (si la tarjeta salió de la vista, en la página) y «Reintentar» reutiliza versión y clave |
 | Centro de trabajos      | `StatusBadge` con clases `job-status--*` | `JobStatus` en tabla, detalle e historial; el 412 del reintento usa `TransitionFeedbackBanner`. El formulario de reintento (motivo, CSRF, clave) no cambia                          |
 
 No se tocaron: `MachineTriad` y `Comparator` (no hay pantallas de máquinas ni de conflictos en F5-15; llegan con Fases 7–9), `SyncStatus` (no hay PWA offline todavía; la web privada solo tiene el banner sin conexión de F5-15) y el estado de integraciones del diagnóstico de trabajos (no es un `JobStatus`).

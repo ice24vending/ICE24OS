@@ -84,7 +84,7 @@ describe("tickets list", () => {
     expect(screen.getByRole("link", { name: /^Abiertos/ }).getAttribute("aria-current")).toBe(
       "true",
     );
-    expect(screen.getByText("Filtro activo · Quitar", { exact: true })).toBeTruthy();
+    expect(screen.getByText("Quitar filtro", { exact: true })).toBeTruthy();
     await userEvent.setup().click(screen.getByRole("button", { name: "Limpiar filtros" }));
     expect(mock.replace).toHaveBeenCalledWith("/maintenance/tickets", { scroll: false });
   });
@@ -93,8 +93,8 @@ describe("tickets list", () => {
     await loaded();
     expect(screen.queryByRole("link", { name: "Reportar una falla" })).toBeNull();
     expect(screen.getByRole("status", { name: "Cambio de vista" }).textContent).toBe("");
-    await userEvent.setup().click(screen.getByRole("radio", { name: "Bloques" }));
-    expect(screen.getAllByText("Vista de bloques.")).toHaveLength(1);
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Tarjetas" }));
+    expect(screen.getAllByText("Vista de tarjetas.")).toHaveLength(1);
   });
   it("keeps an incoming machine active even when it has no tickets in the available scope", async () => {
     const machineId = "c0000000-0000-4000-8000-000000000099";
@@ -154,7 +154,7 @@ describe("tickets list", () => {
     const branch = screen.getByRole("combobox", { name: "Sucursal" }) as HTMLSelectElement;
     const branchId = branch.options[1]!.value;
     await user.selectOptions(branch, branchId);
-    await user.click(screen.getByRole("radio", { name: "Bloques" }));
+    await user.click(screen.getByRole("radio", { name: "Tarjetas" }));
     await user.click(screen.getByRole("link", { name: /^Abiertos/ }));
     const query = new URL(mock.replace.mock.lastCall![0], "http://local").searchParams;
     expect(query.get("branchId")).toBe(branchId);

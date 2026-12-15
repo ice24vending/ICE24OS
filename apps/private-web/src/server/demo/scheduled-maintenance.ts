@@ -55,6 +55,7 @@ export function demoActivities(request: DemoRequest): ScheduledActivity[] {
         branchName: request.account.branches.find((b) => b.id === m.branchId)!.name,
         activityCode: `MNT-${n + 1}`,
         name: n % 2 ? "Limpiar condensador" : "Revisar filtro de agua",
+        componentName: n % 2 ? null : "Filtro de agua",
         state: states[n]!,
         dueAt: new Date(request.now + [2, -2, -8, -1, 20, 0][n]! * 86400000).toISOString(),
         alertAt: new Date(request.now + ([2, -2, -8, -1, 20, 0][n]! - 7) * 86400000).toISOString(),
@@ -65,6 +66,8 @@ export function demoActivities(request: DemoRequest): ScheduledActivity[] {
       }));
     });
 }
+
+const closed = (row: ScheduledActivity) => row.state === "completed" || row.state === "cancelled";
 
 export function demoMaintenanceResponse(
   request: DemoRequest,
@@ -91,7 +94,11 @@ export function demoMaintenanceResponse(
   const parsed = maintenanceQuerySchema.safeParse(Object.fromEntries(params));
   if (!parsed.success) return json({ message: "Filtros inválidos" }, 400);
   const query = parsed.data;
-  let rows = demoActivities(request);
+  const scoped = demoActivities(request);
+  let rows = scoped;
+  const activities = [
+    ...new Set(rows.flatMap((row) => [row.name, row.componentName ?? []].flat())),
+  ].sort((a, b) => a.localeCompare(b, "es-MX"));
   const assignees = [
     ...new Map(
       rows.flatMap((row) =>
@@ -110,7 +117,8 @@ export function demoMaintenanceResponse(
       (!query.assigneeId ||
         (query.assigneeId === "unassigned"
           ? !row.assigneeId
-          : row.assigneeId === query.assigneeId)),
+          : row.assigneeId === query.assigneeId)) &&
+      (!query.activity || [row.name, row.componentName].includes(query.activity)),
   );
   if (route === "maintenance/summary")
     return json(
@@ -124,16 +132,37 @@ export function demoMaintenanceResponse(
       (row) =>
         (!query.state || row.state === query.state) &&
         maintenanceDueMatches(row, query.due, new Date(request.now)) &&
-        maintenancePeriodMatches(row, query, new Date(request.now)) &&
-        (!query.cursor || row.id > query.cursor),
+        maintenancePeriodMatches(row, query, new Date(request.now)),
     )
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort(
+      (a, b) =>
+        Number(closed(a)) - Number(closed(b)) ||
+        (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999") ||
+        a.id.localeCompare(b.id),
+    );
+  if (query.cursor) rows = rows.slice(rows.findIndex((row) => row.id === query.cursor) + 1);
+  const place = scoped.filter(
+    (row) =>
+      (!query.machineId || row.machineId === query.machineId) &&
+      (!query.branchId || row.branchId === query.branchId) &&
+      (!request.state.focus?.machineId || row.machineId === request.state.focus.machineId) &&
+      (!request.state.focus?.branchId || row.branchId === request.state.focus.branchId),
+  );
+  const count = (due: "overdue" | "upcoming" | "unassigned") =>
+    place.filter((row) => maintenanceDueMatches(row, due, new Date(request.now))).length;
   const items = rows.slice(0, query.limit);
   return json(
     maintenancePageSchema.parse({
       items,
       nextCursor: rows.length > query.limit ? items.at(-1)!.id : null,
       assignees,
+      activities,
+      totals: {
+        overdue: count("overdue"),
+        upcoming: count("upcoming"),
+        inProgress: place.filter((row) => row.state === "in_progress").length,
+        unassigned: count("unassigned"),
+      },
     }),
   );
 }

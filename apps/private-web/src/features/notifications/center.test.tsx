@@ -75,8 +75,11 @@ const resultFor = (url: string, items: Notification[]) =>
   url.includes("view=summary")
     ? { badge: 1, unread: 1, pinned: 1, acknowledged: 0, inProgress: 0, resolved: 0 }
     : page(url.includes("pinned=true") ? items.filter((item) => item.pinned) : items);
-const filterCounts = () => screen.queryAllByRole("radio", { name: /\(\d+\)$/u });
-const filterName = (label: string) => new RegExp(`^${label}(?: \\(\\d+\\))?$`, "u");
+/** Totals the API confirmed; «—» is an unknown one. */
+const filterCounts = () =>
+  within(screen.getByRole("region", { name: "Resumen de avisos" }))
+    .queryAllByRole("link")
+    .filter((link) => /^\d+$/u.test(link.querySelector("strong")?.textContent ?? ""));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -87,7 +90,7 @@ describe("notification center states (F5-11, F5-12, UXD-18)", () => {
   it("keeps a read critical alert pinned without duplicating its row or actions", () => {
     const html = center([critical]);
     expect(html).toContain("Fijada");
-    expect(html).toContain("Leída");
+    expect(html).toContain("Leído, sin enterado");
     expect(html.match(/Pago de suscripción rechazado/gu)).toHaveLength(1);
     expect(html).not.toContain(">Marcar enterado</button>");
   });
@@ -102,7 +105,7 @@ describe("notification center states (F5-11, F5-12, UXD-18)", () => {
       message: "No tienes permiso para consultar avisos en este contexto.",
     });
     expect(forbidden).toContain("Sin permiso");
-    expect(forbidden).not.toContain("Filtrar alertas");
+    expect(forbidden).not.toContain("Filtrar avisos");
     const failed = center([], { kind: "error", message: "No fue posible cargar las alertas." });
     expect(failed).toContain(">Reintentar consulta</button>");
     expect(failed).not.toContain('data-state="empty"');
@@ -110,19 +113,33 @@ describe("notification center states (F5-11, F5-12, UXD-18)", () => {
 });
 
 describe("reliable alert selection and filters (UXD-18)", () => {
-  it("offers six distinct filters once and identifies the active one beyond color", () => {
+  it("offers distinct filters once and identifies the active one beyond color", () => {
     wideScreen(true);
     render(element([critical], null, "criticas-sin-enterado"));
-    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
-    expect(within(filters).getAllByRole("radio")).toHaveLength(6);
-    for (const option of FILTERS)
-      expect(within(filters).getByRole("radio", { name: filterName(option.label) })).toBeTruthy();
-    expect(
-      within(filters).getByRole<HTMLInputElement>("radio", {
-        name: filterName("Críticas sin enterado"),
-      }).checked,
-    ).toBe(true);
+    const filters = screen.getByRole<HTMLSelectElement>("combobox", { name: "Filtrar avisos" });
+    expect([...filters.options].map((option) => option.label)).toEqual(
+      FILTERS.map((option) => option.label),
+    );
+    expect(filters.value).toBe("criticas-sin-enterado");
     expect(screen.getAllByText(critical.title)).toHaveLength(1);
+  });
+  it("reads the list as a table in the chosen order and carries both to the detail", async () => {
+    wideScreen(false);
+    const fetchMock = vi.fn(async (url: string) => Response.json(resultFor(url, [unreadHigh])));
+    vi.stubGlobal("fetch", fetchMock);
+    render(element([unreadHigh]));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    for (const name of ["Prioridad", "Lectura", "Atención"])
+      expect(screen.getByRole("columnheader", { name })).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText("Ordenar por"), "priority");
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => url.includes("sort=priority"))).toBe(true),
+    );
+    expect(window.location.search).toBe("?orden=priority&vista=lista");
+    expect((await screen.findByRole("link", { name: "Ver detalle" })).getAttribute("href")).toBe(
+      `/notifications/${unreadHigh.id}?orden=priority&vista=lista`,
+    );
   });
   it("keeps a plain detail route with its filter and return-focus anchor on narrow screens", () => {
     wideScreen(false);
@@ -415,7 +432,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     await waitFor(() =>
       expect(document.querySelector(".alert-workspace")?.getAttribute("aria-busy")).toBeNull(),
     );
-    await user.click(screen.getByRole("button", { name: "Cargar más alertas" }));
+    await user.click(screen.getByRole("button", { name: "Cargar más avisos" }));
     await waitFor(() => expect(document.querySelectorAll(".alert-row")).toHaveLength(2));
     const row = document.getElementById(`fila-${initial.id}`)!.closest(".alert-row")!;
     expect(row.getAttribute("data-status")).toBe("read");
@@ -648,7 +665,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       expect(document.body.innerHTML).not.toContain(critical.title);
       expect(document.body.innerHTML).not.toContain(critical.message);
       expect(document.querySelector(".alert-message")?.textContent).not.toContain("quedó auditado");
-      expect(screen.queryByRole("radiogroup", { name: "Filtrar alertas" })).toBeNull();
+      expect(screen.queryByRole("combobox", { name: "Filtrar avisos" })).toBeNull();
     });
   }
   it("explains that resolving waits for the linked condition and keeps the button focusable", async () => {
@@ -670,14 +687,14 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     render(element([critical]));
     const user = userEvent.setup();
     await user.click(screen.getByRole("link", { name: "Ver detalle" }));
-    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
+    const filters = screen.getByRole("combobox", { name: "Filtrar avisos" });
     for (const [label, key, value, filter] of [
       ["Críticas sin enterado", "pinned", "true", "criticas-sin-enterado"],
       ["Críticas", "priority", "critical", "criticas"],
       ["No enteradas", "unacknowledged", "true", "no-enteradas"],
     ] as const) {
       fetchMock.mockClear();
-      await user.click(within(filters).getByRole("radio", { name: filterName(label) }));
+      await user.selectOptions(filters, label);
       await waitFor(() =>
         expect(
           fetchMock.mock.calls.some(
@@ -716,10 +733,10 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(element([critical]));
     const user = userEvent.setup();
-    const filters = screen.getByRole("radiogroup", { name: "Filtrar alertas" });
-    await user.click(within(filters).getByRole("radio", { name: filterName("Críticas") }));
+    const filters = screen.getByRole("combobox", { name: "Filtrar avisos" });
+    await user.selectOptions(filters, "Críticas");
     await waitFor(() => expect(releaseCritical).toBeTypeOf("function"));
-    await user.click(within(filters).getByRole("radio", { name: filterName("Resueltas") }));
+    await user.selectOptions(filters, "Resueltas");
     await screen.findByText(resolved.title);
     await act(async () => {
       releaseCritical!(Response.json(page([critical])));
@@ -742,7 +759,7 @@ describe("reliable alert selection and filters (UXD-18)", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(element([critical], null, "todas", "second"));
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Cargar más alertas" }));
+    await user.click(screen.getByRole("button", { name: "Cargar más avisos" }));
     await waitFor(() =>
       expect(screen.getAllByRole("link", { name: "Ver detalle" })).toHaveLength(2),
     );

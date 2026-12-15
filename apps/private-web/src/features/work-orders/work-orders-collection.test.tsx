@@ -277,8 +277,8 @@ it("keeps the same records, sorting and cancellation disclosure while switching 
     screen.getByRole("button", { name: "Anuladas · 1 orden" }).getAttribute("aria-expanded"),
   ).toBe("true");
   await user.keyboard("{ArrowLeft}");
-  expect(screen.getByRole("radio", { name: "Lista" })).toHaveProperty("checked", true);
-  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Lista" }));
+  expect(screen.getByRole("radio", { name: "Tabla" })).toHaveProperty("checked", true);
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Tabla" }));
   expect(links()).toEqual(listRecords);
 });
 
@@ -365,11 +365,26 @@ it("keeps a newly scheduled critical order neutral and declares the represented 
     />,
   );
   const pending = screen.getByRole("region", { name: "Pendientes de iniciar · 1 orden" });
-  expect(pending.querySelector('[data-tone="danger"]')).toBeNull();
   expect(pending.querySelector('[data-tone="success"]')).toBeNull();
-  expect(within(pending).getByText("Crítica").getAttribute("data-tone")).toBe("warning");
+  expect(within(pending).getByText("Crítica").getAttribute("data-tone")).toBe("danger");
   expect(within(pending).getByText("Programado").getAttribute("data-tone")).toBe("nodata");
-  expect(screen.getByText(/Los conteos sólo incluyen las órdenes mostradas/)).toBeTruthy();
+  expect(screen.getByText(/Cada grupo cuenta sólo las órdenes cargadas/)).toBeTruthy();
+});
+
+it("says how many orders of a group are still folded", () => {
+  const loaded = [1, 2, 3].map((n) => order(`OT-${n}`, "scheduled"));
+  render(
+    <WorkOrdersCollection
+      items={loaded.slice(0, 2)}
+      loadedItems={loaded}
+      actions={() => null}
+      view="lista"
+      onViewChange={() => undefined}
+    />,
+  );
+  expect(
+    screen.getByRole("heading", { name: "Pendientes de iniciar · 2 de 3 órdenes" }),
+  ).toBeTruthy();
 });
 
 it("sorts all loaded records before a visible slice and keeps progress groups stable", () => {

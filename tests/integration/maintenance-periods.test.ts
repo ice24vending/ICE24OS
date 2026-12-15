@@ -6,6 +6,7 @@ import type { AuthorizationSubject } from "@ice24/authorization";
 import { maintenanceQuerySchema } from "@ice24/contracts";
 import { maintenanceDueMatches, maintenancePeriodMatches } from "@ice24/domain";
 import {
+  MaintenanceStore,
   maintenanceWhere,
   maintenanceStateSql,
 } from "../../apps/api/src/modules/maintenance/scheduling/scheduling.store.js";
@@ -145,7 +146,7 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
             ? new Date(Date.parse(row.dueAt) - 3 * 86400000).toISOString()
             : null,
       }));
-      for (const due of ["overdue", "upcoming"] as const) {
+      for (const due of ["overdue", "upcoming", "unassigned"] as const) {
         const where = maintenanceWhere(subject, maintenanceQuerySchema.parse({ due }));
         expect(
           (
@@ -157,7 +158,7 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
           due,
         ).toEqual(
           noticed
-            .filter((row) => maintenanceDueMatches(row, due, now))
+            .filter((row) => maintenanceDueMatches({ ...row, assigneeId: person }, due, now))
             .map((row) => row.id)
             .sort(),
         );
@@ -179,4 +180,60 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
       }
     },
   );
+
+  it("pages open work by date, then closed work, with totals that match their lists", async () => {
+    await pool.query("truncate activities");
+    await pool.query(`create schema if not exists maintenance;
+      create or replace view maintenance.scheduled_activity_read as select *,
+        'ICE24-0001'::text as machine_code,'Máquina'::text as machine_name,'Centro'::text as branch_name,
+        'MNT'::text as activity_code,
+        case when status='completed' then 'Cambiar filtro' else 'Limpiar condensador' end as name,
+        case when status='in_progress' then 'Compresor' end as component_name,
+        null::text as assignee_name,1 as row_version from activities`);
+    const add = async (status: string, due: string | null, assignee: string | null = null) => {
+      const id = randomUUID();
+      await pool.query(
+        `insert into activities values($1,$2,$3,$4,$5,'normal',now()+$6::interval,now()-interval '30 days','America/Mexico_City',$7)`,
+        [id, account, branch, machine, status, due, assignee],
+      );
+      return id;
+    };
+    const closed = await add("completed", "-90 days");
+    const undated = await add("pending", null);
+    const soon = await add("pending", "2 days");
+    const late = await add("pending", "-5 days");
+    const working = await add("in_progress", "-1 day", person);
+    process.env.DATABASE_URL = container.getConnectionUri();
+    const store = new MaintenanceStore();
+    try {
+      const request = {
+        headers: {},
+        authorizationSubject: {
+          ...subject,
+          permissions: [
+            { code: "maintenance.read", effect: "ALLOW", classification: "CONFIDENTIAL" },
+          ],
+        },
+      } as never;
+      const ids: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await store.list(request, { limit: 2, cursor });
+        ids.push(...page.items.map((item) => item.id));
+        cursor = page.nextCursor ?? undefined;
+        expect(page.totals).toEqual({ overdue: 2, upcoming: 1, inProgress: 1, unassigned: 3 });
+        expect(page.activities).toEqual(["Cambiar filtro", "Compresor", "Limpiar condensador"]);
+      } while (cursor);
+      expect(ids).toEqual([late, working, soon, undated, closed]);
+      const list = async (query: object) => (await store.list(request, query)).items.length;
+      expect(await list({ due: "overdue" })).toBe(2);
+      expect(await list({ due: "upcoming" })).toBe(1);
+      expect(await list({ state: "in_progress" })).toBe(1);
+      expect(await list({ due: "unassigned" })).toBe(3);
+      expect(await list({ activity: "Cambiar filtro" })).toBe(1);
+      expect(await list({ activity: "Compresor" })).toBe(1);
+    } finally {
+      await store.onModuleDestroy();
+    }
+  });
 });

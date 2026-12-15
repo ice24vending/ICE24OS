@@ -43,12 +43,12 @@ export function NotificationBell({ contextId }: { contextId: string }) {
       className="alert-bell"
       aria-label={
         summary
-          ? `Alertas: ${plural(badge, "relevante", "relevantes")}${
+          ? `Avisos: ${plural(badge, "relevante", "relevantes")}${
               critical
                 ? `, ${plural(critical, "crítica sin enterado", "críticas sin enterado")}`
                 : ""
             }`
-          : "Alertas"
+          : "Avisos"
       }
     >
       <Icon name="bell" />

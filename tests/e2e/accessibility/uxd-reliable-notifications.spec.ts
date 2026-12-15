@@ -8,7 +8,6 @@ const route = REVIEW_ROUTES.find((item) => item.id === "avisos")!;
 const widths = [375, 390, 768, 1280, 1440, 1920];
 const ready = (page: Page) =>
   expect(page.locator('main#main-content[data-page-ready="true"]')).toHaveCount(1);
-const name = (label: string) => new RegExp(`^${label}(?: \\(\\d+\\))?$`, "u");
 const captureMutations = (page: Page) => {
   const mutations: string[] = [];
   page.on("request", (request) => {
@@ -43,7 +42,7 @@ for (const width of widths) {
       await ready(page);
       await page.getByRole("link", { name: "Ver detalle", exact: true }).first().focus();
       expect(mutations).toEqual([]);
-      const filters = page.getByRole("radiogroup", { name: "Filtrar alertas" });
+      const filters = page.getByRole("combobox", { name: "Filtrar avisos" });
       for (const [label, filter, ids] of [
         ["Críticas sin enterado", "criticas-sin-enterado", [2]],
         ["Críticas", "criticas", [2]],
@@ -52,7 +51,7 @@ for (const width of widths) {
         ["Resueltas", "resueltas", [4]],
         ["Todas", "todas", [2, 3, 4]],
       ] as const) {
-        await filters.getByRole("radio", { name: name(label) }).click();
+        await filters.selectOption({ label });
         await expect(page).toHaveURL(
           filter === "todas" ? /\/notifications$/u : new RegExp(`filtro=${filter}$`, "u"),
         );
@@ -60,7 +59,7 @@ for (const width of widths) {
         await expect(page.locator(".alert-row")).toHaveCount(ids.length);
         for (const id of ids)
           await expect(page.locator(`#fila-${demoIds.notification(id)}`)).toBeVisible();
-        await expect(filters.getByRole("radio", { name: name(label) })).toBeChecked();
+        await expect(filters).toHaveValue(filter);
         expect(mutations).toEqual([]);
       }
       await page.getByRole("button", { name: /Actualizar/u }).click();
@@ -247,7 +246,7 @@ test("UXD-18 mobile return restores the filter, source page cursor and row focus
   await ready(page);
   await page.getByRole("button", { name: /Actualizar/u }).click();
   await expect(page.locator(".alert-row")).toHaveCount(1);
-  await page.getByRole("button", { name: "Cargar más alertas", exact: true }).click();
+  await page.getByRole("button", { name: "Cargar más avisos", exact: true }).click();
   const link = page.locator(`#fila-${demoIds.notification(3)}`);
   await expect(link).toBeVisible();
   await link.click();

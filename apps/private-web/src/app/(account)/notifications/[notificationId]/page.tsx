@@ -6,7 +6,12 @@ import { guardDestination } from "../../../../server/account/shell";
 import { UUID, upstreamCorrelation } from "../../../../server/bff/responses";
 import { DestinationDenied } from "../../../../features/navigation/destination-denied";
 import { NotificationDetailScreen } from "../../../../features/notifications/detail-screen";
-import { filterHref, parseCursor, parseFilter } from "../../../../features/notifications/filters";
+import {
+  filterHref,
+  parseCursor,
+  parseFilter,
+  parsePresentation,
+} from "../../../../features/notifications/filters";
 import type { FailureKind } from "../../../../components/system-state/failure";
 import "../../../../features/notifications/notifications.css";
 import {
@@ -70,7 +75,7 @@ async function load(id: string): Promise<Loaded> {
       notification: null,
       failure: {
         kind: "offline",
-        message: "No hay conexión con el centro de avisos. Revisa tu red e intenta nuevamente.",
+        message: "No hay conexión con los avisos. Revisa tu red e intenta nuevamente.",
       },
     };
   }
@@ -81,7 +86,7 @@ export default async function NotificationDetailPage({
   searchParams,
 }: {
   params: Promise<{ notificationId: string }>;
-  searchParams: Promise<{ filtro?: string | string[]; cursor?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await readBrowserSession();
   if (!session) redirect("/?error=expired");
@@ -104,7 +109,11 @@ export default async function NotificationDetailPage({
       failure={failure}
       timeZone={timeZone}
       initialNow={notificationRequestTime()}
-      backHref={filterHref(parseFilter(query.filtro), parseCursor(query.cursor))}
+      backHref={filterHref(
+        parseFilter(query.filtro),
+        parseCursor(query.cursor),
+        parsePresentation(query.orden, query.vista),
+      )}
     />
   );
 }

@@ -10,7 +10,7 @@ const DOCS = componentDocs({
   summary:
     "Tarjeta de alerta (UI_UX §13.7, §26; F5-11). Fijada hasta «Enterado»; «Enterado» no resuelve. Las transiciones son callbacks que reciben la versión esperada y el 412 se explica dentro de la tarjeta.",
   use: [
-    "Alertas críticas, altas, advertencias e informativas del Centro de alertas.",
+    "Alertas críticas, altas, advertencias e informativas de Avisos.",
     "Bloque «Alertas» del expediente de una máquina o del tablero.",
   ],
   avoid: [
@@ -249,7 +249,7 @@ export const MatrizDeEstados: Story = {
             onAttend={fn()}
           />
         ),
-        empty: na("sin alertas, el Centro de alertas muestra su estado vacío."),
+        empty: na("sin alertas, Avisos muestra su estado vacío."),
         error: (
           <CriticalAlert
             {...BASE_ALERT}

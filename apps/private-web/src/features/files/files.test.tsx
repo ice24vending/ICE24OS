@@ -145,8 +145,10 @@ describe("private file states (quarantine, approved, rejected)", () => {
   });
   it("lists files as table rows with name, link, status and verdict columns", () => {
     const html = card("available");
-    for (const header of ["Archivo", "Vinculado a", "Estado", "Verificación"])
+    for (const header of ["Archivo", "Vinculado a", "Acceso", "Estado y verificación"])
       expect(html).toContain(`>${header}</th>`);
+    expect(html).toContain("Sólo con permiso");
+    expect(html).toContain("PDF · ");
     expect(html).toContain('<span class="ids-visually-hidden"> de analisis.pdf</span></summary>');
   });
   it("expands the details of a file opened from a link", () => {

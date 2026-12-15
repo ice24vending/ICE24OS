@@ -23,7 +23,11 @@ export const maintenanceStateSql = `case when status<>'pending' then status
 export const maintenanceDueSql = {
   overdue: "(status in ('pending','in_progress') and due_at<=now())",
   upcoming: "(status in ('pending','in_progress') and due_at>now() and alert_at<=now())",
+  unassigned: "(status in ('pending','in_progress') and assignee_id is null)",
 } as const;
+
+/** Open work first and by due date; usage-based work, without a date, goes after the dated one. */
+const URGENCY = "(status in ('completed','cancelled')),coalesce(due_at,'infinity'),id";
 
 export function maintenanceWhere(subject: AuthorizationSubject, query: MaintenanceQuery) {
   const values: unknown[] = [
@@ -50,6 +54,10 @@ export function maintenanceWhere(subject: AuthorizationSubject, query: Maintenan
         ? "assignee_id is null"
         : `assignee_id=${bind(query.assigneeId)}::uuid`,
     );
+  if (query.activity) {
+    const value = bind(query.activity);
+    clauses.push(`(name=${value} or component_name=${value})`);
+  }
   if (query.period) {
     const localDue = "(due_at at time zone timezone)";
     const localNow = "(now() at time zone timezone)";
@@ -101,17 +109,19 @@ export class MaintenanceStore implements OnModuleDestroy {
     const where = maintenanceWhere(subject, query);
     if (query.cursor) {
       where.values.push(query.cursor);
-      where.sql += ` and id>$${where.values.length}::uuid`;
+      // The cursor stays an id: its position is read from the same account-scoped row.
+      where.sql += ` and (${URGENCY})>(select ${URGENCY} from ${MAINTENANCE_READ_VIEW}
+        where account_id=$1::uuid and id=$${where.values.length}::uuid)`;
     }
     where.values.push(query.limit + 1);
     const rows = (
       await this.pool.query(
         `select id,machine_id as "machineId",branch_id as "branchId",machine_code as "machineCode",
-      machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,criticality,
+      machine_name as "machineName",branch_name as "branchName",activity_code as "activityCode",name,component_name as "componentName",criticality,
       (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",assignee_name as "assigneeName",row_version as "rowVersion",
       to_char(due_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "dueAt",
       to_char(alert_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
-      from ${MAINTENANCE_READ_VIEW} where ${where.sql} order by id limit $${where.values.length}`,
+      from ${MAINTENANCE_READ_VIEW} where ${where.sql} order by ${URGENCY} limit $${where.values.length}`,
         where.values,
       )
     ).rows;
@@ -125,8 +135,33 @@ export class MaintenanceStore implements OnModuleDestroy {
         scope.values,
       )
     ).rows;
+    const activities = (
+      await this.pool.query<{ name: string }>(
+        `select distinct v.name from (select name,component_name from ${MAINTENANCE_READ_VIEW}
+          where ${scope.sql}) a cross join lateral (values (a.name),(a.component_name)) v(name)
+         where v.name is not null order by v.name`,
+        scope.values,
+      )
+    ).rows.map((row) => row.name);
+    const place = maintenanceWhere(subject, {
+      limit: query.limit,
+      branchId: query.branchId,
+      machineId: query.machineId,
+    });
+    const totals = (
+      await this.pool.query(
+        `select count(*) filter (where ${maintenanceDueSql.overdue})::int as overdue,
+          count(*) filter (where ${maintenanceDueSql.upcoming})::int as upcoming,
+          count(*) filter (where status='in_progress')::int as "inProgress",
+          count(*) filter (where ${maintenanceDueSql.unassigned})::int as unassigned
+         from ${MAINTENANCE_READ_VIEW} where ${place.sql}`,
+        place.values,
+      )
+    ).rows[0];
     const items = rows.slice(0, query.limit);
     return maintenancePageSchema.parse({
+      activities,
+      totals,
       items,
       nextCursor: rows.length > query.limit ? items.at(-1)?.id : null,
       assignees,

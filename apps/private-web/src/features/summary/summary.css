@@ -24,10 +24,10 @@
 .summary-screen .ids-kpi__value {
   font: var(--font-heading-1);
 }
-.summary-maintenance-kpi .ids-kpi__value {
-  display: grid;
-  font: var(--font-heading-3);
-  gap: var(--space-1);
+.summary-task__assignee {
+  display: block;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
 }
 /* By the space available, not the viewport: at 200 % zoom the groups stack. */
 .summary-attention__groups {
@@ -84,9 +84,26 @@
   );
 }
 
-@media (max-width: 639px) {
+/* Narrow cards: the label takes the whole width and the icon sits by the total, so no word is
+   split (UXD-29). */
+@media (width < 80rem) {
+  .summary-screen .ids-kpi {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .summary-screen .ids-kpi > *,
+  .summary-screen .ids-kpi__label {
+    grid-column: 1 / -1;
+  }
   .summary-screen .ids-kpi__header {
-    flex-direction: column-reverse;
-    gap: var(--space-2);
+    display: contents;
+  }
+  .summary-screen .ids-kpi .ids-kpi__value {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .summary-screen .ids-kpi .ids-card__icon {
+    grid-column: 2;
+    grid-row: 2;
   }
 }

@@ -10,7 +10,7 @@ import { expectNoAxeViolations } from "../../components/base/axe.test-utils.js";
 import { SystemState } from "../status/system-state.js";
 import { DashboardLayout, KpiCard } from "./dashboard-layout.js";
 import { DetailLayout } from "./detail-layout.js";
-import { FilterPanel, ListLayout } from "./list-layout.js";
+import { FilterPanel, ListLayout, MoreFilters } from "./list-layout.js";
 import { MobileOperationalLayout } from "./mobile-operational-layout.js";
 import { PageHeader } from "./page-header.js";
 import { WizardLayout } from "./wizard-layout.js";
@@ -54,6 +54,22 @@ describe("PageHeader", () => {
     const title = screen.getByRole("heading", { level: 1 });
     expect(nav.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector(".ids-page-header")!.contains(nav)).toBe(false);
+  });
+});
+
+describe("MoreFilters", () => {
+  it("counts applied secondary filters while folded and announces its state", async () => {
+    render(
+      <MoreFilters active={2}>
+        <input aria-label="Responsable" />
+      </MoreFilters>,
+    );
+    const toggle = screen.getByRole("button", { name: "Más filtros (2)" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const fields = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(fields.contains(screen.getByRole("textbox", { name: "Responsable" }))).toBe(true);
   });
 });
 

@@ -34,22 +34,20 @@ test.describe("UXD-01 · Resumen", () => {
       await expect(page).toHaveTitle("Resumen · ICE24 OS");
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       const indicators = page.getByRole("region", { name: "Indicadores", exact: true });
-      await expect(indicators.getByRole("link")).toHaveCount(4);
+      await expect(indicators.getByRole("link")).toHaveCount(5);
       await expect(indicators.getByRole("link", { name: /Máquinas disponibles/ })).toContainText(
         "5",
       );
-      await expect(indicators.getByRole("link", { name: /Alertas sin enterado/ })).toContainText(
+      await expect(indicators.getByRole("link", { name: /Avisos sin enterado/ })).toContainText(
         "2",
       );
       await expect(indicators.getByRole("link", { name: /Tickets abiertos hoy/ })).toContainText(
         "4",
       );
-      await expect(indicators.getByRole("link", { name: /Mantenimientos/ })).toContainText(
-        "2 vencidos",
+      await expect(indicators.getByRole("link", { name: /Actividades vencidas/ })).toContainText(
+        "2",
       );
-      await expect(indicators.getByRole("link", { name: /Mantenimientos/ })).toContainText(
-        "9 próximos",
-      );
+      await expect(indicators.getByRole("link", { name: /Próximas a vencer/ })).toContainText("9");
       await expect(
         page.getByRole("region", { name: "Tablero operativo" }).getByRole("table"),
       ).toHaveCount(4);
@@ -88,10 +86,11 @@ test.describe("UXD-01 · Resumen", () => {
       for (const action of ["Asignar técnico", "Reportar falla", "Crear orden", "Ejecutar orden"])
         await expect(page.getByRole("button", { name: action, exact: true })).toHaveCount(0);
       for (const [name, href] of [
-        ["Máquinas disponibles", "/machines"],
-        ["Alertas sin enterado", "/notifications"],
-        ["Tickets abiertos hoy", "/maintenance/tickets"],
-        ["Mantenimientos", "/maintenance?view=list"],
+        ["Máquinas disponibles", "/machines?estado=available"],
+        ["Avisos sin enterado", "/notifications?filtro=urgentes-sin-enterado"],
+        ["Tickets abiertos hoy", "/maintenance/tickets?metric=open&from=2026-10-20&to=2026-10-20"],
+        ["Actividades vencidas", "/maintenance?view=list&due=overdue"],
+        ["Próximas a vencer", "/maintenance?view=list&due=upcoming"],
       ])
         await expect(
           page
@@ -114,7 +113,8 @@ test.describe("UXD-01 · Resumen", () => {
     await expect(page.locator("#main-content:visible")).toHaveAttribute("data-page-ready", "true");
     await expect(page.getByRole("link", { name: /Tickets abiertos hoy/ })).toContainText("4");
     await page.getByRole("link", { name: /Tickets abiertos hoy/ }).click();
-    await expect(page).toHaveURL(/\/maintenance\/tickets$/);
+    await expect(page).toHaveURL(/\/maintenance\/tickets\?metric=open&from=/);
+    await expect(page.getByText(/^4 tickets encontrados/)).toBeVisible();
     await expect(page.getByRole("link", { name: /TKT-000001/ }).first()).toBeVisible();
   });
   test("vacío y error son distintos; el error conserva el folio y nunca muestra cero", async ({

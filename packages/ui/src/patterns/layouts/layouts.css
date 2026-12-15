@@ -65,6 +65,8 @@
 }
 
 .ids-page-header__text {
+  /* The text gives way before the actions wrap under it. */
+  flex: 1 1 20rem;
   display: grid;
   min-width: 0;
   gap: var(--space-1);
@@ -107,6 +109,17 @@
 
 /* ---------------------------------------------------------------- List */
 
+/* Desktop: the header, the totals and the first results share one screen (UXD-29). */
+@media (width >= 48rem) {
+  .ids-list-layout {
+    gap: var(--space-3);
+  }
+
+  .ids-list-layout__filters {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
 .ids-list-layout__summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -134,6 +147,35 @@
 .ids-list-layout__filter-fields > * {
   flex: 1 1 12rem;
   max-width: 20rem;
+}
+
+/* Its fields take part in the parent row or grid as if the wrapper did not exist. */
+.ids-more-filters {
+  display: contents;
+}
+
+.ids-more-filters__toggle {
+  display: none;
+}
+
+.ids-list-layout__filter-fields > .ids-more-filters > * {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+@media (48rem <= width < 80rem) {
+  .ids-more-filters__toggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .ids-list-layout__filter-fields > .ids-more-filters__toggle {
+    flex: 0 0 auto;
+  }
+
+  .ids-more-filters:not([data-open]) {
+    display: none;
+  }
 }
 
 /* Applied filters remain outside the field group folded on mobile. */
