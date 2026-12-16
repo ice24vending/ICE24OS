@@ -59,7 +59,7 @@ test.describe("UXD-15 · Marco común", () => {
         ],
         [
           { name: "Calendario de mantenimiento", path: "/maintenance?view=calendar" },
-          { name: "Actividades programadas", path: "/maintenance?view=list" },
+          { name: "Actividades de mantenimiento", path: "/maintenance?view=list" },
           { name: "Tickets de mantenimiento", path: "/maintenance/tickets" },
           { name: "Órdenes de trabajo", path: "/maintenance/work-orders" },
         ],

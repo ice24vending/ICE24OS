@@ -83,12 +83,37 @@ export const byAttention = (a: WorkOrder, b: WorkOrder) =>
   (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999") ||
   a.folio.localeCompare(b.folio, "es-MX", { numeric: true });
 
-const dueDate = (order: WorkOrder) =>
-  order.dueAt
-    ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
-    : "Sin fecha";
+const ORDER_ZONE = "America/Mexico_City";
+function Deadline({
+  order,
+  now,
+  card = false,
+}: {
+  order: WorkOrder;
+  now: number | undefined;
+  card?: boolean;
+}) {
+  if (!order.dueAt) return <span>{card ? "Fecha límite: Sin fecha" : "Sin fecha"}</span>;
+  return (
+    <div className="work-order-deadline">
+      <details>
+        <summary>
+          {card && "Fecha límite: "}
+          <time dateTime={order.dueAt}>
+            {formatOperationalDate(order.dueAt, ORDER_ZONE, { dateOnly: true })}
+          </time>
+          <span className="ids-visually-hidden"> · Hora y zona de {order.folio}</span>
+        </summary>
+        <span>{formatOperationalDate(order.dueAt, ORDER_ZONE)} (Ciudad de México)</span>
+      </details>
+      <TimingTag order={order} now={now} />
+    </div>
+  );
+}
 const stateTag = (order: WorkOrder) => (
-  <StatusTag tone={STATE_TONES[order.state]}>{ORDER_LABELS[order.state]}</StatusTag>
+  <StatusTag family="status" tone={STATE_TONES[order.state]}>
+    {ORDER_LABELS[order.state]}
+  </StatusTag>
 );
 function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }) {
   if (
@@ -98,19 +123,25 @@ function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }
   )
     return null;
   if (now >= Date.parse(order.dueAt))
-    return order.state === "overdue" ? null : (
-      <StatusTag tone="warning">Fecha límite superada</StatusTag>
+    return (
+      <StatusTag family="due" tone="warning">
+        Fecha límite superada
+      </StatusTag>
     );
   return order.alertAt !== null &&
     now >= Date.parse(order.alertAt) &&
     order.state !== "upcoming" ? (
-    <StatusTag tone="info">En periodo de aviso</StatusTag>
+    <StatusTag family="due" tone="info">
+      En periodo de aviso
+    </StatusTag>
   ) : null;
 }
 function PriorityTag({ order }: { order: WorkOrder }) {
   const priority = PRIORITY[orderPriority(order) ?? ""];
   return priority ? (
-    <StatusTag tone={priority.tone}>{priority.label}</StatusTag>
+    <StatusTag family="priority" tone={priority.tone}>
+      {priority.label}
+    </StatusTag>
   ) : (
     <span>Sin prioridad</span>
   );
@@ -141,12 +172,7 @@ const orderColumns = (now: number | undefined): readonly TableColumn<WorkOrder>[
     id: "due",
     header: "Fecha límite",
     // The date carries its own warning: «Programado» is the progress, not the deadline.
-    cell: (order) => (
-      <div className="work-order-card__tags">
-        <span>{dueDate(order)}</span>
-        <TimingTag order={order} now={now} />
-      </div>
-    ),
+    cell: (order) => <Deadline order={order} now={now} />,
     sortValue: (o) => o.dueAt,
   },
   {
@@ -249,6 +275,8 @@ export function WorkOrdersCollection({
   const cancelled = groups[CANCELLED_GROUP]!;
   const table = (group: (typeof groups)[number]) => (
     <Table
+      className="work-order-table"
+      density="compact"
       caption={`${group.label}: ${countLabel(group.orders.length)}`}
       captionHidden
       columns={columns}
@@ -272,8 +300,7 @@ export function WorkOrdersCollection({
           <p>
             {order.machineCode} · {order.definition.name}
           </p>
-          <p>Fecha límite: {dueDate(order)}</p>
-          <TimingTag order={order} now={now} />
+          <Deadline order={order} now={now} card />
           <p>Responsable: {order.assigneeName}</p>
           <div className="work-order-card__tags">
             {stateTag(order)}
@@ -305,7 +332,7 @@ export function WorkOrdersCollection({
           value={view}
           onChange={onViewChange}
           label="Vista de órdenes"
-          labels={{ lista: "Tabla", bloques: "Tablero" }}
+          labels={{ lista: "Lista", bloques: "Tablero" }}
         />
       </div>
       {view === "lista" ? (
@@ -388,7 +415,7 @@ export function WorkOrdersCollection({
                 onShowCancelledChange?.(!expanded);
               }}
             >
-              Anuladas · {countLabel(cancelled.orders.length)}
+              Anuladas · {groupCount(cancelled)}
             </Button>
           </h2>
           <div id={`${id}-cancelled-content`} hidden={!expanded}>

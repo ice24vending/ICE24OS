@@ -1,13 +1,10 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { loadActivities } from "../../../features/maintenance/load-activities";
 import Loading from "./loading";
 import { upstreamCorrelation } from "../../../server/bff/responses";
 import { demoStateOf } from "../../../server/demo/session";
-import {
-  maintenanceQuerySchema,
-  maintenancePageSchema,
-  type MaintenanceQuery,
-} from "@ice24/contracts";
+import { maintenanceQuerySchema, type MaintenanceQuery } from "@ice24/contracts";
 import { readBrowserSession } from "../../../server/session/session";
 import { callPrivateApi } from "../../../server/session/supabase-auth";
 import { guardDestination, loadAccountShell } from "../../../server/account/shell";
@@ -73,34 +70,33 @@ async function MaintenanceContent({
   const query = new URLSearchParams(
     Object.entries(filters).map(([key, value]) => [key, String(value)]),
   );
-  const response = parsed.success
-    ? await callPrivateApi(`maintenance/activities?${query}`, session, {
-        signal: AbortSignal.timeout(10000),
-      }).catch(() => null)
-    : null;
-  const page = response?.ok
-    ? maintenancePageSchema.safeParse(await response.json().catch(() => null))
-    : null;
+  const { response, page } = parsed.success
+    ? await loadActivities(query, params.view !== "list", (current) =>
+        callPrivateApi(`maintenance/activities?${current}`, session, {
+          signal: AbortSignal.timeout(10000),
+        }),
+      )
+    : { response: null, page: undefined };
   return (
     <RoutedScheduledScreen
       key={session.contextId}
       lockedMachineId={session.focus?.machineId ?? undefined}
       lockedBranchId={session.focus?.branchId ?? undefined}
       today={requestToday()}
-      items={page?.success ? page.data.items : []}
-      nextCursor={page?.success ? page.data.nextCursor : null}
+      items={page ? page.items : []}
+      nextCursor={page ? page.nextCursor : null}
       filters={filters}
       validationError={parsed.success ? undefined : parsed.error.issues[0]?.message}
       assigneeOptions={
-        page?.success
-          ? page.data.assignees.map((person) => ({
+        page
+          ? page.assignees.map((person) => ({
               value: person.id,
               label: person.name ?? "Responsable no disponible",
             }))
           : []
       }
-      activityOptions={page?.success ? page.data.activities : []}
-      totals={page?.success ? page.data.totals : undefined}
+      activityOptions={page ? page.activities : []}
+      totals={page ? page.totals : undefined}
       calendar={params.view !== "list"}
       canAssign={shell.capabilities?.permissions.includes("maintenance.orders-assign") ?? false}
       canReadMachines={shell.destinations.some((destination) => destination.key === "machines")}
@@ -109,7 +105,7 @@ async function MaintenanceContent({
           ? "offline"
           : response?.status === 403
             ? "forbidden"
-            : page?.success || !parsed.success
+            : page || !parsed.success
               ? undefined
               : "error"
       }

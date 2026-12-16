@@ -79,7 +79,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "completed",
       );
       expect(new URL(page.url()).searchParams.get("state")).toBe("completed");
-      await page.getByRole("radio", { name: "Tabla", exact: true }).check();
+      await page.getByRole("radio", { name: "Lista", exact: true }).check();
       await expect(page).toHaveURL(/vista=lista/);
       await ready(page);
       await expect(page.locator(".work-order-count")).toHaveText(
@@ -89,7 +89,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "Completado",
       );
 
-      const list = page.getByRole("radio", { name: "Tabla", exact: true });
+      const list = page.getByRole("radio", { name: "Lista", exact: true });
       const board = page.getByRole("radio", { name: "Tablero", exact: true });
       await list.focus();
       await list.press("ArrowRight");
@@ -97,7 +97,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(board).toBeFocused();
       await expect(page).toHaveURL(/vista=bloques/);
       // Click the far end of the visible label, outside the radio itself.
-      const listLabel = page.locator(".ids-view-switcher label").filter({ hasText: "Tabla" });
+      const listLabel = page.locator(".ids-view-switcher label").filter({ hasText: "Lista" });
       const box = await listLabel.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       expect(box!.width).toBeGreaterThanOrEqual(44);

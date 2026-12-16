@@ -4,6 +4,8 @@ import { afterEach, expect, it } from "vitest";
 import { MaintenanceMachineLink } from "./machine-link";
 afterEach(cleanup);
 const item = {
+  id: "10000000-0000-4000-8000-000000000001",
+  name: "Revisar condensador",
   machineId: "c0000000-0000-4000-8000-000000000001",
   machineCode: "ICE24-001",
   machineName: "Centro",

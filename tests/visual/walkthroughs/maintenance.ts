@@ -59,7 +59,7 @@ export const walkthroughs: readonly Walkthrough[] = [
         label:
           "Abrir el enlace de máquina con teclado: expediente seleccionado, enfocado y visible en Máquinas",
         path: "/maintenance?view=list",
-        heading: "Actividades programadas",
+        heading: "Actividades de mantenimiento",
         interaction: "machine-record",
       },
     ],
@@ -91,12 +91,12 @@ export const walkthroughs: readonly Walkthrough[] = [
       {
         label: "2. Consultar el listado de próximos",
         path: "/maintenance?view=list&period=next7days",
-        heading: "Actividades programadas",
+        heading: "Actividades de mantenimiento",
       },
       {
         label: "3. Quitar el periodo y consultar vencidos",
         path: "/maintenance?view=list&due=overdue",
-        heading: "Actividades programadas",
+        heading: "Actividades de mantenimiento",
       },
     ],
   },

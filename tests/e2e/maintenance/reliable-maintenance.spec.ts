@@ -159,5 +159,5 @@ test("UXD-16 rejects invalid URL dates with an actionable message", async ({
   await expect(page.getByRole("alert", { name: "Revisa el rango de fechas" })).toContainText(
     "igual o posterior",
   );
-  await expect(page.getByRole("heading", { name: "Actividades programadas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Actividades de mantenimiento" })).toBeVisible();
 });

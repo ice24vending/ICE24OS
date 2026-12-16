@@ -5,7 +5,7 @@ import {
   maintenanceSummarySchema,
   type MaintenanceQuery,
 } from "@ice24/contracts";
-import { MAINTENANCE_READ_VIEW } from "@ice24/database";
+import { MAINTENANCE_READ_VIEW, WORK_ORDER_SCOPE_SQL } from "@ice24/database";
 import { ForbiddenException, Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Pool } from "pg";
 import type { SecurityRequest } from "../../../common/security/security-request.js";
@@ -107,11 +107,26 @@ export class MaintenanceStore implements OnModuleDestroy {
     const subject = this.subject(request);
     const query = maintenanceQuerySchema.parse(input);
     const where = maintenanceWhere(subject, query);
+    const scope = maintenanceWhere(subject, { limit: query.limit });
+    const canReadOrders = authorize(subject, {
+      accountId: subject.membershipAccountId,
+      permission: "maintenance.orders-read",
+      classification: "CONFIDENTIAL",
+      operation: "READ",
+    }).allowed;
+    // activity_id is unique. The order keeps its original branch on machine transfers.
+    const linkedOrders = canReadOrders
+      ? `left join (
+          select w.activity_id as origin_id, w.machine_id as origin_machine,
+            jsonb_build_object('id',w.id,'folio',w.folio) as "workOrder"
+          from maintenance.work_orders w where ${WORK_ORDER_SCOPE_SQL}
+        ) linked on linked.origin_id=a.id and linked.origin_machine=a.machine_id`
+      : "";
     if (query.cursor) {
       where.values.push(query.cursor);
       // The cursor stays an id: its position is read from the same account-scoped row.
       where.sql += ` and (${URGENCY})>(select ${URGENCY} from ${MAINTENANCE_READ_VIEW}
-        where account_id=$1::uuid and id=$${where.values.length}::uuid)`;
+        where ${scope.sql} and id=$${where.values.length}::uuid)`;
     }
     where.values.push(query.limit + 1);
     const rows = (
@@ -121,13 +136,14 @@ export class MaintenanceStore implements OnModuleDestroy {
       (${maintenanceStateSql}) as state,timezone,assignee_id as "assigneeId",assignee_name as "assigneeName",row_version as "rowVersion",
       to_char(due_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "dueAt",
       to_char(alert_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "alertAt"
-      from ${MAINTENANCE_READ_VIEW} where ${where.sql} order by ${URGENCY} limit $${where.values.length}`,
+      ${canReadOrders ? ',linked."workOrder"' : ""}
+      from ${MAINTENANCE_READ_VIEW} a ${linkedOrders}
+      where ${where.sql} order by ${URGENCY} limit $${where.values.length}`,
         where.values,
       )
     ).rows;
     // Only people already referenced by readable activities. No user-directory permission,
     // no truncation to this page, and no filter-dependent disappearance of the selected name.
-    const scope = maintenanceWhere(subject, { limit: query.limit });
     const assignees = (
       await this.pool.query(
         `select distinct assignee_id as id,assignee_name as name from ${MAINTENANCE_READ_VIEW}
@@ -158,7 +174,9 @@ export class MaintenanceStore implements OnModuleDestroy {
         place.values,
       )
     ).rows[0];
-    const items = rows.slice(0, query.limit);
+    const items = rows
+      .slice(0, query.limit)
+      .map(({ workOrder, ...activity }) => (workOrder ? { ...activity, workOrder } : activity));
     return maintenancePageSchema.parse({
       activities,
       totals,

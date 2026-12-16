@@ -46,6 +46,16 @@ import {
   type TicketsAccess,
 } from "./model";
 
+type Totals = Partial<Record<keyof typeof METRICS, number | undefined>>;
+
+// The API summary is global. With location or date filters, ask each destination
+// for its authorized total, independent of its cursor and the visible rows.
+function metricScope(query: string) {
+  const params = new URLSearchParams(query);
+  for (const key of ["metric", "state", "priority", "cursor", "limit", "sort"]) params.delete(key);
+  return params.toString();
+}
+
 export function TicketsListScreen({ contextId, permissions, demoOffline = false }: TicketsAccess) {
   const params = useSearchParams();
   const change = useFilterQuery(LIST_PATH);
@@ -59,9 +69,37 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
   const query = ticketQuery(listParams).toString();
   const [result, setResult] = useState<{ query: string; data?: TicketPage; failure?: Failure }>();
   const [attempt, setAttempt] = useState(0);
+  const scope = metricScope(query);
+  const [scoped, setScoped] = useState<{ scope: string; attempt: number; totals: Totals }>();
+  useEffect(() => {
+    if (!scope || demoOffline) return;
+    const controller = new AbortController();
+    const readTotal = async (metric: string) => {
+      const response = await request(
+        `/api/tickets?${scope}&metric=${metric}&limit=1`,
+        { headers: { "x-ice24-workspace-context": contextId }, signal: controller.signal },
+        "No fue posible consultar el indicador.",
+      );
+      return ticketPageSchema.parse(await response.json()).total;
+    };
+    void Promise.all(
+      Object.keys(METRICS).map(
+        async (key) => [key, await readTotal(key).catch(() => undefined)] as const,
+      ),
+    ).then((entries) => {
+      if (!controller.signal.aborted)
+        setScoped({ scope, attempt, totals: Object.fromEntries(entries) });
+    });
+    return () => controller.abort();
+  }, [contextId, scope, attempt, demoOffline]);
   const [pending, setPending] = useState(true);
   const loading = !demoOffline && (pending || result?.query !== query);
   const data = result?.query === query ? result.data : undefined;
+  const totals = scope
+    ? scoped?.scope === scope && scoped.attempt === attempt
+      ? scoped.totals
+      : undefined
+    : data?.summary;
   const filterOptions = result?.data?.filters;
   const failure: Failure | undefined = demoOffline
     ? { kind: "offline", message: "Necesitas conexión para consultar los tickets.", status: 0 }
@@ -141,13 +179,19 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       id: "priority",
       header: "Prioridad",
       cell: (row) => (
-        <StatusTag tone={PRIORITIES[row.priority].tone}>{PRIORITIES[row.priority].label}</StatusTag>
+        <StatusTag family="priority" tone={PRIORITIES[row.priority].tone}>
+          {PRIORITIES[row.priority].label}
+        </StatusTag>
       ),
     },
     {
       id: "state",
       header: "Estado",
-      cell: (row) => <StatusTag tone={ticketState(row).tone}>{ticketState(row).label}</StatusTag>,
+      cell: (row) => (
+        <StatusTag family="status" tone={ticketState(row).tone}>
+          {ticketState(row).label}
+        </StatusTag>
+      ),
     },
     {
       id: "reporter",
@@ -157,14 +201,20 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
     {
       id: "age",
       header: "Antigüedad",
-      cell: (row) => ticketAge(row.createdAt, data?.summary?.asOf ?? row.createdAt),
+      cell: (row) => (data?.summary ? ticketAge(row.createdAt, data.summary.asOf) : "Sin dato"),
     },
     {
       id: "assigned",
-      header: "Asignado a",
+      header: "Responsable",
       cell: (row) =>
-        row.assignedTo?.name ??
-        (["completed", "cancelled"].includes(row.state) ? "Sin asignar" : <Unassigned />),
+        row.assignedTo?.name.trim() ||
+        (row.workOrderId || row.assignedTo ? (
+          "Responsable no disponible"
+        ) : ["completed", "cancelled"].includes(row.state) ? (
+          "Sin asignar"
+        ) : (
+          <Unassigned />
+        )),
     },
   ];
   const selectedMachine = params.get("machineId");
@@ -213,13 +263,13 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
             <MetricLinks
               label="Resumen de tickets"
               action="Ver tickets"
-              loading={loading}
+              loading={loading || (!!scope && !totals && !failure)}
               items={Object.entries(METRICS).map(([key, label]) => {
                 const values = { metric: metric === key ? "" : key, state: "", priority: "" };
                 return {
                   id: key,
                   label,
-                  value: data?.summary?.[key as keyof typeof METRICS],
+                  value: failure ? undefined : totals?.[key as keyof typeof METRICS],
                   current: metric === key,
                   href: changeFilters(new URLSearchParams(params), values),
                   onSelect: () => change(values),
@@ -227,7 +277,10 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               })}
             />
             <p className="uxd-tickets__hint">
-              Totales de todos tus tickets, sin filtros. «Alta prioridad» incluye los críticos.
+              {scope
+                ? "Totales de la selección de sucursal, máquina y fechas."
+                : "Totales de todos tus tickets."}{" "}
+              «Alta prioridad» incluye los críticos.
             </p>
           </div>
         }
@@ -357,7 +410,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
           <div ref={table}>
             <Table
               caption="Tickets"
-              captionHidden
+              density="compact"
               columns={columns}
               rows={data.items}
               getRowId={(row) => row.id}

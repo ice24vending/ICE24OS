@@ -36,7 +36,11 @@ export class MaintenanceController {
     classification: "CONFIDENTIAL",
     operation: "READ",
   })
-  @ApiOperation({ summary: "Scheduled maintenance scoped by account, branch and machine" })
+  @ApiOperation({
+    summary: "Scheduled maintenance scoped by account, branch and machine",
+    description:
+      "workOrder contains only id and folio, omitted without a linked order in the caller's order read scope.",
+  })
   @ApiQuery({
     name: "state",
     required: false,

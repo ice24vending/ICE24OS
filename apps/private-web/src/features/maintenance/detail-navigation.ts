@@ -10,7 +10,7 @@ export function maintenanceReturn(
   if (path) {
     const url = new URL(path, "https://ice24.invalid");
     const labels: Record<string, string> = {
-      "/maintenance": url.searchParams.get("view") === "calendar" ? "calendario" : "actividades",
+      "/maintenance": url.searchParams.get("view") === "calendar" ? "el calendario" : "actividades",
       "/maintenance/tickets": "tickets",
       "/maintenance/work-orders": "órdenes",
     };

@@ -12,10 +12,7 @@ import {
   MoreFilters,
   PageWidth,
   Select,
-  StatusTag,
   SystemState,
-  Table,
-  type TableColumn,
   type SystemStateKind,
 } from "@ice24/ui";
 import {
@@ -26,82 +23,17 @@ import {
 } from "@ice24/contracts";
 import { MaintenanceMachineFilter } from "./machine-filter";
 import { MetricLinks } from "../navigation/metric-links";
-import { SECTION_PARAM } from "../machines/detail-model";
-import { Unassigned } from "../shared/unassigned";
+import { listOrigin } from "../navigation/return-focus";
+import { ActivityTable } from "./activity-table";
 import { MaintenanceCalendar } from "./maintenance-calendar";
-import { MaintenanceMachineLink } from "./machine-link";
 import { MaintenanceNavigation } from "./maintenance-navigation";
-import {
-  MAINTENANCE_LABELS,
-  maintenanceTone as tone,
-  assignableActivity,
-} from "./maintenance-status";
+import { MAINTENANCE_LABELS } from "./maintenance-status";
 export { MAINTENANCE_LABELS } from "./maintenance-status";
 import { useAccountAccess } from "../account-shell/access-provider";
 
 const subscribe = () => () => undefined;
 const clientReady = () => true;
 const serverReady = () => false;
-
-const date = (row: ScheduledActivity) =>
-  row.dueAt
-    ? new Intl.DateTimeFormat("es-MX", { timeZone: row.timezone, dateStyle: "medium" }).format(
-        new Date(row.dueAt),
-      )
-    : "Por uso o condición";
-const columns = (canReadMachines: boolean): readonly TableColumn<ScheduledActivity>[] => [
-  {
-    id: "machine",
-    header: "Máquina",
-    cell: (r) => (
-      <div className="maintenance-machine-cell">
-        <MaintenanceMachineLink item={r} canRead={canReadMachines} />
-        <span>Sucursal: {r.branchName}</span>
-      </div>
-    ),
-    mobile: "title",
-  },
-  {
-    id: "activity",
-    header: "Actividad",
-    cell: (r) => (
-      <div className="maintenance-machine-cell">
-        {r.name}
-        {r.componentName && <span>Componente: {r.componentName}</span>}
-        {canReadMachines && (
-          <a
-            className="maintenance-machine-link"
-            href={`/machines/${r.machineId}?${SECTION_PARAM}=frequencies`}
-          >
-            Ver frecuencia
-            <span className="ids-visually-hidden">
-              {" "}
-              de {r.name}, {r.machineCode}
-            </span>
-          </a>
-        )}
-      </div>
-    ),
-  },
-  { id: "date", header: "Vencimiento local", cell: date },
-  {
-    id: "status",
-    header: "Estado",
-    cell: (r) => <StatusTag tone={tone(r.state)}>{MAINTENANCE_LABELS[r.state]}</StatusTag>,
-  },
-  {
-    id: "assignee",
-    header: "Responsable",
-    cell: (r) =>
-      r.assigneeId ? (
-        (r.assigneeName ?? "Responsable no disponible")
-      ) : r.state === "completed" || r.state === "cancelled" ? (
-        "Sin asignar"
-      ) : (
-        <Unassigned />
-      ),
-  },
-];
 
 export interface ScheduledScreenProps {
   today: string;
@@ -185,7 +117,9 @@ export function ScheduledScreen({
   for (const [key, value] of Object.entries(filters))
     if (value !== undefined) appliedQuery.set(key, String(value));
   appliedQuery.set("view", calendar ? "calendar" : "list");
+  appliedQuery.delete("volverA");
   const source = appliedQuery.toString();
+  const origin = listOrigin("/maintenance", source);
   const [pending, setPending] = useState({ source, query: source });
   if (pending.source !== source) setPending({ source, query: source });
   const query = new URLSearchParams(pending.source === source ? pending.query : source);
@@ -338,7 +272,11 @@ export function ScheduledScreen({
   }));
   const metric = (id: string, label: string, value: number | undefined) => {
     const key = id in DUE_LABELS ? "due" : "state";
-    const current = query.get(key) === id;
+    const current =
+      query.get(key) === id &&
+      !["activity", "assigneeId", "period", key === "state" ? "due" : "state"].some((other) =>
+        query.has(other),
+      );
     const next = new URLSearchParams(query);
     // A total counts the branch and machine only: leaving another filter on would not match it.
     for (const name of ["state", "due", "assigneeId", "activity", "period", "from", "to", "cursor"])
@@ -371,11 +309,12 @@ export function ScheduledScreen({
       id="main-content"
       className="maintenance-screen"
       aria-busy={filtering || undefined}
-      data-page-ready={ready ? "true" : undefined}
+      data-page-ready={String(ready && !filtering)}
     >
       <ListLayout
-        title={calendar ? "Calendario de mantenimiento" : "Actividades programadas"}
-        description="Consulta las actividades y sus fechas locales en cada sucursal."
+        title={calendar ? "Calendario de mantenimiento" : "Actividades de mantenimiento"}
+        filtersFirst
+        description="Los indicadores corresponden a la sucursal y máquina seleccionadas, en todas las fechas."
         activeFilters={activeFilters}
         filterChips={chips}
         onClearFilters={clearFilters}
@@ -387,9 +326,11 @@ export function ScheduledScreen({
           />
         }
         summary={
-          !failure && (
+          !failure &&
+          !validationError && (
             <MetricLinks
               label="Resumen de actividades"
+              loading={filtering}
               action="Ver actividades"
               items={[
                 metric("overdue", "Vencidas", totals?.overdue),
@@ -531,17 +472,21 @@ export function ScheduledScreen({
             {rangeError}
           </Banner>
         )}
-        <p className="maintenance-summary">
-          {items.length} {items.length === 1 ? "actividad" : "actividades"} en esta página, primero
-          las de fecha más antigua.{" "}
-          {activeFilters > 0 &&
-            `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
-          {filters.period === "custom"
-            ? "Sólo las fechas elegidas, completas y en la hora de cada sucursal."
-            : filters.period
-              ? "Incluye también los atrasos pendientes."
-              : "Todas las fechas."}
-        </p>
+        {!failure && !validationError && (
+          <p className="maintenance-summary">
+            {items.length} {items.length === 1 ? "actividad" : "actividades"}{" "}
+            {calendar
+              ? "en el calendario."
+              : "en esta página, primero las abiertas por fecha de vencimiento."}{" "}
+            {activeFilters > 0 &&
+              `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
+            {filters.period === "custom"
+              ? "Sólo las fechas elegidas, completas y en la hora de cada sucursal."
+              : filters.period
+                ? "Incluye también los atrasos pendientes."
+                : "Todas las fechas."}
+          </p>
+        )}
         {readOnly && <SystemState kind="read_only" />}
         {failure ? (
           <SystemState
@@ -575,6 +520,7 @@ export function ScheduledScreen({
           />
         ) : calendar ? (
           <MaintenanceCalendar
+            origin={origin}
             items={items}
             today={today}
             canAssign={Boolean(canAssign && !readOnly && online)}
@@ -582,53 +528,14 @@ export function ScheduledScreen({
             partial={Boolean(nextCursor)}
           />
         ) : (
-          <div
-            onFocusCapture={(event) => {
-              // Reveal the whole action cell, including padding, in a local horizontal scroll.
-              // Keyboard only: on a mouse press the scroll moved the link before the release and
-              // the click landed on the cell (UXD-28).
-              if (event.target instanceof HTMLElement && event.target.matches(":focus-visible"))
-                event.target
-                  .closest("td")
-                  ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-            }}
-          >
-            <p className="maintenance-table-hint">
-              Desplaza la tabla horizontalmente para ver todas las columnas.
-            </p>
-            <Table
-              className="maintenance-activities-table"
-              density="compact"
-              columns={
-                canAssign
-                  ? [
-                      ...columns(canReadMachines),
-                      {
-                        id: "assign",
-                        header: "Orden",
-                        cell: (r: ScheduledActivity) =>
-                          assignableActivity(r.state) && !r.assigneeId && !readOnly ? (
-                            <ButtonLink
-                              variant="secondary"
-                              icon="user-plus"
-                              href={`/maintenance/work-orders/new?sourceType=activity&sourceId=${r.id}`}
-                            >
-                              Asignar técnico
-                            </ButtonLink>
-                          ) : (
-                            <span>{r.assigneeId ? "Asignada" : "Sin acciones pendientes"}</span>
-                          ),
-                      },
-                    ]
-                  : columns(canReadMachines)
-              }
-              rows={items}
-              getRowId={(r) => r.id}
-              caption="Actividades de mantenimiento del contexto activo"
-            />
-          </div>
+          <ActivityTable
+            items={items}
+            canAssign={Boolean(canAssign && !readOnly && online)}
+            canReadMachines={canReadMachines}
+            origin={origin}
+          />
         )}
-        {nextCursor && (
+        {!failure && !validationError && nextCursor && (
           <ButtonLink
             variant="secondary"
             icon="chevron-right"
