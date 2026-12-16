@@ -190,7 +190,9 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         );
       });
     }
-    test("menu: Documentos before Mi cuenta with unchanged mobile shortcuts", async ({ page }) => {
+    test("menu: Documentos precedes Administración and the mobile shortcuts include Perfil", async ({
+      page,
+    }) => {
       const route = REVIEW_ROUTES.find((item) => item.id === "resumen")!;
       await open(page, route, {
         id: "platform",
@@ -202,18 +204,32 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         width < 1024
           ? page.getByRole("dialog", { name: "Menú", exact: true })
           : page.locator("#shell-sidebar");
-      const links = await menu.getByRole("link").allTextContents();
-      const files = links.findIndex((label) => label.includes("Archivos privados"));
-      expect(files).toBeGreaterThan(
-        links.findIndex((label) => label.includes("Administración ICE24")),
+      const parents = menu.locator(".shell-menu__parent");
+      await expect(parents).toHaveText([
+        "Sucursales",
+        "Máquinas",
+        "Mantenimiento",
+        "Documentos",
+        "Administración",
+      ]);
+      await menu.getByRole("button", { name: "Administración", exact: true }).click();
+      await expect(menu.getByRole("list", { name: "Administración" }).getByRole("link")).toHaveText(
+        [
+          "Configuración",
+          "Usuarios",
+          "Transferencias",
+          "Suscripción",
+          "Auditoría",
+          "Centro de trabajos",
+          "Administración ICE24",
+        ],
       );
-      expect(files + 1).toBe(links.findIndex((label) => label.includes("Perfil")));
       if (width === 360) {
         await expect(
           page
             .getByRole("navigation", { name: "Navegación inferior" })
             .getByRole("link", { includeHidden: true }),
-        ).toHaveText(["Resumen", "Máquinas", "Mantenimiento", "Archivos privados"]);
+        ).toHaveText(["Resumen", "Máquinas", "Mantenimiento", "Perfil"]);
       }
       expect(await seriousViolations(page)).toEqual([]);
       await expect(page).toHaveScreenshot(`uxd14-menu--${width}.png`, screenshotOptions);

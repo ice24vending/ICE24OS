@@ -67,7 +67,10 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await page.getByRole("link", { name: "Calendario", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Mantenimiento", exact: true })
+        .getByRole("link", { name: "Calendario", exact: true })
+        .click();
       await expect(page).toHaveURL(/view=calendar/);
       expect(new URL(page.url()).searchParams.get("due")).toBe("overdue");
       expect(new URL(page.url()).searchParams.get("period")).toBe("next7days");

@@ -8,6 +8,7 @@ import {
   OfflineBanner,
   ReadOnlyBanner,
 } from "../../features/account-shell/access-provider";
+import { helpTips } from "../../features/navigation/help-tips";
 import { PrivateShell } from "../../features/navigation/private-shell";
 import { AccountPage } from "../../features/account-shell/account-page";
 import { PendingOperationsBanner } from "../../components/system-state/pending-banner";
@@ -59,6 +60,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     >
       <PrivateShell
         destinations={shell.destinations}
+        tips={helpTips(shell.destinations, shell.capabilities)}
         menuAvailable={shell.capabilities !== null}
         userName={shell.userName}
         contextId={session.contextId}

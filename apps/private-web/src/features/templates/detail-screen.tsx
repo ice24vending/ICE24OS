@@ -77,7 +77,7 @@ export function DetailScreen({
         breadcrumbs={
           baseExample
             ? [
-                { label: "Plantillas", href: "/plantillas" },
+                { label: "Ejemplos de interfaz", href: "/plantillas" },
                 { label: "Máquinas", href: backHref },
                 { label: machine?.name ?? "Detalle" },
               ]

@@ -2,7 +2,7 @@ import { ButtonLink, Card, PageHeader } from "@ice24/ui";
 
 import { requireTemplates } from "../../../server/demo/templates";
 
-export const metadata = { title: "Plantillas" };
+export const metadata = { title: "Ejemplos de interfaz" };
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +34,15 @@ const TEMPLATES = [
   },
 ] as const;
 
-/** Index of the demo-only «Plantillas» (F6-09/F6-10): one example screen per layout. */
+/** Index of the demo-only «Ejemplos de interfaz» (F6-09/F6-10): one example screen per layout. */
 export default async function TemplatesPage() {
   await requireTemplates();
   return (
     <main id="main-content" className="private-shell template-screen">
       <PageHeader
         eyebrow="Solo en modo demo"
-        title="Plantillas"
-        description="Una pantalla de ejemplo por layout, con datos ficticios de máquinas de hielo. Con el panel Demo se fuerza cada estado: «Conexión» (carga lenta, error, sin conexión), «Estado de la cuenta» (modo lectura) y «Escenario de plantillas» (vacío, sin permiso, conflicto)."
+        title="Ejemplos de interfaz"
+        description="Explora las pantallas con datos ficticios de máquinas de hielo. En el panel Demo puedes simular una conexión lenta, trabajar en modo lectura o elegir un escenario de ejemplos sin datos, sin permiso o con un conflicto."
       />
       <ul className="template-index">
         {TEMPLATES.map((template) => (

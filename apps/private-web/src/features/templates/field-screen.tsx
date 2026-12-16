@@ -92,7 +92,7 @@ export function FieldScreen({ data }: { data: TemplateData }) {
     <main id="main-content" className="private-shell template-screen template-screen--field">
       <MobileOperationalLayout
         backHref="/plantillas"
-        backLabel="Plantillas"
+        backLabel="Ejemplos de interfaz"
         title="OT-00241 · Mantenimiento preventivo"
         subtitle={machine ? `${machine.code} · ${machine.name}` : undefined}
         statusBar={

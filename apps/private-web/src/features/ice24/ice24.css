@@ -48,15 +48,3 @@
   height: auto;
   clip-path: none;
 }
-
-/* Keep the existing shell within the viewport for these administrative screens at 200%. */
-.shell:has(.ice24-screen) .shell-topbar__actions {
-  min-width: 0;
-  flex-shrink: 1;
-}
-.shell:has(.ice24-screen) .shell-user {
-  min-width: var(--size-touch-target);
-}
-.shell:has(.ice24-screen) .shell-user__name {
-  min-width: 0;
-}

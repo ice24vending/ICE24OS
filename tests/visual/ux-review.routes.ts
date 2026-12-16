@@ -478,7 +478,7 @@ const SEND_STEPS: Record<string, readonly ReviewStep[]> = {
 
 /**
  * «Plantillas» (F6-09/F6-10): every layout in every global state. Network and account mode come
- * from the demo panel; empty, no permission and conflict from its «Escenario de plantillas».
+ * from the demo panel; empty, no permission and conflict from its «Escenario de ejemplos».
  */
 const template = (
   slug: string,
@@ -1428,6 +1428,35 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "lectura", label: "Dueño · cuenta en modo lectura", demo: { mode: "READ_ONLY" } },
       { id: "error", label: "Menú no disponible (error del servicio)", demo: { network: "error" } },
     ],
+  },
+  {
+    id: "ayuda-navegacion",
+    title: "Navegación y ayuda de Órdenes",
+    path: "/maintenance/work-orders",
+    review: "El menú señala Órdenes y la guía ofrece acciones según el rol.",
+    states: [
+      {
+        id: "tecnico",
+        label: "Técnico",
+        demo: { persona: "technician", maintenance: "operation" },
+        steps: [{ click: "¿Cómo funciona?" }],
+        readyAfterSteps: ".shell-guide",
+      },
+      {
+        id: "consulta",
+        label: "Solo lectura",
+        demo: { persona: "readonly", maintenance: "operation" },
+        steps: [{ click: "¿Cómo funciona?" }],
+        readyAfterSteps: ".shell-guide",
+      },
+    ],
+  },
+  {
+    id: "ejemplos-interfaz",
+    title: "Ejemplos de interfaz",
+    path: "/plantillas",
+    review: "Índice de ejemplos con datos ficticios, disponible solo en Demo.",
+    states: [normal],
   },
   {
     id: "selector-contexto",

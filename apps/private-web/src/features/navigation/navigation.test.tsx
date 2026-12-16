@@ -10,13 +10,19 @@ import {
   authorizedDestinations,
   bottomDestinations,
   breadcrumbsFor,
+  currentDestination,
+  linkLabel,
   groupsOf,
   sectionOf,
 } from "./destinations";
+import { helpTips } from "./help-tips";
 import { PrivateShell } from "./private-shell";
 
 let pathname = "/audit";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 /** Capabilities of a persona, decided by the real `authorize()` over the seeded role grants. */
 const capabilitiesOf = (persona: DemoPersonaKey, mode: "ACTIVE" | "SUSPENDED" = "ACTIVE") =>
@@ -51,61 +57,39 @@ describe("destination registry", () => {
   });
 
   // Positive and negative per role (AppFlow FL-02): what each persona sees and never sees.
+  const operating = [
+    "summary",
+    "branches",
+    "machines",
+    "requests",
+    "maintenance",
+    "activities",
+    "tickets",
+    "orders",
+    "notifications",
+  ];
+  const administration = ["account", "users", "transfers"];
   it.each<[DemoPersonaKey, string[]]>([
-    [
-      "owner",
-      [
-        "summary",
-        "branches",
-        "machines",
-        "notifications",
-        "account",
-        "subscription",
-        "audit",
-        "files",
-        "profile",
-      ],
-    ],
-    // Branch- and machine-scoped roles never see the account settings.
-    ["admin", ["summary", "branches", "machines", "notifications", "files", "profile"]],
-    ["technician", ["summary", "branches", "machines", "notifications", "files", "profile"]],
-    [
-      "readonly",
-      ["summary", "branches", "machines", "notifications", "account", "audit", "files", "profile"],
-    ],
-    [
-      "ice24",
-      [
-        "summary",
-        "branches",
-        "machines",
-        "notifications",
-        "account",
-        "subscription",
-        "ice24",
-        "profile",
-      ],
-    ],
+    ["owner", [...operating, "files", ...administration, "subscription", "audit", "profile"]],
+    ["admin", [...operating, "files", "profile"]],
+    ["technician", [...operating, "files", "profile"]],
+    ["readonly", [...operating, "files", ...administration, "audit", "profile"]],
+    ["ice24", [...operating, ...administration, "subscription", "ice24", "profile"]],
     [
       "platform",
       [
-        "summary",
-        "branches",
-        "machines",
-        "notifications",
-        "account",
+        ...operating,
+        "files",
+        ...administration,
         "subscription",
         "audit",
         "jobs",
         "ice24",
-        "files",
         "profile",
       ],
     ],
   ])("%s sees exactly its authorized destinations", (persona, expected) => {
-    const withMaintenance = [...expected];
-    withMaintenance.splice(withMaintenance.indexOf("machines") + 1, 0, "maintenance");
-    expect(keysOf(persona)).toEqual(withMaintenance);
+    expect(keysOf(persona)).toEqual(expected);
   });
 
   it("covers every demo persona", () => {
@@ -132,6 +116,7 @@ describe("destination registry", () => {
       "summary",
       "branches",
       "machines",
+      "requests",
     ]);
     expect(authorizedDestinations({ ...granted, accountWide: true }).map((d) => d.key)).toContain(
       "account",
@@ -153,10 +138,78 @@ describe("destination registry", () => {
     expect(BOTTOM_LIMIT + 1).toBeLessThanOrEqual(5);
   });
 
-  it("places Documentos after Administración and ICE24, immediately before Mi cuenta", () => {
+  it("keeps administration last and exposes only authorized children", () => {
+    const menu = groupsOf(authorizedDestinations(capabilitiesOf("platform")));
+    expect(menu.map(([parent, items]) => [parent.label, items.map(linkLabel)])).toEqual([
+      ["Resumen", []],
+      ["Sucursales", ["Directorio"]],
+      ["Máquinas", ["Inventario", "Solicitudes"]],
+      ["Mantenimiento", ["Calendario", "Actividades", "Tickets", "Órdenes"]],
+      ["Avisos", []],
+      ["Documentos", ["Archivos privados"]],
+      [
+        "Administración",
+        [
+          "Configuración",
+          "Usuarios",
+          "Transferencias",
+          "Suscripción",
+          "Auditoría",
+          "Centro de trabajos",
+          "Administración ICE24",
+        ],
+      ],
+    ]);
+  });
+
+  it.each([
+    ["maintenance.tickets-read", ["Tickets"]],
+    ["maintenance.orders-read", ["Órdenes"]],
+    ["maintenance.read", ["Calendario", "Actividades"]],
+  ] as const)("keeps %s independent of the other maintenance permissions", (permission, labels) => {
+    const menu = groupsOf(
+      authorizedDestinations({ permissions: [permission], accountWide: false, mfaVerified: false }),
+    );
+    expect(menu.map(([p, children]) => [p.label, children.map(linkLabel)])).toEqual([
+      ["Mantenimiento", labels],
+    ]);
+  });
+
+  it.each([
+    ["/machines?open=true&pestana=solicitudes", "requests"],
+    ["/machines?pestana=requests", "requests"],
+    ["/machines/abc", "machines"],
+    ["/account?pestana=usuarios", "users"],
+    ["/account/users/invite", "users"],
+    ["/account?pestana=transferencias", "transfers"],
+    ["/maintenance?view=list", "activities"],
+    ["/maintenance?view=calendar", "maintenance"],
+    ["/maintenance/work-orders/1/review", "orders"],
+    ["/maintenance/tickets/new", "tickets"],
+  ])("selects the correct child for %s", (path, key) => {
+    const url = new URL(path, "https://example.test");
+    const active = (persona: DemoPersonaKey) =>
+      currentDestination(
+        url.pathname,
+        url.searchParams,
+        authorizedDestinations(capabilitiesOf(persona)),
+      );
+    expect(active("owner")?.key).toBe(key);
+    if (path.startsWith("/account")) expect(active("technician")).toBeUndefined();
+  });
+
+  it("filters action tips by role, authorized destinations and MFA", () => {
+    const tips = (persona: DemoPersonaKey) =>
+      helpTips(authorizedDestinations(capabilitiesOf(persona)), capabilitiesOf(persona));
+    expect(tips("readonly")).toEqual({});
+    expect(tips("technician").orders?.[0]).toBe("Registra el trabajo");
+    expect(tips("owner").orders?.[0]).toBe("Revisa el cierre");
+    expect(tips("owner").users).toBeDefined();
+    const owner = capabilitiesOf("owner");
     expect(
-      groupsOf(authorizedDestinations(capabilitiesOf("platform"))).map(([group]) => group),
-    ).toEqual(["Inicio", "Operación", "Administración", "ICE24", "Documentos", "Mi cuenta"]);
+      helpTips(authorizedDestinations(owner), { ...owner, mfaVerified: false }).users,
+    ).toBeUndefined();
+    expect(helpTips([], owner)).toEqual({});
   });
 
   it.each(Object.keys(DEMO_PERSONAS) as DemoPersonaKey[])(
@@ -164,11 +217,7 @@ describe("destination registry", () => {
     (persona) => {
       expect(
         bottomDestinations(authorizedDestinations(capabilitiesOf(persona))).map((item) => item.key),
-      ).toEqual(
-        persona === "ice24"
-          ? ["summary", "machines", "maintenance", "profile"]
-          : ["summary", "machines", "maintenance", "files"],
-      );
+      ).toEqual(["summary", "machines", "maintenance", "profile"]);
       expect(BOTTOM_LIMIT).toBe(4);
     },
   );
@@ -200,7 +249,8 @@ describe("PrivateShell", () => {
   const render = (persona: DemoPersonaKey, menuAvailable = true) =>
     renderToStaticMarkup(
       <PrivateShell
-        destinations={authorizedDestinations(capabilitiesOf(persona))}
+        destinations={menuAvailable ? authorizedDestinations(capabilitiesOf(persona)) : []}
+        tips={{}}
         menuAvailable={menuAvailable}
         userName="Laura Méndez"
         contextId="c"
@@ -241,7 +291,14 @@ describe("PrivateShell", () => {
 
   it("does not render links to unauthorized destinations", () => {
     const html = render("technician");
-    for (const href of ["/audit", "/jobs", "/subscription"])
+    for (const href of [
+      "/audit",
+      "/jobs",
+      "/subscription",
+      "/account",
+      "/account?pestana=usuarios",
+      "/account?pestana=transferencias",
+    ])
       expect(html).not.toContain(`href="${href}"`);
     expect(html).toContain('href="/files"');
   });
@@ -264,5 +321,13 @@ describe("PrivateShell", () => {
     const html = render("owner", false);
     expect(html).toContain("No fue posible cargar tu menú");
     expect(html).not.toContain('href="/audit"');
+  });
+
+  it("keeps the topbar profile link when the menu is unavailable", () => {
+    pathname = "/profile";
+    const profile = render("owner", false);
+    pathname = "/audit";
+    expect(render("owner", false)).toContain('href="/profile"');
+    expect(profile).toMatch(/<a [^>]*href="\/profile"[^>]*aria-current="page"/);
   });
 });

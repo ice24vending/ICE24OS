@@ -278,11 +278,13 @@ for (const [index, width] of [375, 768, 1280].entries()) {
         if (width < 1280) await page.getByRole("button", { name: "Abrir menú" }).click();
         const navigation =
           width < 1280 ? page.getByRole("dialog", { name: "Menú", exact: true }) : page;
-        const machines = navigation
-          .getByRole("link", { name: "Máquinas", exact: true })
-          .filter({ visible: true })
-          .first();
-        await machines.focus();
+        const machinesMenu = navigation.getByRole("button", { name: "Máquinas", exact: true });
+        await machinesMenu.focus();
+        await page.keyboard.press("Enter");
+        await expect(machinesMenu).toHaveAttribute("aria-expanded", "true");
+        const machines = navigation.getByRole("link", { name: "Inventario", exact: true });
+        await page.keyboard.press("Tab");
+        await expect(machines).toBeFocused();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/machines$/);
         // NavItem uses a full document navigation: verify its reset starts at the skip link.

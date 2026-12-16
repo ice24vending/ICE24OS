@@ -24,9 +24,16 @@ html:has(.shell) {
     calc(var(--shell-sticky-end) + var(--space-4));
 }
 
+/* The sticky trigger and its dialog are already visible. Applying the page's scroll padding
+   to either focus target would scroll the list on opening and again on focus return. */
+html:has(.shell-help:focus, .shell-guide) {
+  scroll-padding-block: 0;
+}
+
 .shell-topbar {
   position: sticky;
   z-index: var(--z-header);
+  container-type: inline-size;
   top: 0;
   display: flex;
   align-items: center;
@@ -130,17 +137,78 @@ html:has(.shell) {
   font-weight: 700;
 }
 
-.shell-menu {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.shell-menu ul {
+.shell-menu,
+.shell-menu__children:not([hidden]) {
   display: grid;
   gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.shell-menu li {
+  min-width: 0;
+}
+
+.shell-menu > li > .ids-nav-item:not(.ids-nav-item--collapsed) {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.shell-menu__parent {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.shell-menu__parent[data-active] {
+  color: var(--color-text-inverse);
+  background: var(--color-surface-brand-hover);
+  font-weight: 600;
+}
+
+.shell-menu__arrow {
+  margin-inline-start: auto;
+}
+
+.shell-menu__parent[aria-expanded="true"] .shell-menu__arrow {
+  transform: rotate(180deg);
+}
+
+.shell-menu__children:not([hidden]) {
+  margin-block: var(--space-1);
+  margin-inline-start: var(--space-6);
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--size-border-default) solid var(--color-surface-brand-hover);
+}
+
+.shell-menu .ids-nav-item__icon,
+.shell-menu__arrow {
+  flex: none;
+}
+
+.shell-menu .ids-nav-item__label {
+  overflow-wrap: anywhere;
+}
+
+.shell-menu__children .ids-nav-item {
+  padding-inline: var(--space-2);
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.shell-menu__children .ids-nav-item__icon {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.shell-menu__demo {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--size-border-default) solid var(--color-surface-brand-hover);
 }
 
 .shell-menu__group {
@@ -155,6 +223,117 @@ html:has(.shell) {
   padding: var(--space-3);
   color: var(--color-text-inverse);
   font: var(--font-body-sm);
+}
+
+.shell-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch-target);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-brand);
+  cursor: pointer;
+  font: var(--font-label-sm);
+}
+
+.shell-help:hover,
+.shell-user[aria-current] {
+  background: var(--color-surface-brand-subtle);
+}
+
+@media (width < 30rem) {
+  .shell-topbar {
+    gap: var(--space-2) var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .shell-topbar__actions {
+    gap: 0;
+  }
+
+  .shell-topbar__wordmark {
+    font-size: 1rem;
+  }
+}
+
+.shell-guide__steps {
+  display: grid;
+  gap: var(--space-5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.shell-guide__steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.shell-guide__steps p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+
+.shell-guide__number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-brand-subtle);
+  color: var(--color-text-brand);
+  font: var(--font-label-md);
+}
+
+@media (width >= 48rem) {
+  .ids-dialog-layer:has(.shell-guide) {
+    justify-items: end;
+  }
+}
+
+/* At high zoom the sidebar can leave a tablet-sized header in the desktop layout. */
+@container (width < 40rem) {
+  .shell-topbar .shell-user {
+    padding: 0;
+  }
+
+  .shell-topbar .shell-user__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .shell-topbar .shell-user__chevron,
+  .shell-help svg {
+    display: none;
+  }
+
+  .shell-help {
+    max-width: 5rem;
+    padding: 0;
+  }
+}
+
+@media (width >= 64rem) {
+  .shell-topbar > .context-trigger {
+    flex: 1 1 0;
+    max-width: 28rem;
+  }
+
+  @container (width < 30rem) {
+    .shell-topbar > .context-trigger {
+      flex-basis: 100%;
+      order: 1;
+    }
+  }
 }
 
 /* Persistent sidebar: desktop only. */
@@ -242,6 +421,11 @@ html:has(.shell) {
   }
 }
 
+.shell-bottom__more[aria-current] {
+  color: var(--color-text-brand);
+  font-weight: 700;
+}
+
 .shell-bottom__more {
   border: 0;
   background: transparent;
@@ -287,7 +471,8 @@ html:has(.shell) {
     grid-template-columns: var(--shell-sidebar-collapsed) minmax(0, 1fr);
   }
 
-  .shell-topbar {
+  .shell .shell-topbar {
+    flex-wrap: wrap;
     padding-inline: var(--space-8);
   }
 
@@ -363,7 +548,7 @@ html:has(.shell) {
     overflow-y: auto;
   }
 
-  /* Pointer density: every module fits a 631 px high window without its own scroll. */
+  /* Denser targets for the persistent sidebar. Nested lists scroll within its own frame. */
   .shell-sidebar__nav .ids-nav-item {
     min-height: var(--space-10);
   }

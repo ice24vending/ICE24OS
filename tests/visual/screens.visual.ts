@@ -30,6 +30,20 @@ for (const viewport of REVIEW_VIEWPORTS)
           await useReviewState(context, route, state, UI_QUALITY_BASES.web);
           const { problems } = await openReviewState(page, route, state, UI_QUALITY_BASES);
           expect(problems, "La pantalla no llegó al estado esperado").toEqual([]);
+          // The desktop notice panel can refocus its title during the full-page capture.
+          // Keep the same page origin as openReviewState, including the sticky navigation.
+          if (route.id === "avisos-panel" && (await page.locator("#alert-panel").isVisible()))
+            await page.evaluate(() => {
+              const start = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+              document.addEventListener("focusin", (event) => {
+                if (
+                  event.target instanceof Element &&
+                  event.target.matches("#alert-panel .ids-panel__title")
+                )
+                  start();
+              });
+              start();
+            });
           await expect(page).toHaveScreenshot(`${route.id}--${state.id}--${viewport.id}.png`, {
             fullPage: true,
             // A new support folio (random UUID) on every denied visit; its text is tested elsewhere.

@@ -257,7 +257,13 @@ export async function openReviewState(
     if (state.openContextSelector) await page.click(".context-trigger");
     const before = new URL(page.url()).pathname;
     try {
-      if (state.steps?.some((step) => "fill" in step && step.role))
+      // Both panels rely on client handlers. Before hydration the help button is
+      // inert and a notice link follows its standalone detail even on desktop.
+      if (
+        route.id === "ayuda-navegacion" ||
+        route.id === "avisos-panel" ||
+        state.steps?.some((step) => "fill" in step && step.role)
+      )
         await page.locator('main:visible[data-page-ready="true"]').waitFor();
       for (const step of state.steps ?? []) {
         if ("expand" in step)

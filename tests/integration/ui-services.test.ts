@@ -503,6 +503,8 @@ describe("F5-15 account services UI end to end", () => {
       const operatorNav = operatorView.page.getByRole("navigation", {
         name: "Navegación principal",
       });
+      await operatorNav.getByRole("button", { name: "Documentos" }).click();
+      expect(await operatorNav.getByRole("button", { name: "Administración" }).count()).toBe(0);
       await operatorNav.getByRole("link", { name: "Archivos privados" }).waitFor();
       for (const name of ["Auditoría", "Centro de trabajos", "Suscripción"])
         expect(await operatorNav.getByRole("link", { name }).count()).toBe(0);
@@ -739,6 +741,7 @@ describe("F5-15 account services UI end to end", () => {
       const open = page.getByRole("button", { name: "Abrir menú" });
       await open.click();
       const drawer = page.getByRole("dialog", { name: "Menú" });
+      await drawer.getByRole("button", { name: "Administración", exact: true }).click();
       await drawer.getByRole("link", { name: "Auditoría" }).waitFor();
       await page.keyboard.press("Escape");
       expect(await drawer.isVisible()).toBe(false);
@@ -750,10 +753,16 @@ describe("F5-15 account services UI end to end", () => {
       const items = await bottom.locator("li").count();
       expect(items).toBeGreaterThan(1);
       expect(items).toBeLessThanOrEqual(5);
-      expect(
-        await bottom.getByRole("link", { name: "Archivos privados" }).getAttribute("aria-current"),
-      ).toBe("page");
+      expect(await bottom.getByRole("link", { name: "Perfil" }).getAttribute("href")).toBe(
+        "/profile",
+      );
+      expect(await bottom.getByRole("button", { name: "Más" }).getAttribute("aria-current")).toBe(
+        "location",
+      );
       await bottom.getByRole("button", { name: "Más" }).click();
+      expect(
+        await drawer.getByRole("link", { name: "Archivos privados" }).getAttribute("aria-current"),
+      ).toBe("page");
       await drawer.getByRole("link", { name: "Suscripción" }).waitFor();
       await page.keyboard.press("Escape");
       await reflows(page);

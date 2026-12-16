@@ -180,7 +180,10 @@ test.describe("UXD-03 · Máquinas", () => {
         await expect(page.getByRole("button", { name: /Guardar|Enviar a revisión/ })).toHaveCount(
           0,
         );
-      await page.getByRole("button", { name: "Máquinas", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Secciones" })
+        .getByRole("button", { name: "Máquinas", exact: true })
+        .click();
       await expect(page.locator("main a[data-row-link]")).toHaveCount(allowed.length);
       await page.goto(`/machines?machineId=${machines[0]!.id}`);
       await expect(page.locator("main h1")).toBeFocused();
