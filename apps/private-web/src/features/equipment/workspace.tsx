@@ -6,7 +6,6 @@ import {
   activityInputSchema,
   executionGuideSchema,
   accountMemberSchema,
-  machineOverviewSchema,
   moduleConfigurationSchema,
   type AccountMember,
   type MachineOverview,
@@ -22,6 +21,7 @@ import { AccountConfiguration } from "./account-configuration";
 import { UsersTable } from "../users/users-table";
 import { AccountSummary, type AccountRow } from "./account-summary";
 import { TransfersTable, type TransferRow } from "./transfers-table";
+import { loadMachines, type MachineFocus } from "../machines/model";
 import { MachineList } from "../machines/list-screen";
 import { FilePicker } from "../files/file-picker";
 import { createEquipmentClient } from "./configuration-client";
@@ -335,10 +335,12 @@ export function EquipmentWorkspace({
   contextId,
   section,
   plan = null,
+  focus,
   initialTab,
 }: {
   csrfToken: string;
   contextId: string;
+  focus?: MachineFocus | null | undefined;
   section: WorkspaceSection;
   /** Tab to open first, when the section offers it (`/account?pestana=usuarios`, UXD-09). */
   initialTab?: string | undefined;
@@ -389,7 +391,10 @@ export function EquipmentWorkspace({
         catalogRows: [] as Row[],
         modelRows: [] as Row[],
         data: [] as Row[],
-        overview: machineOverviewSchema.array().parse(await get("machines/overview")),
+        overview: await loadMachines(get, {
+          branchId: focus?.branchId,
+          machineId: focus?.machineId,
+        }),
         modules: null,
         machineNames: new Map<string, string>(),
       };
@@ -451,7 +456,7 @@ export function EquipmentWorkspace({
         ]),
       ),
     };
-  }, [get, tab, section]);
+  }, [get, tab, section, focus?.branchId, focus?.machineId]);
   const applyWorkspace = useCallback(
     (result: Awaited<ReturnType<typeof fetchWorkspace>>) => {
       setAccess(result.permission);

@@ -170,7 +170,9 @@ it.each(["owner", "technician", "readonly", "admin"] as const)(
     });
     const r = new DemoRequest(state, now);
     expect(data.tickets.data).toEqual(
-      ticketPageSchema.parse(await (await call("tickets?limit=100")).json()).items,
+      ticketPageSchema.parse(
+        await (await call("tickets?from=2026-10-20&to=2026-10-20&limit=100")).json(),
+      ).items,
     );
     expect(data.activities.data).toEqual(
       maintenancePageSchema.parse(await (await call("maintenance/activities?limit=100")).json())
@@ -179,9 +181,13 @@ it.each(["owner", "technician", "readonly", "admin"] as const)(
     expect(data.orders.data).toEqual(
       workOrderPageSchema.parse(await (await call("work-orders?limit=100")).json()).items,
     );
-    expect(data.alerts.data).toEqual(
-      notificationPageSchema.parse(await (await call("notifications?limit=100")).json()).items,
-    );
+    const alerts = notificationPageSchema.parse(
+      await (await call("notifications?urgent=true&unacknowledged=true&limit=100")).json(),
+    ).items;
+    expect(data.alerts.data).toEqual({
+      total: alerts.length,
+      pinned: alerts.filter((row) => row.pinned).slice(0, 3),
+    });
     expect(data.machines?.map((m) => m.id)).toEqual(r.machines.map((m) => m.id));
     for (const item of [...operationTickets(r), ...operationActivities(r), ...operationOrders(r)])
       expect(r.machines.some((m) => m.id === item.machineId)).toBe(true);

@@ -3,6 +3,8 @@ import { demoCatalogResponse } from "./catalog";
 import { authorize, canDelegateRole, type AuthorizationDecision } from "@ice24/authorization";
 import {
   SYSTEM_ACTOR_ID,
+  MACHINE_OVERVIEW_PAGE_SIZE,
+  machineOverviewQuerySchema,
   accountCatalogQuerySchema,
   contextFocusSchema,
   notificationQuerySchema,
@@ -1146,7 +1148,21 @@ const GET_ROUTES: readonly [RegExp, Handler][] = [
   [/^equipment-workspace$/, read("equipment.read", equipmentWorkspace)],
   [/^branches$/, read("equipment.read", branchRows)],
   [/^machines$/, read("equipment.read", machineRows)],
-  [/^machines\/overview$/, read("equipment.read", machineOverview)],
+  [
+    /^machines\/overview$/,
+    (request, _match, params) => {
+      const refused = denied(request.authorize("equipment.read", "READ"), request.now);
+      if (refused) return refused;
+      const query = machineOverviewQuerySchema.safeParse(Object.fromEntries(params));
+      if (!query.success) return failure(400, "VALIDATION_FAILED", "Invalid cursor", request.now);
+      const rows = machineOverview(request);
+      const start = query.data.cursor
+        ? rows.findIndex((row) => row.id === query.data.cursor) + 1
+        : 0;
+      if (query.data.cursor && !start) return failure(404, "NOT_FOUND", "Not found", request.now);
+      return json(rows.slice(start, start + MACHINE_OVERVIEW_PAGE_SIZE));
+    },
+  ],
   [/^machines\/attention$/, read("equipment.read", machinesAttention)],
   [/^machines\/([0-9a-f-]{36})\/attention$/, machineRead(machineAttention)],
   [/^machines\/([0-9a-f-]{36})$/, machineRead(equipmentMachine)],

@@ -24,7 +24,7 @@ const openTickets = (request: DemoRequest, machine: DemoMachine) =>
 export function machineOverview(request: DemoRequest): MachineOverview[] {
   if (request.state.scenario === "empty") return [];
   const lastDays = [-14, -32, -6, -61, null, -20, -2, -45];
-  const activities = demoActivities(request);
+  const activities = request.can("maintenance.read") ? demoActivities(request) : [];
   return request.machines.map((machine) => {
     // Use the account index, so changing role/scope never changes a machine's numbers.
     const last = lastDays[request.account.machines.indexOf(machine) % lastDays.length];
@@ -36,7 +36,8 @@ export function machineOverview(request: DemoRequest): MachineOverview[] {
       branch_id: machine.branchId,
       branchName: branchName(request, machine),
       operational_status: machine.status,
-      lastMaintenanceAt: last == null ? null : at(request.now, last),
+      lastMaintenanceAt:
+        !request.can("maintenance.orders-read") || last == null ? null : at(request.now, last),
       nextMaintenanceAt: earliest(
         activities.filter(
           (row) =>
@@ -44,7 +45,9 @@ export function machineOverview(request: DemoRequest): MachineOverview[] {
             (isPendingMaintenance(row.state) || row.state === "in_progress"),
         ),
       ),
-      openTickets: openTickets(request, machine).length,
+      openTickets: request.can("maintenance.tickets-read")
+        ? openTickets(request, machine).length
+        : null,
       timezone: TIMEZONE,
     };
   });

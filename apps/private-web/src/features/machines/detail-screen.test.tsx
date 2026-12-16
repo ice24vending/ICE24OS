@@ -173,7 +173,7 @@ describe("UXD-04 single machine detail", () => {
     open({ ...defaultDemoState(), persona }, role);
     await screen.findByRole("heading", { level: 1, name: DEMO_ACCOUNTS.polar.machines[0]!.name });
     expect(screen.queryByRole("button", { name: /^Editar/ })).toBeNull();
-    expect(Boolean(screen.queryByRole("link", { name: "Reportar una falla" }))).toBe(role !== "AU");
+    expect(Boolean(screen.queryByRole("link", { name: "Reportar falla" }))).toBe(role !== "AU");
     await userEvent.click(screen.getByRole("tab", { name: "Componentes" }));
     await screen.findByRole("table", { name: "Componentes de la máquina" });
     expect(

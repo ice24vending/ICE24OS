@@ -16,21 +16,28 @@ beforeEach(() => {
   fixtures.api.mockResolvedValue(Response.json({ id: "resource" }));
 });
 describe("equipment BFF isolation", () => {
-  it("forwards only a validated branch directory cursor", async () => {
-    const id = "b0000000-0000-4000-8000-000000000001";
-    const read = (query: string) =>
-      GET(
-        new Request(
-          `http://localhost/api/equipment?path=${encodeURIComponent(`branches/overview?${query}`)}`,
-          { headers: { "x-ice24-workspace-context": "context-a" } },
-        ),
-      );
-    expect((await read(`cursor=${id}`)).status).toBe(200);
-    expect(fixtures.api.mock.calls[0]![0]).toBe(`branches/overview?cursor=${id}`);
-    for (const query of ["cursor=bad", `cursor=${id}&accountId=${id}`, `cursor=${id}&cursor=${id}`])
-      expect((await read(query)).status).toBe(400);
-    expect(fixtures.api).toHaveBeenCalledTimes(1);
-  });
+  it.each(["machines", "branches"])(
+    "forwards only a validated %s directory cursor",
+    async (resource) => {
+      const id = "b0000000-0000-4000-8000-000000000001";
+      const read = (query: string) =>
+        GET(
+          new Request(
+            `http://localhost/api/equipment?path=${encodeURIComponent(`${resource}/overview?${query}`)}`,
+            { headers: { "x-ice24-workspace-context": "context-a" } },
+          ),
+        );
+      expect((await read(`cursor=${id}`)).status).toBe(200);
+      expect(fixtures.api.mock.calls[0]![0]).toBe(`${resource}/overview?cursor=${id}`);
+      for (const query of [
+        "cursor=bad",
+        `cursor=${id}&accountId=${id}`,
+        `cursor=${id}&cursor=${id}`,
+      ])
+        expect((await read(query)).status).toBe(400);
+      expect(fixtures.api).toHaveBeenCalledTimes(1);
+    },
+  );
   it("UXD-27 forwards only validated account catalog pagination and filters", async () => {
     const read = (query: string) =>
       GET(

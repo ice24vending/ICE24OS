@@ -1,5 +1,6 @@
 import {
   assignTemplateSchema,
+  MACHINE_OVERVIEW_PAGE_SIZE,
   machineMetadataSchema,
   moveInputSchema,
   operationalInputSchema,
@@ -45,13 +46,29 @@ export async function changePeriod(
     [machineId, kind, reference, time, op.userId, reason],
   );
 }
+const readPermissions = (op: Operation) => (permission: string) =>
+  authorize(op.subject, {
+    accountId: op.accountId,
+    permission,
+    classification: "CONFIDENTIAL",
+    operation: "READ",
+  }).allowed;
+
 @Injectable()
 export class MachinesStore {
   constructor(@Inject(EquipmentDatabase) private readonly db: EquipmentDatabase) {}
-  overview(request: SecurityRequest) {
+  overview(request: SecurityRequest, cursor?: string) {
     // EquipmentDatabase enforces equipment.read; scope is identical to list(), including MACHINE grants.
     return this.db.run(request, "machines-overview", null, false, async (client, op) => {
-      // shortcut: at most 200 machines, matching list(). Filters/sorting apply to this bounded set.
+      if (cursor)
+        scope(
+          op,
+          await one(client, "select id,branch_id,account_id from equipment.machines where id=$1", [
+            cursor,
+          ]),
+          "machine",
+        );
+      const can = readPermissions(op);
       // One data query: aggregates do not multiply tickets by activities or issue per-machine calls.
       return (
         await client.query<MachineOverview>(
@@ -59,7 +76,9 @@ export class MachinesStore {
         with visible as (
           select * from equipment.machines where account_id=$1
             and ($2 or branch_id=any($3::uuid[]) or id=any($4::uuid[]))
-          order by created_at desc,id limit 200
+            and ($5::uuid is null or (created_at,id) <
+              (select created_at,id from equipment.machines where account_id=$1 and id=$5))
+          order by created_at desc,id desc limit $6
         )
         select m.id,m.machine_code,coalesce(nullif(m.data->>'internalName',''),m.machine_code) as name,
           coalesce(m.data->>'serialNumber','') as "serialNumber",m.branch_id,
@@ -67,28 +86,37 @@ export class MachinesStore {
           (select to_char(max(e.created_at) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
             from maintenance.work_orders w
             join maintenance.work_order_executions e on e.order_id=w.id and e.account_id=w.account_id
-            where w.account_id=m.account_id and w.machine_id=m.id
+            where $8::boolean and w.account_id=m.account_id and w.machine_id=m.id
+              and ($2 or w.branch_id=any($3::uuid[]) or w.machine_id=any($4::uuid[]))
               and w.state<>'cancelled' and e.kind='closure') as "lastMaintenanceAt",
           (select to_char(min(p.due_at) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') from (
-            select a.due_at from equipment.scheduled_activities a
-              where a.machine_id=m.id and a.status in ('pending','in_progress')
-                and coalesce(a.definition->>'category','maintenance')='maintenance'
+            select a.due_at from ${MAINTENANCE_READ_VIEW} a
+              where $7::boolean and a.account_id=m.account_id and a.machine_id=m.id and a.status in ('pending','in_progress')
+                and ($2 or a.branch_id=any($3::uuid[]) or a.machine_id=any($4::uuid[]))
             union all
             select w.due_at from maintenance.work_orders w
-              where w.account_id=m.account_id and w.machine_id=m.id
+              where $7::boolean and $8::boolean and w.account_id=m.account_id and w.machine_id=m.id
+                and ($2 or w.branch_id=any($3::uuid[]) or w.machine_id=any($4::uuid[]))
                 and w.state in ('scheduled','upcoming','overdue','in_progress')
           ) p) as "nextMaintenanceAt",
-          (select count(*)::int from maintenance.tickets t
+          case when $9::boolean then (select count(*)::int from maintenance.tickets t
+            left join maintenance.work_orders w on w.id=t.work_order_id and w.account_id=t.account_id
             where t.account_id=m.account_id and t.machine_id=m.id
-              and t.state in ('pending_assignment','in_progress')) as "openTickets",
+              and ($2 or t.branch_id=any($3::uuid[]) or t.machine_id=any($4::uuid[]))
+              and (${ticketDisplayState}) in ('pending_assignment','in_progress')) end as "openTickets",
           coalesce(nullif(b.data->>'timezone',''),'America/Mexico_City') as timezone
         from visible m join equipment.branches b on b.id=m.branch_id and b.account_id=m.account_id
-        order by m.created_at desc,m.id`,
+        order by m.created_at desc,m.id desc`,
           [
             op.accountId,
             op.subject.accountWide,
             [...op.subject.branchIds],
             [...op.subject.machineIds],
+            cursor ?? null,
+            MACHINE_OVERVIEW_PAGE_SIZE,
+            can("maintenance.read"),
+            can("maintenance.orders-read"),
+            can("maintenance.tickets-read"),
           ],
         )
       ).rows;
@@ -107,13 +135,7 @@ export class MachinesStore {
           await one(client, "select * from equipment.machines where id=$1", [id]),
           "machine",
         );
-      const can = (permission: string) =>
-        authorize(op.subject, {
-          accountId: op.accountId,
-          permission,
-          classification: "CONFIDENTIAL",
-          operation: "READ",
-        }).allowed;
+      const can = readPermissions(op);
       const rows = (
         await client.query<MachineAttention>(
           `

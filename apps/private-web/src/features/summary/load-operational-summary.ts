@@ -5,14 +5,16 @@ import {
   notificationPageSchema,
   ticketPageSchema,
   workOrderPageSchema,
-  type MachineAttention,
+  type MachineOverview,
+  type MaintenancePage,
   type Notification,
   type Ticket,
   type ScheduledActivity,
   type WorkOrder,
 } from "@ice24/contracts";
 import { maintenanceDueMatches } from "@ice24/domain";
-import { toSummaryMachines, type SummaryMachine } from "./machines";
+import { loadMachines, inMachineFocus } from "../machines/model";
+import { filterOf } from "../notifications/filters";
 import { maintenanceTasks } from "./maintenance-tasks";
 
 export type SummaryCall = (path: string) => Promise<Response | null>;
@@ -61,6 +63,31 @@ export async function readSummaryList<T>(
   return missing();
 }
 
+/** Individual aggregates and complete machine collections are independent of the chart page cap. */
+async function readSource<T>(
+  call: SummaryCall,
+  load: (get: (path: string) => Promise<unknown>) => Promise<T>,
+): Promise<SummarySource<T>> {
+  let failure = missing<T>();
+  try {
+    const data = await load(async (path) => {
+      const response = await call(path);
+      if (!response?.ok) {
+        const error = apiErrorSchema.safeParse(await response?.json().catch(() => null));
+        failure = {
+          data: null,
+          denied: response?.status === 403,
+          correlationId: error.success ? error.data.error.correlationId : undefined,
+        };
+        throw new Error("Consulta no disponible");
+      }
+      return response.json();
+    });
+    return { data, denied: false };
+  } catch {
+    return failure;
+  }
+}
 const arrayPage = (body: unknown) => {
   if (
     !Array.isArray(body) ||
@@ -69,16 +96,25 @@ const arrayPage = (body: unknown) => {
     throw new Error("Invalid list");
   return { items: body as Record<string, unknown>[], nextCursor: null };
 };
-export const parseSummaryAlerts = (body: unknown) => {
-  const page = notificationPageSchema.parse(body);
-  return { items: page.items, nextCursor: page.page.nextCursor };
-};
-export function unacknowledgedAlerts(items: readonly Notification[]) {
-  return items.filter(
-    (n) =>
-      (n.priority === "high" || n.priority === "critical") &&
-      (n.status === "unread" || n.status === "read"),
-  ).length;
+/** Count the exact inbox filter across the cursor. Only the three pinned cards reach the client. */
+export function loadUrgentAlerts(call: SummaryCall, path = "notifications") {
+  return readSource(call, async (get) => {
+    const params = new URLSearchParams(filterOf("urgentes-sin-enterado").query);
+    params.set("limit", "100");
+    const cursors = new Set<string>();
+    const pinned: Notification[] = [];
+    let total = 0;
+    for (;;) {
+      const { items, page } = notificationPageSchema.parse(await get(path + "?" + params));
+      total += items.length;
+      for (const item of items) if (item.pinned && pinned.length < 3) pinned.push(item);
+      if (!page.hasMore && !page.nextCursor) return { total, pinned };
+      if (!page.nextCursor || cursors.has(page.nextCursor))
+        throw new Error("Cursor de avisos no válido.");
+      cursors.add(page.nextCursor);
+      params.set("cursor", page.nextCursor);
+    }
+  });
 }
 const DEFAULT_ZONE = "America/Mexico_City";
 export const summaryDay = (value: string | number, timeZone = DEFAULT_ZONE) =>
@@ -92,7 +128,7 @@ export const activeOrder = (order: WorkOrder) =>
   !["completed", "cancelled", "corrected"].includes(order.state);
 
 export function operationalCounts(
-  machines: readonly SummaryMachine[] | null,
+  machines: readonly MachineOverview[] | null,
   tickets: readonly Ticket[] | null,
   activities: readonly ScheduledActivity[] | null,
   orders: readonly WorkOrder[] | null,
@@ -122,7 +158,7 @@ export function operationalCounts(
     assignees.set(order.assigneeId, row);
   });
   return {
-    available: machines?.filter((m) => m.status === "available").length ?? null,
+    available: machines?.filter((m) => m.operational_status === "available").length ?? null,
     today,
     openToday:
       today?.filter((t) =>
@@ -140,6 +176,37 @@ export function operationalCounts(
   };
 }
 
+/** Filter the KPI at the source, in the account day, even if the chart exceeds five pages. */
+async function loadDailyTickets(call: SummaryCall, location: URLSearchParams) {
+  const clock = await readSource(call, async (get) => {
+    const { summary } = ticketPageSchema.parse(await get("tickets?limit=1"));
+    if (!summary?.timeZone) throw new Error("Falta la zona de la cuenta.");
+    return { timeZone: summary.timeZone, day: summaryDay(summary.asOf, summary.timeZone) };
+  });
+  if (!clock.data)
+    return { ...clock, data: null, day: null, timeZone: DEFAULT_ZONE, openToday: null };
+  const { timeZone, day } = clock.data;
+  const filter = new URLSearchParams({ from: day, to: day });
+  location.forEach((value, key) => filter.set(key, value));
+  const [chart, total] = await Promise.all([
+    readSummaryList(call, "tickets", (v) => ticketPageSchema.parse(v), filter),
+    readSource(
+      call,
+      async (get) =>
+        ticketPageSchema.parse(await get("tickets?metric=open&" + filter + "&limit=1")).total ??
+        null,
+    ),
+  ]);
+  return {
+    ...chart,
+    day,
+    timeZone,
+    openToday: total.data,
+    denied: chart.denied || total.denied,
+    correlationId: total.correlationId ?? chart.correlationId,
+  };
+}
+
 export async function loadOperationalSummary(
   call: SummaryCall,
   options: {
@@ -150,8 +217,8 @@ export async function loadOperationalSummary(
   },
 ) {
   const now = Date.now();
-  // The account zone that the ticket filters use: «hoy» must mean the same day on both screens.
-  let timeZone = DEFAULT_ZONE;
+  let activityTotals: MaintenancePage["totals"];
+
   const can = (permission: string) => options.permissions?.includes(permission) ?? false;
   const filters = new URLSearchParams();
   if (options.machineId) filters.set("machineId", options.machineId);
@@ -159,59 +226,44 @@ export async function loadOperationalSummary(
   if (options.branchId) activityFilters.set("branchId", options.branchId);
   const orderFilters = new URLSearchParams(filters);
   if (options.technicianId) orderFilters.set("assigneeId", options.technicianId);
-  const skipped = <T>(): SummarySource<T[]> => ({
+  const skipped = (): SummarySource<never> => ({
     data: null,
     denied: options.permissions !== null,
   });
   const [machineRows, branches, alerts, tickets, activities, orders, attention] = await Promise.all(
     [
-      readSummaryList(call, "machines", arrayPage),
+      readSource(call, (get) => loadMachines(get, options)),
       readSummaryList(call, "branches", arrayPage),
-      can("notifications.read")
-        ? readSummaryList(call, "notifications", parseSummaryAlerts)
-        : skipped<Notification>(),
+      can("notifications.read") ? loadUrgentAlerts(call) : skipped(),
       can("maintenance.tickets-read")
-        ? readSummaryList(
-            call,
-            "tickets",
-            (v) => {
-              const page = ticketPageSchema.parse(v);
-              timeZone = page.summary?.timeZone ?? timeZone;
-              return page;
-            },
-            filters,
-          )
-        : skipped<Ticket>(),
+        ? loadDailyTickets(call, activityFilters)
+        : { ...skipped(), day: null, timeZone: DEFAULT_ZONE, openToday: null },
       can("maintenance.read")
         ? readSummaryList(
             call,
             "maintenance/activities",
-            (v) => maintenancePageSchema.parse(v),
+            (v) => {
+              const page = maintenancePageSchema.parse(v);
+              activityTotals ??= page.totals;
+              return page;
+            },
             activityFilters,
           )
-        : skipped<ScheduledActivity>(),
+        : skipped(),
       can("maintenance.orders-read")
         ? readSummaryList(call, "work-orders", (v) => workOrderPageSchema.parse(v), orderFilters)
-        : skipped<WorkOrder>(),
+        : skipped(),
       can("maintenance.read") || can("maintenance.tickets-read")
-        ? readSummaryList(call, "machines/attention", (v) => ({
-            items: machineAttentionSchema.array().parse(v),
-            nextCursor: null,
-          }))
-        : skipped<MachineAttention>(),
+        ? readSource(call, async (get) =>
+            machineAttentionSchema.array().parse(await get("machines/attention")),
+          )
+        : skipped(),
     ],
   );
-  const inFocus = (row: { id?: unknown; branch_id?: unknown }) =>
-    (!options.machineId || row.id === options.machineId) &&
-    (!options.branchId || row.branch_id === options.branchId);
-  const scopedMachines = machineRows.data?.filter(inFocus) ?? null;
-  if (attention.data) attention.data = attention.data.filter(inFocus);
-  const machineIds = new Set(scopedMachines?.map((m) => m.id));
-  if (tickets.data && (options.branchId || options.machineId))
-    tickets.data = scopedMachines ? tickets.data.filter((t) => machineIds.has(t.machineId)) : null;
+  if (attention.data) attention.data = attention.data.filter((row) => inMachineFocus(row, options));
   if (orders.data && options.branchId)
     orders.data = orders.data.filter((o) => o.branchId === options.branchId);
-  const machines = toSummaryMachines(scopedMachines, branches.data);
+  const machines = machineRows.data;
   const tasks =
     activities.data !== null && (orders.data !== null || orders.denied)
       ? maintenanceTasks(
@@ -223,7 +275,9 @@ export async function loadOperationalSummary(
       : null;
   return {
     now,
-    timeZone,
+    timeZone: tickets.timeZone,
+    activityTotals,
+    locationQuery: activityFilters.toString(),
     machines,
     machineSource: machineRows,
     branchSource: branches,

@@ -1,0 +1,6 @@
+.machine-folio {
+  display: block;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

@@ -1,6 +1,44 @@
-import type { MachineOverview } from "@ice24/contracts";
+import {
+  MACHINE_OVERVIEW_PAGE_SIZE,
+  machineOverviewPageSchema,
+  type MachineOverview,
+} from "@ice24/contracts";
 import type { TableSort } from "@ice24/ui";
 import { formatOperationalDate } from "../shared/operational-time";
+
+export type MachineFocus = {
+  branchId?: string | null | undefined;
+  machineId?: string | null | undefined;
+};
+export function inMachineFocus(
+  row: { id: string; branch_id: string },
+  focus?: MachineFocus | null,
+) {
+  return (
+    (!focus?.machineId || row.id === focus.machineId) &&
+    (!focus?.branchId || row.branch_id === focus.branchId)
+  );
+}
+
+/** Both inventory and dashboard require the complete authorized set, including an exact full last page. */
+export async function loadMachines(
+  get: (path: string) => Promise<unknown>,
+  focus?: MachineFocus | null,
+) {
+  const rows: MachineOverview[] = [];
+  const seen = new Set<string>();
+  let path = "machines/overview";
+  for (;;) {
+    const page = machineOverviewPageSchema.parse(await get(path));
+    for (const row of page) {
+      if (seen.has(row.id)) throw new Error("El inventario devolvió una página repetida.");
+      seen.add(row.id);
+      if (inMachineFocus(row, focus)) rows.push(row);
+    }
+    if (page.length < MACHINE_OVERVIEW_PAGE_SIZE) return rows;
+    path = "machines/overview?cursor=" + page.at(-1)!.id;
+  }
+}
 
 export const OPERATION = {
   available: { label: "Disponible", tone: "success" },

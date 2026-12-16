@@ -1226,6 +1226,27 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
           openTickets: 2,
         });
     }
+    // UXD-32: the effective ticket state follows the linked order, even before the ticket is updated.
+    await pool.query(
+      "update maintenance.tickets set work_order_id=$1,state='in_progress' where account_id=$2 and folio='TKT-UXD03-0-2'",
+      [closedOrder, a],
+    );
+    await pool.query(
+      `insert into maintenance.tickets(account_id,branch_id,machine_id,machine_code,folio,system_id,system_name,priority,description)
+      values($1,$2,$3,'UXD03-0','TKT-UXD32-BRANCH',$4,'Sistema','high','Reporte anterior al traslado')`,
+      [a, branch2, ids[0], system.id],
+    );
+    for (const [actor, openTickets] of [
+      ["ownerA", 3],
+      ["branchAdmin", 2],
+    ] as const) {
+      const overview = await machines.overview(req(actor));
+      expect(overview.find((m) => m.id === ids[0])?.openTickets).toBe(openTickets);
+      expect(await machines.attention(req(actor), ids[0])).toMatchObject({ openTickets });
+      expect(await machines.overview(req(actor), overview[0]!.id)).toEqual(overview.slice(1));
+    }
+    for (const cursor of [ids[2], ids[3]])
+      await expect(machines.overview(req("branchAdmin"), cursor)).rejects.toThrow();
     // UXD-22: full totals per machine, scoped like the lists. Sanitation, undated and closed
     // work, and future work without a configured notice, never count.
     for (const [n, status, due, notice, category] of [
@@ -1279,6 +1300,9 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
       urgentTickets: null,
     });
     expect(await machines.attention(req("reader"))).toEqual([]);
+    expect((await machines.overview(req("reader"))).find((row) => row.id === ids[0])).toMatchObject(
+      { openTickets: null, nextMaintenanceAt: null },
+    );
     await pool.query("update identity.accounts set access_mode='READ_ONLY' where id=$1", [a]);
     expect((await machines.overview(req("ownerA"))).length).toBeGreaterThan(0);
     await pool.query("update identity.accounts set access_mode='ACTIVE' where id=$1", [a]);

@@ -92,16 +92,14 @@ describe("machine list", () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith("/machines?vista=lista", { scroll: false });
   });
-  it("shows seven sortable columns, linked rows, textual states and no embedded editing", () => {
+  it("shows five sortable columns, linked rows, textual states and no embedded editing", () => {
     render(<MachineList {...props} />);
-    // Seven data columns plus the row destination (›).
-    expect(screen.getAllByRole("columnheader")).toHaveLength(8);
+    // Five data columns plus the row destination (›).
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6);
     for (const name of [
-      "Folio",
-      "Nombre",
+      "Nombre / folio",
       "Sucursal",
       "Estado operativo",
-      "Último mantenimiento",
       "Próximo mantenimiento",
       "Tickets abiertos",
     ])
@@ -111,7 +109,9 @@ describe("machine list", () => {
     expect(link.id).toBe(`fila-${rows[0]!.id}`);
     expect(screen.getAllByRole("link", { name: /^Ver máquina / })).toHaveLength(rows.length);
     expect(screen.getByText("Fuera de servicio", { selector: ".ids-tag" })).toBeTruthy();
-    expect(screen.getByText("Sin registro")).toBeTruthy();
+    expect(screen.getByText(rows[0]!.machine_code).closest("td")?.textContent).toContain(
+      rows[0]!.name,
+    );
     expect(screen.queryByText("Ver / editar")).toBeNull();
     expect(document.querySelector(".machine-record")).toBeNull();
     expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true");
@@ -217,4 +217,26 @@ describe("machine list", () => {
     view.rerender(<MachineList {...props} rows={[]} />);
     expect(screen.getByText("Sin máquinas")).toBeTruthy();
   });
+});
+
+it("computes inventory totals after search and branch, before applying the state", () => {
+  navigation.query = "q=Juarez&sucursalFiltro=" + rows[0]!.branch_id + "&estado=maintenance";
+  render(<MachineList {...props} />);
+  const group = within(screen.getByRole("region", { name: "Resumen de máquinas" }));
+  expect(group.getByRole("link", { name: /^Total/ }).querySelector("strong")?.textContent).toBe(
+    "1",
+  );
+  const available = group.getByRole("link", { name: /^Disponible/ });
+  expect(available.querySelector("strong")?.textContent).toBe("1");
+  expect(available.getAttribute("href")).toBe(
+    "/machines?q=Juarez&sucursalFiltro=" + rows[0]!.branch_id + "&estado=available",
+  );
+  expect(
+    group.getByRole("link", { name: /^En mantenimiento/ }).querySelector("strong")?.textContent,
+  ).toBe("0");
+  expect(screen.queryByRole("link", { name: /^Ver máquina / })).toBeNull();
+});
+it("does not substitute zero for tickets hidden by permission", () => {
+  render(<MachineList {...props} rows={[{ ...rows[0]!, openTickets: null }]} />);
+  expect(screen.getByText("Sin datos").closest("td")).toBeTruthy();
 });

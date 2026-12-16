@@ -1,0 +1,17 @@
+tests/visual/__screenshots__/maquinas--administrador--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--administrador--escritorio.png
+tests/visual/__screenshots__/maquinas--bloques--tableta.png
+tests/visual/__screenshots__/maquinas--carga--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--error--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--error--escritorio.png
+tests/visual/__screenshots__/maquinas--normal--escritorio.png
+tests/visual/__screenshots__/maquinas--offline--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--panel-demo--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--solo-lectura--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--solo-lectura--escritorio.png
+tests/visual/__screenshots__/maquinas--tecnico--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--tecnico--escritorio.png
+tests/visual/__screenshots__/maquinas--tecnico--tableta.png
+tests/visual/__screenshots__/maquinas--vacio--escritorio-amplio.png
+tests/visual/__screenshots__/maquinas--vacio--tableta.png
+tests/visual/__screenshots__/uxd20-maquinas-lista--1920.png

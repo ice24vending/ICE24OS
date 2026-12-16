@@ -103,9 +103,16 @@ export const machineOverviewSchema = z.strictObject({
   ]),
   lastMaintenanceAt: z.iso.datetime().nullable(),
   nextMaintenanceAt: z.iso.datetime().nullable(),
-  openTickets: z.number().int().nonnegative(),
+  /** Null when the reader cannot consult tickets. */
+  openTickets: z.number().int().nonnegative().nullable(),
   timezone: z.string(),
 });
+export const MACHINE_OVERVIEW_PAGE_SIZE = 200;
+export const machineOverviewQuerySchema = z.strictObject({ cursor: id.optional() });
+export const machineOverviewPageSchema = machineOverviewSchema
+  .array()
+  .max(MACHINE_OVERVIEW_PAGE_SIZE);
+export const machineOverviewOpenApi = z.toJSONSchema(machineOverviewPageSchema);
 export type MachineOverview = z.infer<typeof machineOverviewSchema>;
 /**
  * Complete per-machine totals (UXD-22). Each one equals its destination list: activities with

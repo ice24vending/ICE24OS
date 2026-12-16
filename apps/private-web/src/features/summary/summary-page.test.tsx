@@ -26,7 +26,7 @@ it("starts tasks alongside machines, alerts and the maintenance summary before a
   const page = SummaryPage();
   await vi.waitFor(() => expect(mocks.call).toHaveBeenCalledTimes(5));
   const paths = mocks.call.mock.calls.map(([path]) => String(path));
-  expect(paths).toContain("machines?limit=100");
+  expect(paths).toContain("machines/overview");
   expect(paths.some((path) => path.startsWith("maintenance/activities?"))).toBe(true);
   expect(paths.filter((path) => path.startsWith("work-orders?"))).toHaveLength(1);
   release();

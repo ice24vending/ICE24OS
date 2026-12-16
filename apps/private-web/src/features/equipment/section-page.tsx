@@ -35,10 +35,17 @@ export async function EquipmentSectionPage({
   if (denied) return <DestinationDenied denied={denied} />;
   return (
     <EquipmentWorkspace
-      key={`${section}:${session.contextId}`}
+      key={
+        section === "machines"
+          ? [section, session.contextId, session.focus?.branchId, session.focus?.machineId].join(
+              ":",
+            )
+          : `${section}:${session.contextId}`
+      }
       csrfToken={session.csrfToken}
       contextId={session.contextId}
       section={section}
+      focus={section === "machines" ? session.focus : undefined}
       initialTab={initialTab}
       plan={section === "account" ? await readPlan(session) : null}
     />

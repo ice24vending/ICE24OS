@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import type { MachineAttention } from "@ice24/contracts";
 import { afterEach, expect, it } from "vitest";
 import { attentionCauses, attentionGroups, MachinesAttention } from "./attention";
@@ -42,7 +42,7 @@ it("lists each machine once; urgent wins and keeps every cause, with local dates
 });
 
 it("opens the machine at its cause and reveals the rest of a long group", () => {
-  render(
+  const { rerender } = render(
     <MachinesAttention
       rows={[1, 2, 3, 4, 5].map((n) =>
         row(
@@ -53,14 +53,19 @@ it("opens the machine at its cause and reveals the rest of a long group", () => 
     />,
   );
   const urgent = screen.getByRole("region", { name: "Urgentes" });
-  expect(within(urgent).getAllByRole("link")).toHaveLength(4);
+  expect(within(urgent).getAllByRole("link")).toHaveLength(3);
   const href = (n: number) =>
     within(urgent)
       .getByRole("link", { name: `Ver máquina Máquina ${n}` })
       .getAttribute("href");
   expect(href(1)).toMatch(/01\?desde=%2Fsummary$/);
   expect(href(2)).toMatch(/02\?apartado=frequencies&desde=%2Fsummary$/);
-  fireEvent.click(within(urgent).getByRole("button", { name: "Ver las 5 máquinas" }));
+  expect(screen.getByRole("link", { name: "Ver pendientes" }).getAttribute("href")).toBe(
+    "/summary?pendientes=todos",
+  );
+  rerender(
+    <MachinesAttention expanded rows={[1, 2, 3, 4, 5].map((n) => row(n, { urgentTickets: 1 }))} />,
+  );
   expect(within(urgent).getAllByRole("link")).toHaveLength(5);
 });
 
