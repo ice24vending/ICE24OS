@@ -148,12 +148,26 @@ export function MachineDetailScreen({
       }}
     />
   ) : undefined;
+  const totals = machine && access && (
+    <Totals
+      id={id}
+      totals={data?.attention ?? null}
+      maintenance={access.maintenance}
+      tickets={access.tickets}
+    />
+  );
   return (
     <div ref={ref} className="machine-detail__content">
       <DetailLayout
         title={name}
         identifier={machine?.machine_code}
-        description={machine?.branchName ?? "Sin registro de sucursal"}
+        description={
+          machine &&
+          [
+            machine.modelName || "Modelo sin registrar",
+            machine.branchName || "Sin registro de sucursal",
+          ].join(" · ")
+        }
         breadcrumbs={[
           // Opened from its branch: Sucursales › Cumbres › Purificadora Cumbres.
           ...(back.name === "la sucursal" && machine
@@ -164,7 +178,15 @@ export function MachineDetailScreen({
             : [{ label: "Máquinas", href: back.name === "Máquinas" ? back.href : "/machines" }]),
           { label: name },
         ]}
-        backLink={<ReturnLink href={back.href} linkId={rowLinkId(id)} listName={back.name} />}
+        backLink={
+          <ReturnLink
+            href={back.href}
+            linkId={rowLinkId(
+              back.name === "Resumen" && params.get("origen") === "vista" ? "vista-" + id : id,
+            )}
+            listName={back.name}
+          />
+        }
         statuses={
           machine && (
             <StatusTag
@@ -188,7 +210,7 @@ export function MachineDetailScreen({
                   variant="primary"
                   icon="warning"
                 >
-                  Reportar una falla
+                  Reportar falla
                 </ButtonLink>
               )}
               {access.tickets && (
@@ -204,17 +226,6 @@ export function MachineDetailScreen({
           )
         }
         status={state}
-        summary={
-          machine &&
-          access && (
-            <Totals
-              id={id}
-              totals={data?.attention ?? null}
-              maintenance={access.maintenance}
-              tickets={access.tickets}
-            />
-          )
-        }
         defaultTab={params.get(SECTION_PARAM) ?? undefined}
         tabsLabel="Secciones de la máquina"
         tabs={
@@ -225,10 +236,7 @@ export function MachineDetailScreen({
                   label: "Resumen",
                   content: (
                     <div className="machine-detail__columns">
-                      {/* Here and not above the tabs: the sections stay near the header (UXD-29). */}
-                      <div className="machine-detail__wide">
-                        <Condition machine={machine} />
-                      </div>
+                      <Condition machine={machine} />
                       <MachineGeneralData
                         machine={machine}
                         branches={data.branches}
@@ -239,15 +247,17 @@ export function MachineDetailScreen({
                         refresh={refresh}
                       />
                       {(access.manage || data.transfers.length > 0) && (
-                        <MachineSensitiveActions
-                          machine={machine}
-                          transfers={data.transfers}
-                          canManage={access.manage}
-                          disabled={!access.write}
-                          hasMfa={data.access.hasMfa}
-                          client={client}
-                          refresh={refresh}
-                        />
+                        <div className="machine-detail__wide">
+                          <MachineSensitiveActions
+                            machine={machine}
+                            transfers={data.transfers}
+                            canManage={access.manage}
+                            disabled={!access.write}
+                            hasMfa={data.access.hasMfa}
+                            client={client}
+                            refresh={refresh}
+                          />
+                        </div>
                       )}
                     </div>
                   ),
@@ -289,18 +299,29 @@ export function MachineDetailScreen({
                     />
                   ),
                 },
-              ]
+              ].map((tab) => ({
+                ...tab,
+                content: (
+                  <>
+                    {totals}
+                    {tab.content}
+                  </>
+                ),
+              }))
             : []
         }
         history={
           machine &&
           access && (
-            <MachineActivity
-              machineId={id}
-              client={client}
-              permissions={access}
-              contextId={contextId}
-            />
+            <>
+              {totals}
+              <MachineActivity
+                machineId={id}
+                client={client}
+                permissions={access}
+                contextId={contextId}
+              />
+            </>
           )
         }
       />

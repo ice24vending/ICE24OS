@@ -9,7 +9,6 @@ import {
   ListLayout,
   PageWidth,
   Select,
-  StatusTag,
   Table,
   FilterTextField,
   ViewSwitcher,
@@ -24,42 +23,15 @@ import { withOrigin } from "../navigation/deep-links";
 import { listOrigin, rowLinkId } from "../navigation/return-focus";
 import { filteredHref, MetricLinks } from "../navigation/metric-links";
 import { CompactListNote } from "../navigation/compact-list-note";
+import { MachineStatus, machineColumns } from "./machine-columns";
 import { machineRows, maintenanceDate, OPERATION } from "./model";
 
-function MachineStatus({ row }: { row: MachineOverview }) {
-  const status = OPERATION[row.operational_status];
-  return (
-    <StatusTag tone={status.tone} dimension="Estado operativo">
-      {status.label}
-    </StatusTag>
-  );
-}
 const columns: TableColumn<MachineOverview>[] = [
-  { id: "folio", header: "Folio", cell: (row) => row.machine_code, sortable: true, mono: true },
-  { id: "name", header: "Nombre", cell: (row) => row.name, sortable: true, mobile: "title" },
-  { id: "branch", header: "Sucursal", cell: (row) => row.branchName, sortable: true },
-  {
-    id: "status",
-    header: "Estado operativo",
-    cell: (row) => <MachineStatus row={row} />,
-    sortable: true,
-  },
-  {
-    id: "last",
-    header: "Último mantenimiento",
-    cell: (row) => maintenanceDate(row.lastMaintenanceAt, row.timezone, "Sin registro"),
-    sortable: true,
-  },
-  {
-    id: "next",
-    header: "Próximo mantenimiento",
-    cell: (row) => maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin programar"),
-    sortable: true,
-  },
+  ...machineColumns.map((column) => ({ ...column, sortable: true })),
   {
     id: "tickets",
     header: "Tickets abiertos",
-    cell: (row) => row.openTickets,
+    cell: (row) => row.openTickets ?? "Sin datos",
     sortable: true,
     numeric: true,
   },
@@ -97,7 +69,8 @@ export function MachineList({
     columnId: params.get("orden") ?? "folio",
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
   };
-  const visible = machineRows(rows, query, branch, state, sort);
+  const matching = machineRows(rows, query, branch, "", sort);
+  const visible = matching.filter((row) => !state || row.operational_status === state);
   // Table rows and cards open the same record carrying the list as read: search, filters, order,
   // view and any other list context. The existing ?machineId entry remains independently available.
   const origin = listOrigin("/machines", params.toString());
@@ -111,8 +84,7 @@ export function MachineList({
     const element = tableContainer.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     // Reflow at browser zoom uses the approved Table cards and produces no view announcement.
-    // B: the seven fixed-width columns still read at 992 px (a 1280 px window), so the table is
-    // kept there; at 736 px (768 window) status tags overlap, so narrower containers use cards.
+    // Reserve enough space for the full status, date, ticket count and detail action.
     const observer = new ResizeObserver(([entry]) =>
       setCompact((entry?.contentRect.width ?? 0) < 960),
     );
@@ -155,13 +127,16 @@ export function MachineList({
   ];
   // Every state with machines, so the totals always add up to «Total».
   const metrics = [
-    { id: "", label: "Total", value: rows.length },
+    { id: "", label: "Total", value: matching.length },
     ...Object.entries(OPERATION).map(([id, { label }]) => ({
       id,
       label,
-      value: rows.filter((row) => row.operational_status === id).length,
+      value: matching.filter((row) => row.operational_status === id).length,
     })),
-  ].filter((item) => item.value > 0 || ["", "available", "out_of_service"].includes(item.id));
+  ].filter(
+    (item) =>
+      item.value > 0 || ["", "available", "maintenance", "out_of_service", state].includes(item.id),
+  );
   return (
     <PageWidth
       as="main"
@@ -171,6 +146,7 @@ export function MachineList({
       className="machines-screen"
     >
       <ListLayout
+        filtersFirst
         title="Máquinas"
         description="Estado y mantenimiento de cada equipo."
         actions={
@@ -204,6 +180,15 @@ export function MachineList({
                 const values = { estado: state === item.id ? "" : item.id };
                 return {
                   ...item,
+                  accent: {
+                    icon:
+                      item.id === "maintenance"
+                        ? "tool"
+                        : item.id === "out_of_service"
+                          ? "danger"
+                          : "machine",
+                    tone: OPERATION[item.id as keyof typeof OPERATION]?.tone ?? "brand",
+                  },
                   id: item.id || "total",
                   current: item.id !== "" && state === item.id,
                   href: filteredHref("/machines", params.toString(), values),
@@ -260,16 +245,16 @@ export function MachineList({
         }
       >
         <div className="machines-toolbar">
-          <p>
-            {visible.length} {visible.length === 1 ? "máquina" : "máquinas"}
-            {updatedAt && <> · Actualizado a las {updatedAt}</>}
-          </p>
-          {compact && view === "lista" && <CompactListNote />}
+          <div>
+            <h2>Máquinas registradas</h2>
+            <p>
+              {visible.length} {visible.length === 1 ? "máquina" : "máquinas"}
+              {updatedAt && <> · Actualizado a las {updatedAt}</>}
+            </p>
+            {compact && view === "lista" && <CompactListNote />}
+          </div>
           <ViewSwitcher value={view} onChange={changeView} label="Vista de máquinas" />
         </div>
-        {rows.length === 200 && (
-          <p>Se muestran hasta 200 máquinas. Los filtros se aplican a estas máquinas.</p>
-        )}
         {!visible.length ? (
           <ServiceState
             kind="empty"
@@ -284,6 +269,8 @@ export function MachineList({
           <div ref={tableContainer} className="machines-table">
             <Table
               caption="Máquinas"
+              density={compact ? "comfortable" : "compact"}
+              scrollable={visible.length > 8}
               captionHidden
               columns={columns}
               rows={visible}
@@ -310,6 +297,8 @@ export function MachineList({
                 as="article"
                 key={row.id}
                 icon="machine"
+                titleAs="h3"
+                actions={<MachineStatus row={row} />}
                 title={row.name}
                 footer={
                   // The card's only link: a visible action, named with the machine for readers.
@@ -325,15 +314,14 @@ export function MachineList({
                 }
               >
                 <div className="machines-stack">
-                  <MachineStatus row={row} />
                   <p>
                     {row.machine_code} · {row.branchName}
                   </p>
                   <p>
                     Próximo mantenimiento:{" "}
-                    {maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin programar")}
+                    {maintenanceDate(row.nextMaintenanceAt, row.timezone, "Sin fecha")}
                   </p>
-                  <p>Tickets abiertos: {row.openTickets}</p>
+                  <p>Tickets abiertos: {row.openTickets ?? "Sin datos"}</p>
                 </div>
               </Card>
             ))}

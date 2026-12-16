@@ -1644,11 +1644,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "resumen-pendientes",
+    title: "Resumen · Todas las máquinas que requieren atención",
+    path: "/summary?pendientes=todos",
+    review: "Todas las causas por máquina, sin duplicar equipos. Urgentes antes de Próximas.",
+    states: [
+      normal,
+      { id: "sucursal", label: "Administrador de sucursal", demo: { persona: "admin" } },
+    ],
+  },
+  {
     id: "resumen",
     title: "Resumen de la cuenta",
     path: "/summary",
     review:
-      "Tablero operativo: cuatro indicadores enlazados, gráficas con tablas equivalentes, máquinas que requieren atención (Urgentes/Próximas), tareas por urgencia y vista rápida enlazada; sin totales parciales.",
+      "Tablero operativo con cinco indicadores enlazados, gráficas con tablas equivalentes, máquinas que requieren atención (Urgentes/Próximas), tareas por urgencia y vista rápida enlazada; sin totales parciales.",
     states: [
       { ...normal, demo: { maintenance: "operation" } },
       {

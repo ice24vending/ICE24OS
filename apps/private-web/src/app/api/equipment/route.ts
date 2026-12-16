@@ -3,6 +3,7 @@ import {
   accountCatalogQuerySchema,
   apiErrorSchema,
   branchOverviewQuerySchema,
+  machineOverviewQuerySchema,
   maintenanceQuerySchema,
   ticketQuerySchema,
 } from "@ice24/contracts";
@@ -53,13 +54,16 @@ async function forward(request: Request, write: boolean) {
         body: String(form.get("body") ?? "{}"),
       };
     }
-    const directory = !write && path.startsWith("branches/overview?");
+    const directory = !write && /^(?:branches|machines)\/overview\?/.test(path);
     if (directory) {
-      const params = new URLSearchParams(path.slice("branches/overview?".length));
-      const query = branchOverviewQuerySchema.safeParse(Object.fromEntries(params));
+      const resource = path.slice(0, path.indexOf("?"));
+      const params = new URLSearchParams(path.slice(resource.length + 1));
+      const schema =
+        resource === "machines/overview" ? machineOverviewQuerySchema : branchOverviewQuerySchema;
+      const query = schema.safeParse(Object.fromEntries(params));
       if (!query.success || !query.data.cursor || params.size !== 1)
         return NextResponse.json({ message: "Cursor no válido." }, { status: 400 });
-      path = `branches/overview?cursor=${query.data.cursor}`;
+      path = `${resource}?cursor=${query.data.cursor}`;
     }
     const maintenance = !write && path.startsWith("maintenance/activities?");
     if (maintenance) {

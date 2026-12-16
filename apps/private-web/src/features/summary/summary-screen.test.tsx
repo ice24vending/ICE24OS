@@ -18,7 +18,8 @@ import { SummaryScreen } from "./summary-screen";
 import { loadOperationalSummary } from "./load-operational-summary";
 import { demoApiResponse } from "../../server/demo/api";
 import { defaultDemoState } from "../../server/demo/state";
-import { ROLE_PERMISSIONS } from "../../server/demo/personas";
+import { DEMO_ACCOUNTS } from "../../server/demo/fixtures";
+import { DEMO_PERSONAS, ROLE_PERMISSIONS } from "../../server/demo/personas";
 afterEach(cleanup);
 const now = Date.parse("2026-10-20T16:00:00Z");
 const data = () =>
@@ -36,7 +37,9 @@ it("preserves the shell contract, one h1, five links and four equivalent tables"
     within(screen.getByRole("region", { name: "Indicadores" })).getAllByRole("link"),
   ).toHaveLength(5);
   expect(
-    within(screen.getByRole("region", { name: "Tablero operativo" })).getAllByRole("table"),
+    screen
+      .getByRole("region", { name: "Tablero operativo" })
+      .querySelectorAll(".ids-operational-chart table"),
   ).toHaveLength(4);
 });
 it("does not invent priority when an activity lacks criticality", async () => {
@@ -93,28 +96,56 @@ it.each([0, 1, 7])(
   },
 );
 
-it("each indicator opens exactly the records it counts", async () => {
-  // Audit of 2026-12-12: «Tickets abiertos hoy» said 1 and opened 8.
-  const state = { ...defaultDemoState(), maintenance: "operation" as const };
-  render(<SummaryScreen data={await data()} now={now} contextId="ctx" csrfToken="csrf" />);
-  for (const [name, api] of [
-    ["Avisos sin enterado", "notifications"],
-    ["Tickets abiertos hoy", "tickets"],
-    ["Actividades vencidas", "maintenance/activities"],
-    ["Próximas a vencer", "maintenance/activities"],
-  ] as const) {
-    const link = screen.getByRole("link", { name: new RegExp(`^${name}`) });
-    const url = new URL(link.getAttribute("href")!, "http://test");
-    const query =
-      api === "notifications"
-        ? new URLSearchParams(filterOf(parseFilter(url.searchParams.get("filtro"))).query)
-        : url.searchParams;
-    query.delete("view");
-    const response = await demoApiResponse(`${api}?${query}`, {}, state, now);
-    const { items } = (await response.json()) as { items: unknown[] };
-    expect(link.querySelector(".ids-kpi__value")!.textContent, name).toBe(String(items.length));
-  }
-  expect(screen.getByRole("link", { name: /^Máquinas disponibles/ }).getAttribute("href")).toBe(
-    "/machines?estado=available",
-  );
-});
+const branchId = DEMO_ACCOUNTS.polar.branches[1]!.id;
+const machineId = DEMO_ACCOUNTS.polar.machines.find((machine) => machine.branchId === branchId)!.id;
+it.each([
+  ["owner", undefined],
+  ["admin", undefined],
+  ["technician", undefined],
+  ["owner", { branchId, machineId: null }],
+  ["owner", { branchId, machineId }],
+] as const)(
+  "%s with focus %j opens exactly the records each indicator counts",
+  async (persona, focus) => {
+    // Audit of 2026-12-12: «Tickets abiertos hoy» said 1 and opened 8.
+    const state = { ...defaultDemoState(), persona, focus, maintenance: "operation" as const };
+    const result = await loadOperationalSummary((path) => demoApiResponse(path, {}, state, now), {
+      permissions: ROLE_PERMISSIONS[DEMO_PERSONAS[persona].role],
+      ...focus,
+    });
+    render(<SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" />);
+    const inventory = (await (
+      await demoApiResponse("machines/overview", {}, state, now)
+    ).json()) as { id: string; branch_id: string; operational_status: string }[];
+    const available = inventory.filter(
+      (m) =>
+        m.operational_status === "available" &&
+        (!focus?.branchId || m.branch_id === focus.branchId) &&
+        (!focus?.machineId || m.id === focus.machineId),
+    );
+    expect(
+      screen.getByRole("link", { name: /^Máquinas disponibles/ }).querySelector(".ids-kpi__value")!
+        .textContent,
+    ).toBe(String(available.length));
+    for (const [name, api] of [
+      ["Avisos urgentes", "notifications"],
+      ["Tickets abiertos hoy", "tickets"],
+      ["Actividades vencidas", "maintenance/activities"],
+      ["Próximas a vencer", "maintenance/activities"],
+    ] as const) {
+      const link = screen.getByRole("link", { name: new RegExp(`^${name}`) });
+      const url = new URL(link.getAttribute("href")!, "http://test");
+      const query =
+        api === "notifications"
+          ? new URLSearchParams(filterOf(parseFilter(url.searchParams.get("filtro"))).query)
+          : url.searchParams;
+      query.delete("view");
+      const response = await demoApiResponse(`${api}?${query}`, {}, state, now);
+      const { items } = (await response.json()) as { items: unknown[] };
+      expect(link.querySelector(".ids-kpi__value")!.textContent, name).toBe(String(items.length));
+    }
+    expect(screen.getByRole("link", { name: /^Máquinas disponibles/ }).getAttribute("href")).toBe(
+      "/machines?estado=available",
+    );
+  },
+);

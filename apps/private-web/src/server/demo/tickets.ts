@@ -28,7 +28,7 @@ const day = (value: string | number) =>
     day: "2-digit",
   }).format(new Date(value));
 export const isOpenDemoTicket = (ticket: Ticket) =>
-  ["pending_assignment", "in_progress"].includes(ticket.state);
+  ["pending_assignment", "in_progress"].includes(ticket.displayState ?? ticket.state);
 const scenarios = [
   {
     system: "Refrigeración",

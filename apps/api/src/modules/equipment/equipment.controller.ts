@@ -24,6 +24,8 @@ import {
   branchOverviewQuerySchema,
   catalogOpenApi,
   machineAttentionOpenApi,
+  machineOverviewOpenApi,
+  machineOverviewQuerySchema,
   machineConditionDatesOpenApi,
 } from "@ice24/contracts";
 import { AuthenticationGuard } from "../../common/security/authentication.guard.js";
@@ -201,8 +203,23 @@ export class EquipmentController {
   @Get("machines") listMachines(@Req() r: SecurityRequest) {
     return this.machines.list(r);
   }
-  @Get("machines/overview") machinesOverview(@Req() r: SecurityRequest) {
-    return this.machines.overview(r);
+  @Get("machines/overview")
+  @ApiQuery({
+    name: "cursor",
+    required: false,
+    schema: { type: "string", format: "uuid" },
+    description: "Última máquina de la página anterior, en orden descendente de creación e ID.",
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Hasta 200 máquinas autorizadas. Una página corta indica el final. Los agregados sin permiso son nulos.",
+    schema: machineOverviewOpenApi as ApiResponseSchemaHost["schema"],
+  })
+  @ApiResponse({ status: 400, description: "Consulta no válida." })
+  @ApiResponse({ status: 404, description: "Cursor no disponible en este contexto." })
+  machinesOverview(@Req() r: SecurityRequest, @Query() query: unknown) {
+    return this.machines.overview(r, machineOverviewQuerySchema.parse(query).cursor);
   }
   @Get("machines/attention")
   @ApiOperation({

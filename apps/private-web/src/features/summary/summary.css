@@ -1,4 +1,4 @@
-.summary-attention,
+.summary-screen__board,
 .summary-screen__tasks,
 .summary-screen__machines,
 .summary-screen__charts,
@@ -7,14 +7,64 @@
 .summary-screen .alert-message {
   grid-column: 1 / -1;
 }
+.summary-screen .alert-section {
+  margin-block-start: 0;
+}
 .summary-screen .ids-dashboard-layout__grid {
   grid-template-columns: minmax(0, 1fr);
 }
+.summary-screen__board,
+.summary-screen__overview,
 .summary-screen__charts {
+  min-inline-size: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
+}
+.summary-screen__overview > :only-child {
+  grid-column: 1 / -1;
+}
+.summary-screen__overview .summary-attention__groups {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.summary-screen__overview .summary-attention__group li {
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.summary-screen__overview .summary-attention__group li:last-child {
+  border-block-end: none;
+}
+.summary-screen__overview .summary-attention__group h3 {
+  font: var(--font-label-md);
+}
+.summary-screen :is(.summary-attention, .summary-screen__machines) .ids-card__header {
+  flex-wrap: wrap;
+}
+.summary-screen :is(.summary-attention, .summary-screen__machines) .ids-card__heading {
+  flex: 1 1 12rem;
+}
+.summary-screen__board .ids-button {
+  min-block-size: var(--size-touch-target);
+}
+/* At 320px a full status tag and its label cannot share one line. */
+@media (width < 22rem) {
+  .summary-screen .ids-table--responsive .ids-table__table td[data-label] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+  .summary-screen .ids-table--responsive :is(.ids-table__scroll, .ids-table__row) {
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.summary-screen .ids-layout {
+  gap: var(--space-4);
+}
+.summary-screen .ids-kpi {
+  padding: var(--space-3);
+  gap: var(--space-1);
 }
 .summary-screen .ids-card,
 .summary-screen .ids-kpi {
@@ -22,7 +72,7 @@
   overflow-wrap: anywhere;
 }
 .summary-screen .ids-kpi__value {
-  font: var(--font-heading-1);
+  font: var(--font-heading-2);
 }
 .summary-task__assignee {
   display: block;
@@ -72,6 +122,9 @@
   min-block-size: var(--size-touch-target);
 }
 @media (min-width: 1280px) {
+  .summary-screen__overview {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
   .summary-screen__charts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

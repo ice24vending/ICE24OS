@@ -174,7 +174,7 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         await open(page, route, { id: maintenance, label: maintenance, demo: { maintenance } });
         await checkFrame(page, width);
         const charts = page.getByRole("region", { name: "Tablero operativo" });
-        await expect(charts.getByRole("table")).toHaveCount(4);
+        await expect(charts.locator(".ids-operational-chart table")).toHaveCount(4);
         if (maintenance === "operation-empty") {
           await expect(
             charts.getByText("Sin tickets reportados hoy", { exact: true }),

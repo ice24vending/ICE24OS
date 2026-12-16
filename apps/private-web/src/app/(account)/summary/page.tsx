@@ -12,7 +12,9 @@ import { loadNotificationTimeZone } from "../../../server/notifications/time-zon
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
 
-export default async function SummaryPage() {
+export default async function SummaryPage({
+  searchParams,
+}: { searchParams?: Promise<Record<string, string | string[] | undefined>> } = {}) {
   const session = await readBrowserSession();
   if (!session) redirect("/?error=expired");
   if (!session.contextId) redirect("/access/context");
@@ -41,6 +43,7 @@ export default async function SummaryPage() {
       contextId={session.contextId}
       csrfToken={session.csrfToken}
       data={data}
+      expanded={(await searchParams)?.pendientes === "todos"}
       now={now}
       notificationTimeZone={await notificationTimeZonePromise}
       maintenanceDisabled={demoStateOf(session)?.maintenance === "disabled"}

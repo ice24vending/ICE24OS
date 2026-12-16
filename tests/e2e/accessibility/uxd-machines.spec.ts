@@ -66,8 +66,8 @@ test.describe("UXD-03 · Máquinas", () => {
       await open(page, "/machines?vista=lista");
       await expect(page.locator(".machines-table .ids-table")).not.toHaveClass(/ids-table--blocks/);
       await expect(page.locator(".compact-list-note")).toHaveCount(0);
-      // Seven data columns plus the row destination (›, UXD-20).
-      await expect(page.getByRole("columnheader")).toHaveCount(8);
+      // Five data columns plus the row destination (›, UXD-20).
+      await expect(page.getByRole("columnheader")).toHaveCount(6);
       // Whole words in headers and cells («mantenimiento», not «mantenimien-to»); folios may
       // break at their hyphens. Status tags stay inside their column.
       const layout = await page.locator(".machines-table table").evaluate((table) => {
@@ -89,14 +89,28 @@ test.describe("UXD-03 · Máquinas", () => {
           .map((tag) => tag.textContent)
           // Folios too: main drew «ICE24-MTY-0001» over the name column (UXD-26).
           .concat(
-            [...table.querySelectorAll("td.ids-table__cell--mono")]
+            [...table.querySelectorAll(".machine-folio")]
               .filter((cell) => {
                 const text = document.createRange();
                 text.selectNodeContents(cell);
-                return text.getBoundingClientRect().right > cell.getBoundingClientRect().right;
+                return (
+                  text.getBoundingClientRect().right >
+                  cell.closest("td")!.getBoundingClientRect().right
+                );
               })
               .map((cell) => cell.textContent),
           );
+        for (const row of table.querySelectorAll("tbody tr")) {
+          const arrow = row.querySelector(".ids-table__chevron")!.getBoundingClientRect();
+          const cell = row.querySelector("td:nth-child(5)")!;
+          const content = document.createRange();
+          content.selectNodeContents(cell);
+          const box = cell.getBoundingClientRect();
+          const label = content.getBoundingClientRect();
+          if (Math.abs(label.x + label.width / 2 - box.x - box.width / 2) > 1)
+            spilled.push("tickets");
+          if (row.getBoundingClientRect().right - arrow.right < 12) spilled.push("detail");
+        }
         return { split, spilled };
       });
       expect(layout, `${width} px`).toEqual({ split: [], spilled: [] });
@@ -120,11 +134,9 @@ test.describe("UXD-03 · Máquinas", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
     for (const column of [
-      "Folio",
-      "Nombre",
+      "Nombre / folio",
       "Sucursal",
       "Estado operativo",
-      "Último mantenimiento",
       "Próximo mantenimiento",
       "Tickets abiertos",
     ]) {

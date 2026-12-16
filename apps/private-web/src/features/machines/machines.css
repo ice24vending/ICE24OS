@@ -18,15 +18,55 @@
   display: grid;
   gap: var(--space-4);
 }
-.machines-stack .ids-tag {
-  justify-self: start;
+.machines-screen .metric-links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-2);
+}
+.machines-screen .metric-links__item {
+  grid-template-rows: 1fr auto;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+.machines-screen .metric-links__item > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font: var(--font-label-sm);
+  color: var(--color-text-muted);
+}
+.machines-screen .metric-links .ids-card__icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.machines-screen .metric-links__action {
+  font: var(--font-label-sm);
+}
+.machines-toolbar h2 {
+  margin: 0;
+  font: var(--font-heading-4);
+  color: var(--color-text-brand);
+}
+.machines-toolbar p {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+.machines-grid .ids-card__header {
+  flex-wrap: wrap;
+}
+.machines-grid .ids-card__heading {
+  flex: 1 1 11rem;
+}
+.machines-grid .ids-card__actions {
+  margin-inline-start: 0;
   max-inline-size: 100%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) .ids-table__table {
   table-layout: fixed;
 }
-.machines-table .ids-table:not(.ids-table--blocks) :is(th, td) {
+.machines-table .ids-table:not(.ids-table--blocks) :is(th, td):not(.ids-table__go) {
   padding-inline: var(--space-3);
+  overflow-wrap: anywhere;
 }
 .machines-table .ids-table__head th {
   white-space: normal;
@@ -34,34 +74,43 @@
 .machines-table .ids-table__sort {
   text-align: start;
 }
-/* Widths measured at a 1280 px window (992 px table): «mantenimiento» plus the sort icon needs
-   ~161 px and the widest status tag 165 px, so every word fits whole (UXD-19). */
-.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(1) {
-  width: 11.5%;
-}
-/* A whole folio needs 123 px: here it breaks after a hyphen («ICE24-MTY-» / «0001») (UXD-26). */
-.machines-table .ids-table:not(.ids-table--blocks) .ids-table__cell--mono {
-  white-space: normal;
-}
+/* Leave the identity column flexible and reserve a full touch target plus a right inset. */
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(2) {
-  width: 14.5%;
+  width: 18%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(3) {
-  width: 11%;
+  width: 21%;
 }
 .machines-table .ids-table:not(.ids-table--blocks) th:nth-child(4) {
-  width: 19.5%;
+  width: 21%;
 }
-.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(5),
-.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(6) {
-  width: 16.5%;
+.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(5) {
+  width: 14%;
 }
-.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(7) {
-  width: 10.5%;
+.machines-table .ids-table:not(.ids-table--blocks) .ids-table__go {
+  width: calc(var(--size-touch-target) + var(--space-5));
+  padding-inline: 0 var(--space-5);
 }
-/* Table layout breaks between words only; compact cards keep the screen's free wrapping. */
-.machines-table .ids-table:not(.ids-table--blocks) :is(th, td, .ids-table__row-link) {
-  overflow-wrap: break-word;
+.machines-table .ids-table:not(.ids-table--blocks) :is(th, td):nth-child(5),
+.machines-table .ids-table:not(.ids-table--blocks) th:nth-child(5) .ids-table__sort {
+  text-align: center;
+  justify-content: center;
+}
+@container machines (width < 24rem) {
+  .machines-screen .metric-links .ids-card__icon {
+    display: none;
+  }
+  .machines-screen .metric-links__item {
+    padding-inline: var(--space-2);
+  }
+  .machines-screen .metric-links__item[aria-current] .metric-links__action {
+    grid-column: 1 / -1;
+  }
+}
+@container machines (width < 48rem) {
+  .machines-screen .metric-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .machines-table,
 .machines-screen .ids-card {

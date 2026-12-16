@@ -120,21 +120,26 @@ function inView(element: HTMLElement) {
   );
 }
 
-/**
- * The shell alone calls this after the destination has rendered. Consume the marker before
- * focusing so Strict Mode, refreshes and the next ordinary navigation cannot repeat it.
- * Only a real row link inside the destination main is eligible, never an arbitrary selector.
- * At the readiness deadline, fallbackToMain consumes the intent and focuses only the container.
- * Focusing a row does not prove the reading position: the row is put back where it sat in the
- * viewport, and scrolled into view only if it still ends up hidden (UXD-20).
- */
-export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): boolean {
+/** Drop the URL marker and saved position together, including when a user cancels a late return. */
+export function consumeReturnFocus() {
   const url = new URL(window.location.href);
   const linkId = url.searchParams.get(RETURN_FOCUS_PARAM);
-  if (!linkId) return false;
+  if (!linkId) return null;
   url.searchParams.delete(RETURN_FOCUS_PARAM);
-  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  const saved = takeListPosition(linkId, `${url.pathname}${url.search}`);
+  const path = url.pathname + url.search;
+  window.history.replaceState(window.history.state, "", path + url.hash);
+  return { linkId, saved: takeListPosition(linkId, path) };
+}
+
+/**
+ * Consume the marker before focusing so Strict Mode and refreshes cannot repeat the return.
+ * Only a real row link inside the destination main is eligible, never an arbitrary selector.
+ * Preserve its reading position and scroll into view only if it would be hidden (UXD-20).
+ */
+export function resolveReturnFocus(main: HTMLElement, fallbackToMain = false): boolean {
+  const intent = consumeReturnFocus();
+  if (!intent) return false;
+  const { linkId, saved } = intent;
   const candidate = Array.from(main.querySelectorAll<HTMLAnchorElement>("a[data-row-link]")).find(
     (item) => item.id === linkId,
   );

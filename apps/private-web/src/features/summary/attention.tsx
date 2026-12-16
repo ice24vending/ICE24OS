@@ -1,15 +1,13 @@
 "use client";
-import { useState } from "react";
 import type { MachineAttention } from "@ice24/contracts";
-import { Button, ButtonLink, Card, EmptyState, StatusTag } from "@ice24/ui";
+import { ButtonLink, Card, EmptyState, StatusTag } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { SECTION_PARAM } from "../machines/detail-model";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
 import { formatOperationalDate } from "../shared/operational-time";
 
-/** Machines shown per group before «Ver las N máquinas». */
-const GROUP_ROWS = 4;
+const PREVIEW_ROWS = 3;
 
 /** Each machine appears once: overdue work or an urgent ticket outranks what is about to expire. */
 export function attentionGroups(rows: readonly MachineAttention[]) {
@@ -49,23 +47,26 @@ function Group({
   tone,
   empty,
   rows,
+  expanded,
 }: {
+  expanded: boolean;
   title: string;
   tone: "danger" | "warning";
   empty: string;
   rows: readonly MachineAttention[];
 }) {
-  const [all, setAll] = useState(false);
+  if (!rows.length && !expanded) return null;
   return (
     <section className="summary-attention__group" aria-label={title}>
       <h3>
-        {title} <StatusTag tone={rows.length ? tone : "nodata"}>{rows.length}</StatusTag>
+        {title}{" "}
+        {expanded && <StatusTag tone={rows.length ? tone : "nodata"}>{rows.length}</StatusTag>}
       </h3>
       {rows.length === 0 ? (
         <p>{empty}</p>
       ) : (
         <ul>
-          {(all ? rows : rows.slice(0, GROUP_ROWS)).map((row) => (
+          {rows.map((row) => (
             <li key={row.id}>
               <div>
                 <strong>{row.name}</strong>
@@ -83,7 +84,7 @@ function Group({
                 size="sm"
                 href={withOrigin(
                   `/machines/${row.id}${row.overdue || row.upcoming ? `?${SECTION_PARAM}=frequencies` : ""}`,
-                  "/summary",
+                  expanded ? "/summary?pendientes=todos" : "/summary",
                 )}
               >
                 Ver máquina<span className="ids-visually-hidden"> {row.name}</span>
@@ -92,20 +93,39 @@ function Group({
           ))}
         </ul>
       )}
-      {rows.length > GROUP_ROWS && (
-        <Button variant="tertiary" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Ver menos" : `Ver las ${rows.length} máquinas`}
-        </Button>
-      )}
     </section>
   );
 }
 
-export function MachinesAttention({ rows }: { rows: readonly MachineAttention[] | null }) {
-  const groups = rows && attentionGroups(rows);
+export function MachinesAttention({
+  rows,
+  expanded = false,
+}: {
+  rows: readonly MachineAttention[] | null;
+  expanded?: boolean;
+}) {
+  const all = rows && attentionGroups(rows);
+  const groups =
+    !all || expanded
+      ? all
+      : {
+          urgent: all.urgent.slice(0, PREVIEW_ROWS),
+          upcoming: all.upcoming.slice(0, Math.max(0, PREVIEW_ROWS - all.urgent.length)),
+        };
   return (
     <Card
       title="Máquinas que requieren atención"
+      actions={
+        rows?.length ? (
+          <ButtonLink
+            variant="secondary"
+            size="sm"
+            href={expanded ? "/summary" : "/summary?pendientes=todos"}
+          >
+            {expanded ? "Volver a Resumen" : "Ver pendientes"}
+          </ButtonLink>
+        ) : undefined
+      }
       titleAs="h2"
       icon="warning"
       className="summary-attention"
@@ -126,12 +146,14 @@ export function MachinesAttention({ rows }: { rows: readonly MachineAttention[] 
             title="Urgentes"
             tone="danger"
             empty="Sin actividades vencidas ni tickets de prioridad alta o crítica."
+            expanded={expanded}
             rows={groups.urgent}
           />
           <Group
             title="Próximas"
             tone="warning"
             empty="Ninguna otra máquina tiene actividades por vencer según su aviso anticipado."
+            expanded={expanded}
             rows={groups.upcoming}
           />
         </div>

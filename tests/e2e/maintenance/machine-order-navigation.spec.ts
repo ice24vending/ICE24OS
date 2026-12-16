@@ -89,7 +89,7 @@ for (const width of [375, 1440])
         body: await record.screenshot({ caret: "initial" }),
         contentType: "image/png",
       });
-      const report = record.getByRole("link", { name: "Reportar una falla", exact: true });
+      const report = record.getByRole("link", { name: "Reportar falla", exact: true });
       const machineId = new URL(
         (await report.getAttribute("href"))!,
         "http://localhost",

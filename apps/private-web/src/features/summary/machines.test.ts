@@ -1,54 +1,49 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { MACHINE_OVERVIEW_PAGE_SIZE } from "@ice24/contracts";
+import { loadMachines } from "../machines/model";
+import { DemoRequest } from "../../server/demo/api";
+import { defaultDemoState } from "../../server/demo/state";
+import { machineOverview } from "../../server/demo/machines";
 
-import { toSummaryMachines } from "./machines";
-
-describe("toSummaryMachines", () => {
-  const branches = [{ id: "b1", name: "Centro Monterrey" }];
-
-  it("reads the real API machine row, joins its branch and fills missing labels", () => {
-    expect(
-      toSummaryMachines(
-        [
-          {
-            id: "m1",
-            operational_status: "available",
-            data: { internalName: "Despachadora" },
-            machine_code: "ICE24-0001",
-            branch_id: "b1",
-          },
-          { id: "m2", operational_status: "off", data: {}, machine_code: null, branch_id: "b9" },
-        ],
-        branches,
-      ),
-    ).toEqual([
-      {
-        id: "m1",
-        status: "available",
-        code: "ICE24-0001",
-        name: "Despachadora",
-        branch: "Centro Monterrey",
-      },
-      { id: "m2", status: "off", code: "—", name: "Sin nombre", branch: "Sin sucursal" },
+describe("inventory shared by summary and machines", () => {
+  const machines = machineOverview(
+    new DemoRequest(defaultDemoState(), Date.parse("2026-10-20T16:00:00Z")),
+  );
+  const page = Array.from({ length: MACHINE_OVERVIEW_PAGE_SIZE }, (_, i) => ({
+    ...machines[0]!,
+    id: "d0000000-0000-4000-8000-" + String(i).padStart(12, "0"),
+  }));
+  it("uses the server's branch, name, date and ticket aggregate even beyond the first 200", async () => {
+    const last = machines.at(-1)!;
+    const get = vi.fn().mockResolvedValueOnce(page).mockResolvedValueOnce([last]);
+    expect(await loadMachines(get, { machineId: last.id })).toEqual([last]);
+    expect(get.mock.calls).toEqual([
+      ["machines/overview"],
+      ["machines/overview?cursor=" + page.at(-1)!.id],
     ]);
   });
-
-  it("rejects the whole answer when a row is malformed or the body is not a list", () => {
-    expect(toSummaryMachines([{ id: "m1" }], branches)).toBeNull();
-    expect(
-      toSummaryMachines([{ id: "m1", status: "available", name: "Inventado" }], branches),
-    ).toBeNull();
-    expect(toSummaryMachines({ items: [] }, branches)).toBeNull();
-    expect(toSummaryMachines([], null)).toBeNull();
+  it("rejects malformed and repeated pages instead of publishing a partial count", async () => {
+    for (const invalid of [
+      [{ id: "m1" }],
+      { items: [] },
+      [{}],
+      null,
+      page,
+      [{ ...machines[0], openTickets: undefined }],
+    ])
+      await expect(
+        loadMachines(vi.fn().mockResolvedValueOnce(page).mockResolvedValueOnce(invalid)),
+      ).rejects.toThrow();
   });
-
-  it("does not fall back to the invented root name when internalName is absent", () => {
-    expect(
-      toSummaryMachines([{ id: "m1", operational_status: "off", name: "Inventado" }], branches)?.[0]
-        ?.name,
-    ).toBe("Sin nombre");
+  it("does not invent a count when permissions are missing", async () => {
+    expect(await loadMachines(async () => [{ ...machines[0], openTickets: null }])).toMatchObject([
+      { openTickets: null },
+    ]);
   });
-
-  it("returns an empty list for an account without machines", () => {
-    expect(toSummaryMachines([], [])).toEqual([]);
+  it("returns an empty list only for a successful empty response", async () => {
+    expect(await loadMachines(async () => [])).toEqual([]);
+    await expect(
+      loadMachines(vi.fn().mockResolvedValueOnce(page).mockRejectedValueOnce(new Error("offline"))),
+    ).rejects.toThrow("offline");
   });
 });
