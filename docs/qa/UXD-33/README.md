@@ -24,3 +24,9 @@ El calendario lee páginas de hasta 100 actividades. Tickets solicita los cuatro
 - La comparación completa con `--update-snapshots=none` pasó 5199 de 5199 en una hora. Incluyó 18 pruebas sin conexión, 152 de Mantenimiento, 2557 de accesibilidad y 2472 visuales. Se mantuvieron los plazos, reintentos y tolerancias del proyecto.
 
 [Calendario](../../../tests/visual/__screenshots__/ui-mnt-01--normal--escritorio.png) · [Actividades y órdenes](../../../tests/visual/__screenshots__/maintenance-linked-orders--normal--movil.png) · [Tickets](../../../tests/visual/__screenshots__/tickets-list--normal--escritorio.png) · [Lista](../../../tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png) · [Tablero](../../../tests/visual/__screenshots__/uxd23-tablero--360.png)
+
+## #130 · Ajuste posterior a `039177e7`
+
+En la Lista de órdenes, Estado ganó 8 px de Fecha límite sin aumentar el ancho de la tabla. En la fila OT-000009 de la [Lista a 1280 px](../../../tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png), «observaciones» cabe en una línea. `reliable-work-orders.spec.ts` detectó el corte a 768, 1280, 1440 y 1920 px antes del ajuste. Después comprobó cada palabra de las 12 etiquetas y el ancho de página en esos tamaños y a 375 y 390 px. Sólo se regeneraron las [36 capturas afectadas](capturas-ajuste.txt).
+
+Pasaron las 307 pruebas dirigidas con `--update-snapshots=none` (44 de Mantenimiento, 135 de accesibilidad y 128 visuales) y `pnpm check` con 1817 pruebas. La integración y la comparación completas corresponden al commit anterior.

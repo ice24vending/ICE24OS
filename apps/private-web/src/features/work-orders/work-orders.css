@@ -233,13 +233,13 @@
     width: 6.5rem;
   }
   .work-order-table th:nth-child(3) {
-    width: 9rem;
+    width: 9.5rem;
   }
   .work-order-table th:nth-child(4) {
     width: 7rem;
   }
   .work-order-table th:nth-child(5) {
-    width: 12.5rem;
+    width: 12rem;
   }
   .work-order-table .ids-table__table .ids-table__actions {
     width: 11rem;

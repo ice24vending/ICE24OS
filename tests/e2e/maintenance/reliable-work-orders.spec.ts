@@ -158,6 +158,27 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       );
       const listIds = await orderIds(page);
       expect(listIds).toHaveLength(12);
+      const tags = page.locator('.work-order-table .ids-tag[data-family="status"]');
+      await expect(tags).toHaveCount(listIds.length);
+      // "Con" may wrap onto its own line, but "observaciones" must stay together.
+      const splitWords = await tags.evaluateAll(async (labels) => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        const split: string[] = [];
+        for (const label of labels) {
+          const text = label.lastChild!;
+          for (const word of text.textContent!.matchAll(/\S+/g)) {
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            if (range.getClientRects().length !== 1) split.push(word[0]);
+          }
+        }
+        return split;
+      });
+      expect(splitWords).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
       await page.getByRole("radio", { name: "Tablero", exact: true }).check();
       await expect(page).toHaveURL(/vista=bloques/);
       expect(await orderIds(page)).toEqual(listIds);
