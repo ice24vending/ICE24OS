@@ -1,6 +1,6 @@
 # ADR-026 — Demo en Preview protegido y prueba offline
 
-Fecha: 02/11/2026. Estado: **Aceptada técnicamente por Tech Lead (Calixto), 11/11/2026; activación de negocio pendiente, desactivado**. Responsables: Calixto Isaac Galeana Medrano (Tech Lead/QA/desarrollador), Axel Quevedo Zamudio y Eduardo Ramos (negocio). Relacionado con DEC-018 y F7-P0.
+Fecha: 02/11/2026. Estado: **Aceptada técnicamente por Tech Lead (Calixto), 11/11/2026; activación de negocio aprobada por Dirección el 15/12/2026 (#120)**. Responsables: Calixto Isaac Galeana Medrano (Tech Lead/QA/desarrollador), Axel Quevedo Zamudio y Eduardo Ramos (negocio). Relacionado con DEC-018 y F7-P0.
 
 ## Decisión propuesta
 
@@ -26,6 +26,7 @@ Mantener revisión exclusivamente local (menor exposición, instalación necesar
 
 | Aprobador | Decisión | Fecha | Mensaje / captura |
 | --- | --- | --- | --- |
+| Dirección ICE24 | Aprobado: las vistas previas pueden abrir el modo demo, protegido con acceso | 15/12/2026 | WhatsApp, registrado en el #120; la captura no se publica |
 | Axel Quevedo Zamudio | Pendiente | — | Pendiente |
 | Eduardo Ramos | Pendiente | — | Pendiente |
 | Calixto (Tech Lead/QA) | Aceptación técnica delimitada abajo; instrucción del usuario en chat | 11/11/2026 | Captura pendiente |
