@@ -151,7 +151,7 @@ Gate **pendiente**, no aprobado. [Checklist vigente](../qa/phase-7/gate-f7.md) p
 
 ## Respuestas de Dirección — 15/12/2026
 
-Dirección ICE24 por WhatsApp, 15/12/2026 ([#120](https://github.com/ice24vending/ICE24OS/issues/120)): «de acuerdo con los siete puntos, tal como están propuestos, sin cambios». Se aprueba la propuesta de cada punto y se descarta su alternativa. La captura del mensaje se conserva fuera del repositorio, porque contiene datos personales.
+Eduardo Ramos, por Dirección ICE24, por WhatsApp, 15/12/2026 ([#120](https://github.com/ice24vending/ICE24OS/issues/120)): «de acuerdo con los siete puntos, tal como están propuestos, sin cambios». Se aprueba la propuesta de cada punto y se descarta su alternativa. La captura del mensaje se conserva fuera del repositorio, porque contiene datos personales.
 
 | Punto del #120 | Decisión         | Se aprueba                                                                                                                                                              | Alternativa descartada                                |
 | -------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |

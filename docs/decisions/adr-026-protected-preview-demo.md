@@ -26,9 +26,8 @@ Mantener revisión exclusivamente local (menor exposición, instalación necesar
 
 | Aprobador | Decisión | Fecha | Mensaje / captura |
 | --- | --- | --- | --- |
-| Dirección ICE24 | Aprobado: las vistas previas pueden abrir el modo demo, protegido con acceso | 15/12/2026 | WhatsApp, registrado en el #120; la captura no se publica |
-| Axel Quevedo Zamudio | Pendiente | — | Pendiente |
-| Eduardo Ramos | Pendiente | — | Pendiente |
+| Axel Quevedo Zamudio | Aprobado por medio de Eduardo Ramos, que respondió por Dirección | 15/12/2026 | WhatsApp, registrado en el #120; la captura no se publica |
+| Eduardo Ramos | Aprobado, por Dirección: las vistas previas pueden abrir el modo demo, protegido con acceso | 15/12/2026 | WhatsApp, registrado en el #120; la captura no se publica |
 | Calixto (Tech Lead/QA) | Aceptación técnica delimitada abajo; instrucción del usuario en chat | 11/11/2026 | Captura pendiente |
 
 ## Versión para aprobación por mensaje — 11/11/2026
