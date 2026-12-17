@@ -245,6 +245,8 @@ export function FileTable({
   return (
     <Table
       caption={caption}
+      scrollable={!!panel}
+      rowDetailAction={!!panel}
       captionHidden
       rows={files}
       getRowId={(file) => file.id}
@@ -279,10 +281,16 @@ export function FileTable({
             const verdict = verdictOf(file.status);
             return (
               <>
-                <StatusTag tone={verdict.tone} dimension="Verificación antimalware">
+                <StatusTag
+                  {...(panel ? { family: "status" as const } : {})}
+                  tone={verdict.tone}
+                  dimension="Verificación antimalware"
+                >
                   {verdict.label}
                 </StatusTag>
-                <span className="file-type">{fileStatusLabels[file.status]}</span>
+                {(!panel || fileStatusLabels[file.status] !== verdict.label) && (
+                  <span className="file-type">{fileStatusLabels[file.status]}</span>
+                )}
               </>
             );
           },
@@ -301,14 +309,22 @@ export function FileTable({
           <div className="file-row-actions">
             <Button
               id={fileDetailId(file.id)}
-              variant="secondary"
+              data-row-detail=""
+              variant="tertiary"
+              icon="chevron-right"
+              iconPosition="end"
               aria-expanded={panel.openId === file.id}
-              onClick={() => panel.onOpen(file.id)}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                panel.onOpen(file.id);
+              }}
             >
               Ver detalles<span className="ids-visually-hidden"> de {file.name}</span>
             </Button>
             {/* Without metadata the status is this screen's own: let the person confirm it. */}
-            {(canChange(file.status) || !file.meta) && <CheckButton {...actions} />}
+            {file.status !== "available" && (canChange(file.status) || !file.meta) && (
+              <CheckButton {...actions} />
+            )}
             {file.status === "available" && <DownloadButton {...actions} />}
             {/* One announcement: the open panel shows the result of its own file. */}
             <FeedbackRegion

@@ -480,8 +480,11 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
     "lists only files visible to a branch-scoped %s and every listed item opens",
     async (role) => {
       reset();
-      const own = await issue({ fileName: "alcance-propio.png" });
-      const foreign = await issue({ relatedResource: { type: "branch", id: otherBranch } });
+      const own = await issue({ fileName: `alcance-propio-${role}.png` });
+      const foreign = await issue({
+        fileName: "oculto-ficticio.png",
+        relatedResource: { type: "branch", id: otherBranch },
+      });
       const accountFile = await issue({
         purpose: "document_original",
         relatedResource: { type: "account", id: account },
@@ -498,6 +501,23 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
       expect(response.status).toBe(200);
       const page = filePageSchema.parse(await response.json());
       expect(page.items.map((file) => file.id)).toContain(own.fileId);
+      const search = async (filters: string) =>
+        filePageSchema.parse(await (await call(`files?limit=1&${filters}`)).json());
+      const match = await search(
+        `name=ALCANCE-PROPIO-${role}&mediaType=image%2Fpng&scope=branch&status=pending`,
+      );
+      expect(match.items.map((file) => file.id)).toEqual([own.fileId]);
+      expect(match.nextCursor).toBeNull();
+      for (const query of [
+        "name=oculto-ficticio",
+        "name=%25",
+        "name=alcance_propio",
+        "name=propio&scope=account",
+        "name=propio&status=available",
+        "name=propio&mediaType=application%2Fpdf",
+      ]) {
+        expect(await search(query)).toMatchObject({ items: [], nextCursor: null });
+      }
       // N6: the bound resource is named (resolved in the same query), never by a UUID prefix.
       expect(page.items.find((file) => file.id === own.fileId)?.relatedResourceName).toBe("Centro");
       for (const hidden of [foreign.fileId, accountFile.fileId, multiple.fileId]) {
@@ -510,6 +530,7 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
         expect(fileObjectSchema.parse(await detail.json())).toEqual(file);
       }
       subjectAccount = otherAccount;
+      expect(await search("name=alcance-propio")).toMatchObject({ items: [], nextCursor: null });
       expect(filePageSchema.parse(await (await call("files")).json()).items).toEqual([]);
     },
   );
@@ -792,6 +813,7 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
     };
     const document = SwaggerModule.createDocument(app, { info: { title: "Files", version: "1" } });
     for (const path of [
+      "/api/v1/files",
       "/api/v1/files/upload-sessions",
       "/api/v1/files/{fileId}/complete-upload",
       "/api/v1/files/{fileId}",
@@ -799,6 +821,15 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
       "/api/v1/files/{fileId}/abort",
     ])
       expect(document.paths[path]).toBeDefined();
+    expect(document.paths["/api/v1/files"]).toMatchObject({
+      get: {
+        parameters: expect.arrayContaining(
+          ["name", "mediaType", "scope", "status"].map((name) =>
+            expect.objectContaining({ name, required: false }),
+          ),
+        ),
+      },
+    });
   });
 
   it.runIf(process.env.ICE24_BROWSER_TESTS === "1")(

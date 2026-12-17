@@ -2,6 +2,7 @@ import type {
   DownloadResult,
   FileObject,
   FileCursor,
+  FileListFilters,
   FilePage,
   InternalFileStatus,
   PublicJob,
@@ -65,7 +66,12 @@ export class FileMediaTypeError extends Error {}
 export class FileValidationError extends Error {}
 
 export abstract class FilesPort {
-  abstract listFiles(scope: FileScope, limit: number, before?: FileCursor): Promise<FilePage>;
+  abstract listFiles(
+    scope: FileScope,
+    limit: number,
+    before?: FileCursor,
+    filters?: FileListFilters,
+  ): Promise<FilePage>;
   abstract finishDownload(
     scope: FileScope,
     sessionId: string,

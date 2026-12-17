@@ -70,6 +70,27 @@ export class FilesController {
   @Header("Cache-Control", "no-store")
   @read
   @ApiOperation({ summary: "List files visible in the active account and scope, newest first" })
+  @ApiQuery({
+    name: "name",
+    required: false,
+    schema: filesOpenApi.listQuery.properties!.name as SchemaObject,
+    description: "Literal filename substring, case insensitive",
+  })
+  @ApiQuery({
+    name: "mediaType",
+    required: false,
+    schema: filesOpenApi.listQuery.properties!.mediaType as SchemaObject,
+  })
+  @ApiQuery({
+    name: "scope",
+    required: false,
+    schema: filesOpenApi.listQuery.properties!.scope as SchemaObject,
+  })
+  @ApiQuery({
+    name: "status",
+    required: false,
+    schema: filesOpenApi.listQuery.properties!.status as SchemaObject,
+  })
   @ApiQuery({ name: "cursor", required: false, type: String })
   @ApiQuery({
     name: "limit",
