@@ -88,6 +88,7 @@ it("applies a select immediately, resets pagination and keeps the focused contro
   expect((select as HTMLSelectElement).disabled).toBe(false);
   expect(screen.queryByRole("button", { name: "Aplicar filtros" })).toBeNull();
   await act(async () => resolve(Response.json(answer("Consulta reciente"))));
+  expect(screen.getByText("1 evento · Página 1")).toBeTruthy();
   expect(document.activeElement).toBe(select);
   expect(new URLSearchParams(window.location.search).get("result")).toBe("FAILED");
   expect(new URLSearchParams(window.location.search).has("page")).toBe(false);
@@ -232,4 +233,33 @@ it("removes one filter and clears the others without changing global scope", asy
   expect(fetcher.mock.calls[1]![0]).toBe("/api/audit?scope=global&limit=10");
   expect((screen.getByLabelText("Ámbito") as HTMLSelectElement).value).toBe("global");
   expect((screen.getByLabelText("Estado") as HTMLSelectElement).value).toBe("");
+});
+
+it("searches Spanish action and entity labels, excludes actor data and resets the audit cursor", async () => {
+  const query = async (term: string) =>
+    auditPageSchema.parse(
+      await (
+        await demoApiResponse(
+          "audit-events?search=" + encodeURIComponent(term),
+          {},
+          defaultDemoState(),
+          Date.parse("2026-10-20T16:00:00Z"),
+        )
+      ).json(),
+    );
+  const matched = await query("archivo subido");
+  expect(matched.items.length).toBeGreaterThan(0);
+  expect(matched.items.every((item) => item.operation === "FILE_UPLOAD_CONFIRMED")).toBe(true);
+  expect((await query("máquina")).items.length).toBeGreaterThan(0);
+  expect((await query("Laura")).items).toEqual([]);
+  expect((await query("%")).items).toEqual([]);
+  const fetcher = vi.fn().mockResolvedValue(Response.json(matched));
+  vi.stubGlobal("fetch", fetcher);
+  view({ result: "SUCCESS" }, { page: 1, cursors: [null, "old"] });
+  const search = screen.getByLabelText("Buscar acción o entidad");
+  fireEvent.change(search, { target: { value: "archivo subido" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  await waitFor(() => expect(window.location.search).toContain("search=archivo+subido"));
+  expect(fetcher.mock.calls[0]![0]).not.toContain("cursor=");
+  expect(fetcher.mock.calls[0]![0]).toContain("result=SUCCESS");
 });

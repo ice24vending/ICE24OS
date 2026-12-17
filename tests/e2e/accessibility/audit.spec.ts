@@ -33,7 +33,7 @@ test("Auditoría UXD-10 · lista → detalle → correlación → volver", async
   expect(await seriousViolations(page)).toEqual([]);
   await expect(page.getByRole("link", { name: "Volver a auditoría" })).toHaveAttribute(
     "href",
-    new URL(original).pathname + new URL(original).search,
+    new URL(original).pathname + new URL(original).search + `&volverA=audit-${demoIds.audit(12)}`,
   );
   await page.getByRole("link", { name: "Ver todos los eventos de esta correlación" }).click();
   await expect(page).toHaveURL(/\/audit\?correlation=/u);

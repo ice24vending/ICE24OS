@@ -9,6 +9,7 @@ import {
   contextFocusSchema,
   notificationQuerySchema,
   auditQuerySchema,
+  auditSearchCodes,
   auditCursorSchema,
   jobQuerySchema,
   jobStatusSchema,
@@ -823,8 +824,19 @@ function auditRead(
       return failure(400, "VALIDATION_FAILED", "Invalid cursor", request.now);
     }
   }
+  const search = filters.search?.toLowerCase();
+  const codes = search && auditSearchCodes(search);
   const rows = scoped
     .filter((event) => {
+      if (
+        search &&
+        codes &&
+        !event.operation.toLowerCase().includes(search) &&
+        !event.entityType.toLowerCase().includes(search) &&
+        !codes.operations.includes(event.operation) &&
+        !codes.entities.includes(event.entityType)
+      )
+        return false;
       for (const key of [
         "accountId",
         "branchId",
