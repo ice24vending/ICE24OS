@@ -75,7 +75,7 @@
     "prettier": "3.9.6",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "10.6.1",
+    "storybook": "10.6.2",
     "supabase": "2.115.0",
     "testcontainers": "12.1.0",
     "tsx": "4.23.12",
