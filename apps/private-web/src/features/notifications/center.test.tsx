@@ -113,6 +113,30 @@ describe("notification center states (F5-11, F5-12, UXD-18)", () => {
 });
 
 describe("reliable alert selection and filters (UXD-18)", () => {
+  it("shows the full long critical message on demand and keeps reading distinct from acknowledgement", async () => {
+    wideScreen(true);
+    const message = "La máquina requiere una revisión del sistema de refrigeración. ".repeat(12);
+    const acting: Notification = {
+      ...unreadHigh,
+      status: "in_progress",
+      acknowledgedAt: now,
+      inProgressAt: now,
+    };
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    render(element([{ ...critical, message }, acting]));
+    const rows = document.querySelectorAll(".alert-row");
+    expect(rows[0]?.querySelector(".alert-row-status")?.textContent).toContain(
+      "Lectura: Leído, sin enterado",
+    );
+    expect(rows[1]?.querySelector(".alert-row-status")?.textContent).toContain("Enterado");
+    expect(rows[1]?.querySelector(".alert-attention")?.textContent).toContain("En atención");
+    await userEvent.setup().click(within(rows[0] as HTMLElement).getByRole("link"));
+    const detail = screen.getByRole("region", { name: "Detalle del aviso" });
+    expect(detail.textContent).toContain(message);
+    expect(within(detail).getByRole("button", { name: "Marcar enterado" })).toBeTruthy();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("offers distinct filters once and identifies the active one beyond color", () => {
     wideScreen(true);
     render(element([critical], null, "criticas-sin-enterado"));
@@ -137,9 +161,11 @@ describe("reliable alert selection and filters (UXD-18)", () => {
       expect(fetchMock.mock.calls.some(([url]) => url.includes("sort=priority"))).toBe(true),
     );
     expect(window.location.search).toBe("?orden=priority&vista=lista");
-    expect((await screen.findByRole("link", { name: "Ver detalle" })).getAttribute("href")).toBe(
-      `/notifications/${unreadHigh.id}?orden=priority&vista=lista`,
-    );
+    expect(
+      (await screen.findByRole("link", { name: `Ver detalle ${unreadHigh.title}` })).getAttribute(
+        "href",
+      ),
+    ).toBe(`/notifications/${unreadHigh.id}?orden=priority&vista=lista`);
   });
   it("keeps a plain detail route with its filter and return-focus anchor on narrow screens", () => {
     wideScreen(false);

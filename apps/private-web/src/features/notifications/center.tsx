@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -52,6 +53,7 @@ import {
 } from "./filters";
 import { MetricLinks } from "../navigation/metric-links";
 import { rowLinkId } from "../navigation/return-focus";
+import { focusPanelRow } from "../navigation/return-focus-panel";
 import { useAccountAccess } from "../account-shell/access-provider";
 import {
   request,
@@ -364,6 +366,40 @@ const ATTENTION: Partial<Record<NotificationStatus, { label: string; tone: Statu
 const attentionOf = (notification: Notification) =>
   ATTENTION[notification.status] ?? { label: "Sin iniciar", tone: "nodata" as const };
 
+function Reading({ row }: { row: Notification }) {
+  return (
+    <StatusTag
+      family="status"
+      className="alert-row-status"
+      dimension="Lectura"
+      tone={row.acknowledgedAt ? "success" : row.status === "unread" ? "info" : "warning"}
+    >
+      {readingLabel(row)}
+    </StatusTag>
+  );
+}
+function Attention({ row }: { row: Notification }) {
+  const attention = attentionOf(row);
+  return (
+    <StatusTag
+      family="status"
+      className="alert-attention"
+      dimension="Atención"
+      tone={attention.tone}
+    >
+      {attention.label}
+    </StatusTag>
+  );
+}
+function Priority({ row }: { row: Notification }) {
+  const priority = ALERT_PRIORITIES[row.priority];
+  return (
+    <StatusTag family="priority" dimension="Prioridad" tone={priority.tone}>
+      {priority.label}
+    </StatusTag>
+  );
+}
+
 export function NotificationCenter({
   contextId,
   csrfToken,
@@ -597,10 +633,15 @@ export function NotificationCenter({
     if (selectedId)
       document.getElementById(rowLinkId(selectedId))?.scrollIntoView?.({ block: "nearest" });
   }, [selectedId]);
+  const closingRow = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!selectedId && closingRow.current) {
+      focusPanelRow(closingRow.current, "all-heading");
+      closingRow.current = null;
+    }
+  }, [selectedId]);
   function closePanel() {
-    // Before the panel unmounts, so it does not send focus to an earlier row.
-    const row = selected && document.getElementById(rowLinkId(selected.id));
-    (row ?? document.getElementById("all-heading"))?.focus();
+    closingRow.current = selected ? rowLinkId(selected.id) : null;
     select(null);
     setActionFailure(null);
   }
@@ -712,7 +753,7 @@ export function NotificationCenter({
   const metric = (id: FilterId, label: string, value: number | undefined) => ({
     id,
     label,
-    value,
+    value: failure ? undefined : value,
     current: filter === id,
     href: filterHref(filter === id ? "todas" : id, null, presentation),
   });
@@ -801,12 +842,10 @@ export function NotificationCenter({
                 <h2 id="all-heading" tabIndex={-1}>
                   Lista de avisos
                 </h2>
-                <p>
-                  {filterOf(filter).label}
-                  {loading ? " · Actualizando…" : ""}
-                </p>
+                {loading && <p>Actualizando…</p>}
                 <div className="alert-list-controls">
                   <Select
+                    id="alert-filter"
                     label="Filtrar avisos"
                     value={filter}
                     disabled={!hydrated || busy}
@@ -828,6 +867,24 @@ export function NotificationCenter({
                   />
                 </div>
               </div>
+              {filter !== "todas" && (
+                <div className="alert-applied" role="group" aria-label="Filtros activos">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon="close"
+                    iconPosition="end"
+                    disabled={busy}
+                    aria-label={`Quitar filtro: ${filterOf(filter).label}`}
+                    onClick={() => {
+                      document.getElementById("alert-filter")?.focus();
+                      choose("todas");
+                    }}
+                  >
+                    1 filtro · {filterOf(filter).label}
+                  </Button>
+                </div>
+              )}
               {!failure && !loading && visible.length === 0 ? (
                 <ServiceState
                   kind="empty"
@@ -854,35 +911,42 @@ export function NotificationCenter({
                   captionHidden
                   rows={visible}
                   getRowId={(row) => row.id}
+                  className="alert-table"
+                  scrollable
+                  getRowHref={rowHref}
+                  getRowLinkId={(row) => rowLinkId(row.id)}
+                  rowLinkLabel="Ver detalle"
+                  getRowLabel={(row) => row.title}
+                  onRowLinkClick={(row, event) => void openDetail(row, event)}
+                  sortMode="server"
+                  sort={{
+                    columnId: presentation.sort.startsWith("priority") ? "priority" : "date",
+                    direction:
+                      presentation.sort === "oldest" || presentation.sort === "priority-asc"
+                        ? "ascending"
+                        : "descending",
+                  }}
                   columns={[
-                    {
-                      id: "priority",
-                      header: "Prioridad",
-                      cell: (row) => (
-                        <StatusTag tone={ALERT_PRIORITIES[row.priority].tone}>
-                          {ALERT_PRIORITIES[row.priority].label}
-                        </StatusTag>
-                      ),
-                    },
                     {
                       id: "title",
                       header: "Aviso",
                       mobile: "title",
                       cell: (row) => (
                         <>
-                          {row.title}
+                          <strong>{row.title}</strong>
                           <span className="alert-table-place">{placeLabel(row)}</span>
+                          {row.pinned && (
+                            <span className="alert-row-pinned">
+                              <Icon name="pin" size={16} />
+                              Fijada
+                            </span>
+                          )}
                         </>
                       ),
                     },
-                    { id: "reading", header: "Lectura", cell: readingLabel },
-                    {
-                      id: "attention",
-                      header: "Atención",
-                      cell: (row) => (
-                        <StatusTag tone={attentionOf(row).tone}>{attentionOf(row).label}</StatusTag>
-                      ),
-                    },
+                    { id: "priority", header: "Prioridad", cell: (row) => <Priority row={row} /> },
+                    { id: "reading", header: "Lectura", cell: (row) => <Reading row={row} /> },
+                    { id: "attention", header: "Atención", cell: (row) => <Attention row={row} /> },
                     {
                       id: "date",
                       header: "Fecha",
@@ -893,13 +957,12 @@ export function NotificationCenter({
                       ),
                     },
                   ]}
-                  rowActions={(row) => detailLink(row, false)}
                 />
               ) : (
                 <ul className="alert-list">
                   {visible.map((notification) => {
                     const current = selected?.id === notification.id;
-                    const priority = ALERT_PRIORITIES[notification.priority];
+
                     return (
                       <li
                         key={notification.id}
@@ -909,13 +972,11 @@ export function NotificationCenter({
                         aria-labelledby={`alert-title-${notification.id}`}
                       >
                         <div className="alert-row-meta">
-                          <StatusTag tone={priority.tone} dimension="Prioridad">
-                            {priority.label}
-                          </StatusTag>
-                          <span className="alert-row-status">
-                            Lectura: {readingLabel(notification)}
-                          </span>
-                          <span>Atención: {attentionOf(notification).label}</span>
+                          <Priority row={notification} />
+                          <Reading row={notification} />
+                          <Attention row={notification} />
+                        </div>
+                        <div className="alert-row-flags">
                           {notification.pinned && (
                             <span className="alert-row-pinned">
                               <Icon name="pin" size={16} />
@@ -929,10 +990,12 @@ export function NotificationCenter({
                             </span>
                           )}
                         </div>
-                        <h3 id={`alert-title-${notification.id}`}>{notification.title}</h3>
+                        <h3 id={`alert-title-${notification.id}`} className="alert-title">
+                          {notification.title}
+                        </h3>
                         <p className="alert-row-message">{notification.message}</p>
                         {notification.place && (
-                          <p className="alert-row-message">{notification.place}</p>
+                          <p className="alert-table-place">{notification.place}</p>
                         )}
                         <div className="alert-row-footer">
                           <time dateTime={notification.occurredAt}>
