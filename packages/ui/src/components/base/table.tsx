@@ -108,7 +108,10 @@ function followRowLink(event: MouseEvent<HTMLTableRowElement>) {
     'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [contenteditable], [tabindex]',
   );
   if (control && event.currentTarget.contains(control)) return;
-  event.currentTarget.querySelector<HTMLAnchorElement>("a[data-row-link]")?.click();
+  // A secondary link (e.g. the machine of an order) may also restore its own focus.
+  event.currentTarget
+    .querySelector<HTMLAnchorElement>("a.ids-table__row-link[data-row-link]")
+    ?.click();
 }
 
 /**

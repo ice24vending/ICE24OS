@@ -1,0 +1,39 @@
+# UXD-33 · Mantenimiento
+
+Rama local `codex/uxd-33-mantenimiento` desde `2b11e140`. Datos ficticios. [Archivos de la entrega](archivos.txt).
+
+| Issue y criterio                                      | Evidencia o pendiente                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #132 · Calendario compacto y agenda                   | `uxd-mantenimiento.spec.ts` mide las celdas y comprueba la selección de día, la semana, la orden y el regreso con foco. `load-activities.test.ts` recorre el cursor e invalida el calendario si falla o se repite una página.                                                                                                                                      |
+| #132 · Calendario y Lista, filtros inmediatos y rango | `reliable-maintenance.spec.ts` conserva la consulta entre vistas. `uxd-mantenimiento.spec.ts` mide la alineación de Desde y Hasta y comprueba el zoom al 200 %.                                                                                                                                                                                                    |
+| #132 · Actividades de mantenimiento                   | La lista y la agenda muestran el vencimiento de la sucursal, el estado, el responsable y la orden o la asignación permitida. `maintenance-periods.test.ts` cubre orden legible, sin permiso, fuera del alcance, otra cuenta y sin orden. El contrato, OpenAPI y la demo incluyen sólo el identificador y el folio autorizados. Sin migración ni consulta por fila. |
+| #132 · Vencidas y filtros                             | `scheduled-maintenance.test.ts` contrasta los cuatro indicadores con todas sus páginas para Dueño, Administrador y Técnico. Vencidas incluye las críticas fuera de plazo. **Único pendiente del #132** por decisión de Calixto, el acceso «Vencimientos de filtros» queda aplazado hasta tener una marca explícita de catálogo. El issue sigue abierto.            |
+| #130 · Tickets                                        | `list-screen.test.tsx` compara los cuatro indicadores con las consultas de destino y distingue errores y cifras ausentes. `uxd-mantenimiento.spec.ts` comprueba un responsable largo, «Sin asignar», la posición del folio, la prioridad, el estado y el acceso a la ficha.                                                                                        |
+| #130 · Lista y Tablero de órdenes                     | `reliable-work-orders.spec.ts` comprueba grupos, conteo de la página cargada, filtros y paginación. `work-orders-collection.test.tsx` y `uxd-mantenimiento.spec.ts` comprueban la fecha compacta, la hora y zona desplegables con teclado y toque, y la alerta de plazo separada del estado.                                                                       |
+| #130 · Regreso a la consulta                          | `uxd-maintenance-details.spec.ts` y `uxd-mantenimiento.spec.ts` comprueban filtros, vista, orden, posición y foco con el gestor compartido de UXD-32.                                                                                                                                                                                                              |
+
+El calendario lee páginas de hasta 100 actividades. Tickets solicita los cuatro totales en paralelo cuando se filtra por ubicación o fechas. Las consultas pueden cambiar si hay operaciones simultáneas.
+
+## Verificación local
+
+- PostgreSQL dirigido pasó 6 de 6. Vitest dirigido pasó 218 de 218 en 27 archivos. Los 28 recorridos finales de navegador pasaron en 54,7 s. Cubren 320, 360, 375, 768, 1280, 1440 y 1920 px.
+- `pnpm check` pasó 1817 pruebas en 225 archivos, además de formato, lint, tipos y comprobaciones del proyecto. Se excluyeron temporalmente dos prompts locales sin rastrear y se restauró la huella de `.prettierignore`.
+- `pnpm build` pasó las 14 tareas con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329`.
+- `ICE24_BROWSER_TESTS=1 pnpm test:integration` pasó 259 de 259 en 24 archivos y 315,53 s en serie, con el puerto 54329 libre al inicio. En el intento anterior, un conflicto de puerto y el fallo de Docker dejaron 62 aprobadas, un fallo y 196 omitidas. Se restauraron las [20 evidencias de las fases 5 y 6](fases-restauradas.txt).
+- En `mcr.microsoft.com/playwright:v1.62.1-noble`, la regeneración con `--update-snapshots=all` pasó 2642 de 2642 en 25,2 min. Se conservaron [206 imágenes modificadas y cuatro nuevas](capturas.txt) y se restauraron [520 por ruta](restauradas.txt) por diferencias ajenas, de borde o de carga transitoria. Se cotejaron por SHA-256 las 2646 referencias y los 42 archivos de código y pruebas.
+- La comparación completa con `--update-snapshots=none` pasó 5199 de 5199 en una hora. Incluyó 18 pruebas sin conexión, 152 de Mantenimiento, 2557 de accesibilidad y 2472 visuales. Se mantuvieron los plazos, reintentos y tolerancias del proyecto.
+
+[Calendario](../../../tests/visual/__screenshots__/ui-mnt-01--normal--escritorio.png) · [Actividades y órdenes](../../../tests/visual/__screenshots__/maintenance-linked-orders--normal--movil.png) · [Tickets](../../../tests/visual/__screenshots__/tickets-list--normal--escritorio.png) · [Lista](../../../tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png) · [Tablero](../../../tests/visual/__screenshots__/uxd23-tablero--360.png)
+
+## #130 · Ajuste posterior a `039177e7`
+
+En la Lista de órdenes, Estado ganó 8 px de Fecha límite sin aumentar el ancho de la tabla. En la fila OT-000009 de la [Lista a 1280 px](../../../tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png), «observaciones» cabe en una línea. `reliable-work-orders.spec.ts` detectó el corte a 768, 1280, 1440 y 1920 px antes del ajuste. Después comprobó cada palabra de las 12 etiquetas y el ancho de página en esos tamaños y a 375 y 390 px. Sólo se regeneraron las [36 capturas afectadas](capturas-ajuste.txt).
+
+Pasaron las 307 pruebas dirigidas con `--update-snapshots=none` (44 de Mantenimiento, 135 de accesibilidad y 128 visuales) y `pnpm check` con 1817 pruebas. La integración y la comparación completas corresponden al commit anterior.
+
+## #130 · Revisión de la demo sobre `7051b7b1`
+
+- Tickets reparte el ancho entre el folio y la flecha. `uxd-mantenimiento.spec.ts` comprueba palabras completas a 768 px en tarjetas y a 1280, 1440 y 1920 px en tabla, con «Refrigeración», «Electromecánica», un responsable largo y «Sin asignar». El código de máquina ocupa como máximo dos líneas. La separación entre Sistema, Prioridad y Estado es de al menos 12 px a 1280 y 24 px a 1440 y 1920.
+- Órdenes conserva el día en la fecha corta. `work-orders-collection.test.tsx` y la prueba de teclado verifican que Lista y Tablero despliegan sólo la hora y la zona, por ejemplo «12:00 · Ciudad de México». Se regeneraron [16 referencias de Tickets](capturas-demo.txt). Las de Órdenes muestran el control cerrado y se conservaron.
+
+Pasaron las 436 pruebas dirigidas con `--update-snapshots=none` (57 funcionales, 199 de accesibilidad y 180 visuales) en 4,7 min y las 1817 pruebas de `pnpm check`. No se repitieron la integración ni la comparación completas.

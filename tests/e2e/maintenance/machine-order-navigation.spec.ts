@@ -52,7 +52,7 @@ for (const width of [375, 1440])
           await page.goto("/maintenance?view=calendar");
           // Choose a day with data before switching views, including narrow mobile calendars.
           await page
-            .getByRole("button", { name: /, [1-9]\d* actividades/ })
+            .getByRole("button", { name: /, [1-9]\d* actividad(?:es)?/ })
             .first()
             .click();
           await page.getByRole("button", { name: view, exact: true }).click();

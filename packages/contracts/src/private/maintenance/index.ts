@@ -25,6 +25,8 @@ export const scheduledActivitySchema = z.object({
   name: z.string(),
   /** Component the activity was born from; absent for the activities of the machine template. */
   componentName: z.string().nullable().optional(),
+  /** Only present for a linked order the caller can read. Absence reveals no order metadata. */
+  workOrder: z.object({ id: z.uuid(), folio: z.string().min(1) }).optional(),
   state: maintenanceStateSchema,
   criticality: z.enum(["low", "normal", "medium", "high", "critical"]).optional(),
   dueAt: z.iso.datetime().nullable(),

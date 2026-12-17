@@ -139,7 +139,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
     await expect(state).toBeFocused();
     const focusedSelect = await controlColors(state, "select", true);
     samples.push(focusedSelect);
-    const list = page.getByRole("radio", { name: "Tabla", exact: true });
+    const list = page.getByRole("radio", { name: "Lista", exact: true });
     const board = page.getByRole("radio", { name: "Tablero", exact: true });
     samples.push(await controlColors(list, "radio"), await controlColors(board, "radio"));
     await list.focus();

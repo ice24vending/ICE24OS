@@ -48,6 +48,14 @@ export function MachineDetailScreen({
   // «Volver a …» returns to the list, branch or summary exactly as it was read (UXD-20, UXD-22).
   const params = useSearchParams();
   const back = machineReturn(params.get(FROM_PARAM));
+  // Several activities can lead to the same machine or its frequency tab.
+  const activity = params.get("actividad");
+  const activityTarget =
+    (back.name === "actividades" || back.name === "el calendario") &&
+    activity &&
+    /^(maquina|frecuencia)-[0-9a-f-]{36}$/i.test(activity)
+      ? activity
+      : null;
   const ref = useRef<HTMLDivElement>(null);
   const initialFocus = useRef(false);
   const load = useCallback(async () => {
@@ -182,7 +190,8 @@ export function MachineDetailScreen({
           <ReturnLink
             href={back.href}
             linkId={rowLinkId(
-              back.name === "Resumen" && params.get("origen") === "vista" ? "vista-" + id : id,
+              activityTarget ??
+                (back.name === "Resumen" && params.get("origen") === "vista" ? "vista-" + id : id),
             )}
             listName={back.name}
           />

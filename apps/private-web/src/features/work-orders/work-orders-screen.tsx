@@ -167,6 +167,10 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const blocked = !ready || busy || props.readOnly || !access.canWrite || !access.online;
   const order = props.detail?.order;
   const back = maintenanceReturn(navigationQuery.get(FROM_PARAM));
+  const assignmentSource =
+    props.mode === "create" && navigationQuery.get("sourceType") === "activity"
+      ? navigationQuery.get("sourceId")
+      : null;
   const detailOrigin = order
     ? `/maintenance/work-orders/${order.id}${props.queryString ? `?${props.queryString}` : ""}`
     : back.href;
@@ -397,7 +401,9 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             <ReturnLink
               href={back.href}
               listName={back.label}
-              linkId={rowLinkId(order?.id ?? "new-order")}
+              linkId={rowLinkId(
+                order?.id ?? (assignmentSource ? `asignar-${assignmentSource}` : "new-order"),
+              )}
             />
           ) : undefined
         }

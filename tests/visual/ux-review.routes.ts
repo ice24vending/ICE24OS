@@ -1153,7 +1153,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
   ...(["lista", "bloques"] as const).map((view): ReviewRoute => ({
     id: `work-orders-followup-${view === "lista" ? "list" : "board"}`,
     section: "maintenance",
-    title: `UXD-23 · Avance de órdenes · ${view === "lista" ? "Tabla" : "Tablero"}`,
+    title: `UXD-23 · Avance de órdenes · ${view === "lista" ? "Lista" : "Tablero"}`,
     path: `/maintenance/work-orders?view=assigned&vista=${view}`,
     review:
       "Todos los estados reales se conservan: pendientes de iniciar, en atención, con seguimiento, cierre conforme y correcciones registradas; anuladas aparte. No conforme nunca se presenta como satisfactorio. El carril indica continuación sin desbordar la página y cada tarjeta tiene Ver orden.",
@@ -1353,7 +1353,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title:
       view === "calendar"
         ? "UI-MNT-01 · Calendario de mantenimiento"
-        : "UI-MNT-02 · Actividades programadas",
+        : "UI-MNT-02 · Actividades de mantenimiento",
     path: `/maintenance?view=${view}`,
     review:
       "Qué revisar: Próxima, Vencida y Crítica se entienden por texto; filtros se conservan en URL; el técnico solo ve su ámbito y los atrasos siguen visibles.",
@@ -1383,6 +1383,14 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "tecnico", label: "Técnico", demo: { persona: "technician" } },
     ],
   })),
+  {
+    id: "maintenance-linked-orders",
+    section: "maintenance",
+    title: "Actividades con orden vinculada",
+    path: "/maintenance?view=list&due=overdue",
+    review: "La crítica y la vencida muestran su responsable y un único acceso a cada orden.",
+    states: [{ id: "normal", label: "Órdenes visibles", demo: { maintenance: "operation" } }],
+  },
   {
     id: "maintenance-overdue",
     section: "maintenance",

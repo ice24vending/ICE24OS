@@ -50,6 +50,28 @@ const order = (folio: string, state: WorkOrder["state"], extra: Partial<WorkOrde
     ...extra,
   }) as WorkOrder;
 const critical = { ...demoOrderDefinition, criticality: "critical" as const };
+it.each(["lista", "bloques"] as const)(
+  "keeps the date in the summary and discloses just the local time and zone in %s",
+  async (view) => {
+    render(
+      <WorkOrdersCollection
+        items={[order("OT-2", "overdue"), order("OT-3", "completed")]}
+        actions={() => null}
+        view={view}
+        onViewChange={() => undefined}
+        now={Date.parse("2026-11-11T16:00:00Z")}
+      />,
+    );
+    const warning = screen.getByText("Fecha límite superada");
+    expect(warning.closest(".work-order-deadline")).toBeTruthy();
+    expect(warning.textContent).toBe("Fecha límite superada");
+    const summary = screen.getByText(/Hora y zona de OT-2/).closest("summary")!;
+    await userEvent.setup().click(summary);
+    expect(summary.parentElement!.hasAttribute("open")).toBe(true);
+    expect(summary.querySelector("time")!.textContent).toBe("10 nov 2026");
+    expect(summary.nextElementSibling!.textContent).toBe("12:00 · Ciudad de México");
+  },
+);
 const items = [
   order("OT-6", "completed"),
   order("OT-5", "in_progress"),
@@ -87,7 +109,7 @@ it.each(["lista", "bloques"] as const)(
       [3, 4, 2, 1, 5, 7, 6].map((n) => `Ver orden OT-${n}`),
     );
     expect(document.querySelector("[aria-sort]")).toBeNull();
-    expect(screen.getAllByText(/\(Ciudad de México\)/)).toHaveLength(6);
+    expect(screen.getAllByText(/^12:00 · Ciudad de México$/)).toHaveLength(6);
     expect(screen.queryByText(/America\/Mexico_City/)).toBeNull();
   },
 );
@@ -277,8 +299,8 @@ it("keeps the same records, sorting and cancellation disclosure while switching 
     screen.getByRole("button", { name: "Anuladas · 1 orden" }).getAttribute("aria-expanded"),
   ).toBe("true");
   await user.keyboard("{ArrowLeft}");
-  expect(screen.getByRole("radio", { name: "Tabla" })).toHaveProperty("checked", true);
-  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Tabla" }));
+  expect(screen.getByRole("radio", { name: "Lista" })).toHaveProperty("checked", true);
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Lista" }));
   expect(links()).toEqual(listRecords);
 });
 

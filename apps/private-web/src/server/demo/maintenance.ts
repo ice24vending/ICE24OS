@@ -4,7 +4,7 @@ import type { DemoState } from "./state";
 /** P0 fixtures only: no order execution, persisted download or synchronization. */
 export const REVIEW_SCREENS = {
   "UI-MNT-01": "Calendario de mantenimiento",
-  "UI-MNT-02": "Actividades programadas",
+  "UI-MNT-02": "Actividades de mantenimiento",
   "UI-TKT-01": "Crear ticket",
   "UI-TKT-02": "Detalle de ticket",
   "UI-WO-01": "Órdenes de trabajo",

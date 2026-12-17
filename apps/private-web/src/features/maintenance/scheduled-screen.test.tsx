@@ -287,7 +287,7 @@ it("shows the component when known, the frequency of the activity and who is mis
   );
   expect(screen.getAllByText(/^Componente:/)).toHaveLength(1);
   expect(screen.getAllByRole("link", { name: /^Ver frecuencia/ })[0]!.getAttribute("href")).toBe(
-    `/machines/${machine}?apartado=frequencies`,
+    `/machines/${machine}?apartado=frequencies&actividad=frecuencia-${person}&desde=${encodeURIComponent("/maintenance?limit=50&view=list")}`,
   );
   const tags = screen.getByRole("table").querySelectorAll('[data-tone="warning"]');
   expect([...tags].filter((tag) => tag.textContent === "Sin asignar")).toHaveLength(1);

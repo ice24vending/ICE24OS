@@ -1,0 +1,16 @@
+tests/visual/__screenshots__/tickets-list--admin-ice24--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--admin-ice24--escritorio.png
+tests/visual/__screenshots__/tickets-list--administrador--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--administrador--escritorio.png
+tests/visual/__screenshots__/tickets-list--dueno--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--dueno--escritorio.png
+tests/visual/__screenshots__/tickets-list--lectura--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--lectura--escritorio.png
+tests/visual/__screenshots__/tickets-list--normal--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--normal--escritorio.png
+tests/visual/__screenshots__/tickets-list--operador-ice24--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--operador-ice24--escritorio.png
+tests/visual/__screenshots__/tickets-list--solo-lectura--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--solo-lectura--escritorio.png
+tests/visual/__screenshots__/tickets-list--tecnico--escritorio-amplio.png
+tests/visual/__screenshots__/tickets-list--tecnico--escritorio.png

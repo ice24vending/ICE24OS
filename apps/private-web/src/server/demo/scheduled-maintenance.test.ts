@@ -1,10 +1,73 @@
 import { describe, expect, it } from "vitest";
-import { maintenancePageSchema, maintenanceSummarySchema } from "@ice24/contracts";
+import {
+  maintenanceOpenApi,
+  maintenancePageSchema,
+  maintenanceSummarySchema,
+  workOrderDetailSchema,
+} from "@ice24/contracts";
 import { demoApiResponse } from "./api";
 import { defaultDemoState } from "./state";
 import { DEMO_ACCOUNTS, demoUserId } from "./fixtures";
 
 describe("F7 maintenance demo matches authorized contracts", () => {
+  it.each(["owner", "admin", "technician"] as const)(
+    "matches each total across authorized pages for %s",
+    async (persona) => {
+      const state = { ...defaultDemoState(), persona };
+      const read = async (query: string) =>
+        maintenancePageSchema.parse(
+          await (
+            await demoApiResponse(
+              `maintenance/activities?limit=1&${query}`,
+              {},
+              state,
+              Date.parse("2026-10-20T16:00:00Z"),
+            )
+          ).json(),
+        );
+      const { totals } = await read("");
+      for (const [metric, filter] of Object.entries({
+        overdue: "due=overdue",
+        upcoming: "due=upcoming",
+        inProgress: "state=in_progress",
+        unassigned: "due=unassigned",
+      })) {
+        const rows = [];
+        let next: string | null = null;
+        do {
+          const page = await read(filter + (next ? `&cursor=${next}` : ""));
+          rows.push(...page.items);
+          next = page.nextCursor;
+        } while (next && rows.length <= 23);
+        expect(rows).toHaveLength(totals![metric as keyof typeof totals]!);
+        if (persona !== "owner") expect(rows.every((a) => a.branchId === state.branch)).toBe(true);
+        if (metric === "overdue") expect(rows.some((a) => a.state === "critical")).toBe(true);
+      }
+    },
+  );
+  it("documents an optional order and links its readable demo detail", async () => {
+    const schema = maintenanceOpenApi.page;
+    expect(schema).toMatchObject({
+      properties: {
+        items: {
+          items: {
+            properties: { workOrder: { required: ["id", "folio"] } },
+            required: expect.not.arrayContaining(["workOrder"]),
+          },
+        },
+      },
+    });
+    const state = { ...defaultDemoState(), maintenance: "operation" as const };
+    const read = async (path: string) => (await demoApiResponse(path, {}, state)).json();
+    const page = maintenancePageSchema.parse(await read("maintenance/activities"));
+    const linked = page.items.find((item) => item.workOrder)!;
+    const { order } = workOrderDetailSchema.parse(
+      await read(`work-orders/${linked.workOrder!.id}`),
+    );
+    expect(linked.workOrder).toEqual({ id: order.id, folio: order.folio });
+    expect(linked.assigneeName).toBe(order.assigneeName);
+    expect(page.items.some((item) => !("workOrder" in item))).toBe(true);
+  });
   it.each(["owner", "admin", "technician", "readonly", "ice24"] as const)(
     "lists only the reach of %s",
     async (persona) => {

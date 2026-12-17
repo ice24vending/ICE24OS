@@ -113,8 +113,15 @@
 .uxd-tickets .ids-list-layout__filter-fields > * {
   min-width: 0;
 }
+.uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__scroll {
+  container-type: inline-size;
+}
 .uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__table {
-  table-layout: fixed;
+  /* Share the space between the fixed folio and detail link across the eight data columns. */
+  --ticket-folio: 6.5rem;
+  --ticket-detail: calc(var(--size-touch-target) + var(--space-3));
+  --ticket-fields: max(53.75rem, 100cqi - var(--ticket-folio) - var(--ticket-detail));
+  min-width: calc(var(--ticket-folio) + var(--ticket-fields) + var(--ticket-detail));
 }
 .uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td) {
   padding-inline: var(--space-2);
@@ -131,35 +138,83 @@
   inset-inline-start: 0;
 }
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(1) {
-  width: 10%;
+  width: var(--ticket-folio);
 }
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(2),
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(3),
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(5),
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(7) {
-  width: 11%;
+.uxd-tickets .ids-table:not(.ids-table--blocks) td:first-child {
+  padding-inline-end: var(--space-1);
+  white-space: nowrap;
+}
+.uxd-tickets
+  .ids-table:not(.ids-table--blocks)
+  :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(5), :nth-child(7), :nth-child(8)) {
+  padding-inline: var(--space-1);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td):nth-child(4) {
+  padding-inline-start: var(--space-1);
+}
+@container (width >= 72rem) {
+  .uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td):nth-child(n + 4):nth-child(-n + 6) {
+    padding-inline: var(--space-3);
+  }
+}
+.uxd-tickets
+  .ids-table:not(.ids-table--blocks)
+  td:is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(7), :nth-child(8)) {
+  font: var(--font-body-sm);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(2) {
+  min-width: 5.875rem;
+  width: calc(var(--ticket-fields) * 0.11);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) th:is(:nth-child(3), :nth-child(7)) {
+  width: calc(var(--ticket-fields) * 0.1);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(3) {
+  min-width: 5.375rem;
 }
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(4) {
-  width: 12%;
+  width: calc(var(--ticket-fields) * 0.135);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) td:nth-child(4) .ids-table__value {
+  overflow-wrap: normal;
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(5) {
+  width: calc(var(--ticket-fields) * 0.12);
 }
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(6) {
-  width: 14%;
+  width: calc(var(--ticket-fields) * 0.15);
 }
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(8),
+.uxd-tickets .ids-table:not(.ids-table--blocks) td:nth-child(6) .ids-tag {
+  min-block-size: var(--size-touch-target);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(8) {
+  width: calc(var(--ticket-fields) * 0.105);
+}
 .uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(9) {
-  width: 10%;
+  min-width: 9.5rem;
+  width: calc(var(--ticket-fields) * 0.18);
 }
 .uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__go {
-  width: calc(var(--size-touch-target) + 2 * var(--space-2));
+  width: var(--ticket-detail);
+  padding-inline: 0 var(--space-3);
 }
 .uxd-tickets .ids-table .ids-table__head th {
   overflow-wrap: normal;
+}
+.uxd-tickets .ids-table__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .uxd-tickets .ids-table .ids-tag {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: normal;
   justify-self: start;
+}
+@container (width < 80rem) {
+  .uxd-tickets .ids-table:not(.ids-table--blocks) .ids-tag[data-family] {
+    width: 100%;
+  }
 }
 /* There are no sorting controls in these headers; preserve their table semantics. */
 .uxd-tickets .ids-table--blocks .ids-table__head {

@@ -5,9 +5,9 @@
 }
 
 .ids-list-layout__filter-fields > .maintenance-filters {
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
   width: 100%;
   max-width: none;
   align-items: end;
@@ -16,14 +16,44 @@
   border-radius: 0;
   background: transparent;
 }
+.maintenance-filters > :is(.ids-field, .maintenance-machine-filter) {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.maintenance-filters > .ids-field:first-of-type {
+  flex-basis: 17rem;
+}
+.maintenance-filters .ids-more-filters > .ids-field {
+  min-width: 0;
+}
 
 .maintenance-screen {
   /* Shared layout input: retain the shell's reservation for its mobile bottom bar. */
   --ids-bottom-offset: inherit;
 }
+.maintenance-activity-list,
+.maintenance-activities-table {
+  min-width: 0;
+  position: relative;
+}
+.maintenance-activities-table .ids-table__scroll,
+.maintenance-activities-table .ids-table__value {
+  min-width: 0;
+}
+.maintenance-machine-actions,
+.maintenance-due {
+  display: grid;
+  justify-items: start;
+  font: var(--font-body-sm);
+}
+.maintenance-activities-table .maintenance-machine-link {
+  position: relative;
+  overflow-wrap: anywhere;
+}
 .maintenance-machine-cell {
   display: grid;
-  gap: var(--space-1);
+  gap: 0;
+  min-width: 0;
 }
 .maintenance-machine-cell > span {
   font: var(--font-body-sm);
@@ -52,6 +82,7 @@
 }
 .maintenance-activities-table .ids-button {
   max-width: 100%;
+  font: var(--font-label-sm);
   white-space: normal;
   overflow-wrap: normal;
   padding-inline: var(--space-2);
@@ -61,22 +92,24 @@
     table-layout: fixed;
     min-width: 56rem;
   }
-  .maintenance-activities-table th:first-child {
-    width: 20%;
-  }
   .maintenance-activities-table th:nth-child(2) {
-    width: 17%;
+    width: 9.75rem;
   }
-  /* «En atención» and «Programada» keep their tag inside the column. */
-  .maintenance-activities-table th:nth-child(4) {
+  .maintenance-activities-table th:nth-child(3) {
     width: 9rem;
   }
-  /* «Sin asignar» as a tag, clear of the next column. */
-  .maintenance-activities-table th:nth-child(5) {
-    width: 8.75rem;
+  .maintenance-activities-table th:nth-child(4) {
+    width: 10rem;
   }
-  .maintenance-activities-table th:last-child {
-    width: 10.5rem;
+  .maintenance-activities-table th:nth-child(5) {
+    width: 11.5rem;
+  }
+  .maintenance-activities-table .ids-table__table .ids-table__go {
+    width: calc(var(--size-touch-target) + 2 * var(--space-3));
+    padding-inline: var(--space-3);
+  }
+  .maintenance-activities-table .ids-table__go-link {
+    position: relative;
   }
 }
 .maintenance-machine-filter {
@@ -177,7 +210,7 @@
   box-shadow: inset 0 -3px var(--color-border-selected);
 }
 .maintenance-calendar__legend {
-  margin-block: var(--space-4);
+  margin-block: var(--space-2);
 }
 .maintenance-calendar__grid {
   display: grid;
@@ -196,13 +229,7 @@
 }
 .maintenance-calendar__day {
   min-width: 0;
-  min-height: 8rem;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  border: 0;
-  padding: var(--space-2);
   color: var(--color-text-default);
   background: var(--color-surface-default);
   font: inherit;
@@ -231,13 +258,15 @@
 }
 .maintenance-calendar__select-day {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
   gap: var(--space-1);
-  min-height: 44px;
+  min-height: 3.5rem;
+  min-width: 0;
   width: 100%;
   border: 0;
-  padding: 0;
+  padding: var(--space-2);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -252,59 +281,35 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.maintenance-calendar__event > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.maintenance-calendar__event .maintenance-machine-link {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 44px;
-}
 .maintenance-calendar__count {
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
   font: var(--font-label-sm);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
-.maintenance-calendar__previews {
-  display: grid;
-  gap: var(--space-1);
-  font: var(--font-caption);
-}
-.maintenance-calendar__event {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-inline-start: 3px solid var(--color-status-info-emphasis);
-  padding: var(--space-1);
-  background: var(--color-status-info-bg);
-  color: var(--color-status-info-fg);
-}
-.maintenance-calendar [data-tone="danger"] {
+.maintenance-calendar__count[data-tone="danger"] {
   border-inline-start-color: var(--color-status-danger-emphasis);
   background: var(--color-status-danger-bg);
   color: var(--color-status-danger-fg);
 }
-.maintenance-calendar [data-tone="warning"] {
+.maintenance-calendar__count[data-tone="warning"] {
   border-inline-start-color: var(--color-status-warning-emphasis);
   background: var(--color-status-warning-bg);
   color: var(--color-status-warning-fg);
 }
-.maintenance-calendar [data-tone="success"] {
+.maintenance-calendar__count[data-tone="success"] {
   border-inline-start-color: var(--color-status-success-emphasis);
   background: var(--color-status-success-bg);
   color: var(--color-status-success-fg);
 }
-.maintenance-calendar [data-tone="info"] {
+.maintenance-calendar__count[data-tone="info"] {
   background: var(--color-status-info-bg);
   color: var(--color-status-info-fg);
 }
 .maintenance-calendar__agenda {
-  margin-top: var(--space-5);
+  margin-top: var(--space-3);
 }
 .maintenance-calendar__agenda h3 {
   text-transform: none;
@@ -317,22 +322,6 @@
   color: var(--color-text-muted);
   font: var(--font-body-sm);
 }
-.maintenance-calendar__activity {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  border: 1px solid var(--color-border-default);
-  border-inline-start: 4px solid var(--color-status-info-emphasis);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  margin-block: var(--space-2);
-}
-.maintenance-calendar__activity h4,
-.maintenance-calendar__activity p {
-  margin: var(--space-2) 0 0;
-}
 .maintenance-calendar__undated summary {
   min-height: var(--size-touch-target);
   padding-block: var(--space-3);
@@ -342,18 +331,14 @@
   .maintenance-calendar {
     padding: var(--space-2);
   }
-  .maintenance-calendar__day {
-    min-height: 4rem;
-    padding: var(--space-1);
-  }
-  .maintenance-calendar__previews {
-    display: none;
-  }
   .maintenance-calendar__select-day {
-    min-width: 44px;
-    width: calc(100% + var(--space-2));
-    margin-inline: calc(-1 * var(--space-1));
-    padding-inline: var(--space-1);
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: var(--size-touch-target);
+    padding: var(--space-1) 0;
+  }
+  .maintenance-calendar__count svg {
+    display: none;
   }
   .maintenance-calendar__weekday {
     padding: var(--space-2) 0;
@@ -374,7 +359,6 @@
   }
 }
 .maintenance-calendar__count {
-  align-self: flex-start;
   padding: var(--space-1);
   border-radius: var(--radius-sm);
 }

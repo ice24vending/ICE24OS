@@ -79,7 +79,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "completed",
       );
       expect(new URL(page.url()).searchParams.get("state")).toBe("completed");
-      await page.getByRole("radio", { name: "Tabla", exact: true }).check();
+      await page.getByRole("radio", { name: "Lista", exact: true }).check();
       await expect(page).toHaveURL(/vista=lista/);
       await ready(page);
       await expect(page.locator(".work-order-count")).toHaveText(
@@ -89,7 +89,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         "Completado",
       );
 
-      const list = page.getByRole("radio", { name: "Tabla", exact: true });
+      const list = page.getByRole("radio", { name: "Lista", exact: true });
       const board = page.getByRole("radio", { name: "Tablero", exact: true });
       await list.focus();
       await list.press("ArrowRight");
@@ -97,7 +97,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       await expect(board).toBeFocused();
       await expect(page).toHaveURL(/vista=bloques/);
       // Click the far end of the visible label, outside the radio itself.
-      const listLabel = page.locator(".ids-view-switcher label").filter({ hasText: "Tabla" });
+      const listLabel = page.locator(".ids-view-switcher label").filter({ hasText: "Lista" });
       const box = await listLabel.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -158,6 +158,27 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       );
       const listIds = await orderIds(page);
       expect(listIds).toHaveLength(12);
+      const tags = page.locator('.work-order-table .ids-tag[data-family="status"]');
+      await expect(tags).toHaveCount(listIds.length);
+      // "Con" may wrap onto its own line, but "observaciones" must stay together.
+      const splitWords = await tags.evaluateAll(async (labels) => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        const split: string[] = [];
+        for (const label of labels) {
+          const text = label.lastChild!;
+          for (const word of text.textContent!.matchAll(/\S+/g)) {
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            if (range.getClientRects().length !== 1) split.push(word[0]);
+          }
+        }
+        return split;
+      });
+      expect(splitWords).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
       await page.getByRole("radio", { name: "Tablero", exact: true }).check();
       await expect(page).toHaveURL(/vista=bloques/);
       expect(await orderIds(page)).toEqual(listIds);

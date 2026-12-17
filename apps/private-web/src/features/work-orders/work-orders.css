@@ -171,6 +171,93 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+.work-order-deadline {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  justify-items: start;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.work-order-deadline > * {
+  max-width: 100%;
+  white-space: normal;
+}
+.work-order-deadline summary {
+  min-height: var(--size-touch-target);
+  padding-block: var(--space-3);
+  cursor: pointer;
+  color: var(--color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.work-order-deadline summary:focus-visible {
+  outline: var(--size-focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--size-focus-ring-offset);
+}
+.work-order-deadline details > span {
+  display: block;
+  padding-block-end: var(--space-2);
+  font: var(--font-body-sm);
+}
+.work-order-table {
+  position: relative;
+  min-width: 0;
+}
+.work-order-table .ids-table__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.work-order-table .ids-table__go-link {
+  position: relative;
+}
+.work-order-table .ids-table__go-link .ids-visually-hidden {
+  inset-inline-start: 0;
+}
+@media (width >= 48rem) {
+  .work-order-table .ids-table__table {
+    table-layout: fixed;
+    min-width: 60rem;
+  }
+  .work-order-table .ids-table__table:has(.offline-download) {
+    min-width: 71rem;
+  }
+  .work-order-table .ids-table__table:not(:has(td.ids-table__actions > *)) .ids-table__actions {
+    display: none;
+  }
+  .work-order-table .ids-table__table :is(th, td):not(.ids-table__go) {
+    padding-inline: var(--space-2);
+  }
+  .work-order-table th:first-child {
+    width: 6.5rem;
+  }
+  .work-order-table th:nth-child(3) {
+    width: 9.5rem;
+  }
+  .work-order-table th:nth-child(4) {
+    width: 7rem;
+  }
+  .work-order-table th:nth-child(5) {
+    width: 12rem;
+  }
+  .work-order-table .ids-table__table .ids-table__actions {
+    width: 11rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .work-order-table .ids-table__table .ids-table__go {
+    width: calc(var(--size-touch-target) + 2 * var(--space-3));
+    padding-inline: var(--space-3);
+  }
+  .work-order-table .ids-table__sort {
+    white-space: normal;
+    text-align: start;
+  }
+  .work-order-table .ids-tag[data-family="status"] {
+    min-height: var(--size-touch-target);
+  }
+}
 .work-order-card .offline-download {
   margin: 0;
 }

@@ -61,7 +61,9 @@ for (const width of [375, 768, 1280, 1440]) {
       await expect(kpi).toHaveAttribute("href", "/maintenance?view=list&due=upcoming");
       await kpi.click();
       await expect(page).toHaveURL(/\/maintenance\?view=list&due=upcoming$/);
-      await expect(page.getByRole("heading", { name: "Actividades programadas" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Actividades de mantenimiento" }),
+      ).toBeVisible();
       const toggle = page.getByRole("button", { name: /^Filtros/ });
       if (width === 375) {
         await expect(toggle).toBeVisible();

@@ -1,7 +1,8 @@
 "use client";
 import { useState, type KeyboardEvent } from "react";
-import { Button, ButtonLink, Icon, StatusTag, Table, LiveRegion } from "@ice24/ui";
-import type { ScheduledActivity } from "@ice24/contracts";
+import { Button, Icon, StatusTag, LiveRegion } from "@ice24/ui";
+import { maintenanceQuerySchema, type ScheduledActivity } from "@ice24/contracts";
+import { ActivityTable } from "./activity-table";
 import {
   activityDay,
   calendarDays,
@@ -10,7 +11,7 @@ import {
   parseDay,
   type CalendarView,
 } from "./calendar-dates";
-import { MAINTENANCE_LABELS, maintenanceTone, assignableActivity } from "./maintenance-status";
+import { MAINTENANCE_LABELS, maintenanceTone } from "./maintenance-status";
 import { MaintenanceMachineLink } from "./machine-link";
 const label = (day: string, options: Intl.DateTimeFormatOptions) => {
   const text = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", ...options }).format(
@@ -18,21 +19,32 @@ const label = (day: string, options: Intl.DateTimeFormatOptions) => {
   );
   return text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 };
+const countLabel = (count: number) => `${count} ${count === 1 ? "actividad" : "actividades"}`;
 export function MaintenanceCalendar({
   items,
+  origin,
   today,
   canAssign,
   partial,
   canReadMachines = false,
 }: {
   items: readonly ScheduledActivity[];
+  origin?: string;
   today: string;
   canAssign: boolean;
   partial: boolean;
   canReadMachines?: boolean;
 }) {
-  const [selected, setSelected] = useState(today);
-  const [view, setView] = useState<CalendarView>("month");
+  const query = new URL(origin ?? "/maintenance", "https://ice24.invalid").searchParams;
+  const initialDay = maintenanceQuerySchema.shape.from.safeParse(query.get("dia"));
+  const initialView = query.get("escala");
+  const [selected, setSelected] = useState(initialDay.data ?? today);
+  const [view, setView] = useState<CalendarView>(
+    initialView === "week" || initialView === "day" ? initialView : "month",
+  );
+  query.set("dia", selected);
+  query.set("escala", view);
+  const dayOrigin = origin ? `/maintenance?${query}` : undefined;
   const [announcement, setAnnouncement] = useState("");
   const days = calendarDays(selected, view);
   const urgency = (item: ScheduledActivity) =>
@@ -45,15 +57,21 @@ export function MaintenanceCalendar({
       "completed",
       "cancelled",
     ].indexOf(item.state);
-  const rows = items
-    .filter((item) => activityDay(item) === selected)
-    .sort((a, b) => urgency(a) - urgency(b));
-  const undated = items.filter((item) => !item.dueAt);
+  const grouped = new Map<string | null, ScheduledActivity[]>();
+  for (const item of items) {
+    const day = activityDay(item);
+    const bucket = grouped.get(day) ?? [];
+    bucket.push(item);
+    grouped.set(day, bucket);
+  }
+  for (const bucket of grouped.values()) bucket.sort((a, b) => urgency(a) - urgency(b));
+  const rows = grouped.get(selected) ?? [];
+  const undated = grouped.get(null) ?? [];
   const select = (day: string, focus = false) => {
     setSelected(day);
     if (day !== selected)
       setAnnouncement(
-        `${label(day, { dateStyle: "full" })}. ${items.filter((item) => activityDay(item) === day).length} actividades.`,
+        `${label(day, { dateStyle: "full" })}. ${countLabel(grouped.get(day)?.length ?? 0)}.`,
       );
     if (focus)
       requestAnimationFrame(() =>
@@ -153,9 +171,7 @@ export function MaintenanceCalendar({
             </span>
           ))}
           {days.map((day) => {
-            const activities = items
-              .filter((item) => activityDay(item) === day)
-              .sort((a, b) => urgency(a) - urgency(b));
+            const activities = grouped.get(day) ?? [];
             const urgent = activities.some((item) => item.state === "critical");
             return (
               <div
@@ -169,10 +185,21 @@ export function MaintenanceCalendar({
                   type="button"
                   className="maintenance-calendar__select-day"
                   data-calendar-day={day}
+                  title={
+                    activities.length
+                      ? activities
+                          .slice(0, 2)
+                          .map(
+                            (item) =>
+                              `${item.machineCode} · ${item.machineName} · ${item.name} · ${MAINTENANCE_LABELS[item.state]}`,
+                          )
+                          .join("\n")
+                      : undefined
+                  }
                   aria-pressed={selected === day}
                   aria-current={day === today ? "date" : undefined}
                   tabIndex={selected === day ? 0 : -1}
-                  aria-label={`${label(day, { dateStyle: "full" })}, ${activities.length} actividades${urgent ? ", incluye críticas" : ""}`}
+                  aria-label={`${label(day, { dateStyle: "full" })}, ${countLabel(activities.length)}${urgent ? ", incluye críticas" : ""}`}
                   onClick={() => select(day)}
                   onKeyDown={(event) => keyDown(event, day)}
                 >
@@ -187,20 +214,6 @@ export function MaintenanceCalendar({
                     </span>
                   )}
                 </button>
-                <span className="maintenance-calendar__previews">
-                  {activities.slice(0, 2).map((item) => (
-                    <span
-                      key={item.id}
-                      className="maintenance-calendar__event"
-                      title={`${item.machineCode} · ${item.machineName} · ${item.name} · ${MAINTENANCE_LABELS[item.state]}`}
-                      data-tone={maintenanceTone(item.state)}
-                    >
-                      <MaintenanceMachineLink item={item} canRead={canReadMachines} />
-                      <span>{item.name}</span>
-                    </span>
-                  ))}
-                  {activities.length > 2 && <span>+{activities.length - 2} más</span>}
-                </span>
               </div>
             );
           })}
@@ -209,59 +222,32 @@ export function MaintenanceCalendar({
       <section className="maintenance-calendar__agenda" aria-label="Actividades del día">
         <h3>
           {label(selected, { weekday: "long", day: "numeric", month: "long" })}{" "}
-          <span>· {rows.length} actividades</span>
+          <span>· {countLabel(rows.length)}</span>
         </h3>
         {!rows.length && (
           <p>No hay actividades {partial ? "en esta página " : ""}para el día seleccionado.</p>
         )}
         {rows.length > 0 && (
-          <Table
-            caption="Actividades del día seleccionado"
-            captionHidden
-            density="compact"
-            rows={rows}
-            getRowId={(item) => item.id}
-            columns={[
-              { id: "activity", header: "Actividad", mobile: "title", cell: (item) => item.name },
-              {
-                id: "machine",
-                header: "Máquina",
-                cell: (item) => <MaintenanceMachineLink item={item} canRead={canReadMachines} />,
-              },
-              { id: "branch", header: "Sucursal", cell: (item) => item.branchName },
-              {
-                id: "state",
-                header: "Estado",
-                cell: (item) => (
-                  <StatusTag tone={maintenanceTone(item.state)}>
-                    {MAINTENANCE_LABELS[item.state]}
-                  </StatusTag>
-                ),
-              },
-            ]}
-            rowActions={
-              canAssign
-                ? (item) =>
-                    assignableActivity(item.state) && !item.assigneeId ? (
-                      <ButtonLink
-                        variant="secondary"
-                        icon="user-plus"
-                        href={`/maintenance/work-orders/new?sourceType=activity&sourceId=${item.id}`}
-                      >
-                        Asignar técnico
-                      </ButtonLink>
-                    ) : null
-                : undefined
-            }
+          <ActivityTable
+            items={rows}
+            canAssign={canAssign}
+            canReadMachines={canReadMachines}
+            origin={dayOrigin}
+            agenda
           />
         )}
       </section>
       {undated.length > 0 && (
-        <details className="maintenance-calendar__undated">
-          <summary>Por uso o condición · {undated.length} actividades sin fecha</summary>
+        <details className="maintenance-calendar__undated" open={query.get("sinFecha") === "1"}>
+          <summary>Por uso o condición · {countLabel(undated.length)} sin fecha</summary>
           {undated.map((item) => (
             <p key={item.id}>
-              <MaintenanceMachineLink item={item} canRead={canReadMachines} /> · {item.name}{" "}
+              <MaintenanceMachineLink
+                item={item}
+                canRead={canReadMachines}
+                origin={dayOrigin ? `${dayOrigin}&sinFecha=1` : undefined}
+              />{" "}
+              · {item.name}{" "}
               <StatusTag tone={maintenanceTone(item.state)}>
                 {MAINTENANCE_LABELS[item.state]}
               </StatusTag>

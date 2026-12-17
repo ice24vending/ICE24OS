@@ -14,6 +14,9 @@ vi.mock("../account-shell/access-provider", () => ({
 import { TicketsListScreen } from "./list-screen";
 import { demoApiResponse } from "../../server/demo/api";
 import { defaultDemoState } from "../../server/demo/state";
+import { ticketPageSchema } from "@ice24/contracts";
+import { DEMO_ACCOUNTS } from "../../server/demo/fixtures";
+import { ticketQuery } from "./model";
 const props = {
   contextId: "context",
   csrfToken: "csrf",
@@ -43,6 +46,55 @@ afterEach(() => {
 const loaded = () =>
   waitFor(() => expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true"));
 describe("tickets list", () => {
+  it.each(["owner", "admin"] as const)(
+    "matches the four scoped links with their complete lists for %s",
+    async (persona) => {
+      const state = { ...defaultDemoState(), persona };
+      const read = (url: string) =>
+        demoApiResponse(url.replace("/api/", ""), {}, state, Date.parse("2026-11-23T18:00:00Z"));
+      vi.stubGlobal("fetch", vi.fn(read));
+      const branch = persona === "admin" ? state.branch : DEMO_ACCOUNTS.polar.branches[0]!.id;
+      mock.query = `branchId=${branch}&limit=1&priority=critical`;
+      render(<TicketsListScreen {...props} />);
+      await loaded();
+      const links = screen
+        .getByRole("region", { name: "Resumen de tickets" })
+        .querySelectorAll("a");
+      expect(links).toHaveLength(4);
+      for (const link of links) {
+        const params = ticketQuery(new URL(link.href).searchParams);
+        expect(params.has("priority")).toBe(false);
+        expect(params.get("branchId")).toBe(branch);
+        params.set("limit", "100");
+        const list = ticketPageSchema.parse(await (await read(`tickets?${params}`)).json());
+        expect(list.nextCursor).toBeNull();
+        expect(list.items.every((item) => item.branchId === branch)).toBe(true);
+        await waitFor(() =>
+          expect(link.querySelector("strong")?.textContent).toBe(String(list.items.length)),
+        );
+      }
+    },
+  );
+  it("never substitutes zero for a missing total or failed metric", async () => {
+    mock.query = `branchId=${DEMO_ACCOUNTS.polar.branches[0]!.id}`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.includes("metric=open")) return new Response(null, { status: 500 });
+        const res = await demoApiResponse(url.replace("/api/", ""), {}, defaultDemoState());
+        return url.includes("metric=unassigned")
+          ? Response.json({ ...(await res.json()), total: undefined })
+          : res;
+      }),
+    );
+    render(<TicketsListScreen {...props} />);
+    await loaded();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Resumen de tickets" }).textContent?.match(/—/g),
+      ).toHaveLength(2),
+    );
+  });
   it("renders nine columns and server KPI that do not shrink with pagination", async () => {
     mock.query = "limit=1";
     render(<TicketsListScreen {...props} />);

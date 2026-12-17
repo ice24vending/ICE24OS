@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { authorize, type AuthorizationSubject } from "@ice24/authorization";
+import { WORK_ORDER_SCOPE_SQL as scoped } from "@ice24/database";
 import {
   offlineRoutePlanSchema,
   offlineRouteQuerySchema,
@@ -67,8 +68,6 @@ const scope = (s: AuthorizationSubject) => [
   [...s.branchIds],
   [...s.machineIds],
 ];
-const scoped =
-  "w.account_id=$1 and ($2::boolean or w.branch_id=any($3::uuid[]) or w.machine_id=any($4::uuid[]))";
 const selection = `w.id,w.folio,w.machine_id as "machineId",w.machine_code as "machineCode",w.branch_id as "branchId",
 w.source_type as "sourceType",w.source_id as "sourceId",w.ticket_id as "ticketId",w.activity_id as "activityId",
 w.assignee_id as "assigneeId",w.assignee_name as "assigneeName",w.template_id as "templateId",w.template_version as "templateVersion",

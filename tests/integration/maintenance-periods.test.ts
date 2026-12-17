@@ -38,6 +38,15 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
     await pool.query(
       `create table activities(id uuid, account_id uuid, branch_id uuid, machine_id uuid, status text, criticality text, due_at timestamptz, alert_at timestamptz, timezone text, assignee_id uuid)`,
     );
+    await pool.query(`create schema if not exists maintenance;
+      create or replace view maintenance.scheduled_activity_read as select *,
+        'ICE24-0001'::text as machine_code,'Máquina'::text as machine_name,'Centro'::text as branch_name,
+        'MNT'::text as activity_code,
+        case when status='completed' then 'Cambiar filtro' else 'Limpiar condensador' end as name,
+        case when status='in_progress' then 'Compresor' end as component_name,
+        null::text as assignee_name,1 as row_version from activities`);
+    await pool.query(`create table maintenance.work_orders(
+      id uuid primary key, folio text, account_id uuid, branch_id uuid, machine_id uuid, activity_id uuid unique)`);
   });
   afterAll(async () => {
     await pool?.end();
@@ -181,15 +190,79 @@ describe("UXD-16 PostgreSQL periods and scope", () => {
     },
   );
 
+  it("reveals only readable linked orders and includes critical overdue work across a single branch", async () => {
+    await pool.query("truncate activities");
+    const otherBranch = randomUUID();
+    const linked = randomUUID(),
+      unlinked = randomUUID(),
+      moved = randomUUID(),
+      foreign = randomUUID(),
+      hidden = randomUUID();
+    for (const id of [linked, unlinked, moved, foreign, hidden]) {
+      await pool.query(
+        `insert into activities values($1,$2,$3,$4,'pending',$5,now()-interval '1 day',null,'America/Mexico_City',null)`,
+        [
+          id,
+          account,
+          id === hidden ? otherBranch : branch,
+          machine,
+          id === linked ? "critical" : "normal",
+        ],
+      );
+    }
+    const orderId = randomUUID();
+    for (const id of [linked, moved, foreign, hidden]) {
+      await pool.query("insert into maintenance.work_orders values($1,$2,$3,$4,$5,$6)", [
+        id === linked ? orderId : randomUUID(),
+        id === linked ? "OT-000001" : "OT-000002",
+        id === foreign ? randomUUID() : account,
+        id === moved ? otherBranch : branch,
+        machine,
+        id,
+      ]);
+    }
+    process.env.DATABASE_URL = container.getConnectionUri();
+    const store = new MaintenanceStore();
+    const request = (orders: boolean) =>
+      ({
+        headers: {},
+        authorizationSubject: {
+          ...subject,
+          branchIds: new Set([branch]),
+          machineIds: new Set(),
+          permissions: ["maintenance.read", ...(orders ? ["maintenance.orders-read"] : [])].map(
+            (code) => ({ code, effect: "ALLOW", classification: "CONFIDENTIAL" }),
+          ),
+        },
+      }) as never;
+    try {
+      const result = await store.list(request(true), { due: "overdue" });
+      expect(result.totals?.overdue).toBe(4);
+      expect(result.items).toHaveLength(4);
+      expect(result.items.find((a) => a.id === linked)).toMatchObject({
+        state: "critical",
+        workOrder: { id: orderId, folio: "OT-000001" },
+      });
+      for (const id of [unlinked, moved, foreign]) {
+        const item = result.items.find((a) => a.id === id);
+        expect(item).toBeDefined();
+        expect(item).not.toHaveProperty("workOrder");
+      }
+      const denied = await store.list(request(false), {});
+      expect(denied.items).toHaveLength(4);
+      for (const item of denied.items) expect(item).not.toHaveProperty("workOrder");
+      expect((await store.list(request(true), { cursor: hidden })).items).toEqual([]);
+      const first = await store.list(request(true), { limit: 1 });
+      const rest = await store.list(request(true), { cursor: first.nextCursor });
+      expect([...first.items, ...rest.items]).toEqual(result.items);
+    } finally {
+      await store.onModuleDestroy();
+    }
+  });
+
   it("pages open work by date, then closed work, with totals that match their lists", async () => {
     await pool.query("truncate activities");
-    await pool.query(`create schema if not exists maintenance;
-      create or replace view maintenance.scheduled_activity_read as select *,
-        'ICE24-0001'::text as machine_code,'Máquina'::text as machine_name,'Centro'::text as branch_name,
-        'MNT'::text as activity_code,
-        case when status='completed' then 'Cambiar filtro' else 'Limpiar condensador' end as name,
-        case when status='in_progress' then 'Compresor' end as component_name,
-        null::text as assignee_name,1 as row_version from activities`);
+
     const add = async (status: string, due: string | null, assignee: string | null = null) => {
       const id = randomUUID();
       await pool.query(

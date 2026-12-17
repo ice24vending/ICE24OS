@@ -9,7 +9,7 @@ import {
   maintenanceDueMatches,
   maintenancePeriodMatches,
 } from "@ice24/domain";
-import { isOperationScenario, operationActivities } from "./summary-fixtures";
+import { isOperationScenario, operationActivities, operationOrders } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
 import { DEMO_PERSONAS } from "./personas";
@@ -28,7 +28,23 @@ const plans = [
 /** One dataset for the lists, the machine totals, the machine list and the frequencies. */
 export function demoActivities(request: DemoRequest): ScheduledActivity[] {
   if (request.state.maintenance === "empty") return [];
-  if (isOperationScenario(request.state)) return operationActivities(request);
+  if (isOperationScenario(request.state)) {
+    const orders = new Map(
+      operationOrders(request)
+        .filter((order) => order.activityId)
+        .map((order) => [order.activityId, order]),
+    );
+    return operationActivities(request).map((row) => {
+      const order = orders.get(row.id);
+      if (!order || order.machineId !== row.machineId) return row;
+      const assigned = { ...row, assigneeId: order.assigneeId, assigneeName: order.assigneeName };
+      const scope = request.subject.machineIds.has(order.machineId)
+        ? { machineId: order.machineId }
+        : { branchId: order.branchId };
+      if (!request.can("maintenance.orders-read", scope)) return assigned;
+      return { ...assigned, workOrder: { id: order.id, folio: order.folio } };
+    });
+  }
   const states = [
     "upcoming",
     "overdue",

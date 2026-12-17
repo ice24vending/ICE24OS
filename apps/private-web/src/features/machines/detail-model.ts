@@ -46,11 +46,16 @@ export function machinePermissions(
 /** Section of the record a link can open directly (`?apartado=frequencies`). */
 export const SECTION_PARAM = "apartado";
 
-/** The record opens from the list, the summary or a branch, and returns there; nowhere else. */
+/** Return only to a known collection or its originating branch. */
 export function machineReturn(from: unknown): { href: string; name: string } {
   const path = nextPath(from);
   const pathname = path && new URL(path, "http://ice24.invalid").pathname;
   if (path && pathname === "/summary") return { href: path, name: "Resumen" };
+  if (path && pathname === "/maintenance") {
+    const view = new URL(path, "http://ice24.invalid").searchParams.get("view");
+    if (view === "calendar" || view === "list")
+      return { href: path, name: view === "calendar" ? "el calendario" : "actividades" };
+  }
   if (path && pathname && /^\/branches\/[0-9a-f-]{36}$/.test(pathname))
     return { href: path, name: "la sucursal" };
   return { href: listBackHref(from, "/machines"), name: "Máquinas" };

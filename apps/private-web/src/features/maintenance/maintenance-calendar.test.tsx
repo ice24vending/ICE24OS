@@ -23,9 +23,7 @@ const item: ScheduledActivity = {
 it("capitalizes only the date initial, exposes full text and uses a compact day table", () => {
   render(<MaintenanceCalendar items={[item]} today="2026-10-20" canAssign partial={false} />);
   expect(screen.getByRole("heading", { name: "Octubre de 2026" })).toBeTruthy();
-  expect(
-    screen.getByRole("heading", { name: "Martes, 20 de octubre · 1 actividades" }),
-  ).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Martes, 20 de octubre · 1 actividad" })).toBeTruthy();
   expect(
     screen.getByTitle(`${item.machineCode} · ${item.machineName} · ${item.name} · Crítica`),
   ).toBeTruthy();
