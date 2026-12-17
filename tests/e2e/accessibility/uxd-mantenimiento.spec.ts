@@ -44,6 +44,61 @@ const fits = (page: Page) =>
     )
     .toEqual([]);
 const longName = "Montserrat Alejandra de la Fuente Villaseñor";
+async function checkTicketColumns(page: Page, width: number) {
+  const table = page.locator(".uxd-tickets .ids-table");
+  await expect(table.getByText("Refrigeración", { exact: true }).first()).toBeVisible();
+  // At 768 px the visible fields are paired with labels on cards.
+  const problems = await table.evaluate(async (root) => {
+    await document.fonts.ready;
+    const cards = root.classList.contains("ids-table--blocks");
+    const errors: string[] = [];
+    const range = document.createRange();
+    const checkWords = (label: Element) => {
+      const text = label.lastChild!;
+      for (const word of text.textContent!.matchAll(/\S+/g)) {
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        if (range.getClientRects().length !== 1) errors.push(word[0]);
+      }
+    };
+    if (cards) {
+      const context = document.createElement("canvas").getContext("2d")!;
+      for (const field of root.querySelectorAll("tbody tr:first-child td[data-label]")) {
+        const labelWidth = parseFloat(getComputedStyle(field).gridTemplateColumns);
+        context.font = getComputedStyle(field, "::before").font;
+        for (const word of field.getAttribute("data-label")!.split(" ")) {
+          if (context.measureText(word).width > labelWidth) errors.push(word);
+        }
+      }
+    } else root.querySelectorAll("th:not(.ids-table__go)").forEach(checkWords);
+    for (const row of root.querySelectorAll("tbody tr")) {
+      const branch = row.querySelector('td[data-label="Sucursal"] .ids-table__value')!;
+      const system = row.querySelector('td[data-label="Sistema"] .ids-table__value')!;
+      const priority = row.querySelector('[data-family="priority"]')!;
+      const state = row.querySelector('[data-family="status"]')!;
+      for (const label of [branch, system, priority, state]) {
+        checkWords(label);
+        const cell = label.closest("td")!;
+        if (cell.scrollWidth > cell.clientWidth + 1) errors.push(cell.textContent!);
+      }
+      if (cards) continue;
+      const machine = row.querySelector('td[data-label="Máquina"] .ids-table__value')!;
+      range.selectNodeContents(machine);
+      if (range.getClientRects().length > 2) errors.push(machine.textContent!);
+      const priorityBox = priority.getBoundingClientRect();
+      const gap = innerWidth >= 1440 ? 24 : 12;
+      if (priorityBox.left - system.getBoundingClientRect().right < gap) errors.push("Sistema");
+      if (state.getBoundingClientRect().left - priorityBox.right < gap) errors.push("Prioridad");
+    }
+    return errors;
+  });
+  expect(problems).toEqual([]);
+  if (width >= 1280) {
+    const scroll = table.locator(".ids-table__scroll");
+    expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+}
+
 for (const width of [320, 360, 375, 768, 1280, 1440, 1920]) {
   test(`UXD-33 · responsable y fecha por teclado a ${width}`, async ({ page }) => {
     await demo(page, width);
@@ -51,6 +106,7 @@ for (const width of [320, 360, 375, 768, 1280, 1440, 1920]) {
       const response = await route.fetch();
       const json = await response.json();
       json.items[0].assignedTo = { id: "30000000-0000-4000-8000-000000000001", name: longName };
+      json.items[0].systemName = "Electromecánica";
       json.items[1].assignedTo = null;
       json.items[1].workOrderId = null;
       await route.fulfill({ response, json });
@@ -61,6 +117,7 @@ for (const width of [320, 360, 375, 768, 1280, 1440, 1920]) {
     await expect(tickets.getByText(longName)).toBeVisible();
     await expect(tickets.getByText("Sin asignar", { exact: true }).first()).toBeVisible();
     await fits(page);
+    if (width >= 768) await checkTicketColumns(page, width);
     if (width >= 1280) {
       const rows = tickets.locator("tr");
       const first = rows.first();
@@ -91,7 +148,8 @@ for (const width of [320, 360, 375, 768, 1280, 1440, 1920]) {
       await expect(zone).toBeHidden();
       await summary.press("Enter");
       await expect(zone).toBeVisible();
-      await expect(zone).toHaveText(/\d{2}:\d{2}/);
+      await expect(summary.locator("time")).toHaveText(/^\d{1,2} \S+ \d{4}$/);
+      await expect(zone).toHaveText(/^\d{2}:\d{2} · Ciudad de México$/);
       await expect(deadline.getByText("Fecha límite superada", { exact: true })).toBeVisible();
       await fits(page);
       await summary.click();

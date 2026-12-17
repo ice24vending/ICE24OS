@@ -51,7 +51,7 @@ const order = (folio: string, state: WorkOrder["state"], extra: Partial<WorkOrde
   }) as WorkOrder;
 const critical = { ...demoOrderDefinition, criticality: "critical" as const };
 it.each(["lista", "bloques"] as const)(
-  "keeps overdue timing separate from progress and discloses the full date in %s",
+  "keeps the date in the summary and discloses just the local time and zone in %s",
   async (view) => {
     render(
       <WorkOrdersCollection
@@ -68,7 +68,8 @@ it.each(["lista", "bloques"] as const)(
     const summary = screen.getByText(/Hora y zona de OT-2/).closest("summary")!;
     await userEvent.setup().click(summary);
     expect(summary.parentElement!.hasAttribute("open")).toBe(true);
-    expect(summary.parentElement!.textContent).toContain("(Ciudad de México)");
+    expect(summary.querySelector("time")!.textContent).toBe("10 nov 2026");
+    expect(summary.nextElementSibling!.textContent).toBe("12:00 · Ciudad de México");
   },
 );
 const items = [
@@ -108,7 +109,7 @@ it.each(["lista", "bloques"] as const)(
       [3, 4, 2, 1, 5, 7, 6].map((n) => `Ver orden OT-${n}`),
     );
     expect(document.querySelector("[aria-sort]")).toBeNull();
-    expect(screen.getAllByText(/\(Ciudad de México\)/)).toHaveLength(6);
+    expect(screen.getAllByText(/^12:00 · Ciudad de México$/)).toHaveLength(6);
     expect(screen.queryByText(/America\/Mexico_City/)).toBeNull();
   },
 );

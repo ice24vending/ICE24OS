@@ -84,6 +84,12 @@ export const byAttention = (a: WorkOrder, b: WorkOrder) =>
   a.folio.localeCompare(b.folio, "es-MX", { numeric: true });
 
 const ORDER_ZONE = "America/Mexico_City";
+const orderTime = new Intl.DateTimeFormat("es-MX", {
+  timeZone: ORDER_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 function Deadline({
   order,
   now,
@@ -104,7 +110,7 @@ function Deadline({
           </time>
           <span className="ids-visually-hidden"> · Hora y zona de {order.folio}</span>
         </summary>
-        <span>{formatOperationalDate(order.dueAt, ORDER_ZONE)} (Ciudad de México)</span>
+        <span>{orderTime.format(new Date(order.dueAt))} · Ciudad de México</span>
       </details>
       <TimingTag order={order} now={now} />
     </div>

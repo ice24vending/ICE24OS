@@ -30,3 +30,10 @@ El calendario lee páginas de hasta 100 actividades. Tickets solicita los cuatro
 En la Lista de órdenes, Estado ganó 8 px de Fecha límite sin aumentar el ancho de la tabla. En la fila OT-000009 de la [Lista a 1280 px](../../../tests/visual/__screenshots__/work-orders-followup-list--normal--escritorio.png), «observaciones» cabe en una línea. `reliable-work-orders.spec.ts` detectó el corte a 768, 1280, 1440 y 1920 px antes del ajuste. Después comprobó cada palabra de las 12 etiquetas y el ancho de página en esos tamaños y a 375 y 390 px. Sólo se regeneraron las [36 capturas afectadas](capturas-ajuste.txt).
 
 Pasaron las 307 pruebas dirigidas con `--update-snapshots=none` (44 de Mantenimiento, 135 de accesibilidad y 128 visuales) y `pnpm check` con 1817 pruebas. La integración y la comparación completas corresponden al commit anterior.
+
+## #130 · Revisión de la demo sobre `7051b7b1`
+
+- Tickets reparte el ancho entre el folio y la flecha. `uxd-mantenimiento.spec.ts` comprueba palabras completas a 768 px en tarjetas y a 1280, 1440 y 1920 px en tabla, con «Refrigeración», «Electromecánica», un responsable largo y «Sin asignar». El código de máquina ocupa como máximo dos líneas. La separación entre Sistema, Prioridad y Estado es de al menos 12 px a 1280 y 24 px a 1440 y 1920.
+- Órdenes conserva el día en la fecha corta. `work-orders-collection.test.tsx` y la prueba de teclado verifican que Lista y Tablero despliegan sólo la hora y la zona, por ejemplo «12:00 · Ciudad de México». Se regeneraron [16 referencias de Tickets](capturas-demo.txt). Las de Órdenes muestran el control cerrado y se conservaron.
+
+Pasaron las 436 pruebas dirigidas con `--update-snapshots=none` (57 funcionales, 199 de accesibilidad y 180 visuales) en 4,7 min y las 1817 pruebas de `pnpm check`. No se repitieron la integración ni la comparación completas.
