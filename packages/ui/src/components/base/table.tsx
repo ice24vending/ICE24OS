@@ -47,6 +47,12 @@ export interface TableProps<Row> {
   readonly getRowLabel?: ((row: Row) => string) | undefined;
   /** Opt-in detail link in the first data cell (undefined: that row has no destination). That cell must return non-interactive content. */
   readonly getRowHref?: ((row: Row) => string | undefined) | undefined;
+  /** Optional location of the single detail link when the first column is metadata. */
+  readonly rowLinkColumn?: string;
+  /** A plain click can open a panel while the link keeps its own URL. */
+  readonly onRowLinkClick?: (row: Row, event: MouseEvent<HTMLAnchorElement>) => void;
+  /** Delegate plain row clicks to the panel opener marked data-row-detail in rowActions. */
+  readonly rowDetailAction?: boolean;
   /** Stable link ID for returning focus from the detail page. */
   readonly getRowLinkId?: ((row: Row) => string) | undefined;
   /**
@@ -110,7 +116,7 @@ function followRowLink(event: MouseEvent<HTMLTableRowElement>) {
   if (control && event.currentTarget.contains(control)) return;
   // A secondary link (e.g. the machine of an order) may also restore its own focus.
   event.currentTarget
-    .querySelector<HTMLAnchorElement>("a.ids-table__row-link[data-row-link]")
+    .querySelector<HTMLElement>("a.ids-table__row-link[data-row-link],button[data-row-detail]")
     ?.click();
 }
 
@@ -128,6 +134,9 @@ export function Table<Row>({
   getRowLabel,
   getRowHref,
   getRowLinkId,
+  rowLinkColumn,
+  onRowLinkClick,
+  rowDetailAction = false,
   rowLinkLabel,
   sort,
   defaultSort,
@@ -311,9 +320,9 @@ export function Table<Row>({
                     className={cx(
                       "ids-table__row",
                       selected && "ids-table__row--selected",
-                      rowHref && "ids-table__row--linked",
+                      (rowHref || rowDetailAction) && "ids-table__row--linked",
                     )}
-                    onClick={rowHref ? followRowLink : undefined}
+                    onClick={rowHref || rowDetailAction ? followRowLink : undefined}
                   >
                     {selectable && (
                       <td role="cell" className="ids-table__select">
@@ -345,10 +354,15 @@ export function Table<Row>({
                         )}
                       >
                         <span className="ids-table__value">
-                          {index === 0 && rowHref && !rowLinkLabel ? (
+                          {(rowLinkColumn ? column.id === rowLinkColumn : index === 0) &&
+                          rowHref &&
+                          !rowLinkLabel ? (
                             <a
                               href={rowHref}
                               id={getRowLinkId?.(row)}
+                              onClick={
+                                onRowLinkClick ? (event) => onRowLinkClick(row, event) : undefined
+                              }
                               data-row-link
                               className="ids-table__row-link"
                             >
@@ -371,6 +385,9 @@ export function Table<Row>({
                           <a
                             href={rowHref}
                             id={getRowLinkId?.(row)}
+                            onClick={
+                              onRowLinkClick ? (event) => onRowLinkClick(row, event) : undefined
+                            }
                             data-row-link
                             className="ids-table__row-link ids-table__go-link"
                           >

@@ -173,6 +173,25 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
     const limited = { ...scope(a), accountWide: false, branchIds: [branch] };
     expect((await db!.list(limited, { limit: 100 })).items.map((e) => e.id)).toEqual([id]);
     expect(await db!.detail(limited, eventA)).toBeNull();
+    for (const search of ["syntheticevent", "ENTITY"]) {
+      const result = await db!.list(limited, { limit: 1, search });
+      expect(result.items.map((event) => event.id)).toEqual([id]);
+      expect(result.page).toEqual({ hasMore: false, nextCursor: null });
+    }
+    for (const search of ["%", "_", "!", "192.0.2", "ACTIVE", id]) {
+      expect((await db!.list(limited, { limit: 10, search })).items).toEqual([]);
+    }
+    const named = await insert({
+      ...fixture(b),
+      operation: "FileUploadCompleted",
+      entityType: "FileObject",
+    });
+    expect(
+      (await db!.list(scope(b), { limit: 10, search: "archivo SUBIDO" })).items.map(
+        (event) => event.id,
+      ),
+    ).toEqual([named]);
+    expect((await db!.list(scope(a), { limit: 10, search: "archivo SUBIDO" })).items).toEqual([]);
     expect((await db!.list({ ...limited, branchIds: [] }, { limit: 100 })).items).toEqual([]);
     await expect(insert({ ...fixture(b), branchId: branch })).rejects.toMatchObject({
       code: "23514",
@@ -422,6 +441,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
     for (const [path, status] of [
       [`audit-events/${eventB}`, 404],
       ["audit-events?limit=101", 400],
+      [`audit-events?search=${"x".repeat(81)}`, 400],
       ["audit-events?cursor=bad", 400],
       ["admin/audit-events", 403],
       [`audit-events?accountId=${b}`, 403],
@@ -604,7 +624,7 @@ describe("F5-04 PostgreSQL audit persistence and isolation", () => {
         await login(contextId);
         const page = await client.newPage();
         await page.goto(`${origin}/audit`);
-        await page.getByRole("heading", { name: "Auditoría", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Eventos de auditoría", exact: true }).waitFor();
         await page
           .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
           .waitFor();

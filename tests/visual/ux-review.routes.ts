@@ -1707,8 +1707,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Avisos",
     path: "/notifications",
     review:
-      "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",
-    states: [normal, readOnly, loading, failing, offline],
+      "Orden por fecha o prioridad, lectura y atención. Las críticas siguen fijadas hasta confirmar Enterado.",
+    states: [
+      normal,
+      {
+        id: "tabla",
+        label: "Tabla con alerta crítica pendiente",
+        demo: { maintenance: "alert-announcement" },
+        steps: [{ click: "Tabla", role: "radio" }],
+        readyAfterSteps: ".alert-table",
+      },
+      readOnly,
+      loading,
+      failing,
+      offline,
+    ],
   },
   {
     id: "avisos-filtro",

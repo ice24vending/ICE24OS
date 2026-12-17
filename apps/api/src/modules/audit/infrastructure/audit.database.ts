@@ -1,5 +1,6 @@
 import {
   auditCursorSchema,
+  auditSearchCodes,
   auditEventInputSchema,
   auditEventSchema,
   ianaTimeZoneSchema,
@@ -82,6 +83,12 @@ export function auditWhere(scope: AuditScope, query: AuditQuery, id?: string, zo
     "correlationId",
   ] as const) {
     if (query[key] !== undefined) clauses.push(`${fields[key]}=${bind(query[key])}`);
+  }
+  if (query.search) {
+    const { operations, entities } = auditSearchCodes(query.search);
+    const pattern = bind("%" + query.search.replace(/[!%_]/gu, "!$&") + "%");
+    clauses.push(`(operation ilike ${pattern} escape '!' or entity_type ilike ${pattern} escape '!'
+        or operation=any(${bind(operations)}::text[]) or entity_type=any(${bind(entities)}::text[]))`);
   }
   if (query.from) clauses.push(`occurred_at_utc>=${bind(query.from)}::timestamptz`);
   if (query.to) clauses.push(`occurred_at_utc<=${bind(query.to)}::timestamptz`);

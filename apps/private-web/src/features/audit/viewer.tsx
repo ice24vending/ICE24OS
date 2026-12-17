@@ -68,6 +68,7 @@ export const useAuditReady = () =>
 export function AuditResult({ result }: { result: AuditEvent["result"] }) {
   return (
     <StatusTag
+      family="status"
       tone={result === "SUCCESS" ? "success" : "danger"}
       icon={result === "SUCCESS" ? "check" : "warning"}
     >
@@ -86,17 +87,6 @@ const readingZoneText = (zone: string | undefined, global: boolean) =>
         : "Las fechas usan la zona horaria de cada evento.";
 const auditColumns = (zone: string | undefined): TableColumn<AuditEvent>[] => [
   {
-    id: "event",
-    header: "Tipo de evento",
-    mobile: "title",
-    cell: (event) => (
-      <>
-        <span className="ids-visually-hidden">Ver detalle de </span>
-        {operationLabel(event.operation)}
-      </>
-    ),
-  },
-  {
     id: "date",
     header: "Fecha",
     cell: (event) => (
@@ -109,9 +99,20 @@ const auditColumns = (zone: string | undefined): TableColumn<AuditEvent>[] => [
       </time>
     ),
   },
-  { id: "entity", header: "Entidad", cell: (event) => entityLabel(event.entityType) },
   { id: "actor", header: "Actor", cell: actorLabel },
-  { id: "result", header: "Estado", cell: (event) => <AuditResult result={event.result} /> },
+  {
+    id: "event",
+    header: "Acción",
+    mobile: "title",
+    cell: (event) => (
+      <>
+        <span className="ids-visually-hidden">Ver detalle de </span>
+        {operationLabel(event.operation)}
+      </>
+    ),
+  },
+  { id: "entity", header: "Entidad", cell: (event) => entityLabel(event.entityType) },
+  { id: "result", header: "Resultado", cell: (event) => <AuditResult result={event.result} /> },
 ];
 const ID_FIELDS: AuditFilterName[] = [
   "actorUserId",
@@ -295,6 +296,7 @@ export function AuditViewer({
         value={draft[name] ?? ""}
         onChange={(event) => changeField(name, event.target.value, type === "text")}
         maxLength={80}
+        placeholder={name === "search" ? "Ej. Archivo subido" : undefined}
         aria-invalid={errors[name] ? true : undefined}
         aria-describedby={
           [type === "date" ? "audit-zone" : "", errors[name] ? `audit-${name}-error` : ""]
@@ -369,7 +371,7 @@ export function AuditViewer({
   return (
     <AuditPageContent title="Auditoría" ready={ready}>
       <ListLayout
-        title="Auditoría"
+        title="Eventos de auditoría"
         description="Consulta quién hizo cada cambio y su resultado."
         actions={
           returnTo ? (
@@ -429,10 +431,12 @@ export function AuditViewer({
                 {field("from", "date")}
                 {field("to", "date")}
               </FilterRange>
+              {field("search")}
               {select("operation", EVENT_GROUPS)}
               <MoreFilters
                 active={
-                  chips.filter((chip) => !["from", "to", "operation"].includes(chip.id)).length
+                  chips.filter((chip) => !["from", "to", "operation", "search"].includes(chip.id))
+                    .length
                 }
               >
                 {select("entityType", ENTITY_GROUPS)}
@@ -486,6 +490,8 @@ export function AuditViewer({
         }
         pagination={
           data &&
+          !busy &&
+          !failure &&
           !!data.items.length && (
             <nav aria-label="Paginación de auditoría" className="audit-actions">
               <Button
@@ -520,12 +526,20 @@ export function AuditViewer({
           )
         }
       >
-        {data && (
-          <section aria-label="Eventos de auditoría">
-            <LiveRegion as="p">{`${data.items.length} ${data.items.length === 1 ? "evento" : "eventos"} · Página ${pagination.page + 1}`}</LiveRegion>
+        {data && !busy && !failure && (
+          <section className="audit-results" aria-label="Eventos de auditoría">
+            <LiveRegion as="p">
+              <span>{`${data.items.length} ${data.items.length === 1 ? "evento" : "eventos"} · Página ${pagination.page + 1}`}</span>{" "}
+              · Más recientes primero
+            </LiveRegion>
             <Table
               caption="Eventos de auditoría, más recientes primero"
               captionHidden
+              className="audit-events"
+              scrollable
+              rowLinkColumn="event"
+              sortMode="server"
+              sort={{ columnId: "date", direction: "descending" }}
               columns={auditColumns(data.timeZone)}
               rows={data.items}
               getRowId={(event) => event.id}

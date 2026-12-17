@@ -103,7 +103,14 @@ export function demoFilesResponse(
   }
   const query = fileListQuerySchema.safeParse(Object.fromEntries(params));
   if (!query.success) return error(400, "VALIDATION_FAILED");
-  let rows = files;
+  const { name, mediaType, scope, status } = query.data;
+  let rows = files.filter(
+    (file) =>
+      (!name || file.fileName.toLowerCase().includes(name.toLowerCase())) &&
+      (!mediaType || file.mediaType === mediaType) &&
+      (!scope || file.relatedResource.type === scope) &&
+      (!status || file.status === status),
+  );
   if (query.data.cursor) {
     try {
       const before = fileCursorSchema.parse(

@@ -115,11 +115,18 @@ describe("FilesService pre-authorized uploads", () => {
     const f = setup(["files.read"]);
     const before = { createdAt: "2026-10-20T16:00:00.123456Z", id: fileId };
     const cursor = Buffer.from(JSON.stringify(before)).toString("base64url");
-    await f.service.listFiles(f.request, { cursor, limit: "100" });
+    const filters = {
+      name: "agua",
+      mediaType: "application/pdf",
+      scope: "branch",
+      status: "available",
+    };
+    await f.service.listFiles(f.request, { cursor, limit: "100", ...filters });
     expect(f.port.listFiles).toHaveBeenCalledWith(
       expect.objectContaining({ accountId: account, branchIds: [branch], accountWide: false }),
       100,
       before,
+      filters,
     );
     for (const query of [{ limit: 101 }, { limit: 0 }, { cursor: "bad" }, { accountId: account }])
       expect(await status(f.service.listFiles(f.request, query))).toBe("400 VALIDATION_FAILED");
