@@ -9,6 +9,18 @@ type Step = readonly [heading: string, detail: string];
 export type HelpTips = Partial<Record<NavDestination["key"], Step>>;
 
 const GUIDES: Record<NavDestination["key"], readonly [Step, Step]> = {
+  bitacora: [
+    ["Localiza un registro", "Filtra por sucursal o busca el nombre de la máquina."],
+    ["Consulta la evidencia", "Abre la ficha de sanitización para ir a la orden relacionada."],
+  ],
+  analisis: [
+    ["Elige una muestra", "Busca agua o hielo y abre su informe de ejemplo."],
+    ["Compara el resultado", "El color compara datos ficticios con una referencia sin validar."],
+  ],
+  verificaciones: [
+    ["Localiza un hallazgo", "Filtra las acciones por sucursal o máquina."],
+    ["Revisa la acción", "Abre la ficha para consultar el responsable y la fecha de cierre."],
+  ],
   summary: [
     ["Revisa el alcance", "Comprueba la cuenta, la sucursal y la máquina en la barra superior."],
     ["Elige un pendiente", "Abre un indicador para consultar los registros que forman la cifra."],
