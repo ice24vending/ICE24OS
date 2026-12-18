@@ -6,6 +6,7 @@ import {
   Button,
   ButtonLink,
   Card,
+  CardSort,
   ListLayout,
   PageWidth,
   Select,
@@ -35,6 +36,12 @@ const columns: TableColumn<MachineOverview>[] = [
     sortable: true,
     numeric: true,
   },
+];
+
+const cardSortColumns = [
+  { id: "folio", header: "Folio" },
+  { id: "name", header: "Nombre" },
+  ...columns.slice(1),
 ];
 
 export function MachineList({
@@ -93,6 +100,11 @@ export function MachineList({
   }, [view, loading, failure, visible.length]);
   const change = (values: Record<string, string>) =>
     update(values, ["machineId", "cursor", "volverA"]);
+  const changeSort = (next: TableSort) =>
+    change({
+      orden: next.columnId,
+      direccion: next.direction === "descending" ? "desc" : "asc",
+    });
   const filterChips = [
     ...(query
       ? [
@@ -255,6 +267,9 @@ export function MachineList({
           </div>
           <ViewSwitcher value={view} onChange={changeView} label="Vista de máquinas" />
         </div>
+        {visible.length > 0 && view === "bloques" && (
+          <CardSort columns={cardSortColumns} sort={sort} onSortChange={changeSort} />
+        )}
         {!visible.length ? (
           <ServiceState
             kind="empty"
@@ -282,12 +297,8 @@ export function MachineList({
               view={compact ? "bloques" : "lista"}
               sort={sort}
               sortMode="server"
-              onSortChange={(next) =>
-                change({
-                  orden: next.columnId,
-                  direccion: next.direction === "descending" ? "desc" : "asc",
-                })
-              }
+              onSortChange={changeSort}
+              cardSortColumns={cardSortColumns}
             />
           </div>
         ) : (
