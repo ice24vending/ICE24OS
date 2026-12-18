@@ -8,11 +8,15 @@ export const MODULES: Record<ModuleConfiguration["modules"][number]["code"], [st
 };
 
 /** Plan name and price without internal codes ("ICE24_MONTHLY" → "Mensual · $399.00 MXN"). */
-export function planLabel(view: Pick<SubscriptionView, "planCode" | "price">): string {
+export function planLabel(
+  view: Pick<SubscriptionView, "planCode" | "price">,
+  preview = false,
+): string {
   const name = /MONTH|MENSUAL/i.test(view.planCode) ? "Mensual" : "ICE24";
   const price = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: view.price.currency,
   }).format(view.price.amountMinor / 100);
+  if (preview) return `Mantenimiento · ${price} MXN al mes por sucursal`;
   return `${name} · ${price} ${view.price.currency}`;
 }
