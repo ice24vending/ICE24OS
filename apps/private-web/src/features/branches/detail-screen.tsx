@@ -139,6 +139,7 @@ function Facts({
 export function BranchDetailScreen({
   detail,
   create,
+  impact,
   canEdit,
   loading,
   failure,
@@ -147,6 +148,7 @@ export function BranchDetailScreen({
 }: {
   detail?: BranchDetail | undefined;
   create: boolean;
+  impact?: React.ReactNode;
   canEdit: boolean;
   loading: boolean;
   failure?: Failure | undefined;
@@ -255,6 +257,7 @@ export function BranchDetailScreen({
             <p role="status">{saved}</p>
             {create || editing ? (
               <BranchForm
+                impact={create && canEdit ? impact : null}
                 branch={branch}
                 client={client}
                 backHref={back}

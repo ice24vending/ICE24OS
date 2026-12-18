@@ -10,12 +10,14 @@ import type { EquipmentClient } from "../equipment/configuration-client";
 
 export function BranchForm({
   branch,
+  impact,
   client,
   backHref,
   onSaved,
   onCancel,
 }: {
   branch?: BranchOverview | undefined;
+  impact?: React.ReactNode;
   client: EquipmentClient;
   backHref: string;
   onSaved: (row: BranchOverview) => void;
@@ -273,6 +275,7 @@ export function BranchForm({
           />
         </Card>
       </fieldset>
+      {!branch && impact}
       <div className="branches-actions">
         <Button
           variant="primary"

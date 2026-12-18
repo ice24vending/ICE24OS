@@ -21,6 +21,8 @@ import { DestinationDenied } from "../../../features/navigation/destination-deni
 import { PaymentHistory } from "../../../features/subscription/payment-history";
 import { upstreamCorrelation } from "../../../server/bff/responses";
 import { demoStateOf } from "../../../server/demo/session";
+import { demoQuote } from "../../../server/demo/quote";
+import { DemoActions } from "../../../features/subscription/demo-actions";
 import { demoIds } from "../../../server/demo/fixtures";
 import type { Failure } from "../../../components/system-state/failure";
 
@@ -36,16 +38,17 @@ async function History({
   subscription: SubscriptionView;
   canManage: boolean;
 }) {
+  const demo = demoStateOf(session);
   const props = {
     contextId: session.contextId!,
     csrfToken: session.csrfToken,
     canManage,
-    canOpenPortal: Boolean(subscription.providerCustomerId) && !subscription.isDemo,
+    preview: Boolean(demo),
+    canOpenPortal: !demo && Boolean(subscription.providerCustomerId) && !subscription.isDemo,
   };
   if (!canManage) return <PaymentHistory {...props} />;
   let failure: Failure | undefined;
   let payments;
-  const demo = demoStateOf(session);
   const folio = demo ? demoIds.correlation(999) : randomUUID();
   try {
     const response = await callPrivateApi("subscription/payments", session, {
@@ -124,11 +127,13 @@ export default async function SubscriptionPage({
         <SubscriptionStatus
           subscription={subscription}
           now={new Date().toISOString()}
+          quote={demo ? demoQuote(demo, subscription) : undefined}
           aside={
             <Suspense
               fallback={
                 <PaymentHistory
                   loading
+                  preview={Boolean(demo)}
                   contextId={session.contextId}
                   csrfToken={session.csrfToken}
                 />
@@ -151,21 +156,28 @@ export default async function SubscriptionPage({
               </p>
             </div>
           )}
-          {query.billing === "cancelled" && (
+          {!demo && query.billing === "cancelled" && (
             <p role="status">
               Saliste de la página de pago. Puedes continuar la contratación; tu cuenta productiva
               se conserva.
             </p>
           )}
-          {query.billing === "returned" && subscription.isDemo && (
+          {!demo && query.billing === "returned" && subscription.isDemo && (
             <p role="status">Consulta tu cuenta productiva para verificar el pago.</p>
           )}
-          <BillingActions
-            key={session.contextId}
-            subscription={subscription}
-            csrfToken={session.csrfToken}
-            contextId={session.contextId}
-          />
+          {demo ? (
+            <DemoActions
+              trial={subscription.isDemo}
+              canManage={shell.billingOwner && subscription.accessMode !== "SUSPENDED"}
+            />
+          ) : (
+            <BillingActions
+              key={session.contextId}
+              subscription={subscription}
+              csrfToken={session.csrfToken}
+              contextId={session.contextId}
+            />
+          )}
           <a href="/subscription">Actualizar estado</a>
         </SubscriptionStatus>
       </PageWidth>
