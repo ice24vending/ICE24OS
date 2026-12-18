@@ -109,8 +109,10 @@ const loadShell = cache(
       subscription = await parse(await get(session, "subscription"), subscriptionViewSchema);
     const destinations = capabilities ? authorizedDestinations(capabilities) : [];
     if (capabilities && isDemoSession(session)) {
-      const afterOrders = destinations.findIndex((item) => item.key === "orders") + 1;
-      destinations.splice(afterOrders, 0, ...sanitaryDestinations(capabilities.permissions));
+      const orders = destinations.findIndex((item) => item.key === "orders");
+      // Without Órdenes the group goes last rather than above Resumen.
+      const at = orders < 0 ? destinations.length : orders + 1;
+      destinations.splice(at, 0, ...sanitaryDestinations(capabilities.permissions));
       destinations.push(TEMPLATES_DESTINATION);
     }
     return {

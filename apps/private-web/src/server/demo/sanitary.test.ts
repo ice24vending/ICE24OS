@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { workOrderDetailSchema } from "@ice24/contracts";
-import { demoApiResponse } from "./api";
+import { DemoRequest, demoApiResponse } from "./api";
+import { demoWorkOrders } from "./work-orders";
 import { defaultDemoState, DEMO_COOKIE, encodeDemoState, type DemoState } from "./state";
 import { demoIds } from "./fixtures";
 import { loadSanitary, sanitaryRecordHref } from "./sanitary";
@@ -51,6 +52,12 @@ describe("UXD-39 · sesión, alcance y orden de ejemplo", () => {
     expect(sanitaryRecordHref(order, undefined, permissions)).toBeUndefined();
     expect(sanitaryRecordHref(order, state, [])).toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("sólo una orden de la demo usa la definición de sanitización", () => {
+    const orders = demoWorkOrders(new DemoRequest(state, Date.now()));
+    expect(
+      orders.filter((item) => item.definition.code === "SAN-15").map((item) => item.id),
+    ).toEqual([demoIds.job(2014)]);
   });
   it.each(["owner", "admin", "technician", "readonly", "ice24", "platform"] as const)(
     "acota datos y acciones de %s",
