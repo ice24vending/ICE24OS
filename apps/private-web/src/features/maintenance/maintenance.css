@@ -50,6 +50,15 @@
   position: relative;
   overflow-wrap: anywhere;
 }
+@media (width < 48rem) {
+  /* In a baseline-aligned cell WebKit can size a nested grid's second track
+     as if the link wrapped after every character, even after fonts settle. */
+  .maintenance-due {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .maintenance-machine-cell {
   display: grid;
   gap: 0;
