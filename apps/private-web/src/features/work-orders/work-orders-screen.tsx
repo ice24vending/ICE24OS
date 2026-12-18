@@ -38,7 +38,7 @@ import { useRestoreFocus } from "../../components/use-restore-focus";
 import { ORDER_LABELS, WorkOrdersCollection, sortWorkOrders } from "./work-orders-collection";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
-import { FROM_PARAM, withOrigin } from "../navigation/deep-links";
+import { FROM_PARAM, listBackHref, withOrigin } from "../navigation/deep-links";
 import { listOrigin, ReturnLink, rowLinkId } from "../navigation/return-focus";
 import { maintenanceReturn } from "../maintenance/detail-navigation";
 import { formatOperationalDate } from "../shared/operational-time";
@@ -68,6 +68,7 @@ export interface WorkOrdersScreenProps {
   nextCursor?: string | null;
   filters?: Record<string, string>;
   sourceTicketFolio?: string | undefined;
+  sanitaryHref?: string | undefined;
   machineOptions?: readonly { value: string; label: string }[];
   lockedMachineId?: string | undefined;
   readOnly?: boolean;
@@ -167,6 +168,9 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const blocked = !ready || busy || props.readOnly || !access.canWrite || !access.online;
   const order = props.detail?.order;
   const back = maintenanceReturn(navigationQuery.get(FROM_PARAM));
+  const sanitaryList = props.sanitaryHref?.slice(0, props.sanitaryHref.lastIndexOf("/"));
+  const sanitaryOrigin =
+    sanitaryList && listBackHref(navigationQuery.get(FROM_PARAM), sanitaryList);
   const assignmentSource =
     props.mode === "create" && navigationQuery.get("sourceType") === "activity"
       ? navigationQuery.get("sourceId")
@@ -582,6 +586,21 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               <p>
                 Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
               </p>
+              {props.sanitaryHref && (
+                <div className="work-order-origin">
+                  <ButtonLink
+                    icon="drop"
+                    variant="secondary"
+                    href={
+                      sanitaryOrigin && sanitaryOrigin !== sanitaryList
+                        ? withOrigin(props.sanitaryHref, sanitaryOrigin)
+                        : props.sanitaryHref
+                    }
+                  >
+                    Ver registro sanitario y evidencia
+                  </ButtonLink>
+                </div>
+              )}
               {order.ticketId && (
                 <div className="work-order-origin">
                   <ButtonLink

@@ -224,7 +224,38 @@ export const BOTTOM_LIMIT = 4;
 export type NavDestination = Pick<
   Destination,
   "href" | "label" | "icon" | "group" | "placement"
-> & { readonly key: DestinationKey | "templates" };
+> & { readonly key: DestinationKey | "templates" | SanitarySection };
+
+export const SANITARY_SECTIONS = [
+  { key: "bitacora", label: "Bitácora sanitaria", tab: "Bitácora", icon: "list" },
+  { key: "analisis", label: "Análisis de agua y hielo", tab: "Análisis", icon: "drop" },
+  {
+    key: "verificaciones",
+    label: "Verificaciones y acciones",
+    tab: "Verificaciones",
+    icon: "shield",
+  },
+] as const;
+
+export type SanitarySection = (typeof SANITARY_SECTIONS)[number]["key"];
+export const sanitaryPath = (section: SanitarySection) => `/sanitario/${section}`;
+
+export const canReadSanitary = (permissions: readonly string[]) =>
+  ["equipment.read", "files.read", "maintenance.orders-read"].every((code) =>
+    permissions.includes(code),
+  );
+
+export const sanitaryDestinations = (permissions: readonly string[]): NavDestination[] =>
+  canReadSanitary(permissions)
+    ? SANITARY_SECTIONS.map(({ key, label, icon }) => ({
+        key,
+        label,
+        icon,
+        href: sanitaryPath(key),
+        group: "Control sanitario",
+        placement: "sidebar",
+      }))
+    : [];
 
 /**
  * «Ejemplos de interfaz» (F6-09/F6-10): example screens of every layout and state. Only demo sessions get
@@ -264,11 +295,13 @@ const PARENTS = {
   branches: { label: "Sucursales", icon: "building" },
   machines: { label: "Máquinas", icon: "machine" },
   maintenance: { label: "Mantenimiento", icon: "tool" },
+  sanitary: { label: "Control sanitario", icon: "drop" },
   documents: { label: "Documentos", icon: "document" },
   administration: { label: "Administración", icon: "sliders" },
 } as const satisfies Record<string, MenuParent>;
 
 const parentOf = (item: NavDestination) => {
+  if (item.group === "Control sanitario") return PARENTS.sanitary;
   if (item.group === "Administración" || item.key === "ice24") return PARENTS.administration;
   if (item.key === "files") return PARENTS.documents;
   if (item.href.startsWith("/maintenance")) return PARENTS.maintenance;
