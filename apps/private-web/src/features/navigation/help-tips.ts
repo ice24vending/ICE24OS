@@ -6,11 +6,17 @@ import type { HelpTips } from "./navigation-help";
 export function helpTips(
   destinations: readonly NavDestination[],
   capabilities: ContextCapabilities | null,
+  preview = false,
 ): HelpTips {
   if (!capabilities) return {};
   const can = (permission: string) => capabilities.permissions.includes(permission);
   const tips: HelpTips = {};
   for (const { key } of destinations) {
+    if (preview && key === "subscription" && can("subscriptions.read"))
+      tips.subscription = [
+        "Comprueba el importe de la demo",
+        "Cada sucursal activa suma una mensualidad. Los usuarios y las máquinas son ilimitados dentro de cada una.",
+      ];
     if (key === "orders") {
       if (can("maintenance.orders-execute"))
         tips.orders = [

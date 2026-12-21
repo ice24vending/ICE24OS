@@ -657,9 +657,10 @@ height="4.59375in"}
                                       OS y aclaran que es software de
                                       gestión.
 
-  Suscripción                         Un solo plan de \$399 MXN,
-                                      máquinas, sucursales y usuarios
-                                      ilimitados.
+  Suscripción                         (UXD-40A) Mantenimiento en demo,
+                                      \$399 MXN al mes por sucursal activa,
+                                      con usuarios y máquinas ilimitados.
+                                      Ver RF-SUB-001.
 
   Pago rechazado                      La cuenta pasa inmediatamente a
                                       modo lectura y se reactiva
@@ -2420,11 +2421,16 @@ evento define anticipación, responsables, repetición y nivel superior.
 ## **Plan**
 
 +-----------------------------------------------------------------------+
-| **PLAN ÚNICO**                                                        |
+| **MANTENIMIENTO (UXD-40A, RF-SUB-001)**                               |
 |                                                                       |
-| \$399 MXN mensuales por cuenta, con usuarios, sucursales y máquinas   |
-| ilimitados. El precio y condiciones deben ser configurables por ICE24 |
-| para futuros ajustes o acuerdos especiales.                           |
+| Dirección aprobó el 15/12/2026 la tarifa de \$399 MXN al mes por      |
+| sucursal activa con usuarios y máquinas ilimitados en cada una.       |
+| Solo aplica en la demo. El alta paga los días restantes, incluido     |
+| el del alta y excluido el de renovación. Archivar surte efecto en la  |
+| renovación siguiente, sin reembolso. ICE24 puede configurar precio    |
+| y condiciones. Stripe conserva el cobro de \$399 MXN por cuenta hasta |
+| UXD-40B, antes del primer cliente. Quedan pendientes otros planes y   |
+| la regla para reactivar sucursales archivadas.                        |
 +=======================================================================+
 
 ## **Stripe**

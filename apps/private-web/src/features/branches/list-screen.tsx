@@ -6,6 +6,7 @@ import {
   Button,
   ButtonLink,
   Card,
+  CardSort,
   ListLayout,
   MoreFilters,
   PageWidth,
@@ -124,6 +125,11 @@ export function BranchList({
     columnId: params.get("orden") ?? "name",
     direction: params.get("direccion") === "desc" ? "descending" : "ascending",
   };
+  const changeSort = (next: TableSort) =>
+    change({
+      orden: next.columnId,
+      direccion: next.direction === "descending" ? "desc" : "asc",
+    });
   const matching = matchingBranches(rows, query, city);
   const visible = branchRows(matching, state, sort);
   useEffect(() => {
@@ -280,6 +286,9 @@ export function BranchList({
           </div>
           <ViewSwitcher value={view} onChange={changeView} label="Vista de sucursales" />
         </div>
+        {visible.length > 0 && view === "bloques" && (
+          <CardSort columns={columns} sort={sort} onSortChange={changeSort} />
+        )}
         {!visible.length ? (
           <ServiceState
             kind="empty"
@@ -307,12 +316,7 @@ export function BranchList({
               rowLinkLabel="Ver sucursal"
               sort={sort}
               sortMode="server"
-              onSortChange={(next) =>
-                change({
-                  orden: next.columnId,
-                  direccion: next.direction === "descending" ? "desc" : "asc",
-                })
-              }
+              onSortChange={changeSort}
             />
           </div>
         ) : (
@@ -360,11 +364,13 @@ export function BranchList({
 export function BranchesScreen({
   id,
   create = false,
+  impact,
   contextId,
   csrfToken,
 }: {
   id?: string | undefined;
   create?: boolean;
+  impact?: React.ReactNode;
   contextId: string;
   csrfToken: string;
 }) {
@@ -426,6 +432,7 @@ export function BranchesScreen({
       <BranchDetailScreen
         detail={detail}
         create={create}
+        impact={impact}
         canEdit={canEdit}
         loading={loading}
         failure={failure}

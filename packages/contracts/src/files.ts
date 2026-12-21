@@ -192,6 +192,16 @@ export const fileObjectSchema = z.object({
 export const fileCursorSchema = z.object({ createdAt: timestamp, id: uuid }).strict();
 export const fileListQuerySchema = z
   .object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .refine((value) => !value.includes("\0"))
+      .optional(),
+    mediaType: fileMediaTypeSchema.optional(),
+    scope: fileEntityTypeSchema.optional(),
+    status: fileStatusSchema.optional(),
     cursor: z
       .string()
       .min(1)
@@ -201,6 +211,7 @@ export const fileListQuerySchema = z
     limit: z.coerce.number().int().min(1).max(100).default(25),
   })
   .strict();
+export type FileListFilters = Omit<z.infer<typeof fileListQuerySchema>, "cursor" | "limit">;
 export const filePageSchema = z.object({
   items: z.array(fileObjectSchema),
   nextCursor: z.string().nullable(),
@@ -241,6 +252,7 @@ export const fileScanBatchSummarySchema = z.object({
 });
 
 export const filesOpenApi = {
+  listQuery: z.toJSONSchema(fileListQuerySchema),
   filePage: z.toJSONSchema(filePageSchema),
   createUploadSession: z.toJSONSchema(createUploadSessionRequestSchema, { io: "input" }),
   uploadSession: z.toJSONSchema(uploadSessionSchema),

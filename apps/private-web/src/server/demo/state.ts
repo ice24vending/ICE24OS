@@ -43,6 +43,8 @@ export interface DemoState {
   /** Only read by the «Plantillas» screens; absent means "normal". */
   readonly scenario?: DemoScenario | undefined;
   readonly maintenance?: DemoMaintenance | undefined;
+  /** Isolated examples for subscription and branch creation, independent of other fixtures. */
+  readonly billing?: "one" | "two" | undefined;
   /** Branch and machine chosen in the context selector (F6-08); absent means "all". */
   readonly focus?: ContextFocus | undefined;
   /** Random per demo start; the demo session uses it as its CSRF token. */
@@ -83,6 +85,7 @@ export function normalizeDemoState(
         : DEMO_ACCOUNTS[account].branches[0]!.id;
   const focus = (value.focus ?? base.focus) as Partial<ContextFocus> | undefined;
   const scenario = value.scenario === undefined ? base.scenario : value.scenario;
+  const billing = value.billing ?? base.billing;
   return {
     persona: isDemoPersonaKey(value.persona) ? value.persona : base.persona,
     account,
@@ -93,6 +96,7 @@ export function normalizeDemoState(
     network: NETWORKS.includes(value.network as DemoNetwork)
       ? (value.network as DemoNetwork)
       : base.network,
+    ...(billing === "one" || billing === "two" ? { billing } : {}),
     maintenance:
       typeof value.maintenance === "string" &&
       Object.hasOwn(DEMO_MAINTENANCE_LABELS, value.maintenance)

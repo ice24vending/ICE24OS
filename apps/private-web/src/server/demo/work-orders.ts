@@ -15,6 +15,7 @@ import {
   demoOrderDefinition,
   demoExecutionDefinition,
   demoGuidedExecutionDefinition,
+  sanitation,
 } from "./work-order-fixtures";
 import { demoOfflinePackages, demoOfflineKey, demoReleasedLeases } from "./offline-state";
 export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
@@ -61,11 +62,13 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
           templateId: demoIds.catalog(10),
           templateVersion: 1,
           definition: {
-            ...(request.state.maintenance === "guided" && index === 3
-              ? demoGuidedExecutionDefinition
-              : index === 3 || index === 4
-                ? demoExecutionDefinition
-                : demoOrderDefinition),
+            ...(machine.id === sanitation.machineId && state === "completed"
+              ? sanitation.definition
+              : request.state.maintenance === "guided" && index === 3
+                ? demoGuidedExecutionDefinition
+                : index === 3 || index === 4
+                  ? demoExecutionDefinition
+                  : demoOrderDefinition),
             // Varied criticality fills the board; ids, states and dates stay fixed for other suites.
             criticality: (["critical", "medium", "low", "high"] as const)[
               (request.account.machines.indexOf(machine) + index) % 4
@@ -155,6 +158,7 @@ export function demoWorkOrdersResponse(
   }
   const order = orders.find((o) => o.id === route.split("/")[1]);
   if (!order) return json({}, 404);
+  const sanitary = order.id === sanitation.orderId;
   // A review records evidence without necessarily changing the completed state. Keep one
   // reviewed order in both demo collections so «revisable» can never stand for «pending».
   const reviewedNonconforming =
@@ -209,11 +213,17 @@ export function demoWorkOrdersResponse(
                   execution: synchronized ?? {
                     checklist: captured ? order.definition.checklist.map((item) => item.code) : [],
                     fields: {},
-                    diagnosis: "Filtro obstruido",
-                    activitiesPerformed: "Se reemplazó el filtro",
+                    diagnosis: sanitary ? "Limpieza programada" : "Filtro obstruido",
+                    activitiesPerformed: sanitary
+                      ? sanitation.definition.name
+                      : "Se reemplazó el filtro",
                     parts: [],
-                    tests: "Caudal y temperatura verificados",
-                    recommendation: "Revisar en 30 días",
+                    tests: sanitary
+                      ? "Inspección visual final"
+                      : "Caudal y temperatura verificados",
+                    recommendation: sanitary
+                      ? "Consultar la bitácora sanitaria"
+                      : "Revisar en 30 días",
                     result,
                     followup:
                       result === "conforming"

@@ -41,7 +41,7 @@ export interface ReviewState {
   readonly demo?: Partial<
     Pick<
       DemoState,
-      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance"
+      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance" | "billing"
     >
   >;
   /** `loading` captures the page while it is still waiting for the (slow) data. */
@@ -1460,6 +1460,62 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "sanitario-bitacora",
+    title: "Control sanitario · Bitácora",
+    path: "/sanitario/bitacora",
+    review: "Datos ficticios, ejemplo cada cuatro días, filtros y acceso a la ficha.",
+    states: [normal, readOnly],
+  },
+  {
+    id: "sanitario-ot",
+    title: "Control sanitario · Orden de sanitización",
+    path: `/maintenance/work-orders/${demoIds.job(2014)}`,
+    review: "La orden de ejemplo enlaza directamente a su ficha y evidencia.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-orden",
+    title: "Control sanitario · Registro vinculado",
+    path: "/sanitario/bitacora/sanitizacion-015",
+    review: "La ficha enlaza a la orden que contiene la evidencia.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-lectura",
+    title: "Control sanitario · Lecturas de abastecimiento",
+    path: "/sanitario/bitacora/lectura-ICE24-MTY-0001",
+    review: "Cuatro parámetros con límites y fuentes de ejemplo.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-analisis",
+    title: "Control sanitario · Análisis de agua y hielo",
+    path: "/sanitario/analisis",
+    review: "Semáforo de comparación con texto y color.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-informe",
+    title: "Control sanitario · Informe de laboratorio",
+    path: "/sanitario/analisis/muestra-ICE24-MTY-0004",
+    review: "Resultado de agua envasada, cita y seguimiento.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-verificaciones",
+    title: "Control sanitario · Verificaciones y acciones",
+    path: "/sanitario/verificaciones",
+    review: "Acciones abiertas y cerradas, con sus sucursales.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-hallazgo",
+    title: "Control sanitario · Hallazgo",
+    path: "/sanitario/verificaciones/revision-ICE24-MTY-0002",
+    review: "Hallazgo cerrado, responsable y evidencia.",
+    states: [normal],
+  },
+  {
     id: "ejemplos-interfaz",
     title: "Ejemplos de interfaz",
     path: "/plantillas",
@@ -1586,9 +1642,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "sucursales-alta",
     title: "Sucursales · Alta",
     path: "/branches/new",
-    review: "Formulario propio, ancho legible, coordenadas y datos complementarios conservados.",
+    review: "Antes del alta, comparar la mensualidad y la parte proporcional en la demo.",
     states: [
       normal,
+      { id: "prueba", label: "Estimación al contratar", demo: { account: "bajio" } },
       loading,
       failing,
       offline,
@@ -1707,8 +1764,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Avisos",
     path: "/notifications",
     review:
-      "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",
-    states: [normal, readOnly, loading, failing, offline],
+      "Orden por fecha o prioridad, lectura y atención. Las críticas siguen fijadas hasta confirmar Enterado.",
+    states: [
+      normal,
+      {
+        id: "tabla",
+        label: "Tabla con alerta crítica pendiente",
+        demo: { maintenance: "alert-announcement" },
+        steps: [{ click: "Tabla", role: "radio" }],
+        readyAfterSteps: ".alert-table",
+      },
+      readOnly,
+      loading,
+      failing,
+      offline,
+    ],
   },
   {
     id: "avisos-filtro",
@@ -1755,9 +1825,12 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "suscripcion",
     title: "Suscripción",
     path: "/subscription",
-    review: "Estado del pago y qué hacer cuando la cuenta queda en solo lectura.",
+    review:
+      "Comparar periodo, renovación y ejemplos por sucursal. Revisar el estado de lectura y las acciones sin cobros.",
     states: [
       normal,
+      { id: "una", label: "Una sucursal con 20 máquinas", demo: { billing: "one" } },
+      { id: "dos", label: "Dos sucursales", demo: { billing: "two" } },
       readOnly,
       { id: "demo", label: "Cuenta demo", demo: { account: "bajio" } },
       forbidden("technician"),

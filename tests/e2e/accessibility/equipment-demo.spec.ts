@@ -135,7 +135,12 @@ for (const width of [375, 1440])
         "Componentes y frecuencias",
       ]);
       const data = page.getByRole("region", { name: "Datos de la cuenta" });
-      for (const text of ["Activa", "HPN240115AB1", "contacto@polar.demo.invalid", "Mensual"])
+      for (const text of [
+        "Activa",
+        "HPN240115AB1",
+        "contacto@polar.demo.invalid",
+        "Mantenimiento · $399.00 MXN al mes por sucursal",
+      ])
         await expect(data).toContainText(text);
       await expect(data).not.toContainText("Sin capturar");
       await expect(page.locator("main summary")).toHaveCount(0);

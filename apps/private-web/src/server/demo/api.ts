@@ -9,6 +9,7 @@ import {
   contextFocusSchema,
   notificationQuerySchema,
   auditQuerySchema,
+  auditSearchCodes,
   auditCursorSchema,
   jobQuerySchema,
   jobStatusSchema,
@@ -40,13 +41,14 @@ import { demoMaintenanceResponse } from "./scheduled-maintenance";
 import { demoTicketsResponse } from "./tickets";
 import { demoWorkOrdersResponse } from "./work-orders";
 import { demoOfflineResponse } from "./offline-orders";
-import { demoBranchesResponse } from "./branches";
+import { demoBillingPeriod, demoBranchesResponse } from "./branches";
 import { machineAttention, machineOverview, machinesAttention } from "./machines";
 import { demoMachineDetailResponse } from "./machine-detail";
 import { demoProfile, demoProfileResponse } from "./profile";
 import { demoFilesResponse } from "./files";
 import { demoMemberDetail, demoMembers } from "./members";
 import { demoPaymentsResponse } from "./subscription";
+import { MONTHLY_BRANCH_PRICE } from "./branch-pricing";
 import { operationRecordLimit } from "./summary-fixtures";
 import {
   equipmentAccount,
@@ -227,12 +229,13 @@ export const capabilities = (request: DemoRequest) => ({
 export function subscriptionView(request: DemoRequest) {
   const { account, state, now } = request;
   const owner = demoUserId("owner");
+  const period = account.isDemo ? null : demoBillingPeriod(request);
   const common = {
     id: demoIds.subscription(account.key === "polar" ? 1 : 2),
     accountId: account.id,
     provider: "stripe" as const,
     planCode: "ICE24_MENSUAL",
-    price: { amountMinor: 39_900, currency: "MXN" as const },
+    price: { amountMinor: MONTHLY_BRANCH_PRICE, currency: "MXN" as const },
     cancelAtPeriodEnd: false,
     version: 3,
     createdAt: at(now, -90),
@@ -255,15 +258,15 @@ export function subscriptionView(request: DemoRequest) {
         currentPeriodStart: null,
         currentPeriodEnd: null,
         isDemo: true,
-        demoExpiresAt: state.mode === "READ_ONLY" ? at(now, -1) : at(now, 20),
+        demoExpiresAt: state.mode === "READ_ONLY" ? at(now, -1) : at(now, 14),
       }
     : {
         ...common,
         providerCustomerId: `cus_demo_${account.key}`,
         providerSubscriptionId: `sub_demo_${account.key}`,
         status: state.mode === "READ_ONLY" ? ("payment_failed" as const) : ("active" as const),
-        currentPeriodStart: at(now, -12),
-        currentPeriodEnd: at(now, 18),
+        currentPeriodStart: period!.start,
+        currentPeriodEnd: period!.end,
         isDemo: false,
         demoExpiresAt: null,
       };
@@ -823,8 +826,19 @@ function auditRead(
       return failure(400, "VALIDATION_FAILED", "Invalid cursor", request.now);
     }
   }
+  const search = filters.search?.toLowerCase();
+  const codes = search && auditSearchCodes(search);
   const rows = scoped
     .filter((event) => {
+      if (
+        search &&
+        codes &&
+        !event.operation.toLowerCase().includes(search) &&
+        !event.entityType.toLowerCase().includes(search) &&
+        !codes.operations.includes(event.operation) &&
+        !codes.entities.includes(event.entityType)
+      )
+        return false;
       for (const key of [
         "accountId",
         "branchId",
