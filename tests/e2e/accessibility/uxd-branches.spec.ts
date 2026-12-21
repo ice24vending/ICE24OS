@@ -56,13 +56,16 @@ test.describe("UXD-30 · Directorio", () => {
         ).toBe(true);
       }
       await expect(row.locator(".ids-table__cell--numeric")).toHaveText(["4", "1"]);
-      await page.getByRole("button", { name: "Equipos", exact: true }).click();
+      const order = page.getByRole("combobox", { name: "Ordenar por" });
+      if (width <= 768) await order.selectOption("machines");
+      else await page.getByRole("button", { name: "Equipos", exact: true }).click();
       await expect(page).toHaveURL(/orden=machines/);
       const table = page.getByRole("radio", { name: "Tabla", exact: true });
       await table.press("ArrowRight");
       const cards = page.getByRole("radio", { name: "Tarjetas", exact: true });
       await expect(cards).toBeFocused();
       await expect(page).toHaveURL(/vista=bloques/);
+      await expect(order).toHaveValue("machines");
       const url = page.url();
       const card = page.getByRole("article", { name: "Cumbres" });
       await expect(card.locator("dd")).toHaveText(["4", "1"]);

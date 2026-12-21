@@ -209,6 +209,17 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+@media (width < 48rem) {
+  /* Avoid the nested grid's inflated second track in WebKit card cells. */
+  .work-order-deadline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .work-order-deadline .ids-tag[data-family="due"] {
+    inline-size: fit-content;
+  }
+}
 .work-order-table .ids-table__go-link {
   position: relative;
 }

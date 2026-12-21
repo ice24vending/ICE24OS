@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "./axe.test-utils.js";
 import { StatusTag } from "./badge.js";
 import { Button } from "./button.js";
-import { EmptyState, Table, type TableColumn } from "./table.js";
+import { CardSort, EmptyState, Table, type TableColumn } from "./table.js";
 
 afterEach(() => {
   cleanup();
@@ -52,6 +52,45 @@ const codes = () =>
     .map((row) => within(row).getAllByRole("cell")[0]?.textContent);
 
 describe("Table", () => {
+  it("preserves direction when choosing a different card field", async () => {
+    const user = userEvent.setup();
+    const onSortChange = vi.fn();
+    const { container } = render(
+      <CardSort
+        columns={COLUMNS.filter((column) => column.sortValue)}
+        sort={{ columnId: "code", direction: "descending" }}
+        onSortChange={onSortChange}
+      />,
+    );
+    await expectNoAxeViolations(container);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Ordenar por" }), "cycles");
+    expect(onSortChange).toHaveBeenCalledWith({ columnId: "cycles", direction: "descending" });
+  });
+
+  it("shares the card sort and direction with the table and omits unsortable fields", async () => {
+    const user = userEvent.setup();
+    const props = {
+      caption: "Registros",
+      columns: COLUMNS,
+      rows: ROWS,
+      getRowId: (row: Machine) => row.code,
+    };
+    const { rerender } = render(<Table {...props} view="bloques" />);
+    const sort = screen.getByRole("combobox", { name: "Ordenar por" });
+    expect(within(sort).queryByRole("option", { name: "Sucursal" })).toBeNull();
+    await user.selectOptions(sort, "cycles");
+    expect(codes()).toEqual(["M-010", "M-002", "M-001"]);
+    await user.click(screen.getByRole("button", { name: /^Orden ascendente/ }));
+    rerender(<Table {...props} view="lista" />);
+    expect(codes()).toEqual(["M-001", "M-002", "M-010"]);
+    const cycles = screen.getByRole("columnheader", { name: "Ciclos" });
+    expect(cycles.getAttribute("aria-sort")).toBe("descending");
+    await user.click(within(cycles).getByRole("button"));
+    rerender(<Table {...props} view="bloques" />);
+    expect(screen.getByRole("button", { name: /^Orden ascendente/ })).toBeTruthy();
+    expect(codes()).toEqual(["M-010", "M-002", "M-001"]);
+  });
+
   it("links the first data cell without making the row focusable or changing its role", async () => {
     const user = userEvent.setup();
     render(

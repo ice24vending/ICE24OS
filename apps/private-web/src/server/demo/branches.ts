@@ -9,10 +9,14 @@ import {
   type ErrorCode,
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
-import { demoIds } from "./fixtures";
+import { at, demoIds } from "./fixtures";
+import { accountCalendar, type BillingBranch, type BillingPeriod } from "./branch-pricing";
+import { equipmentAccount } from "./equipment";
 
 type Session = {
   rows: BranchOverview[];
+  startedAt: number;
+  dates: Map<string, BillingBranch>;
   receipts: Map<string, { fingerprint: string; row: BranchOverview }>;
   audit: { operation: string; id: string; before?: BranchInput; after: BranchInput }[];
 };
@@ -87,12 +91,42 @@ function session(request: DemoRequest) {
   if (!value) {
     // Bounded, fictional, per-browser state. It never writes to production or global fixtures.
     if (sessions.size >= 200) sessions.delete(sessions.keys().next().value!);
-    value = { rows: fixtures(request), receipts: new Map(), audit: [] };
+    const rows = fixtures(request);
+    // The two original locations opened in different months. Bodega closed this cycle.
+    const dates = new Map(
+      rows.map((row, i) => [
+        row.id,
+        {
+          createdAt: at(request.now, [-192, -132, -72, -192][i]!),
+          archivedAt: row.status === "archived" ? at(request.now, -4) : null,
+        },
+      ]),
+    );
+    value = { rows, dates, startedAt: request.now, receipts: new Map(), audit: [] };
     sessions.set(key, value);
   }
   return value;
 }
 export const demoBranchAudit = (request: DemoRequest) => session(request).audit;
+
+// Anchor the demo's 30-day fixture to the browser session, so midnight does not move the renewal.
+export function demoBillingPeriod(request: DemoRequest, previous = 0): BillingPeriod {
+  const { startedAt } = session(request);
+  const day = accountCalendar(equipmentAccount(request).details.timezone);
+  const elapsed = Math.floor((day(request.now) - day(startedAt) + 12) / 30);
+  const offset = -12 + 30 * (elapsed - previous);
+  return { start: at(startedAt, offset), end: at(startedAt, offset + 30) };
+}
+
+export function demoBillingBranches(request: DemoRequest) {
+  const { rows, dates } = session(request);
+  const example = request.state.billing;
+  // Examples only change the initial billing sample. Every new branch still counts.
+  const selected = example
+    ? rows.filter((_, i) => i < (example === "one" ? 1 : 2) || i >= 4)
+    : rows;
+  return selected.map((row) => dates.get(row.id)!);
+}
 
 export function demoBranchesResponse(
   request: DemoRequest,
@@ -223,6 +257,8 @@ export function demoBranchesResponse(
   store.rows = current
     ? store.rows.map((item) => (item.id === id ? row : item))
     : [...store.rows, row];
+  if (!current)
+    store.dates.set(row.id, { createdAt: new Date(request.now).toISOString(), archivedAt: null });
   store.receipts.set(receiptKey, { fingerprint, row });
   store.audit.push({
     operation: id ? "BRANCH_UPDATED" : "BRANCH_CREATED",

@@ -106,6 +106,17 @@
   gap: var(--space-4);
   align-items: start;
 }
+.branch-impact .demo-amount {
+  color: var(--color-text-brand);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.branch-impact .branches-data {
+  margin-block-start: var(--space-3);
+}
+.branches-screen .branch-impact .branches-data + p {
+  margin-block-start: var(--space-3);
+}
 .branches-data dt {
   font: var(--font-label-md);
   color: var(--color-text-muted);

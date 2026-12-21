@@ -41,7 +41,7 @@ export interface ReviewState {
   readonly demo?: Partial<
     Pick<
       DemoState,
-      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance"
+      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance" | "billing"
     >
   >;
   /** `loading` captures the page while it is still waiting for the (slow) data. */
@@ -1642,9 +1642,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "sucursales-alta",
     title: "Sucursales · Alta",
     path: "/branches/new",
-    review: "Formulario propio, ancho legible, coordenadas y datos complementarios conservados.",
+    review: "Antes del alta, comparar la mensualidad y la parte proporcional en la demo.",
     states: [
       normal,
+      { id: "prueba", label: "Estimación al contratar", demo: { account: "bajio" } },
       loading,
       failing,
       offline,
@@ -1824,9 +1825,12 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "suscripcion",
     title: "Suscripción",
     path: "/subscription",
-    review: "Estado del pago y qué hacer cuando la cuenta queda en solo lectura.",
+    review:
+      "Comparar periodo, renovación y ejemplos por sucursal. Revisar el estado de lectura y las acciones sin cobros.",
     states: [
       normal,
+      { id: "una", label: "Una sucursal con 20 máquinas", demo: { billing: "one" } },
+      { id: "dos", label: "Dos sucursales", demo: { billing: "two" } },
       readOnly,
       { id: "demo", label: "Cuenta demo", demo: { account: "bajio" } },
       forbidden("technician"),
