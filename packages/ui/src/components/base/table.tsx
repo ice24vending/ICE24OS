@@ -1,9 +1,19 @@
 "use client";
 import { LiveRegion } from "./live-region.js";
 
-import { useId, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  startTransition,
+  useId,
+  useMemo,
+  useOptimistic,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
+import { IconButton } from "./button.js";
 import { Checkbox } from "./choice.js";
+import { Select } from "./field.js";
 import { Icon } from "./icon.js";
 import { cx } from "./shared.js";
 
@@ -12,6 +22,67 @@ export type SortDirection = "ascending" | "descending";
 export interface TableSort {
   readonly columnId: string;
   readonly direction: SortDirection;
+}
+
+type SortColumn = Pick<TableColumn<unknown>, "id" | "header">;
+
+/** Shared by responsive tables and standalone cards, with one source of sort state. */
+export function CardSort({
+  columns,
+  sort,
+  onSortChange,
+}: {
+  columns: readonly SortColumn[];
+  sort: TableSort | null;
+  onSortChange: (next: TableSort) => void;
+}) {
+  // A second keystroke can arrive before navigation commits the new column.
+  const [selection, setSelection] = useOptimistic(sort);
+  const choose = (next: TableSort) =>
+    startTransition(() => {
+      setSelection(next);
+      onSortChange(next);
+    });
+  const current = columns.find((column) => column.id === selection?.columnId);
+  const descending = selection?.direction === "descending";
+  const direction = descending
+    ? "Orden descendente. Cambiar a ascendente"
+    : "Orden ascendente. Cambiar a descendente";
+  return (
+    <div className="ids-card-sort">
+      <Select
+        label={
+          <>
+            Ordenar por
+            {current && (
+              <span aria-hidden="true" className="ids-card-sort__direction">
+                {descending ? " · Descendente" : " · Ascendente"}
+              </span>
+            )}
+          </>
+        }
+        value={current?.id ?? ""}
+        options={[
+          ...(!current ? [{ value: "", label: "Elegir columna", disabled: true }] : []),
+          ...columns.map(({ id, header }) => ({ value: id, label: header })),
+        ]}
+        onChange={(event) =>
+          choose({ columnId: event.target.value, direction: selection?.direction ?? "ascending" })
+        }
+      />
+      <IconButton
+        variant="secondary"
+        icon={descending ? "chevron-down" : "chevron-up"}
+        label={direction}
+        title={direction}
+        disabled={!current}
+        onClick={() =>
+          current &&
+          choose({ columnId: current.id, direction: descending ? "ascending" : "descending" })
+        }
+      />
+    </div>
+  );
 }
 
 export interface TableColumn<Row> {
@@ -82,6 +153,8 @@ export interface TableProps<Row> {
   readonly responsive?: boolean | undefined;
   /** `bloques` uses cards at every width; the same rows and controls stay mounted. */
   readonly view?: "lista" | "bloques" | undefined;
+  /** Optional split of a combined heading (e.g. name and code) in card view. */
+  readonly cardSortColumns?: readonly SortColumn[];
   /** Pagination or totals under the table. */
   readonly footer?: ReactNode | undefined;
   readonly className?: string | undefined;
@@ -153,6 +226,7 @@ export function Table<Row>({
   density = "comfortable",
   responsive = true,
   view,
+  cardSortColumns,
   footer,
   className,
 }: TableProps<Row>) {
@@ -170,15 +244,19 @@ export function Table<Row>({
     return [...rows].sort((a, b) => factor * compare(value(a), value(b)));
   }, [rows, columns, activeSort, sortMode]);
 
+  const updateSort = (next: TableSort) => {
+    if (sort === undefined) setOwnSort(next);
+    onSortChange?.(next);
+  };
   const changeSort = (columnId: string) => {
     const direction: SortDirection =
       activeSort?.columnId === columnId && activeSort.direction === "ascending"
         ? "descending"
         : "ascending";
-    const next = { columnId, direction };
-    if (sort === undefined) setOwnSort(next);
-    onSortChange?.(next);
+    updateSort({ columnId, direction });
   };
+  const sortColumns =
+    cardSortColumns ?? columns.filter((column) => column.sortable ?? Boolean(column.sortValue));
   const changeSelection = (ids: string[]) => {
     if (selectedIds === undefined) setOwnSelection(ids);
     onSelectionChange?.(ids);
@@ -204,6 +282,9 @@ export function Table<Row>({
       )}
       aria-busy={loading || undefined}
     >
+      {view !== undefined && sortColumns.length > 0 && (
+        <CardSort columns={sortColumns} sort={activeSort} onSortChange={updateSort} />
+      )}
       <div className="ids-table__scroll" tabIndex={0} role="region" aria-label={caption}>
         <table
           role="table"

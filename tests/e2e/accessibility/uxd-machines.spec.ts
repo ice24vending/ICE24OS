@@ -120,8 +120,8 @@ test.describe("UXD-03 · Máquinas", () => {
     await expect(page.locator(".machines-table .ids-table")).toHaveClass(/ids-table--blocks/);
     await expect(page.locator(".compact-list-note")).toBeVisible();
     await expect(page.getByRole("radio", { name: "Tabla" })).toBeChecked();
-    const sort = page.getByRole("button", { name: /Próximo mantenimiento/ });
-    await sort.click();
+    const sort = page.getByRole("combobox", { name: "Ordenar por" });
+    await sort.selectOption("next");
     await expect(page).toHaveURL(/orden=next/);
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(page.locator(".machines-table .ids-table")).not.toHaveClass(/ids-table--blocks/);
@@ -235,7 +235,7 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      // Bloques has no column headers: its order comes from the URL; Lista sorts with its header.
+      const cards = view === "bloques" || width < 768 || zoom === 2;
       await open(
         page,
         `/machines?vista=${view}&orden=next&direccion=${view === "lista" ? "asc" : "desc"}`,
@@ -244,8 +244,10 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       if (width < 768) await page.getByRole("button", { name: /Filtros/ }).click();
       await page.getByRole("searchbox", { name: "Buscar máquinas" }).fill("ICE24");
       await expect(page).toHaveURL(/q=ICE24/);
-      if (view === "lista")
-        await page.getByRole("button", { name: /Próximo mantenimiento/ }).click();
+      if (view === "lista") {
+        if (cards) await page.getByRole("button", { name: /^Orden ascendente/ }).click();
+        else await page.getByRole("button", { name: /Próximo mantenimiento/ }).click();
+      }
       await expect(page).toHaveURL(/orden=next&direccion=desc/);
       const list = await page.evaluate(listState);
       const links = page.locator("main a[data-row-link]");
@@ -305,7 +307,10 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       await expect(
         page.getByRole("radio", { name: view === "lista" ? "Tabla" : "Tarjetas", exact: true }),
       ).toBeChecked();
-      if (view === "lista")
+      if (cards) {
+        await expect(page.getByRole("combobox", { name: "Ordenar por" })).toHaveValue("next");
+        await expect(page.getByRole("button", { name: /^Orden descendente/ })).toBeVisible();
+      } else
         await expect(
           page.getByRole("columnheader", { name: /Próximo mantenimiento/ }),
         ).toHaveAttribute("aria-sort", "descending");
