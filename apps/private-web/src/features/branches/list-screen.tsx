@@ -364,11 +364,13 @@ export function BranchList({
 export function BranchesScreen({
   id,
   create = false,
+  impact,
   contextId,
   csrfToken,
 }: {
   id?: string | undefined;
   create?: boolean;
+  impact?: React.ReactNode;
   contextId: string;
   csrfToken: string;
 }) {
@@ -430,6 +432,7 @@ export function BranchesScreen({
       <BranchDetailScreen
         detail={detail}
         create={create}
+        impact={impact}
         canEdit={canEdit}
         loading={loading}
         failure={failure}

@@ -5,6 +5,7 @@ import { guardDestination } from "../../server/account/shell";
 import { callPrivateApi } from "../../server/session/supabase-auth";
 import { DestinationDenied } from "../navigation/destination-denied";
 import { planLabel } from "./account-model";
+import { demoStateOf } from "../../server/demo/session";
 import { EquipmentWorkspace, type WorkspaceSection } from "./workspace";
 import "./equipment.css";
 import "../users/users.css";
@@ -17,7 +18,7 @@ async function readPlan(session: NonNullable<Awaited<ReturnType<typeof readBrows
   }).catch(() => null);
   if (!response?.ok) return null;
   const parsed = subscriptionViewSchema.safeParse(await response.json().catch(() => null));
-  return parsed.success ? planLabel(parsed.data) : null;
+  return parsed.success ? planLabel(parsed.data, Boolean(demoStateOf(session))) : null;
 }
 
 /** Server body shared by the equipment destinations (F6-D03): one sidebar entry per section. */

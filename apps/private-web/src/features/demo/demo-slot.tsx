@@ -29,6 +29,7 @@ export async function DemoSlot() {
       mode={state.mode}
       network={state.network}
       scenario={state.scenario ?? "normal"}
+      billing={state.billing ?? "normal"}
       maintenance={state.maintenance ?? "normal"}
       maintenanceOptions={Object.entries(DEMO_MAINTENANCE_LABELS).map(([value, label]) => ({
         value,

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { SubscriptionView } from "@ice24/contracts";
 import { Banner, StatusTag, Card, DetailLayout } from "@ice24/ui";
 import { ACCESS, STATUS, formatDate, statusExplanation } from "./model";
+import type { DemoQuote } from "../../server/demo/quote";
+import { DemoPlan } from "./demo-plan";
 
 const DAY = 86400000;
 const DEMO_DAYS = 14;
@@ -9,15 +11,18 @@ const DEMO_DAYS = 14;
 /** Status card; `children` are the billing actions, drawn in the card footer. */
 export function SubscriptionStatus({
   subscription: s,
+  quote,
   now,
   children,
   aside,
 }: {
   subscription: SubscriptionView;
+  quote?: DemoQuote | null | undefined;
   now: string;
   children?: ReactNode;
   aside?: ReactNode;
 }) {
+  const preview = quote !== undefined;
   const days = s.demoExpiresAt
     ? Math.max(0, Math.ceil((Date.parse(s.demoExpiresAt) - Date.parse(now)) / DAY))
     : 0;
@@ -42,7 +47,9 @@ export function SubscriptionStatus({
                 {access.label}
               </StatusTag>
             </p>
-            <p>{statusExplanation(s)}</p>
+            {(!preview || (s.status !== "active" && s.status !== "demo")) && (
+              <p>{statusExplanation(s)}</p>
+            )}
             {s.isDemo && (
               <Banner tone="info" title="Datos ficticios" titleAs="p" role="status">
                 <p>
@@ -74,30 +81,38 @@ export function SubscriptionStatus({
               </Banner>
             )}
             <p className="subscription-price">
-              <span className="subscription-price__label">Plan mensual</span>
+              <span className="subscription-price__label">
+                {preview ? "Mantenimiento · Demo sin cobros reales" : "Plan mensual"}
+              </span>
               <span className="subscription-price__amount">
                 {new Intl.NumberFormat("es-MX", {
                   style: "currency",
                   currency: s.price.currency,
                 }).format(s.price.amountMinor / 100)}
               </span>{" "}
-              <span className="subscription-price__unit">MXN al mes por cuenta</span>
+              <span className="subscription-price__unit">
+                {preview ? "MXN al mes por sucursal" : "MXN al mes por cuenta"}
+              </span>
             </p>
-            <dl>
-              <dt>Capacidad</dt>
-              <dd>Usuarios, sucursales y máquinas ilimitados</dd>
-              {s.currentPeriodEnd && (
-                <>
-                  <dt>{s.cancelAtPeriodEnd ? "Acceso pagado hasta" : "Fin del periodo"}</dt>
-                  <dd>{formatDate(s.currentPeriodEnd)}</dd>
-                </>
-              )}
-              <dt>Comprobantes</dt>
-              <dd>
-                Consulta el historial y descarga comprobantes en Stripe desde «Gestionar
-                suscripción». ICE24 OS no timbra facturas.
-              </dd>
-            </dl>
+            {preview ? (
+              <DemoPlan quote={quote} />
+            ) : (
+              <dl>
+                <dt>Capacidad</dt>
+                <dd>Usuarios, sucursales y máquinas ilimitados</dd>
+                {s.currentPeriodEnd && (
+                  <>
+                    <dt>{s.cancelAtPeriodEnd ? "Acceso pagado hasta" : "Fin del periodo"}</dt>
+                    <dd>{formatDate(s.currentPeriodEnd)}</dd>
+                  </>
+                )}
+                <dt>Comprobantes</dt>
+                <dd>
+                  Consulta el historial y descarga comprobantes en Stripe desde «Gestionar
+                  suscripción». ICE24 OS no timbra facturas.
+                </dd>
+              </dl>
+            )}
             {children && (
               <section aria-label="Gestionar facturación" className="subscription-card__footer">
                 {children}
