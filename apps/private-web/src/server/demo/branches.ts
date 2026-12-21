@@ -56,7 +56,7 @@ function fixtures(request: DemoRequest): BranchOverview[] {
     account_id: request.account.id,
     row_version: i + 1,
     status: branch.archived ? "archived" : "active",
-    data: {
+    data: branchInputSchema.parse({
       name: branch.name,
       code: branch.code,
       address: branch.address,
@@ -68,14 +68,15 @@ function fixtures(request: DemoRequest): BranchOverview[] {
         "Pendiente de instalar la primera máquina.",
         "Operación trasladada a la sucursal Centro.",
       ][i]!,
-      latitude: 25.6866 + i * 0.02,
-      longitude: -100.3161 - i * 0.03,
+      postalCode: `0123${i}`,
+      latitude: i === 1 ? null : 25.6866 + i * 0.02,
+      longitude: i === 1 ? null : -100.3161 - i * 0.03,
       timezone: "America/Mexico_City",
       schedule: i === 1 ? "Todos los días, 07:00 a 22:00" : "Lunes a sábado, 08:00 a 18:00",
       publicPhone: i < 2 ? `81 5550 12${String(i).padStart(2, "0")}` : "",
       ownerPhonePublic: false,
       referenceTemperature: i < 2 ? -8 : null,
-    },
+    }),
     machineCounts: request.account.machines
       .filter((m) => m.branchId === branch.id)
       .reduce<Record<string, number>>((counts, m) => {
@@ -230,9 +231,14 @@ export function demoBranchesResponse(
         current!.row_version)
   )
     return fail(409, "CONFLICT", "Otra persona cambió la sucursal.");
-  const parsed = (id ? branchUpdateSchema : branchInputSchema).safeParse(input);
+  if (current) {
+    const patch = branchUpdateSchema.safeParse(input);
+    if (!patch.success) return fail(400, "VALIDATION_FAILED", "Revisa los campos de la sucursal.");
+    input = { ...current.data, ...patch.data };
+  }
+  const parsed = branchInputSchema.safeParse(input);
   if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa los campos de la sucursal.");
-  const data = branchInputSchema.parse({ ...current?.data, ...parsed.data });
+  const data = parsed.data;
   if (
     data.code &&
     store.rows.some(

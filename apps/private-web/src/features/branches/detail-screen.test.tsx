@@ -35,6 +35,9 @@ it("shows details immediately and offers no editing without permission", async (
   );
   expect(screen.getByText("Juárez 1200")).toBeTruthy();
   expect(screen.getByText("Acceso lateral")).toBeTruthy();
+  expect(
+    screen.getByText("25.68, -100.31").closest("section")?.querySelector("h2")?.textContent,
+  ).toBe("Ubicación");
   expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
   expect(screen.getByRole("link", { name: "Volver a Sucursales" }).getAttribute("href")).toContain(
     "volverA=fila-",

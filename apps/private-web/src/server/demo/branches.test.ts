@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DemoRequest, demoApiResponse } from "./api";
 import { defaultDemoState } from "./state";
 import { demoBranchAudit } from "./branches";
-import type { BranchOverview } from "@ice24/contracts";
+import { branchOverviewPageSchema, type BranchOverview } from "@ice24/contracts";
 
 describe("UXD-02 demo branches", () => {
   const state = () => ({ ...defaultDemoState(), csrf: randomBytes(24).toString("base64url") });
@@ -33,6 +33,43 @@ describe("UXD-02 demo branches", () => {
         await demoApiResponse("branches/overview", {}, { ...s, persona: "technician" })
       ).json(),
     ).toEqual([]);
+  });
+  it("validates postal codes and the merged coordinates before updating the demo", async () => {
+    const s = state();
+    const list = async () =>
+      branchOverviewPageSchema.parse(
+        await (await demoApiResponse("branches/overview", {}, s)).json(),
+      );
+    const pending = (await list()).find((row) => row.data.latitude === null)!;
+    expect(pending.data).toMatchObject({ postalCode: "01231", longitude: null });
+    expect(pending.machineCounts).not.toEqual({});
+    const edit = (version: number, body: object) =>
+      demoApiResponse(
+        `branches/${pending.id}`,
+        {
+          method: "PATCH",
+          headers: { "idempotency-key": JSON.stringify(body), "if-match": String(version) },
+          body: JSON.stringify(body),
+        },
+        s,
+      );
+    const version = pending.row_version;
+    for (const body of [{ latitude: 0 }, { postalCode: 12345 }, { postalCode: "1234" }]) {
+      const response = await edit(version, body);
+      expect(response.status).toBe(400);
+      expect((await response.json()).error.code).toBe("VALIDATION_FAILED");
+    }
+    expect((await edit(version, { latitude: 0, longitude: 0 })).status).toBe(200);
+    expect((await edit(version + 1, { longitude: null })).status).toBe(400);
+    const changed = await edit(version + 1, { latitude: 1 });
+    expect((await changed.json()).data).toMatchObject({
+      latitude: 1,
+      longitude: 0,
+      postalCode: "01231",
+    });
+    const clear = { latitude: null, longitude: null, postalCode: "" };
+    expect((await edit(version + 2, clear)).status).toBe(200);
+    expect((await list()).find((row) => row.id === pending.id)?.data).toMatchObject(clear);
   });
   it("creates and patches per session, preserves metadata, validates version and audits once", async () => {
     const s = state();
