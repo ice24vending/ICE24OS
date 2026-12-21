@@ -1,3 +1,4 @@
+import { verifyDemoEvidence } from "./field-evidence";
 import { randomUUID } from "node:crypto";
 import {
   conflictFields,
@@ -176,6 +177,13 @@ export function demoConflictResponse(
   } catch {
     return json({ message: "Selecciona todos los campos." }, 400);
   }
+  const invalid = verifyDemoEvidence(
+    request,
+    packet.order,
+    execution,
+    conflict.local.action === "close",
+  );
+  if (invalid) return invalid;
   if (
     conflict.local.action === "close" &&
     !assessWorkOrderExecution(packet.order.definition, execution).complete

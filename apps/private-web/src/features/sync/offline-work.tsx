@@ -20,11 +20,12 @@ import {
   readLocalOrder,
   readLocalExecution,
   saveLocalDraft,
+  saveLocalEvidenceFile,
   queueLocalClosure,
   localMetadata,
 } from "./local-orders";
 import { synchronizeLocal } from "./synchronize";
-import { LocalPhoto } from "./local-photo";
+import { LocalPhoto, LocalThumbnail } from "./local-photo";
 import { ExecutionScreen } from "../work-orders/execution-screen";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import "@ice24/ui/styles.css";
@@ -230,7 +231,7 @@ function OfflineEditor({
         {operations.map((op) => (
           <article key={op.id}>
             <p>
-              {op.action === "work-order-photo" ? "Foto" : "Cierre de orden"} ·{" "}
+              {op.action === "work-order-photo" ? "Imagen" : "Cierre de orden"} ·{" "}
               {
                 {
                   pending: "Pendiente",
@@ -319,6 +320,10 @@ function OfflineEditor({
             await queueLocalClosure(packet, data);
             setMessage("Cierre pendiente de sincronizar.");
           },
+          persistSignature: (file) => saveLocalEvidenceFile(packet, file),
+          signaturePreview: (id) => (
+            <LocalThumbnail owner={packet} id={id} label="Firma guardada de quien recibe" />
+          ),
           renderPhoto: (code, label, onVerified, evidence) => (
             <LocalPhoto
               packet={packet}

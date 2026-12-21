@@ -370,9 +370,9 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     expect((await item()).reservedElsewhere).toBe(false);
     expect(() => orders.routeDownloadPlan(req("technician"), { deviceId: "invalid" })).toThrow();
   });
-  async function executionFixture(executionGuide?: ExecutionGuide) {
+  async function executionFixture(executionGuide?: ExecutionGuide, receiver = false) {
     let sourceId: string;
-    if (executionGuide) {
+    if (executionGuide || receiver) {
       sourceId = randomUUID();
       const machineRow = (
         await pool.query("select template_id from equipment.machines where id=$1", [machine])
@@ -383,13 +383,33 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
           sourceId,
           machine,
           machineRow.template_id,
-          JSON.stringify({ ...demoOrderDefinition, executionGuide }),
+          JSON.stringify({
+            ...demoOrderDefinition,
+            executionGuide,
+            ...(receiver
+              ? {
+                  evidenceRules: {
+                    required: false,
+                    minimumFiles: 0,
+                    requirements: [
+                      {
+                        code: "receiver",
+                        label: "Firma de quien recibe",
+                        type: "signature",
+                        required: true,
+                        minimum: 1,
+                      },
+                    ],
+                  },
+                }
+              : {}),
+          }),
         ],
       );
     } else sourceId = (await source()).id;
     const order = await orders.create(req(), {
       ...createData(sourceId),
-      sourceType: executionGuide ? "activity" : "ticket",
+      sourceType: executionGuide || receiver ? "activity" : "ticket",
     });
     const started = await orders.transition(req("technician"), order.id, { action: "start" });
     const evidence = [];
@@ -426,6 +446,119 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       },
     };
   }
+  const recipient = {
+    type: "signature",
+    requirementCode: "receiver",
+    name: "Luz Prado",
+    confirmed: true,
+  };
+  async function signedOrder() {
+    const { order, data } = await executionFixture(undefined, true);
+    const { fileId, fileVersionId } = data.evidence[0]!;
+    const signature = {
+      ...recipient,
+      fileId,
+      fileVersionId,
+      jobTitle: "Encargada",
+      sha256: "a".repeat(64),
+    };
+    return { order, signature, data: { ...data, evidence: [signature] } };
+  }
+  it.each(["legacy", "drawing"])(
+    "retains %s receiver evidence through closure and correction",
+    async (variant) => {
+      const { order, signature, data } = await signedOrder();
+      const execution = { ...data, evidence: variant === "legacy" ? [recipient] : [signature] };
+      const saved = await orders.saveExecution(
+        req("technician", order.rowVersion),
+        order.id,
+        execution,
+      );
+      const closed = await orders.transition(req("technician", saved.rowVersion), order.id, {
+        action: "complete",
+      });
+      await orders.review(req("operator", closed.rowVersion), order.id, {
+        action: "correct",
+        reason: "Corrección ficticia de prueba",
+        execution: { ...execution, diagnosis: "Diagnóstico corregido" },
+      });
+      const history = await orders.execution(req(), order.id);
+      expect(history.revisions.map((r) => r.kind)).toEqual(["correction", "closure", "draft"]);
+      for (const revision of history.revisions) {
+        expect(revision.execution.evidence).toEqual(execution.evidence);
+        const refs = await pool.query(
+          "select file_id,file_version_id from maintenance.execution_files where revision_id=$1",
+          [revision.id],
+        );
+        expect(refs.rows).toEqual(
+          variant === "legacy"
+            ? []
+            : [{ file_id: signature.fileId, file_version_id: signature.fileVersionId }],
+        );
+      }
+    },
+  );
+  it("rejects missing or mismatched signature hashes, versions, machines and accounts", async () => {
+    const { order, signature, data } = await signedOrder();
+    const save = (patch: Record<string, unknown>) =>
+      orders.saveExecution(req("technician", order.rowVersion), order.id, {
+        ...data,
+        evidence: [{ ...signature, ...patch }],
+      });
+    expect(() => save({ sha256: undefined })).toThrow();
+    await expect(save({ sha256: "b".repeat(64) })).rejects.toMatchObject({ status: 400 });
+    await expect(save({ fileVersionId: randomUUID() })).rejects.toMatchObject({ status: 400 });
+    for (const [account, binding] of [
+      [a, otherMachine],
+      [b, machine],
+    ] as const) {
+      const fileId = randomUUID(),
+        fileVersionId = randomUUID();
+      await pool.query(
+        "insert into files.file_objects(id,account_id,category,purpose,status,sensitivity,created_by) values($1,$2,'PHOTO','equipment_evidence','AVAILABLE','INTERNAL',$3)",
+        [fileId, account, actors.get(account === a ? "technician" : "foreign")!.user],
+      );
+      await pool.query(
+        "insert into files.file_versions(id,file_object_id,version_number,storage_zone,object_key,media_type,size_bytes,sha256,scan_status,available_at) values($1,$2,1,'PRIVATE_ORIGINAL',$3,'image/png',100,$4,'CLEAN',now())",
+        [fileVersionId, fileId, account + "/" + fileId + "/v1/" + randomUUID(), signature.sha256],
+      );
+      await pool.query(
+        "insert into files.file_bindings(file_object_id,entity_type,entity_id) values($1,'MACHINE',$2)",
+        [fileId, binding],
+      );
+      await expect(save({ fileId, fileVersionId })).rejects.toMatchObject({ status: 400 });
+    }
+    expect((await orders.execution(req(), order.id)).revisions).toHaveLength(0);
+  });
+  it("checks file access for a signature alone and rechecks availability at closure", async () => {
+    const { order, signature, data } = await signedOrder();
+    const membership = actors.get("technician")!.membership;
+    await pool.query(
+      "insert into authz.membership_permission_overrides(membership_id,permission_id,effect,reason) select $1,id,'DENY','Firma de prueba' from authz.permissions where code='files.read'",
+      [membership],
+    );
+    try {
+      await expect(
+        orders.saveExecution(req("technician", order.rowVersion), order.id, data),
+      ).rejects.toMatchObject({ status: 403 });
+    } finally {
+      await pool.query(
+        "delete from authz.membership_permission_overrides where membership_id=$1 and permission_id=(select id from authz.permissions where code='files.read')",
+        [membership],
+      );
+    }
+    const saved = await orders.saveExecution(req("technician", order.rowVersion), order.id, data);
+    await pool.query(
+      "update files.file_versions set expires_at=now()-interval '1 second' where id=$1",
+      [signature.fileVersionId],
+    );
+    await expect(
+      orders.transition(req("technician", saved.rowVersion), order.id, { action: "complete" }),
+    ).rejects.toMatchObject({ status: 400 });
+    const detail = await orders.execution(req(), order.id);
+    expect(detail.revisions).toHaveLength(1);
+    expect(detail.missing.some((m) => m.field === "evidence")).toBe(true);
+  });
   it("UXD-25 validates guided drafts and preserves explicit choices through closure, review and history", async () => {
     const { order, data } = await executionFixture(syntheticGuide);
     expect(order.definition.executionGuide).toEqual(syntheticGuide);

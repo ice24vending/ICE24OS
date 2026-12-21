@@ -17,7 +17,12 @@ import {
   demoGuidedExecutionDefinition,
   sanitation,
 } from "./work-order-fixtures";
-import { demoOfflinePackages, demoOfflineKey, demoReleasedLeases } from "./offline-state";
+import {
+  demoFieldOrders,
+  demoOfflinePackages,
+  demoOfflineKey,
+  demoReleasedLeases,
+} from "./offline-state";
 export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
   if (isOperationScenario(request.state)) return operationOrders(request);
   const states = [
@@ -85,7 +90,12 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
         }),
       ),
     )
-    .map((order) => demoOfflinePackages.get(demoOfflineKey(request, order.id))?.order ?? order);
+    .map(
+      (order) =>
+        demoOfflinePackages.get(demoOfflineKey(request, order.id))?.order ??
+        demoFieldOrders.get(demoOfflineKey(request, order.id))?.order ??
+        order,
+    );
 }
 export function demoWorkOrdersResponse(
   request: DemoRequest,
@@ -185,6 +195,7 @@ export function demoWorkOrdersResponse(
   };
   if (route.endsWith("/execution")) {
     const synchronized = demoOfflinePackages.get(demoOfflineKey(request, order.id))?.execution;
+    const drafts = !synchronized && demoFieldOrders.get(demoOfflineKey(request, order.id));
     const captured =
       ["completed", "with_observations", "nonconforming", "corrected"].includes(order.state) ||
       request.state.maintenance === "downloaded";
@@ -193,10 +204,11 @@ export function demoWorkOrdersResponse(
     );
     return json(
       workOrderExecutionDetailSchema.parse({
-        revisions:
-          !synchronized &&
-          (request.state.maintenance === "empty" ||
-            (request.state.maintenance === "guided" && order.state === "in_progress"))
+        revisions: drafts
+          ? drafts.revisions
+          : !synchronized &&
+              (request.state.maintenance === "empty" ||
+                (request.state.maintenance === "guided" && order.state === "in_progress"))
             ? []
             : [
                 {
@@ -253,7 +265,10 @@ export function demoWorkOrdersResponse(
                                 {
                                   type: "signature",
                                   requirementCode: "signature",
-                                  name: "Ana Torres",
+                                  name: "Luz Prado",
+                                  ...(order.state === "in_progress"
+                                    ? { jobTitle: "Encargada" }
+                                    : {}),
                                   confirmed: true,
                                 },
                               ]

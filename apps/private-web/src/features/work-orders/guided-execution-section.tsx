@@ -7,12 +7,14 @@ export function GuidedExecutionSection({
   data,
   definition,
   onChange,
+  dictation,
   children,
 }: {
   field: ExecutionSection;
   data: WorkOrderExecution;
   definition: WorkOrder["definition"];
   onChange: (patch: Partial<WorkOrderExecution>) => void;
+  dictation?: ReactNode;
   children?: ReactNode;
 }) {
   const index = executionSections.findIndex((section) => section.key === field);
@@ -88,6 +90,7 @@ export function GuidedExecutionSection({
           onChange={(event) => onChange({ [field]: event.target.value })}
         />
       </label>
+      {dictation}
       {guided && (
         <p id={`${field}-help`} className="execution-help">
           {explanationRequired

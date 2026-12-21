@@ -45,6 +45,8 @@ import { demoBillingPeriod, demoBranchesResponse } from "./branches";
 import { machineAttention, machineOverview, machinesAttention } from "./machines";
 import { demoMachineDetailResponse } from "./machine-detail";
 import { demoProfile, demoProfileResponse } from "./profile";
+import { demoFieldExecution } from "./field-execution";
+import { demoEvidenceResponse } from "./field-evidence";
 import { demoFilesResponse } from "./files";
 import { demoMemberDetail, demoMembers } from "./members";
 import { demoPaymentsResponse } from "./subscription";
@@ -1343,6 +1345,10 @@ export async function demoApiResponse(
   if (state.maintenance === "route-downloading" && route.endsWith("/download")) await sleep(1500);
   const request = new DemoRequest(state, now);
   const method = (init.method ?? "GET").toUpperCase();
+  if (route.startsWith("files/")) {
+    const evidence = demoEvidenceResponse(request, route, init);
+    if (evidence) return evidence;
+  }
   const catalogResponse = demoCatalogResponse(request, route, init);
   if (catalogResponse) return catalogResponse;
   if (method === "GET" && (route === "files" || /^files\/[0-9a-f-]{36}$/.test(route)))
@@ -1407,6 +1413,13 @@ export async function demoApiResponse(
         updatedAt: new Date(now).toISOString(),
       },
     });
+  }
+  if (
+    method === "POST" &&
+    /^work-orders\/[0-9a-f-]{36}\/(execution|transitions|reviews)$/.test(route)
+  ) {
+    const result = demoFieldExecution(request, route, init);
+    if (result) return result;
   }
   if (method !== "GET") return write(request, route, init.body);
   if (route === "tickets" || route.startsWith("tickets/"))

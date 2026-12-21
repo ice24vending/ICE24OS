@@ -200,3 +200,40 @@
 .execution-requirements svg {
   flex-shrink: 0;
 }
+
+.execution-signature {
+  overflow-wrap: anywhere;
+  margin-block: 1.5rem;
+}
+.execution-signature canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--color-surface-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+}
+.execution-signature canvas.execution-signature__pad {
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.execution-dictation {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.execution-dictation .ids-button,
+.execution-signature .ids-button {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+@media (width < 30rem) {
+  .execution-signature .execution-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

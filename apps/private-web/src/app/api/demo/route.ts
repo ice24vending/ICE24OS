@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { DemoRequest } from "../../../server/demo/api";
+import { receiveDemoEvidence } from "../../../server/demo/field-evidence";
 
 import { isDemoModeEnabled } from "../../../server/demo/mode";
 import { safePath } from "../../../features/context/model";
@@ -24,6 +26,14 @@ const cookieOf = (request: Request) =>
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${DEMO_COOKIE}=`))
     ?.slice(DEMO_COOKIE.length + 1);
+
+/** Demo-only stand-in for the direct PUT to storage. No image is retained. */
+export async function PUT(request: Request) {
+  if (!isDemoModeEnabled()) return notFound();
+  const current = decodeDemoState(cookieOf(request));
+  if (!current || request.headers.get("origin") !== new URL(request.url).origin) return notFound();
+  return receiveDemoEvidence(new DemoRequest(current, Date.now()), request);
+}
 
 /** `/?demo=1` lands here: starts the demo as the account owner, on the deep link if any (F6-11). */
 export function GET(request: Request): NextResponse {

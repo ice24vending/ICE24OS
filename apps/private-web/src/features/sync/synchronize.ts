@@ -1,5 +1,6 @@
 "use client";
 import {
+  hasEvidenceFile,
   offlinePhotoOperationSchema,
   offlineSessionSchema,
   offlineSyncOperationSchema,
@@ -68,7 +69,8 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
         const record = await offlineDb.operations.get(
           JSON.stringify([owner.accountId, owner.userId, operation.id]),
         );
-        if (!record) return { status: "permanent_error", message: "No se encontró la foto local." };
+        if (!record)
+          return { status: "permanent_error", message: "No se encontró la imagen local." };
         const checkpointId = `${operation.id}:upload`;
         const checkpoint = await readProtectedRecord(offlineDb, "drafts", owner, checkpointId);
         let fileId = checkpoint ? String(JSON.parse(await checkpoint.text()).fileId) : undefined;
@@ -85,7 +87,7 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
             if (file.sha256 !== photo.sha256)
               return {
                 status: "permanent_error",
-                message: "La integridad de la foto no coincide. Conservamos el original.",
+                message: "La integridad de la imagen no coincide. Conservamos el original.",
               };
             return {
               status: "accepted",
@@ -95,12 +97,12 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
           if (file.status === "rejected")
             return {
               status: "permanent_error",
-              message: "La foto fue rechazada durante su verificación. Conservamos el original.",
+              message: "La imagen fue rechazada durante su verificación. Conservamos el original.",
             };
           if (file.status === "processing" || file.status === "quarantined")
             return {
               status: "retryable_error",
-              message: "Foto recibida; falta la verificación antivirus.",
+              message: "Imagen recibida; falta la verificación antivirus.",
             };
           return undefined;
         }
@@ -110,7 +112,7 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
         if (!blob)
           return {
             status: "permanent_error",
-            message: "La foto ya no está disponible localmente.",
+            message: "La imagen ya no está disponible localmente.",
           };
         const authorized = await send(
           session,
@@ -141,7 +143,7 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
         if (!put.ok)
           return {
             status: "retryable_error",
-            message: "La subida se interrumpió. La foto sigue guardada.",
+            message: "La subida se interrumpió. La imagen sigue guardada.",
           };
         const completed = await send(
           session,
@@ -153,13 +155,13 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
         return (
           (await inspect()) ?? {
             status: "retryable_error",
-            message: "Esperando verificación de la foto.",
+            message: "Esperando verificación de la imagen.",
           }
         );
       }
       const data = offlineSyncOperationSchema.parse(payload);
       data.execution.evidence = data.execution.evidence.map((item) => {
-        if (item.type !== "photo" || item.fileId !== item.fileVersionId) return item;
+        if (!hasEvidenceFile(item) || item.fileId !== item.fileVersionId) return item;
         const result = dependencies.get(item.fileId);
         if (
           !result ||
@@ -169,7 +171,7 @@ export async function synchronizeLocal(owner: OfflineOwner): Promise<boolean> {
           typeof result.fileId !== "string" ||
           typeof result.fileVersionId !== "string"
         )
-          throw new Error("Falta una foto verificada.");
+          throw new Error("Falta una imagen verificada.");
         return { ...item, fileId: result.fileId, fileVersionId: result.fileVersionId };
       });
       const response = await send(session, "/api/synchronization/operations", operation.id, {

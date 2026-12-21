@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createUploadSessionRequestSchema, uploadSessionSchema } from "@ice24/contracts";
+import { demoStateOf } from "../../../../server/demo/session";
 import { callPrivateApi } from "../../../../server/session/supabase-auth";
 import {
   demoUnavailable,
@@ -38,7 +39,10 @@ export async function POST(request: Request) {
     });
     if (!response.ok)
       return demoUnavailable(response, checked.session) ?? upstreamFailure(response);
-    return NextResponse.json(uploadSessionSchema.parse(await response.json()), {
+    const session = uploadSessionSchema.parse(await response.json());
+    if (demoStateOf(checked.session) && session.uploadUrl === "https://demo.invalid/api/demo")
+      session.uploadUrl = new URL("/api/demo", request.url).href;
+    return NextResponse.json(session, {
       status: 201,
       headers: noStore,
     });

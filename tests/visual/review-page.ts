@@ -221,7 +221,7 @@ export async function openReviewState(
       await offlineFieldFlow(page, bases.web, undefined, { stopAfterQueue: true });
       await page.context().setOffline(Boolean(state.offlineAfterQueue));
       await page.goto(url, { waitUntil: "load" });
-      await page.getByRole("heading", { name: "Foto pendiente" }).first().waitFor();
+      await page.getByRole("heading", { name: "Imagen pendiente" }).first().waitFor();
     }
     if (route.storybook) {
       await page

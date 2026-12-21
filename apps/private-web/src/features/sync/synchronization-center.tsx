@@ -439,7 +439,7 @@ export function SynchronizationCenter({
         )}
         {operations.map((op) => (
           <article key={op.id} className="sync-center__operation">
-            <h3>{op.action === "work-order-photo" ? "Foto pendiente" : "Ejecución de orden"}</h3>
+            <h3>{op.action === "work-order-photo" ? "Imagen pendiente" : "Ejecución de orden"}</h3>
             <p>
               {localDate(op.createdAt)} · Intentos: {op.attempts ?? 0} · Archivos vinculados:{" "}
               {op.dependencies?.length ?? (op.action === "work-order-photo" ? 1 : 0)}
