@@ -1,4 +1,5 @@
 import type { ExecutionGuide } from "@ice24/contracts";
+import { demoIds } from "./fixtures";
 
 export const demoOrderDefinition = {
   code: "MNT-1",
@@ -19,6 +20,26 @@ export const demoOrderDefinition = {
   procedure:
     "Aislar el equipo, verificar ausencia de energía y revisar el filtro siguiendo el procedimiento técnico de esta versión.",
   plannedParts: [{ code: "FILTER", name: "Filtro de agua", quantity: 1, unit: "pieza" }],
+};
+
+// One existing completed order in the default Polar dataset. Never match by folio alone.
+export const sanitation = {
+  orderId: demoIds.job(2014),
+  machineId: demoIds.machine(2),
+  recordId: "sanitizacion-015",
+  definition: {
+    ...demoOrderDefinition,
+    code: "SAN-15",
+    name: "Sanitización del depósito de hielo",
+    category: "sanitation" as const,
+    frequencyDays: 4,
+    checklist: [
+      { code: "CLEAN", label: "Limpieza y sanitización del depósito", required: true },
+      { code: "CHECK", label: "Inspección visual final", required: true },
+    ],
+    procedure: "Ejemplo con datos ficticios. Consulta la evidencia en la bitácora sanitaria.",
+    plannedParts: [],
+  },
 };
 
 /** UXD-25 fictitious choices; no real technical catalog or safety limits are supplied here. */

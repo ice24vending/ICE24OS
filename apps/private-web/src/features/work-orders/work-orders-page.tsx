@@ -11,6 +11,8 @@ import {
 import { readBrowserSession } from "../../server/session/session";
 import { callPrivateApi } from "../../server/session/supabase-auth";
 import { loadAccountShell } from "../../server/account/shell";
+import { demoStateOf } from "../../server/demo/session";
+import { sanitaryRecordHref } from "../../server/demo/sanitary";
 import { RoutedWorkOrdersScreen } from "./work-orders-screen";
 import "../maintenance/tickets.css";
 import "../maintenance/maintenance.css";
@@ -97,6 +99,11 @@ export async function WorkOrdersPage({
       mode={mode}
       now={observedAt}
       sourceTicketFolio={sourceTicketFolio}
+      sanitaryHref={
+        detail.success
+          ? sanitaryRecordHref(detail.data.order, demoStateOf(session), permissions)
+          : undefined
+      }
       lockedMachineId={session.focus?.machineId ?? undefined}
       machineOptions={
         shell.selector.options && shell.selector.options !== "forbidden"
