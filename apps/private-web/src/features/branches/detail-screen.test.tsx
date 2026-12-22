@@ -56,6 +56,27 @@ it("shows details immediately and offers no editing without permission", async (
   expect(machines.querySelector("caption")?.className).toContain("ids-visually-hidden");
 });
 
+it.each([
+  [25.746599999999997, -100.40610000000001, "25.7466, -100.4061"],
+  [0, -100, "0, -100"],
+  [-12.3456789, 45.1234561, "-12.345679, 45.123456"],
+  [null, null, "Ubicación pendiente"],
+])("shows coordinates %s, %s as %s", async (latitude, longitude, expected) => {
+  const data = { ...branch.data, latitude, longitude };
+  render(
+    <BranchDetailScreen
+      detail={{ branch: { ...branch, data }, machines: [] }}
+      create={false}
+      canEdit={false}
+      loading={false}
+      client={{ get: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), send: vi.fn() }}
+      refresh={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(expected)).toBeTruthy();
+  expect(await screen.findByText("Sin mantenimientos próximos")).toBeTruthy();
+});
+
 it("keeps the branch's upcoming card future-only across pages that also contain backlog", async () => {
   vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-20T16:00:00Z"));
   const activity = (

@@ -24,6 +24,8 @@ import { BranchForm } from "./branch-form";
 import { BranchStatus } from "./list-screen";
 import { branchReturn, OPERATION } from "./model";
 
+const formatCoordinate = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 6 }).format;
+
 function Maintenance({
   id,
   client,
@@ -340,7 +342,7 @@ export function BranchDetailScreen({
                           branch.data.latitude == null || branch.data.longitude == null ? (
                             <StatusTag tone="nodata">Ubicación pendiente</StatusTag>
                           ) : (
-                            `${branch.data.latitude}, ${branch.data.longitude}`
+                            `${formatCoordinate(branch.data.latitude)}, ${formatCoordinate(branch.data.longitude)}`
                           ),
                       }}
                     />

@@ -4,6 +4,7 @@
 
 - En el [alta](../../../tests/visual/__screenshots__/sucursales-alta--normal--movil.png) y la [edición](../../../tests/visual/__screenshots__/sucursales-detalle--edicion--escritorio.png), el código postal admite cinco dígitos o vacío. En la demo de Dueño, busca `01231` para abrir [Cumbres](../../../tests/visual/__screenshots__/sucursales-pendiente--normal--escritorio-amplio.png) con sus máquinas y «Ubicación pendiente».
 - La [ficha](../../../tests/visual/__screenshots__/sucursales-detalle--normal--escritorio.png) prioriza máquinas, próximos mantenimientos y contacto. Las coordenadas guardadas reaparecen al abrirla. Sin ellas se pueden asociar solicitudes y máquinas. El alcance por cuenta y sucursal se conserva. La dirección y el código postal permanecen en ICE24.
+- La ficha muestra hasta seis decimales sin ceros sobrantes (por ejemplo, `25.7466, -100.4061`). Solo se redondean al crearse las coordenadas ficticias de la demo. Las capturadas conservan su precisión.
 - **37B** cubrirá el mapa gratuito con pin manual, su ajuste y persistencia, la caída del proveedor y los mapas por rol con filtros y agrupación. Se mantiene la decisión de no geocodificar. Falta la revisión del Auditor QA ICE24OS antes de fusionar.
 
 ## Compatibilidad

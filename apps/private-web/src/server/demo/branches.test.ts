@@ -14,7 +14,10 @@ describe("UXD-02 demo branches", () => {
     ).json()) as BranchOverview[];
     expect(owner).toHaveLength(4);
     expect(new Set(owner.map((row) => row.data.address)).size).toBe(4);
-    expect(owner.some((row) => row.status === "archived")).toBe(true);
+    expect(owner.find((row) => row.status === "archived")?.data).toMatchObject({
+      latitude: 25.7466,
+      longitude: -100.4061,
+    });
     const adminState = { ...s, persona: "admin" as const };
     const admin = (await (
       await demoApiResponse("branches/overview", {}, adminState)
@@ -76,7 +79,12 @@ describe("UXD-02 demo branches", () => {
     const rows = (await (
       await demoApiResponse("branches/overview", {}, s)
     ).json()) as BranchOverview[];
-    const input = { ...rows[0]!.data, code: "NUEVA-01" };
+    const input = {
+      ...rows[0]!.data,
+      code: "NUEVA-01",
+      latitude: 25.12345678,
+      longitude: -100.87654321,
+    };
     const post = {
       method: "POST",
       headers: { "idempotency-key": "create" },
