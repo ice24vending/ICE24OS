@@ -56,6 +56,7 @@ export const executionEvidenceSchema = z.discriminatedUnion("type", [
         .regex(/^[0-9a-f]{64}$/)
         .optional(),
       confirmed: z.literal(true),
+      confirmedAt: z.iso.datetime().optional(),
     })
     .refine(
       ({ fileId, fileVersionId, sha256, jobTitle }) =>

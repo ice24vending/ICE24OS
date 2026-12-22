@@ -32,18 +32,51 @@ it("confirms by keyboard data only and invalidates both identity fields", () => 
   render(<Receipt />);
   const name = screen.getByLabelText("Nombre de quien recibe"),
     job = screen.getByLabelText("Puesto de quien recibe");
-  const confirm = screen.getByRole("button", { name: "Confirmar sin dibujo" });
+  const confirm = () => screen.getByRole("button", { name: "Confirmar sin dibujo" });
+  expect(confirm().getAttribute("aria-disabled")).toBe("true");
+  screen.getByText("Escribe el nombre y el puesto de quien recibe.");
+  fireEvent.click(confirm());
+  expect(screen.queryByText(/Firmado por/)).toBeNull();
   fireEvent.change(name, { target: { value: "Luz Prado" } });
-  expect(confirm.hasAttribute("disabled")).toBe(true);
+  expect(confirm().getAttribute("aria-disabled")).toBe("true");
+  screen.getByText("Escribe el puesto de quien recibe.");
   fireEvent.change(job, { target: { value: "Encargada" } });
-  fireEvent.click(confirm);
-  screen.getByText("Recepción confirmada por Luz Prado · Encargada");
+  expect(confirm().hasAttribute("aria-disabled")).toBe(false);
+  expect(confirm().classList.contains("ids-button--primary")).toBe(true);
+  fireEvent.click(confirm());
+  expect(screen.getByRole("status").textContent).toMatch(
+    /^Firmado por Luz Prado, Encargada · \d\d:\d\d$/,
+  );
   fireEvent.change(name, { target: { value: "Paz Prado" } });
-  screen.getByText("Recepción pendiente");
-  fireEvent.click(confirm);
+  screen.getByText(/La firma ya no es válida/);
+  expect(screen.queryByText(/Firmado por/)).toBeNull();
+  fireEvent.click(confirm());
+  screen.getByText(/Firmado por Paz Prado, Encargada/);
   fireEvent.change(job, { target: { value: "Supervisora" } });
-  screen.getByText("Recepción pendiente");
+  screen.getByText(/La firma ya no es válida/);
   expect(screen.queryByText("Guardar firma dibujada")).toBeNull();
+});
+it("replaces the pad with a receipt and returns focus to a fresh confirmation", () => {
+  render(<Receipt />);
+  fireEvent.change(screen.getByLabelText("Nombre de quien recibe"), {
+    target: { value: "Luz Prado" },
+  });
+  fireEvent.change(screen.getByLabelText("Puesto de quien recibe"), {
+    target: { value: "Encargada" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar sin dibujo" }));
+  const resign = screen.getByRole("button", { name: "Volver a firmar" });
+  expect(document.activeElement).toBe(resign);
+  expect(resign.classList.contains("ids-button--secondary")).toBe(true);
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.queryByText("Borrar firma")).toBeNull();
+  screen.getByText(/Confirmación sin dibujo/);
+  fireEvent.click(resign);
+  expect(screen.getByRole("status").textContent).toMatch(/Firma anterior retirada/);
+  screen.getByDisplayValue("Luz Prado");
+  screen.getByDisplayValue("Encargada");
+  screen.getByRole("img", { name: /Dibujo opcional/ });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Confirmar sin dibujo" }));
 });
 class Speech {
   static last: Speech;

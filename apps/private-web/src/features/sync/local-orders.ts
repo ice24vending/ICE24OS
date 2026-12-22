@@ -11,6 +11,9 @@ import {
   OfflineStorageError,
   allowOfflineOwner,
   allowOfflineOrder,
+  commitProtectedRecords,
+  discardQueuedOperation,
+  prepareProtectedRecord,
   readProtectedRecord,
   saveOfflineBundle,
   type OfflineOwner,
@@ -92,10 +95,36 @@ export async function storeLocalOrder(packet: OfflineOrderPackage) {
     { store: "orders", input: localMetadata(packet), payload: jsonBlob(packet) },
   ]);
 }
-export async function saveLocalDraft(packet: OfflineOrderPackage, execution: WorkOrderExecution) {
-  await saveOfflineBundle(offlineDb, [
-    { store: "drafts", input: localMetadata(packet), payload: jsonBlob(execution) },
-  ]);
+export async function saveLocalDraft(
+  packet: OfflineOrderPackage,
+  execution: WorkOrderExecution,
+  previous?: WorkOrderExecution,
+) {
+  const draft = await prepareProtectedRecord(
+    offlineDb,
+    "drafts",
+    localMetadata(packet),
+    jsonBlob(execution),
+  );
+  // A replaced signature must not be uploaded later just because it was once
+  // confirmed offline. Keep the old draft and queue together if a write fails.
+  await offlineDb.transaction("rw", offlineDb.tables, async () => {
+    await commitProtectedRecords(offlineDb, [draft]);
+    for (const item of previous?.evidence ?? []) {
+      if (item.type !== "signature" || !item.fileId || item.fileId !== item.fileVersionId) continue;
+      const id = item.fileId;
+      if (execution.evidence.some((entry) => hasEvidenceFile(entry) && entry.fileId === id))
+        continue;
+      const op = await offlineDb.pendingOperations.get(id);
+      if (
+        op?.action === "work-order-photo" &&
+        op.href === `/offline-work.html?order=${packet.order.id}` &&
+        (op.state === "pending" || op.state === "failed")
+      ) {
+        await discardQueuedOperation(offlineDb, packet, id);
+      }
+    }
+  });
 }
 /** Both photos and signature PNGs use the existing encrypted image queue. */
 export async function saveLocalEvidenceFile(

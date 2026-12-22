@@ -14,6 +14,7 @@ function Reception({ confirmed = false }: { confirmed?: boolean }) {
           name: "Luz Prado",
           jobTitle: "Encargada de turno",
           confirmed: true,
+          confirmedAt: "2026-10-20T16:00:00.000Z",
         }
       : undefined,
   );

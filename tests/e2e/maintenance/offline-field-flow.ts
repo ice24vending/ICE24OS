@@ -89,14 +89,29 @@ export async function offlineFieldFlow(
   await page.getByLabel("Puesto de quien recibe").fill("Encargada");
   if (options.drawn) {
     const canvas = page.getByRole("img", { name: /Dibujo opcional/ });
-    await canvas.scrollIntoViewIfNeeded();
-    const box = (await canvas.boundingBox())!;
-    await page.mouse.move(box.x + 20, box.y + 30);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 82, box.y + 55, { steps: 8 });
-    await page.mouse.up();
-    await page.getByRole("button", { name: "Guardar firma dibujada" }).click();
-    await expect(page.getByText(/Firma dibujada adjunta/)).toBeVisible();
+    const draw = async (endY: number) => {
+      await canvas.scrollIntoViewIfNeeded();
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.move(box.x + 20, box.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 82, box.y + endY, { steps: 8 });
+      await page.mouse.up();
+      await page.getByRole("button", { name: "Guardar firma dibujada" }).click();
+      await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+      await expect(
+        page.getByText("Firma guardada en este dispositivo. Pendiente de subir y verificar."),
+      ).toBeVisible();
+      await expect(page.getByRole("img", { name: "Firma guardada de quien recibe" })).toBeVisible();
+      await expect(canvas).toHaveCount(0);
+    };
+    await draw(15);
+    await page.getByRole("button", { name: "Volver a firmar" }).click();
+    await expect(page.getByLabel("Nombre de quien recibe")).toHaveValue("Luz Prado");
+    await expect(page.getByLabel("Puesto de quien recibe")).toHaveValue("Encargada");
+    await expect(page.getByText(/Firma anterior retirada/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmar sin dibujo" })).toBeEnabled();
+    await expect(page.getByText("Borrar firma")).toHaveCount(0);
+    await draw(55);
   } else await page.getByRole("button", { name: "Confirmar sin dibujo" }).click();
   const png = await page.evaluate(() => {
     const c = document.createElement("canvas");
@@ -130,7 +145,10 @@ export async function offlineFieldFlow(
   await expect(page.getByLabel("Temperatura de salida (°C)")).toHaveValue("2");
   if (options.drawn) {
     await expect(page.getByRole("img", { name: "Firma guardada de quien recibe" })).toBeVisible();
-    await expect(page.getByText(/Luz Prado · Encargada · Firma dibujada adjunta/)).toBeVisible();
+    await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+    await expect(
+      page.getByText("Firma guardada en este dispositivo. Pendiente de subir y verificar."),
+    ).toBeVisible();
   }
   if (guided) await expectGuidedExecutionRetained(page, guided);
   const overflow = await page.evaluate(() =>
@@ -216,10 +234,10 @@ export async function offlineFieldFlow(
       await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
       await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
       await expectGuidedExecutionRetained(page, guided);
-      if (options.drawn)
-        await expect(
-          page.getByText(/Luz Prado · Encargada · Firma dibujada adjunta/).first(),
-        ).toBeVisible();
+      if (options.drawn) {
+        await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+        await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
+      }
       await expect(page.getByRole("heading", { name: "Versiones conservadas" })).toBeVisible();
     }
     return;
@@ -228,6 +246,7 @@ export async function offlineFieldFlow(
     timeout: 45_000,
   });
   expect(count).toBe(options.drawn ? 3 : 2);
+  if (options.drawn) await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
   expect(closes).toBe(options.lostResponse ? 2 : 1);
   expect(await seriousViolations(page)).toEqual([]);
   await page.goto(new URL(`/maintenance/work-orders/${id}`, baseURL).href);
@@ -235,9 +254,8 @@ export async function offlineFieldFlow(
   await onStep?.("6. Completado: una sola ejecución registrada");
   if (options.drawn) {
     await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
-    await expect(
-      page.getByText(/Luz Prado · Encargada · Firma dibujada adjunta/).first(),
-    ).toBeVisible();
+    await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+    await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
   }
   if (guided) {
     await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
