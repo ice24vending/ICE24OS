@@ -77,7 +77,13 @@ const components: MachineComponents = {
       id: "99999999-9999-4999-8999-999999999991",
       machineId: MACHINE,
       componentCatalogId: COMPONENT,
-      component: { code: "CMP", name: "Compresor", scope: "OFFICIAL", status: "active" },
+      component: {
+        code: "CMP",
+        name: "Compresor",
+        scope: "OFFICIAL",
+        status: "active",
+        iconKey: "compressor",
+      },
       origin: "TEMPLATE_DEFAULT",
       status: "active",
       validFrom: NOW,
@@ -90,7 +96,15 @@ const components: MachineComponents = {
       id: "99999999-9999-4999-8999-999999999992",
       machineId: MACHINE,
       componentCatalogId: OWN,
-      component: { code: "UV", name: "Filtro UV", scope: "ACCOUNT", status: "active" },
+      component: {
+        code: "UV",
+        name: "Filtro UV",
+        scope: "ACCOUNT",
+        status: "active",
+        iconKey: "lamp",
+        description: "Desinfección del depósito.",
+      },
+      warrantyUntil: "2027-01-10",
       origin: "ACCOUNT_CUSTOM",
       status: "inactive",
       validFrom: NOW,
@@ -638,14 +652,39 @@ describe("Componentes", () => {
     const { container } = render(
       <MachineComponentsPanel machineId={MACHINE} client={client} mode="edit" canCreateOwn />,
     );
-    const uv = (await screen.findByText("Filtro UV", { selector: "td strong" })).closest("tr")!;
-    expect(within(uv).getByText("Propio de la cuenta")).toBeTruthy();
+    const table = await screen.findByRole("table", { name: "Componentes de la máquina" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Ícono", "Nombre", "Modelo", "Procedencia", "Instalación", "Estado", "Acciones"]);
+    const uv = within(table).getByText("Filtro UV").closest("tr")!;
+    const cells = within(uv).getAllByRole("cell");
+    expect(cells[0]?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(cells[0]?.textContent).toBe("Lámpara");
+    expect(cells[1]?.querySelector("svg")).toBeNull();
+    expect(cells[3]?.textContent).toBe("Propio");
     expect(within(uv).getByText("Inactivo")).toBeTruthy();
-    expect(within(uv).getByText(/Cambio de lámpara UV · cada 6 meses · 1 pasos/)).toBeTruthy();
-    expect(within(uv).getByText("Activar Filtro UV", { selector: "summary" })).toBeTruthy();
+    expect(within(uv).getByLabelText("Activar Filtro UV")).toBeTruthy();
     const compressor = screen.getByText("Compresor", { selector: "td strong" }).closest("tr")!;
+    expect(within(compressor).getByText("ICE24")).toBeTruthy();
     expect(within(compressor).getByText("Fábrica (plantilla del modelo)")).toBeTruthy();
-    expect(screen.getByText("Historial de cambios (2)")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        /Historial de cambios|Hasta .*2027|Desinfección del depósito|Actividad propia:/,
+      ),
+    ).toBeNull();
+    const detail = within(uv).getByRole("button", { name: "Ver detalle de Filtro UV" });
+    await userEvent.click(detail);
+    const dialog = screen.getByRole("dialog", { name: "Filtro UV" });
+    expect(within(dialog).getByText(/Hasta .*2027/)).toBeTruthy();
+    expect(within(dialog).getByText("Desinfección del depósito.")).toBeTruthy();
+    expect(within(dialog).getByText(/Cambio de lámpara UV · cada 6 meses · 1 pasos/)).toBeTruthy();
+    expect(within(dialog).getByText("Historial de cambios (1)")).toBeTruthy();
+    expect(within(dialog).getByText(/No aplica en esta sucursal/)).toBeTruthy();
+    expect(within(dialog).queryByText(/Fábrica/)).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(detail);
     expect(
       screen.getByText("Agregar componente del catálogo", { selector: "summary" }),
     ).toBeTruthy();
@@ -655,6 +694,74 @@ describe("Componentes", () => {
     expect(within(select).queryByText(/Compresor/)).toBeNull();
     expect(within(select).getByText(/Bomba/)).toBeTruthy();
     await expectNoAxeViolations(container);
+  });
+
+  it("keeps former owners' components readable without offering actions or exposing catalog data", async () => {
+    const previous = {
+      ...components.current[1]!,
+      component: null,
+      reason: null,
+      actorId: null,
+      warrantyUntil: null,
+    };
+    bff({
+      [`machines/${MACHINE}/components`]: {
+        body: { ...components, current: [previous] },
+      },
+      catalogs: { body: catalog },
+    });
+    render(
+      <MachineComponentsPanel
+        machineId={MACHINE}
+        client={client}
+        mode="edit"
+        canCreateOwn={false}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "Componentes de la máquina" });
+    expect(within(table).getByText("Componente de un propietario anterior")).toBeTruthy();
+    expect(within(table).getAllByText("Sin dato")).toHaveLength(4);
+    expect(table.querySelector("summary")).toBeNull();
+    await userEvent.click(within(table).getByRole("button", { name: /Ver detalle de Componente/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Sin cambios registrados")).toBeTruthy();
+    expect(within(dialog).queryByText(/Actividad propia/)).toBeNull();
+  });
+
+  it("retains one read-only detail for a transferred component only present in history", async () => {
+    const previous = {
+      ...components.current[1]!,
+      component: null,
+      reason: null,
+      actorId: null,
+      warrantyUntil: null,
+      validTo: NOW,
+    };
+    bff({
+      [`machines/${MACHINE}/components`]: {
+        body: {
+          ...components,
+          current: [components.current[0]],
+          history: [
+            { ...previous, id: "99999999-9999-4999-8999-999999999993", version: 1 },
+            previous,
+          ],
+        },
+      },
+      catalogs: { body: catalog },
+    });
+    render(
+      <MachineComponentsPanel
+        machineId={MACHINE}
+        client={client}
+        mode="role-read-only"
+        canCreateOwn={false}
+      />,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: /Ver detalle de Componente/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Historial de cambios (2)")).toBeTruthy();
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(2);
   });
 
   it("edits installation facts with the component version and keeps creates unversioned", async () => {
@@ -683,7 +790,9 @@ describe("Componentes", () => {
         canCreateOwn={false}
       />,
     );
-    await userEvent.click(await screen.findByText("Editar Compresor", { selector: "summary" }));
+    await userEvent.click(
+      await screen.findByLabelText("Editar Compresor", { selector: "summary" }),
+    );
     const form = screen.getByRole("group", { name: "Editar Compresor" });
     expect((within(form).getByLabelText("Modelo") as HTMLInputElement).value).toBe("SC-24");
     await userEvent.clear(within(form).getByLabelText("Modelo"));
@@ -770,7 +879,7 @@ describe("Componentes", () => {
       await screen.findByText("Agregar componente del catálogo", { selector: "summary" }),
     ).toBeTruthy();
     expect(screen.queryByText("Crear componente propio", { selector: "summary" })).toBeNull();
-    await user.click(screen.getByText("Desactivar Compresor", { selector: "summary" }));
+    await user.click(screen.getByLabelText("Desactivar Compresor", { selector: "summary" }));
     const form = screen.getByRole("group", { name: "Desactivar Compresor" });
     await fillReason(form);
     await user.click(within(form).getByRole("button", { name: "Desactivar" }));

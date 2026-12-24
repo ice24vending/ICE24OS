@@ -237,7 +237,7 @@ export function BranchList({
               type="search"
               value={query}
               onValueChange={(value) => change({ q: value })}
-              placeholder="Nombre, código o ciudad"
+              placeholder="Nombre, código, ciudad o CP"
             />
             <Select
               label="Estado de la sucursal"

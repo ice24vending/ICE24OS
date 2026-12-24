@@ -35,6 +35,9 @@ it("shows details immediately and offers no editing without permission", async (
   );
   expect(screen.getByText("Juárez 1200")).toBeTruthy();
   expect(screen.getByText("Acceso lateral")).toBeTruthy();
+  expect(
+    screen.getByText("25.68, -100.31").closest("section")?.querySelector("h2")?.textContent,
+  ).toBe("Ubicación");
   expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
   expect(screen.getByRole("link", { name: "Volver a Sucursales" }).getAttribute("href")).toContain(
     "volverA=fila-",
@@ -51,6 +54,27 @@ it("shows details immediately and offers no editing without permission", async (
   // N10: the card title is the only visible heading; the table keeps its accessible name.
   const machines = screen.getByRole("table", { name: "Máquinas de la sucursal" });
   expect(machines.querySelector("caption")?.className).toContain("ids-visually-hidden");
+});
+
+it.each([
+  [25.746599999999997, -100.40610000000001, "25.7466, -100.4061"],
+  [0, -100, "0, -100"],
+  [-12.3456789, 45.1234561, "-12.345679, 45.123456"],
+  [null, null, "Ubicación pendiente"],
+])("shows coordinates %s, %s as %s", async (latitude, longitude, expected) => {
+  const data = { ...branch.data, latitude, longitude };
+  render(
+    <BranchDetailScreen
+      detail={{ branch: { ...branch, data }, machines: [] }}
+      create={false}
+      canEdit={false}
+      loading={false}
+      client={{ get: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), send: vi.fn() }}
+      refresh={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(expected)).toBeTruthy();
+  expect(await screen.findByText("Sin mantenimientos próximos")).toBeTruthy();
 });
 
 it("keeps the branch's upcoming card future-only across pages that also contain backlog", async () => {

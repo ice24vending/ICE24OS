@@ -31,7 +31,7 @@ export const accountDetailsSchema = z.strictObject({
     commercial: z.boolean(),
   }),
 });
-export const branchInputSchema = z.strictObject({
+const branchFields = z.strictObject({
   name,
   code: z
     .string()
@@ -44,16 +44,34 @@ export const branchInputSchema = z.strictObject({
   state: z.string().trim().max(200).optional(),
   notes: z.string().trim().max(2000).optional(),
   address: z.string().trim().min(1).max(1000),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
+  postalCode: z
+    .string()
+    .regex(/^(?:[0-9]{5})?$/, "Escribe cinco dígitos o deja el campo vacío.")
+    .optional(),
+  latitude: z.number().min(-90).max(90).nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
   timezone: zone,
   schedule: z.string().max(1000),
   publicPhone: z.string().max(40),
   ownerPhonePublic: z.boolean(),
   referenceTemperature: z.number().min(-80).max(100).nullable(),
 });
-/** PATCH preserves omitted JSON keys, including those unknown to older clients. */
-export const branchUpdateSchema = branchInputSchema
+// Only a complete record (creation, merged PATCH or directory row) can decide the pair.
+export const branchInputSchema = branchFields
+  .extend({
+    latitude: branchFields.shape.latitude.default(null),
+    longitude: branchFields.shape.longitude.default(null),
+  })
+  .superRefine(({ latitude, longitude }, ctx) => {
+    if ((latitude === null) !== (longitude === null))
+      ctx.addIssue({
+        code: "custom",
+        path: [latitude === null ? "latitude" : "longitude"],
+        message: "Escribe la latitud y la longitud o deja ambos campos vacíos.",
+      });
+  });
+/** PATCH preserves omitted JSON keys. Apply neither defaults nor pair validation before merging. */
+export const branchUpdateSchema = branchFields
   .partial()
   .refine((value) => Object.keys(value).length > 0, "Indica al menos un campo para actualizar.");
 export type BranchInput = z.infer<typeof branchInputSchema>;

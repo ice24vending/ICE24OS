@@ -300,8 +300,17 @@ export function TicketDetailScreen({
           )
         }
         actions={
-          canAssign &&
-          access.online && (
+          ticket?.workOrderId && permissions.includes("maintenance.orders-read") ? (
+            <ButtonLink
+              variant="secondary"
+              icon="document"
+              id={rowLinkId(ticket.workOrderId)}
+              data-row-link="true"
+              href={withOrigin(`/maintenance/work-orders/${ticket.workOrderId}`, currentHref)}
+            >
+              Ver orden de trabajo
+            </ButtonLink>
+          ) : canAssign && access.online ? (
             <ButtonLink
               icon="user-plus"
               id={rowLinkId("new-order")}
@@ -313,7 +322,7 @@ export function TicketDetailScreen({
             >
               Asignar técnico
             </ButtonLink>
-          )
+          ) : null
         }
         navigation={<MaintenanceNavigation current="tickets" />}
         banner={
@@ -470,23 +479,7 @@ export function TicketDetailScreen({
                     : "Sin técnico asignado."}
                 </p>
                 {ticket.workOrderId ? (
-                  <>
-                    <p>{ticket.workOrderFolio ?? "Orden vinculada"}</p>
-                    {permissions.includes("maintenance.orders-read") && (
-                      <ButtonLink
-                        variant="secondary"
-                        icon="document"
-                        id={rowLinkId(ticket.workOrderId)}
-                        data-row-link="true"
-                        href={withOrigin(
-                          `/maintenance/work-orders/${ticket.workOrderId}`,
-                          currentHref,
-                        )}
-                      >
-                        Ver orden de trabajo
-                      </ButtonLink>
-                    )}
-                  </>
+                  <p>{ticket.workOrderFolio ?? "Orden vinculada"}</p>
                 ) : (
                   <p>Este ticket todavía no tiene una orden de trabajo.</p>
                 )}

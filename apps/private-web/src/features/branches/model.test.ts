@@ -19,6 +19,15 @@ describe("branch list model", () => {
     get.mockResolvedValueOnce([{ ...rows[0], machineCounts: undefined }]);
     await expect(loadBranches({ get })).rejects.toThrow();
   });
+  it("finds a postal code in a mixed directory without bypassing city filters", () => {
+    const pending = {
+      ...branch,
+      id: "b",
+      data: { ...branch.data, postalCode: "01234", latitude: null, longitude: null },
+    };
+    expect(matchingBranches([branch, pending], "01234", "")).toEqual([pending]);
+    expect(matchingBranches([branch, pending], "01234", "Otra ciudad")).toEqual([]);
+  });
   it("searches accents, filters status and sorts numerically", () => {
     const rows = [branch, { ...branch, id: "b", status: "archived" as const, machineCounts: {} }];
     expect(

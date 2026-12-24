@@ -75,6 +75,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
+.branches-location-help {
+  grid-column: 1 / -1;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
 .branches-data {
   margin: 0;
 }
@@ -191,9 +196,25 @@
   grid-template-rows: repeat(3, auto) 1fr;
 }
 .branches-columns .ids-table :is(td, th) {
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+.branches-columns .ids-table :is(.ids-tag, th, .ids-table__sort) {
+  white-space: normal;
+}
+/* Leave the full row for long machine statuses inside narrow branch cards. */
+@media (width < 25rem) {
+  .branches-columns .ids-table--responsive .ids-table__table td[data-label] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
 }
 @media (min-width: 768px) {
+  .branches-columns .ids-table :is(td, th):not(.ids-table__go) {
+    padding-inline: var(--space-2);
+  }
+  .branches-columns .ids-table__sort {
+    max-inline-size: 100%;
+  }
   .branches-screen .metric-links {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -211,6 +232,6 @@
 /* Below this the machine table would be too narrow for its codes. */
 @media (min-width: 1440px) {
   .branches-columns {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
   }
 }

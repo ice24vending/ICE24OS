@@ -129,15 +129,36 @@ for (const width of [360, 375, 768, 1280, 1440, 1920])
     await page.goto(`/machines/${DEMO_ACCOUNTS.polar.machines[0]!.id}`);
     await expect(page.locator('[data-page-ready="true"]')).toBeVisible();
     await page.getByRole("tab", { name: "Componentes", exact: true }).click();
-    await expect(page.getByRole("table", { name: "Componentes de la máquina" })).toContainText(
-      "Procedencia: ICE24",
-    );
+    const components = page.getByRole("table", { name: "Componentes de la máquina" });
+    const sources = components.locator('td[data-label="Procedencia"]');
+    await expect(sources).toHaveText([/ICE24.*Fábrica/, /ICE24.*Opcional/, "Propio"]);
+    await expect(components.locator('td[data-label="Ícono"]')).toHaveText([
+      "Compresor",
+      "Lámpara",
+      "Lámpara",
+    ]);
+    expect(
+      await components.evaluate(
+        (el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth,
+      ),
+    ).toBe(true);
     await checkLayout(page);
     await page.addStyleTag({ content: HIDE_DEV_TOOLS });
     await info.attach(`ficha-componentes-${width}`, {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",
     });
+    const detail = components.getByRole("button", {
+      name: "Ver detalle de Lámpara UV",
+      exact: true,
+    });
+    await detail.click();
+    dialog = page.getByRole("dialog", { name: "Lámpara UV", exact: true });
+    await expect(dialog.getByRole("listitem")).toHaveCount(2);
+    await expect(dialog).toContainText("Módulo opcional pendiente de revisión");
+    await checkLayout(page);
+    await page.keyboard.press("Escape");
+    await expect(detail).toBeFocused();
   });
 
 test("UXD-27 · ICE24 edita el oficial y el Dueño lo consulta", async ({ page }) => {
