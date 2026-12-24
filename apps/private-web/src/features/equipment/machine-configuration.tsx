@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ButtonLink, Table, StatusTag } from "@ice24/ui";
+import { Button, ButtonLink, Dialog, Icon, Table, StatusTag } from "@ice24/ui";
 import { recordDate, SECTION_PARAM } from "../machines/detail-model";
 import { formatOperationalDate } from "../shared/operational-time";
 import { nextSchedule, scheduleState, type MachineSchedule } from "./schedule-state";
@@ -19,6 +19,7 @@ import { ServiceState } from "../../components/system-state/service-state";
 import type { EquipmentClient } from "./configuration-client";
 import { ExecutionGuideEditor } from "./execution-guide-editor";
 import {
+  COMPONENT_ICONS,
   CatalogMetadataFields,
   ComponentIconView,
   readCatalogMetadata,
@@ -167,21 +168,57 @@ export async function sendWithWarranty<T>(
 export const WARRANTY_DECLINED =
   "No se guardó: rechazaste la advertencia de garantía. El valor anterior sigue vigente.";
 
+const componentName = (row: MachineComponentConfig) =>
+  row.component?.name ?? "Componente de un propietario anterior";
+
 function ComponentHistory({ history }: { history: MachineComponentConfig[] }) {
+  if (!history.length) return <p>Sin cambios registrados</p>;
   return (
-    <details className="config-history">
-      <summary>Historial de cambios ({history.length})</summary>
+    <div className="config-history">
+      <h3>Historial de cambios ({history.length})</h3>
       <ol>
         {[...history].reverse().map((row) => (
           <li key={row.id}>
-            <strong>{row.component?.name ?? "Componente de un propietario anterior"}</strong> ·{" "}
             {row.status === "active" ? "Activo" : "Inactivo"} · {ORIGIN_LABELS[row.origin]} · del{" "}
             {formatDate(row.validFrom)} al {formatDate(row.validTo)} · versión {row.version}
             {row.reason ? ` · Motivo: ${row.reason}` : " · Registrado antes de la cuenta actual"}
           </li>
         ))}
       </ol>
-    </details>
+    </div>
+  );
+}
+
+function ComponentDetail({
+  row,
+  history,
+  activity,
+  onClose,
+}: {
+  row: MachineComponentConfig;
+  history: MachineComponents["history"];
+  activity: OwnActivity | undefined;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open title={componentName(row)} onClose={onClose} placement="side">
+      <p>
+        <strong>Garantía:</strong>{" "}
+        {row.warrantyUntil ? `Hasta ${recordDate(row.warrantyUntil)}` : "Sin dato"}
+      </p>
+      <p className="catalog-description">
+        {row.component ? row.component.description || "Sin descripción registrada." : "Sin dato"}
+      </p>
+      {activity && (
+        <p>
+          Actividad propia: {activity.name} · cada {formatFrequency(activity.defaultFrequency)} ·{" "}
+          {activity.checklist.length} pasos
+        </p>
+      )}
+      <ComponentHistory
+        history={history.filter((entry) => entry.componentCatalogId === row.componentCatalogId)}
+      />
+    </Dialog>
   );
 }
 
@@ -204,6 +241,7 @@ export function MachineComponentsPanel({
   const [ownGuide, setOwnGuide] = useState<ExecutionGuide>();
   const [ownGuideDirty, setOwnGuideDirty] = useState(false);
   const [chosen, setChosen] = useState("");
+  const [detailId, setDetailId] = useState<string>();
   const [added, setAdded] = useState(false);
   useUnsavedChanges(ownGuideDirty);
   const load = useCallback(
@@ -221,6 +259,16 @@ export function MachineComponentsPanel({
   const editing = mode === "edit";
   const byId = new Map(catalog.map((row) => [row.id, row]));
   const configured = new Set(components.current.map((row) => row.componentCatalogId));
+  // A transfer closes the former owner's private components. Keep their last version
+  // available for consultation even when only the history contains them.
+  const previous = new Map<string, MachineComponentConfig>();
+  for (const row of components.history) {
+    if (!row.component && !configured.has(row.componentCatalogId)) {
+      previous.set(row.componentCatalogId, row);
+    }
+  }
+  const rows = [...components.current, ...previous.values()];
+  const detail = rows.find((row) => row.componentCatalogId === detailId);
   const available = catalog.filter((row) => row.kind === "component" && !configured.has(row.id));
   const transition =
     (row: MachineComponentConfig, action: "activate" | "deactivate") =>
@@ -436,7 +484,7 @@ export function MachineComponentsPanel({
         </ButtonLink>
       </p>
       {failure && <SectionState failure={failure} onRetry={reload} />}
-      {components.current.length === 0 ? (
+      {rows.length === 0 ? (
         <ServiceState
           kind="empty"
           title="Sin componentes"
@@ -447,111 +495,110 @@ export function MachineComponentsPanel({
           className="machine-components-catalog"
           caption="Componentes de la máquina"
           captionHidden
-          rows={components.current}
+          rows={rows}
           getRowId={(row) => row.id}
           columns={[
+            {
+              id: "icon",
+              header: "Ícono",
+              cell: (row) => {
+                if (!row.component) return "Sin dato";
+                const family = COMPONENT_ICONS[row.component.iconKey ?? "generic"];
+                return (
+                  <span className="component-family">
+                    <Icon name={family.icon} />
+                    {family.label}
+                  </span>
+                );
+              },
+            },
             {
               id: "name",
               header: "Nombre",
               mobile: "title",
-              cell: (row) => (
-                <span className="component-name">
-                  {row.component && <ComponentIconView iconKey={row.component.iconKey} />}
-                  <strong>{row.component?.name ?? "Componente de un propietario anterior"}</strong>
-                </span>
-              ),
+              cell: (row) => <strong>{componentName(row)}</strong>,
             },
-            { id: "model", header: "Modelo", cell: (row) => row.model || "Sin registro" },
+            { id: "model", header: "Modelo", cell: (row) => row.model || "Sin dato" },
+            {
+              id: "source",
+              header: "Procedencia",
+              cell: (row) =>
+                row.component ? (
+                  <>
+                    {row.component.scope === "OFFICIAL" ? "ICE24" : "Propio"}
+                    {row.origin !== "ACCOUNT_CUSTOM" && (
+                      <span className="component-origin">{ORIGIN_LABELS[row.origin]}</span>
+                    )}
+                  </>
+                ) : (
+                  "Sin dato"
+                ),
+            },
             {
               id: "installation",
-              header: "Fecha de instalación",
-              cell: (row) => recordDate(row.installedOn),
-            },
-            {
-              id: "warranty",
-              header: "Garantía",
-              cell: (row) =>
-                row.warrantyUntil ? `Hasta ${recordDate(row.warrantyUntil)}` : "Sin registro",
+              header: "Instalación",
+              cell: (row) => (row.installedOn ? recordDate(row.installedOn) : "Sin dato"),
             },
             {
               id: "status",
               header: "Estado",
-              cell: (row) => (
-                <StatusTag tone={row.status === "active" ? "success" : "nodata"}>
-                  {row.status === "active" ? "Activo" : "Inactivo"}
-                </StatusTag>
-              ),
+              cell: (row) =>
+                row.validTo ? (
+                  <StatusTag tone="nodata">Hasta {recordDate(row.validTo)}</StatusTag>
+                ) : (
+                  <StatusTag tone={row.status === "active" ? "success" : "nodata"}>
+                    {row.status === "active" ? "Activo" : "Inactivo"}
+                  </StatusTag>
+                ),
             },
-            {
-              id: "detail",
-              header: "Detalle",
-              cell: (row) => {
-                const activity = activityOf(byId.get(row.componentCatalogId));
-                return (
-                  <details className="component-detail">
-                    <summary>
-                      Ver detalle
-                      <span className="ids-visually-hidden"> de {row.component?.name}</span>
-                    </summary>
-                    {row.component && (
-                      <>
-                        <p>
-                          Procedencia: {row.component.scope === "OFFICIAL" ? "ICE24" : "Propio"}
-                        </p>
-                        <p className="catalog-description">
-                          {row.component.description || "Sin descripción registrada."}
-                        </p>
-                      </>
-                    )}
-                    <p>{ORIGIN_LABELS[row.origin]}</p>
-                    {activity && (
-                      <p>
-                        Actividad propia: {activity.name} · cada{" "}
-                        {formatFrequency(activity.defaultFrequency)} · {activity.checklist.length}{" "}
-                        pasos
-                      </p>
-                    )}
-                  </details>
-                );
-              },
-            },
-            ...(editing
-              ? [
-                  {
-                    id: "actions",
-                    header: "Acciones",
-                    cell: (row: MachineComponentConfig) =>
-                      row.component && (
-                        <>
-                          <ComponentDetailsEditor
-                            row={row}
-                            machineId={machineId}
-                            client={client}
-                            reload={reload}
-                          />
-                          <ActionForm
-                            summary={
-                              row.status === "active"
-                                ? `Desactivar ${row.component.name}`
-                                : `Activar ${row.component.name}`
-                            }
-                            submitLabel={row.status === "active" ? "Desactivar" : "Activar"}
-                            trigger="sm"
-                            onSubmit={transition(
-                              row,
-                              row.status === "active" ? "deactivate" : "activate",
-                            )}
-                            onReload={reload}
-                          />
-                        </>
-                      ),
-                  },
-                ]
-              : []),
           ]}
+          rowActions={(row) => {
+            const action = row.status === "active" ? "Desactivar" : "Activar";
+            return (
+              <div className="component-row-actions">
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  aria-label={`Ver detalle de ${componentName(row)}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setDetailId(row.componentCatalogId)}
+                >
+                  Ver detalle
+                </Button>
+                {editing && row.component && (
+                  <>
+                    <ComponentDetailsEditor
+                      row={row}
+                      machineId={machineId}
+                      client={client}
+                      reload={reload}
+                    />
+                    <ActionForm
+                      summary={`${action} ${row.component.name}`}
+                      triggerLabel={action}
+                      submitLabel={action}
+                      trigger="sm"
+                      onSubmit={transition(
+                        row,
+                        row.status === "active" ? "deactivate" : "activate",
+                      )}
+                      onReload={reload}
+                    />
+                  </>
+                )}
+              </div>
+            );
+          }}
         />
       )}
-      <ComponentHistory history={components.history} />
+      {detail && (
+        <ComponentDetail
+          row={detail}
+          history={components.history}
+          activity={detail.component ? activityOf(byId.get(detail.componentCatalogId)) : undefined}
+          onClose={() => setDetailId(undefined)}
+        />
+      )}
     </section>
   );
 }
@@ -570,6 +617,7 @@ function ComponentDetailsEditor({
   return (
     <ActionForm
       summary={`Editar ${row.component?.name ?? "componente"}`}
+      triggerLabel="Editar"
       trigger="sm"
       submitLabel="Guardar componente"
       onReload={reload}
