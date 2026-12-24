@@ -58,6 +58,18 @@ it("combines guided answers with their text and preserves the selected source's 
   const local: WorkOrderExecution = {
     ...execution,
     diagnosis: "Excepción ficticia observada en campo",
+    evidence: [
+      {
+        type: "signature",
+        requirementCode: "receiver",
+        name: "Luz Prado",
+        jobTitle: "Encargada",
+        fileId: crypto.randomUUID(),
+        fileVersionId: crypto.randomUUID(),
+        sha256: "a".repeat(64),
+        confirmed: true,
+      },
+    ],
     guided: {
       version: 1,
       diagnosis: ["__other__"],
@@ -78,6 +90,7 @@ it("combines guided answers with their text and preserves the selected source's 
     reason: "Comparación explícita de las dos versiones",
     confirmed: true,
   });
+  expect(merged.evidence).toEqual(local.evidence);
   expect(merged.diagnosis).toBe(server.diagnosis);
   expect(merged.guided).toEqual({
     version: 1,

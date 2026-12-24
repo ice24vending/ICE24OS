@@ -43,12 +43,27 @@ export const executionEvidenceSchema = z.discriminatedUnion("type", [
     requirementCode: z.string().min(1).max(80),
     value: z.string().trim().min(1).max(160),
   }),
-  z.strictObject({
-    type: z.literal("signature"),
-    requirementCode: z.string().min(1).max(80),
-    name: z.string().trim().min(2).max(160),
-    confirmed: z.literal(true),
-  }),
+  z
+    .strictObject({
+      type: z.literal("signature"),
+      requirementCode: z.string().min(1).max(80),
+      name: z.string().trim().min(2).max(160),
+      jobTitle: z.string().trim().min(1).max(160).optional(),
+      fileId: z.uuid().optional(),
+      fileVersionId: z.uuid().optional(),
+      sha256: z
+        .string()
+        .regex(/^[0-9a-f]{64}$/)
+        .optional(),
+      confirmed: z.literal(true),
+      confirmedAt: z.iso.datetime().optional(),
+    })
+    .refine(
+      ({ fileId, fileVersionId, sha256, jobTitle }) =>
+        (!fileId && !fileVersionId && !sha256) ||
+        Boolean(fileId && fileVersionId && sha256 && jobTitle),
+      "La firma dibujada requiere puesto, archivo, versión y sha256.",
+    ),
 ]);
 
 export const workOrderExecutionSchema = z
@@ -121,6 +136,15 @@ export const workOrderExecutionDetailSchema = z.object({
 });
 export type WorkOrderExecution = z.infer<typeof workOrderExecutionSchema>;
 export type ExecutionEvidence = z.infer<typeof executionEvidenceSchema>;
+type EvidenceWithFile = Extract<ExecutionEvidence, { type: "photo" | "signature" }> & {
+  fileId: string;
+  fileVersionId: string;
+};
+export function hasEvidenceFile(item: ExecutionEvidence): item is EvidenceWithFile {
+  return (
+    (item.type === "photo" || item.type === "signature") && !!item.fileId && !!item.fileVersionId
+  );
+}
 export type EvidenceRequirement = z.infer<typeof evidenceRequirementSchema>;
 export type WorkOrderExecutionDetail = z.infer<typeof workOrderExecutionDetailSchema>;
 export const executionOpenApi = Object.fromEntries(

@@ -9,7 +9,6 @@ import {
   Comparator,
   EvidenceReading,
   EvidenceLot,
-  EvidenceSignature,
 } from "@ice24/ui";
 import {
   workOrderSchema,
@@ -23,6 +22,8 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
+import { ExecutionSignature, type SignatureFile } from "./execution-signature";
+import { DictationButton, DictationNotice } from "./dictation";
 import { EvidencePhoto } from "./evidence-photo";
 import { DownloadOrder } from "../sync/download-order";
 import { withOrigin } from "../navigation/deep-links";
@@ -94,7 +95,7 @@ function describeValue(
             order.definition.evidenceRules.requirements?.find(
               (r) => r.code === item.requirementCode,
             )?.label ?? "Foto de evidencia";
-          return `${label}: ${item.type === "photo" ? "archivo adjunto" : item.type === "reading" ? `${item.value} ${item.unit}` : item.type === "signature" ? `Confirmado por ${item.name}` : item.value}`;
+          return `${label}: ${item.type === "photo" ? "archivo adjunto" : item.type === "reading" ? `${item.value} ${item.unit}` : item.type === "signature" ? `Recibió ${item.name}${item.jobTitle ? " · " + item.jobTitle : ""}${item.fileId ? " · Firma dibujada adjunta" : ""}` : item.value}`;
         })
         .join("; ") || "Sin evidencia"
     );
@@ -152,6 +153,8 @@ export function ExecutionScreen({
     onSave: () => Promise<void>;
     saveStatus: string;
     photoPending: boolean;
+    persistSignature: (file: File) => Promise<SignatureFile>;
+    signaturePreview: (id: string) => ReactNode;
     onEditField: (field: string) => void;
     renderPhoto: (
       code: string,
@@ -187,7 +190,7 @@ export function ExecutionScreen({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [pendingPhotos, setPendingPhotos] = useState<Record<string, boolean>>({});
-  const reportPhotoPending = useCallback((code: string, pending: boolean) => {
+  const reportPending = useCallback((code: string, pending: boolean) => {
     setPendingPhotos((current) => ({ ...current, [code]: pending }));
   }, []);
   const [reason, setReason] = useState("");
@@ -202,8 +205,8 @@ export function ExecutionScreen({
   const comparison = detail.revisions.find((r) => r.id === comparisonId);
   const attempt = useRef<{ payload: string; key: string } | null>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
-  const photosPending = Object.values(pendingPhotos).some(Boolean) || !!local?.photoPending;
-  useUnsavedChanges(dirty || photosPending);
+  const evidencePending = Object.values(pendingPhotos).some(Boolean) || !!local?.photoPending;
+  useUnsavedChanges(dirty || evidencePending);
   const editing = mode === "execute" || (mode === "review" && reviewAction === "correct");
   const authorized =
     mode === "review" ? detail.canReview || detail.canRequestCorrection : detail.canExecute;
@@ -245,6 +248,16 @@ export function ExecutionScreen({
     if (local) local.onChange(currentData.current);
     setDirty(!local);
   };
+  const canDictate = editing && !blocked;
+  const dictation = (field: (typeof textFields)[number]["key"] | "followup") =>
+    canDictate && (
+      <DictationButton
+        label={textFields.find((f) => f.key === field)?.label ?? "Seguimiento"}
+        value={data[field]}
+        limit={field === "followup" ? 4000 : 8000}
+        onChange={(text) => update({ [field]: text })}
+      />
+    );
   function evidence(value: ExecutionEvidence, append = false) {
     update({
       evidence: [
@@ -434,7 +447,7 @@ export function ExecutionScreen({
           <select
             id="review-action"
             value={reviewAction}
-            disabled={blocked || photosPending}
+            disabled={blocked || evidencePending}
             onChange={(e) => setReviewAction(e.target.value)}
           >
             {detail.canReview && (
@@ -474,14 +487,17 @@ export function ExecutionScreen({
         aria-describedby={!authorized ? "execution-readonly" : undefined}
       >
         <legend>Registro de ejecución</legend>
+        {canDictate && <DictationNotice />}
         <GuidedExecutionSection
           field="diagnosis"
+          dictation={dictation("diagnosis")}
           data={data}
           definition={order.definition}
           onChange={update}
         ></GuidedExecutionSection>
         <GuidedExecutionSection
           field="activitiesPerformed"
+          dictation={dictation("activitiesPerformed")}
           data={data}
           definition={order.definition}
           onChange={update}
@@ -512,6 +528,7 @@ export function ExecutionScreen({
         </GuidedExecutionSection>
         <GuidedExecutionSection
           field="tests"
+          dictation={dictation("tests")}
           data={data}
           definition={order.definition}
           onChange={update}
@@ -590,17 +607,24 @@ export function ExecutionScreen({
                     />
                   )}
                   {r.type === "signature" && (
-                    <EvidenceSignature
+                    <ExecutionSignature
+                      code={r.code}
                       label={r.label}
-                      value={entry?.type === "signature" ? entry.name : ""}
+                      value={entry?.type === "signature" ? entry : undefined}
+                      disabled={!editing || blocked}
+                      machineId={order.machineId}
+                      contextId={contextId}
+                      csrfToken={csrfToken}
                       onInvalidate={remove}
-                      onConfirm={(name) =>
-                        evidence({
-                          type: "signature",
-                          requirementCode: r.code,
-                          name,
-                          confirmed: true,
-                        })
+                      onChange={evidence}
+                      onPending={reportPending}
+                      persistLocal={local?.persistSignature}
+                      preview={
+                        entry?.type === "signature" &&
+                        entry.fileId === entry.fileVersionId &&
+                        entry.fileId
+                          ? local?.signaturePreview(entry.fileId)
+                          : null
                       }
                     />
                   )}
@@ -610,6 +634,7 @@ export function ExecutionScreen({
         </GuidedExecutionSection>
         <GuidedExecutionSection
           field="recommendation"
+          dictation={dictation("recommendation")}
           data={data}
           definition={order.definition}
           onChange={update}
@@ -707,10 +732,12 @@ export function ExecutionScreen({
           Seguimiento{data.result !== "conforming" ? " *" : ""}
           <textarea
             id="followup"
+            maxLength={4000}
             value={data.followup}
             onChange={(e) => update({ followup: e.target.value })}
           />
         </label>
+        {dictation("followup")}
       </fieldset>
       {editing &&
         (mode === "review" ? detail.canReview : detail.canExecute) &&
@@ -739,7 +766,7 @@ export function ExecutionScreen({
                     contextId={contextId}
                     csrfToken={csrfToken}
                     onVerified={(e) => evidence(e, true)}
-                    onPending={reportPhotoPending}
+                    onPending={reportPending}
                   />
                 ),
               )}
@@ -846,7 +873,7 @@ export function ExecutionScreen({
             "Requisitos de ejecución completos"
           )}
           {dirty && " · Guarda los cambios antes de revisar el cierre."}
-          {photosPending && " · Espera la verificación de las fotos."}
+          {evidencePending && " · Espera la verificación de las evidencias."}
         </p>
         <div className="execution-actions" aria-describedby="execution-blocking">
           {done && (
@@ -860,7 +887,7 @@ export function ExecutionScreen({
                 <Button
                   icon="save"
                   loading={busy}
-                  disabled={blocked || photosPending}
+                  disabled={blocked || evidencePending}
                   onClick={async () => {
                     if (!local) {
                       await send("execution", data);
@@ -889,12 +916,12 @@ export function ExecutionScreen({
                 <Button
                   icon="check-circle"
                   variant="secondary"
-                  disabled={blocked || photosPending}
+                  disabled={blocked || evidencePending}
                   onClick={local.onReview}
                 >
                   Revisar cierre
                 </Button>
-              ) : blocked || photosPending ? (
+              ) : blocked || evidencePending ? (
                 <Button
                   icon="check-circle"
                   variant="secondary"
@@ -915,7 +942,7 @@ export function ExecutionScreen({
               icon="check-circle"
               loading={busy}
               disabled={
-                blocked || photosPending || !assessment.complete || !detail.revisions.length
+                blocked || evidencePending || !assessment.complete || !detail.revisions.length
               }
               onClick={() =>
                 send("transitions", {
@@ -938,7 +965,7 @@ export function ExecutionScreen({
               loading={busy}
               disabled={
                 blocked ||
-                photosPending ||
+                evidencePending ||
                 reason.trim().length < 5 ||
                 (reviewAction === "correct" && !assessment.complete)
               }

@@ -17,6 +17,7 @@ import {
   ticketIdSchema,
   type WorkOrder,
   workOrderExecutionSchema,
+  hasEvidenceFile,
   workOrderExecutionDetailSchema,
   workOrderReviewSchema,
   offlinePurgeReportSchema,
@@ -431,7 +432,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
               "Selecciona una versión disponible y todos los campos de la combinación.",
             );
           }
-          if (execution.evidence.some((e) => e.type === "photo")) this.assertEvidenceAccess(tx);
+          if (execution.evidence.some(hasEvidenceFile)) this.assertEvidenceAccess(tx);
           const closed = order.state !== "in_progress";
           const closing = closed || conflict.local.action === "close";
           const revision = await appendExecution(
@@ -667,7 +668,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
     return this.run(request, "execute", async (tx) => {
       const order = await this.get(tx, data.orderId, true, true);
       await this.assertExecutor(tx, order);
-      if (data.execution.evidence.some((e) => e.type === "photo")) this.assertEvidenceAccess(tx);
+      if (data.execution.evidence.some(hasEvidenceFile)) this.assertEvidenceAccess(tx);
       const lease = (
         await tx.client.query<{ state: string; valid: boolean }>(
           "select state,expires_at>now() as valid from maintenance.work_order_offline_leases where id=$1 and order_id=$2 and account_id=$3 and user_id=$4 and device_id=$5 for update",
@@ -1201,7 +1202,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
           assessment.missing.push({
             field: "evidence",
             message:
-              "Hay fotos pendientes de verificación o no disponibles. Revisa su estado antes de cerrar.",
+              "Hay evidencias pendientes de verificación o no disponibles. Revisa su estado antes de cerrar.",
           });
         }
       }
@@ -1239,7 +1240,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
     return this.run(request, "execute", async (tx) => {
       const current = await this.get(tx, id, true);
       await this.assertExecutor(tx, current);
-      if (data.evidence.some((e) => e.type === "photo")) this.assertEvidenceAccess(tx);
+      if (data.evidence.some(hasEvidenceFile)) this.assertEvidenceAccess(tx);
       return this.replay(tx, request, `execution:${id}`, data, async () => {
         if (current.rowVersion !== version || current.state !== "in_progress")
           throw new ConflictException("La orden cambió o no está en atención.");
@@ -1301,8 +1302,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
         const latest = (await executionHistory(tx.client, tx.subject.membershipAccountId, id))[0];
         if (!latest || latest.kind !== "draft")
           throw new ConflictException("Guarda un nuevo borrador de ejecución antes de cerrar.");
-        if (latest.execution.evidence.some((e) => e.type === "photo"))
-          this.assertEvidenceAccess(tx);
+        if (latest.execution.evidence.some(hasEvidenceFile)) this.assertEvidenceAccess(tx);
         const revision = await appendExecution(
           tx.client,
           tx.subject.membershipAccountId,

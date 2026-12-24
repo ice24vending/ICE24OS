@@ -98,7 +98,7 @@ export const demoExecutionDefinition = {
       { code: "lot", label: "Lote del filtro", type: "lot" as const, required: true, minimum: 1 },
       {
         code: "signature",
-        label: "Nombre de quien confirma",
+        label: "Firma de quien recibe",
         type: "signature" as const,
         required: true,
         minimum: 1,

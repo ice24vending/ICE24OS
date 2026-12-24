@@ -6,7 +6,7 @@ import {
 } from "../../../apps/private-web/src/server/demo/state";
 import { UI_QUALITY } from "../../visual/review-page";
 import { seriousViolations } from "../accessibility/axe";
-import { demoIds, demoUserId } from "../../../apps/private-web/src/server/demo/fixtures";
+import { demoIds } from "../../../apps/private-web/src/server/demo/fixtures";
 import { demoGuidedExecutionDefinition } from "../../../apps/private-web/src/server/demo/work-order-fixtures";
 import { fillGuidedExecution, expectGuidedExecutionRetained } from "./guided-execution-flow";
 export async function offlineFieldFlow(
@@ -19,6 +19,7 @@ export async function offlineFieldFlow(
     intermittent?: boolean;
     stopAfterQueue?: boolean;
     guided?: boolean;
+    drawn?: boolean;
   } = {},
 ) {
   const context = page.context();
@@ -84,8 +85,34 @@ export async function offlineFieldFlow(
   await page.getByLabel("Inspeccionar el filtro", { exact: false }).check();
   await page.getByLabel("Temperatura de salida (°C)").fill("2");
   await page.getByLabel("Lote del filtro").fill("LOT-OFFLINE");
-  await page.getByLabel("Nombre de quien confirma").fill("Ana Torres");
-  await page.getByRole("button", { name: "Confirmo la ejecución" }).click();
+  await page.getByLabel("Nombre de quien recibe").fill("Luz Prado");
+  await page.getByLabel("Puesto de quien recibe").fill("Encargada");
+  if (options.drawn) {
+    const canvas = page.getByRole("img", { name: /Dibujo opcional/ });
+    const draw = async (endY: number) => {
+      await canvas.scrollIntoViewIfNeeded();
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.move(box.x + 20, box.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 82, box.y + endY, { steps: 8 });
+      await page.mouse.up();
+      await page.getByRole("button", { name: "Guardar firma dibujada" }).click();
+      await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+      await expect(
+        page.getByText("Firma guardada en este dispositivo. Pendiente de subir y verificar."),
+      ).toBeVisible();
+      await expect(page.getByRole("img", { name: "Firma guardada de quien recibe" })).toBeVisible();
+      await expect(canvas).toHaveCount(0);
+    };
+    await draw(15);
+    await page.getByRole("button", { name: "Volver a firmar" }).click();
+    await expect(page.getByLabel("Nombre de quien recibe")).toHaveValue("Luz Prado");
+    await expect(page.getByLabel("Puesto de quien recibe")).toHaveValue("Encargada");
+    await expect(page.getByText(/Firma anterior retirada/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmar sin dibujo" })).toBeEnabled();
+    await expect(page.getByText("Borrar firma")).toHaveCount(0);
+    await draw(55);
+  } else await page.getByRole("button", { name: "Confirmar sin dibujo" }).click();
   const png = await page.evaluate(() => {
     const c = document.createElement("canvas");
     c.width = c.height = 20;
@@ -116,6 +143,13 @@ export async function offlineFieldFlow(
   await onStep?.("3. Recargar sin red: el trabajo sigue guardado");
   await expect(page.getByLabel("Lote del filtro")).toHaveValue("LOT-OFFLINE");
   await expect(page.getByLabel("Temperatura de salida (°C)")).toHaveValue("2");
+  if (options.drawn) {
+    await expect(page.getByRole("img", { name: "Firma guardada de quien recibe" })).toBeVisible();
+    await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+    await expect(
+      page.getByText("Firma guardada en este dispositivo. Pendiente de subir y verificar."),
+    ).toBeVisible();
+  }
   if (guided) await expectGuidedExecutionRetained(page, guided);
   const overflow = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
@@ -139,61 +173,11 @@ export async function offlineFieldFlow(
   await expect(
     page.getByText("Cierre guardado en este dispositivo.", { exact: false }),
   ).toBeVisible();
-  const hashes = new Map<string, string>();
   if (options.stopAfterQueue) return;
   let count = 0,
     closes = 0;
-  await context.route("**/api/files/upload-sessions", (route) =>
-    route.fulfill({
-      json: {
-        fileId: demoIds.job(9700 + ++count),
-        uploadUrl: `${baseURL}/fixture-private-upload`,
-        method: "PUT",
-        requiredHeaders: { "content-type": "image/jpeg" },
-        uploadToken: "a".repeat(43),
-        expiresAt: "2030-11-02T16:00:00.000Z",
-        maximumSizeBytes: 10485760,
-      },
-    }),
-  );
-  await context.route("**/fixture-private-upload", (route) =>
-    route.fulfill({ status: 200, body: "" }),
-  );
-  await context.route("**/api/files/*/complete", async (route) => {
-    const r = route.request();
-    const f = await new Request(r.url(), {
-      method: "POST",
-      headers: r.headers(),
-      body: new Uint8Array(r.postDataBuffer()!),
-    }).formData();
-    hashes.set(r.url().split("/").at(-2)!, String(f.get("sha256")));
-    await route.fulfill({ json: {} });
-  });
-  await context.route(/\/api\/files\/[0-9a-f-]+$/, (route) => {
-    const fileId = route.request().url().split("/").at(-1)!;
-    return route.fulfill({
-      json: {
-        id: fileId,
-        currentVersionId: demoIds.job(9800 + count),
-        ownerAccountId: demoIds.account(1),
-        fileName: "foto.jpg",
-        mediaType: "image/jpeg",
-        sizeBytes: 100,
-        sha256: hashes.get(fileId),
-        purpose: "equipment_evidence",
-        relatedResource: { type: "machine", id: demoIds.machine(1) },
-        visibility: "private",
-        status: "available",
-        audit: {
-          createdAt: UI_QUALITY.demoNow,
-          updatedAt: UI_QUALITY.demoNow,
-          createdBy: demoUserId("technician"),
-          rowVersion: 2,
-        },
-      },
-    });
-  });
   page.on("request", (r) => {
+    if (r.url().endsWith("/api/files/upload-sessions")) count++;
     if (r.url().endsWith("/api/synchronization/operations")) closes++;
   });
   if (options.lostResponse) {
@@ -250,6 +234,10 @@ export async function offlineFieldFlow(
       await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
       await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();
       await expectGuidedExecutionRetained(page, guided);
+      if (options.drawn) {
+        await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+        await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
+      }
       await expect(page.getByRole("heading", { name: "Versiones conservadas" })).toBeVisible();
     }
     return;
@@ -257,12 +245,18 @@ export async function offlineFieldFlow(
   await expect(page.getByText("Cierre sincronizado.", { exact: false })).toBeVisible({
     timeout: 45_000,
   });
-  expect(count).toBe(2);
+  expect(count).toBe(options.drawn ? 3 : 2);
+  if (options.drawn) await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
   expect(closes).toBe(options.lostResponse ? 2 : 1);
   expect(await seriousViolations(page)).toEqual([]);
   await page.goto(new URL(`/maintenance/work-orders/${id}`, baseURL).href);
   await expect(page.getByText("Completado", { exact: true }).first()).toBeVisible();
   await onStep?.("6. Completado: una sola ejecución registrada");
+  if (options.drawn) {
+    await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
+    await expect(page.getByText("Firmado por Luz Prado, Encargada · 10:00")).toBeVisible();
+    await expect(page.getByText("Firma subida y verificada.")).toBeVisible();
+  }
   if (guided) {
     await page.goto(new URL(`/maintenance/work-orders/${id}/review`, baseURL).href);
     await expect(page.locator('main:visible[data-page-ready="true"]')).toBeVisible();

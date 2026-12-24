@@ -1249,6 +1249,16 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "vacio", label: "Sin ejecución", demo: { maintenance: "empty" } },
     ],
   })),
+  ...["pendiente", "confirmada", "dictado"].map((state): ReviewRoute => ({
+    id: "field-" + state,
+    section: "maintenance",
+    title: state === "dictado" ? "Dictado de notas" : "Firma de quien recibe · " + state,
+    path: "Storybook · Firma y dictado",
+    storybook: "field-controls--" + state,
+    review:
+      "Confirmación de recepción con puesto, dibujo opcional y aviso de privacidad del dictado.",
+    states: [normal],
+  })),
   ...[
     "disponible",
     "sin-conexion",

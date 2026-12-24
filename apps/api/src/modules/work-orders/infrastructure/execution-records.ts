@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   executionRevisionSchema,
+  hasEvidenceFile,
   workOrderExecutionSchema,
   type WorkOrder,
   type WorkOrderExecution,
@@ -24,8 +25,12 @@ export async function verifyExecutionFiles(
   data: WorkOrderExecution,
   closing: boolean,
 ) {
+  const seen = new Set<string>();
   for (const evidence of data.evidence) {
-    if (evidence.type !== "photo") continue;
+    if (!hasEvidenceFile(evidence)) continue;
+    if (seen.has(evidence.fileId))
+      throw new BadRequestException("No reutilices un archivo en varias evidencias.");
+    seen.add(evidence.fileId);
     const row = (
       await client.query<{
         status: string;
@@ -43,7 +48,9 @@ export async function verifyExecutionFiles(
       !["VERIFYING", "AVAILABLE"].includes(row.status) ||
       ["INFECTED", "FAILED"].includes(row.scan_status)
     )
-      throw new BadRequestException("Foto no válida para esta máquina o versión.");
+      throw new BadRequestException("Evidencia no válida para esta máquina o versión.");
+    if (evidence.type === "signature" && row.sha256 !== evidence.sha256)
+      throw new BadRequestException("La firma no coincide con el archivo verificado.");
     if (
       closing &&
       (row.status !== "AVAILABLE" ||
@@ -52,7 +59,7 @@ export async function verifyExecutionFiles(
         !row.available_at ||
         row.storage_zone !== "PRIVATE_ORIGINAL")
     )
-      throw new ConflictException("Una foto sigue en verificación. Espera antes de cerrar.");
+      throw new ConflictException("Una evidencia sigue en verificación. Espera antes de cerrar.");
   }
 }
 
@@ -82,7 +89,7 @@ export async function appendExecution(
     [id, accountId, order.id, kind, actorId, reason, JSON.stringify(data)],
   );
   for (const evidence of data.evidence)
-    if (evidence.type === "photo")
+    if (hasEvidenceFile(evidence))
       await client.query(
         "insert into maintenance.execution_files(revision_id,file_id,file_version_id) values($1,$2,$3)",
         [id, evidence.fileId, evidence.fileVersionId],

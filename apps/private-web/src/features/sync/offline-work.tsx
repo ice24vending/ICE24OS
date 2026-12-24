@@ -20,17 +20,60 @@ import {
   readLocalOrder,
   readLocalExecution,
   saveLocalDraft,
+  saveLocalEvidenceFile,
   queueLocalClosure,
   localMetadata,
 } from "./local-orders";
 import { synchronizeLocal } from "./synchronize";
-import { LocalPhoto } from "./local-photo";
+import { LocalPhoto, LocalThumbnail } from "./local-photo";
 import { ExecutionScreen } from "../work-orders/execution-screen";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import "@ice24/ui/styles.css";
 import "../work-orders/execution.css";
 import "../maintenance/tickets.css";
 import "./offline-work.css";
+
+function LocalSignaturePreview({
+  packet,
+  id,
+  operation,
+}: {
+  packet: OfflineOrderPackage;
+  id: string;
+  operation: PendingOperation | undefined;
+}) {
+  // The pending list is initially empty and excludes completed uploads.
+  const [uploaded, setUploaded] = useState(false);
+  useEffect(() => {
+    if (operation) return;
+    let active = true;
+    void offlineDb.pendingOperations
+      .get(id)
+      .then((row) => {
+        if (active && row?.accountId === packet.accountId && row.userId === packet.userId)
+          setUploaded(row.state === "loaded");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [id, operation, packet.accountId, packet.userId]);
+  return (
+    <>
+      <LocalThumbnail owner={packet} id={id} label="Firma guardada de quien recibe" />
+      <LiveRegion>
+        {uploaded
+          ? "Firma subida y verificada."
+          : operation?.state === "synchronizing"
+            ? "Subiendo la firma…"
+            : !operation || operation.state === "pending"
+              ? "Firma guardada en este dispositivo. Pendiente de subir y verificar."
+              : "No se pudo subir la firma. Revisa la sincronización."}
+      </LiveRegion>
+    </>
+  );
+}
+
 function OfflineEditor({
   packet,
   initial,
@@ -50,6 +93,7 @@ function OfflineEditor({
   const photoPending = Object.values(pendingPhotos).some(Boolean);
   const writes = useRef(Promise.resolve());
   const latestDraft = useRef(initial);
+  const savedDraft = useRef(initial);
   const revision = useRef(0);
   useUnsavedChanges(Boolean(saving || saveError || photoPending));
   useEffect(() => {
@@ -134,7 +178,12 @@ function OfflineEditor({
     const current = ++revision.current;
     setSaving(true);
     setMessage("Guardando en este dispositivo…");
-    writes.current = writes.current.catch(() => undefined).then(() => saveLocalDraft(packet, data));
+    writes.current = writes.current
+      .catch(() => undefined)
+      .then(async () => {
+        await saveLocalDraft(packet, data, savedDraft.current);
+        savedDraft.current = data;
+      });
     void writes.current.then(
       () => {
         if (revision.current === current) {
@@ -230,7 +279,7 @@ function OfflineEditor({
         {operations.map((op) => (
           <article key={op.id}>
             <p>
-              {op.action === "work-order-photo" ? "Foto" : "Cierre de orden"} ·{" "}
+              {op.action === "work-order-photo" ? "Imagen" : "Cierre de orden"} ·{" "}
               {
                 {
                   pending: "Pendiente",
@@ -319,6 +368,15 @@ function OfflineEditor({
             await queueLocalClosure(packet, data);
             setMessage("Cierre pendiente de sincronizar.");
           },
+          persistSignature: (file) => saveLocalEvidenceFile(packet, file),
+          signaturePreview: (id) => (
+            <LocalSignaturePreview
+              key={id}
+              packet={packet}
+              id={id}
+              operation={operations.find((op) => op.id === id)}
+            />
+          ),
           renderPhoto: (code, label, onVerified, evidence) => (
             <LocalPhoto
               packet={packet}

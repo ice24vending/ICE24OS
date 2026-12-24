@@ -8,6 +8,12 @@ import { cx, type StatusTone } from "./shared.js";
  * drop, sync…) live in the same set.
  */
 const PATHS = {
+  microphone: (
+    <>
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+    </>
+  ),
   component: <path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />,
   cartridge: (
     <>
