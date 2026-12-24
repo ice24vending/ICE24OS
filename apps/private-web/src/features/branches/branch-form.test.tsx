@@ -8,8 +8,68 @@ import { FailureError } from "../../components/system-state/failure";
 import { hasUnsavedChanges } from "../context/unsaved-changes";
 afterEach(cleanup);
 describe("branch form", () => {
+  it("submits empty coordinates as null and keeps the leading zero", async () => {
+    const send = vi.fn().mockResolvedValue(branch);
+    render(<BranchForm client={{ get: vi.fn(), send }} backHref="/branches" onSaved={vi.fn()} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/^Nombre/), "Centro");
+    await user.type(screen.getByLabelText(/^Dirección/), "Calle 1");
+    const postal = screen.getByLabelText("Código postal");
+    expect(postal.getAttribute("inputmode")).toBe("numeric");
+    await user.type(postal, "0123");
+    const submit = screen.getByRole("button", { name: "Crear sucursal" });
+    await user.click(submit);
+    await waitFor(() => expect(document.activeElement).toBe(postal));
+    expect(send).not.toHaveBeenCalled();
+    await user.type(postal, "4");
+    await user.click(submit);
+    expect(send).toHaveBeenCalledWith(
+      "branches",
+      expect.objectContaining({
+        postalCode: "01234",
+        latitude: null,
+        longitude: null,
+      }),
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+  it.each(["Latitud", "Longitud"])(
+    "focuses missing %s and clears the complete pair",
+    async (label) => {
+      const send = vi.fn().mockResolvedValue(branch);
+      const stored = { ...branch, data: { ...branch.data, postalCode: "01234" } };
+      render(
+        <BranchForm
+          branch={stored}
+          client={{ get: vi.fn(), send }}
+          backHref="/branches"
+          onSaved={vi.fn()}
+        />,
+      );
+      const user = userEvent.setup();
+      const missing = screen.getByLabelText(label);
+      await user.clear(missing);
+      const save = screen.getByRole("button", { name: "Guardar cambios" });
+      await user.click(save);
+      await waitFor(() => expect(document.activeElement).toBe(missing));
+      expect(screen.getByText(/deja ambos campos vacíos\.$/)).toBeTruthy();
+      expect(send).not.toHaveBeenCalled();
+      await user.clear(screen.getByLabelText(label === "Latitud" ? "Longitud" : "Latitud"));
+      await user.clear(screen.getByLabelText("Código postal"));
+      await user.click(save);
+      expect(send).toHaveBeenCalledWith(
+        `branches/${branch.id}`,
+        { postalCode: "", latitude: null, longitude: null },
+        expect.objectContaining({ method: "PATCH" }),
+      );
+    },
+  );
   it("reviews the current version without replacing the draft and retries only changed fields", async () => {
-    const newer = { ...branch, row_version: 4, data: { ...branch.data, city: "Guadalupe" } };
+    const newer = {
+      ...branch,
+      row_version: 4,
+      data: { ...branch.data, city: "Guadalupe", postalCode: "00123" },
+    };
     const send = vi
       .fn()
       .mockRejectedValueOnce(
@@ -26,6 +86,7 @@ describe("branch form", () => {
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     await user.click(await screen.findByRole("button", { name: "Revisar versión actual" }));
     expect(await screen.findByText("Guadalupe")).toBeTruthy();
+    expect(screen.getByText("00123").previousElementSibling?.textContent).toBe("Código postal");
     await user.click(screen.getByRole("button", { name: "Continuar con mis cambios" }));
     expect((screen.getByLabelText("Notas") as HTMLTextAreaElement).value).toBe(
       "Entrega por la puerta sur",

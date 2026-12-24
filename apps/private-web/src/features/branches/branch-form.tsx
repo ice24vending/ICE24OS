@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { branchInputSchema, type BranchInput, type BranchOverview } from "@ice24/contracts";
 import { Banner, Button, ButtonLink, Card, Checkbox, Dialog, TextArea, TextField } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
@@ -33,6 +33,7 @@ export function BranchForm({
   const { canWrite, online, markReadOnly } = useAccountAccess();
   const receipt = useRef({ body: "", key: "" });
   const formRef = useRef<HTMLFormElement>(null);
+  const locationHelp = useId();
   const data = branch?.data;
   useUnsavedChanges(dirty);
   // Editing an existing branch replaces «Editar»: start at the first field (UXD-15, N5). Only on
@@ -49,8 +50,8 @@ export function BranchForm({
     const values = Object.fromEntries(form);
     const parsed = branchInputSchema.safeParse({
       ...values,
-      latitude: Number(values.latitude),
-      longitude: Number(values.longitude),
+      latitude: values.latitude === "" ? null : Number(values.latitude),
+      longitude: values.longitude === "" ? null : Number(values.longitude),
       referenceTemperature:
         values.referenceTemperature === "" ? null : Number(values.referenceTemperature),
       ownerPhonePublic: form.has("ownerPhonePublic"),
@@ -59,7 +60,10 @@ export function BranchForm({
       const next = Object.fromEntries(
         parsed.error.issues.map((issue) => [
           String(issue.path[0]),
-          "Revisa este valor y sus límites.",
+          (issue.code === "custom" && ["latitude", "longitude"].includes(String(issue.path[0]))) ||
+          issue.path[0] === "postalCode"
+            ? issue.message
+            : "Revisa este valor y sus límites.",
         ]),
       );
       setErrors(next);
@@ -70,9 +74,10 @@ export function BranchForm({
     }
     const body: Partial<BranchInput> = branch
       ? Object.fromEntries(
-          Object.entries(parsed.data).filter(
-            ([key, value]) => value !== data?.[key as keyof BranchInput],
-          ),
+          Object.entries(parsed.data).filter(([key, value]) => {
+            const original = branch.data[key as keyof BranchInput];
+            return value !== original && !(value === "" && original === undefined);
+          }),
         )
       : parsed.data;
     if (branch && Object.keys(body).length === 0) {
@@ -160,6 +165,7 @@ export function BranchForm({
                         name: "Nombre",
                         code: "Código",
                         address: "Dirección",
+                        postalCode: "Código postal",
                         city: "Ciudad",
                         state: "Entidad federativa",
                         notes: "Notas",
@@ -179,7 +185,7 @@ export function BranchForm({
                     ? value
                       ? "Sí"
                       : "No"
-                    : String(value ?? "Sin capturar")}
+                    : String(value === "" || value == null ? "Sin capturar" : value)}
                 </dd>
               </div>
             ))}
@@ -204,8 +210,43 @@ export function BranchForm({
             {text("name", "Nombre", true)}
             {text("code", "Código", false, 40)}
             {text("address", "Dirección", true, 1000)}
+            <TextField
+              label="Código postal"
+              name="postalCode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              help="Opcional. Escribe cinco dígitos."
+              defaultValue={data?.postalCode ?? ""}
+              error={errors.postalCode}
+            />
             {text("city", "Ciudad")}
             {text("state", "Entidad federativa")}
+            <p id={locationHelp} className="branches-location-help">
+              Si no tienes las coordenadas, deja ambos campos vacíos. La sucursal quedará como
+              «Ubicación pendiente».
+            </p>
+            <TextField
+              label="Latitud"
+              name="latitude"
+              type="number"
+              step="any"
+              min={-90}
+              max={90}
+              aria-describedby={locationHelp}
+              defaultValue={data?.latitude ?? ""}
+              error={errors.latitude}
+            />
+            <TextField
+              label="Longitud"
+              name="longitude"
+              type="number"
+              step="any"
+              min={-180}
+              max={180}
+              aria-describedby={locationHelp}
+              defaultValue={data?.longitude ?? ""}
+              error={errors.longitude}
+            />
             <TextField
               label="Zona horaria"
               name="timezone"
@@ -227,28 +268,6 @@ export function BranchForm({
         <Card title="Datos complementarios">
           <div className="branches-fields">
             {text("schedule", "Horario de atención", false, 1000)}
-            <TextField
-              label="Latitud"
-              name="latitude"
-              type="number"
-              step="any"
-              min={-90}
-              max={90}
-              required
-              defaultValue={data?.latitude ?? ""}
-              error={errors.latitude}
-            />
-            <TextField
-              label="Longitud"
-              name="longitude"
-              type="number"
-              step="any"
-              min={-180}
-              max={180}
-              required
-              defaultValue={data?.longitude ?? ""}
-              error={errors.longitude}
-            />
             <TextField
               label="Temperatura de referencia"
               name="referenceTemperature"

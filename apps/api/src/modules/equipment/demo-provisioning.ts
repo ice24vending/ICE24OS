@@ -15,8 +15,9 @@ export async function provisionDemoEquipment(
     const data = branchInputSchema.parse({
       name: `Datos ficticios · Sucursal ${branchIndex + 1}`,
       address: "Dirección ficticia de demostración",
-      latitude: 19.4,
-      longitude: -99.1,
+      postalCode: branchIndex === 0 ? "01234" : "01235",
+      latitude: branchIndex === 0 ? 19.4 : null,
+      longitude: branchIndex === 0 ? -99.1 : null,
       timezone: "America/Mexico_City",
       schedule: "09:00–17:00",
       publicPhone: "",

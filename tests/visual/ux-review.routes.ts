@@ -1693,6 +1693,13 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "sucursales-pendiente",
+    title: "Sucursales · Ubicación pendiente",
+    path: `/branches/${DEMO_ACCOUNTS.polar.branches[1]!.id}`,
+    review: "Cumbres conserva sus máquinas y su código postal sin coordenadas.",
+    states: [normal],
+  },
+  {
     id: "configuracion-cuenta",
     title: "Configuración de cuenta",
     path: "/account",

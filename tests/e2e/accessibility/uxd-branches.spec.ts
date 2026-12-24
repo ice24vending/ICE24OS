@@ -180,6 +180,90 @@ test.describe("UXD-30 · Directorio", () => {
     );
   });
 });
+test.describe("UXD-37A · Ubicación de sucursales", () => {
+  test("guarda sin coordenadas, valida con teclado y permite añadir y borrar el punto", async ({
+    page,
+  }) => {
+    await open(page, "/branches/new");
+    await page.getByLabel(/^Nombre/).fill("Sucursal sin punto");
+    await page.getByLabel(/^Dirección/).fill("Calle de prueba 1");
+    const postal = page.getByLabel("Código postal");
+    await page.keyboard.press("Tab");
+    await expect(postal).toBeFocused();
+    await postal.fill("00123");
+    await postal.press("Enter");
+    const location = page.getByRole("region", { name: "Ubicación", exact: true });
+    const pending = location.getByText("Ubicación pendiente");
+    await expect(pending).toBeVisible();
+    await expect(location.getByText("00123")).toBeVisible();
+    const edit = page.getByRole("button", { name: "Editar", exact: true });
+    await edit.press("Enter");
+    const latitude = page.getByLabel("Latitud");
+    const longitude = page.getByLabel("Longitud");
+    await expect(latitude).toHaveValue("");
+    await expect(longitude).toHaveValue("");
+    await latitude.fill("0");
+    await latitude.press("Enter");
+    await expect(longitude).toBeFocused();
+    await expect(longitude).toHaveAccessibleDescription(
+      /Escribe la latitud y la longitud o deja ambos campos vacíos/,
+    );
+    await longitude.fill("0");
+    await longitude.press("Enter");
+    await expect(location.getByText("0, 0", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(location.getByText("0, 0", { exact: true })).toBeVisible();
+    await edit.press("Enter");
+    await postal.clear();
+    await latitude.clear();
+    await longitude.clear();
+    await longitude.press("Enter");
+    await expect(pending).toBeVisible();
+    await expect(location.getByText("00123")).toHaveCount(0);
+  });
+
+  for (const width of [320, 360, 390, 768, 1280, 1440, 1920]) {
+    test(`busca por código postal y muestra la dirección larga a ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      if (width < 768) await page.getByRole("button", { name: /^Filtros/ }).click();
+      const search = page.getByRole("searchbox", { name: "Buscar sucursales" });
+      await search.fill("01231");
+      await search.press("Enter");
+      await expect(page.locator(".branches-table tbody tr")).toHaveCount(1);
+      await page.getByRole("link", { name: "Ver sucursal Cumbres", exact: true }).press("Enter");
+      const location = page.getByRole("region", { name: "Ubicación", exact: true });
+      await expect(location.getByText("Ubicación pendiente")).toBeVisible();
+      await expect(location.getByText("01231")).toBeVisible();
+      await expect(page.locator(".branches-columns h2")).toHaveText([
+        "Máquinas de la sucursal",
+        "Próximos mantenimientos",
+        "Responsable y contacto",
+        "Ubicación",
+        "Datos administrativos",
+      ]);
+      await page.getByRole("button", { name: "Editar", exact: true }).press("Enter");
+      await expect(page.getByLabel(/^Nombre/)).toBeFocused();
+      const address = "Calle de prueba " + "A".repeat(900);
+      await page.getByLabel(/^Dirección/).fill(address);
+      if (width === 1280)
+        await page.evaluate(() => {
+          document.documentElement.style.zoom = "2";
+        });
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      await expect.poll(fits).toBe(true);
+      await page.getByRole("button", { name: "Guardar cambios" }).press("Enter");
+      await expect(location.getByText(address)).toBeVisible();
+      await expect.poll(fits).toBe(true);
+      const machineTable = page
+        .getByRole("region", { name: "Máquinas de la sucursal" })
+        .locator(".ids-table__scroll");
+      expect(await machineTable.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+  }
+});
+
 test.describe("UXD-02 · Sucursales", () => {
   for (const size of [
     { width: 375, zoom: 1 },

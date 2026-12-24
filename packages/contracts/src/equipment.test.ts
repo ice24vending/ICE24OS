@@ -2,12 +2,73 @@ import { describe, expect, it } from "vitest";
 import {
   accountDetailsSchema,
   branchInputSchema,
+  branchOverviewPageSchema,
   branchUpdateSchema,
   activityInputSchema,
   approvalInputSchema,
   machineMetadataSchema,
   machineOverviewSchema,
 } from "./equipment.js";
+describe("branch locations", () => {
+  const input = {
+    name: "Centro",
+    address: "Dirección de prueba",
+    timezone: "America/Mexico_City",
+    schedule: "",
+    publicPhone: "",
+    ownerPhonePublic: false,
+    referenceTemperature: null,
+  };
+  const pending = { latitude: null, longitude: null };
+  it("preserves five digits, allows clearing and rejects other postal codes", () => {
+    for (const postalCode of ["01234", ""]) {
+      expect(branchInputSchema.parse({ ...input, postalCode }).postalCode).toBe(postalCode);
+      expect(branchUpdateSchema.parse({ postalCode })).toEqual({ postalCode });
+    }
+    for (const postalCode of ["1234", "123456", "12a45", " 01234", 12345, null]) {
+      expect(branchInputSchema.safeParse({ ...input, postalCode }).success).toBe(false);
+      expect(branchUpdateSchema.safeParse({ postalCode }).success).toBe(false);
+    }
+  });
+  it("normalizes missing coordinates only on complete records and preserves zero", () => {
+    expect(branchInputSchema.parse(input)).toEqual({ ...input, ...pending });
+    for (const pair of [
+      pending,
+      { latitude: 0, longitude: 0 },
+      { latitude: -90, longitude: 180 },
+    ]) {
+      expect(branchInputSchema.parse({ ...input, ...pair })).toEqual({ ...input, ...pair });
+      expect(branchUpdateSchema.parse(pair)).toEqual(pair);
+    }
+    expect(branchUpdateSchema.parse({ latitude: 0 })).toEqual({ latitude: 0 });
+    expect(branchUpdateSchema.parse({ longitude: null })).toEqual({ longitude: null });
+  });
+  it("checks both coordinates even when stripping unknown directory keys", () => {
+    const row = {
+      id: "b0000000-0000-4000-8000-000000000001",
+      account_id: "a0000000-0000-4000-8000-000000000001",
+      status: "active",
+      row_version: 1,
+      machineCounts: {},
+      responsible: "",
+    };
+    expect(
+      branchOverviewPageSchema.parse([{ ...row, data: { ...input, extra: true } }])[0]!.data,
+    ).toEqual({ ...input, ...pending });
+    for (const pair of [
+      { latitude: 0 },
+      { longitude: 0 },
+      { latitude: null, longitude: 1 },
+      { latitude: 1, longitude: null },
+      { latitude: 0, longitude: -181 },
+    ]) {
+      const data = { ...input, ...pair };
+      expect(branchInputSchema.safeParse(data).success).toBe(false);
+      expect(branchOverviewPageSchema.safeParse([{ ...row, data }]).success).toBe(false);
+    }
+  });
+});
+
 describe("Phase 4 input boundaries", () => {
   it("validates nullable maintenance dates and nonnegative integer ticket totals", () => {
     const row = {
