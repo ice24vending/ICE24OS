@@ -716,7 +716,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         let page = owner.page;
         await openMachine(page, m1);
         await tab(page, "Componentes");
-        // UXD-29: the origin lives in «Ver detalle», present but folded.
+        // UXD-36A: the template origin is secondary text in the Procedencia column.
         await page
           .getByText("Fábrica (plantilla del modelo)")
           .first()
@@ -735,7 +735,12 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await create.getByRole("button", { name: "Crear y agregar a la máquina" }).click();
         await page.getByText(/Componente propio creado y agregado/).waitFor();
         await page.getByText("Filtro UV", { exact: true }).first().waitFor();
-        await page.getByText("Propio de la cuenta").first().waitFor({ state: "attached" });
+        // UXD-36A: an own component reads «Propio» in its Procedencia column.
+        await page
+          .getByRole("row", { name: /Filtro UV/ })
+          .getByText("Propio", { exact: true })
+          .first()
+          .waitFor();
 
         await tab(page, "Frecuencias y alertas");
         await page.getByRole("heading", { name: "Componente propio: Filtro UV" }).waitFor();
@@ -946,7 +951,7 @@ describe("TASK-F4-22 components and frequencies UI and backfill", () => {
         await openMachine(page, m1);
         await tab(page, "Componentes");
         await page.getByText(/Modo consulta: tu rol puede ver/).waitFor();
-        // UXD-29: the origin lives in «Ver detalle», present but folded.
+        // UXD-36A: the template origin is secondary text in the Procedencia column.
         await page
           .getByText("Fábrica (plantilla del modelo)")
           .first()

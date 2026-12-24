@@ -1093,6 +1093,14 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "ticket-with-order",
+    section: "maintenance",
+    title: "Ticket con orden de trabajo",
+    path: "/maintenance/tickets/70000000-0000-4000-8000-000000000385",
+    review: "Enlace a la orden en la cabecera y tarjeta con el técnico y el folio.",
+    states: [normal],
+  },
+  {
     id: "ticket-order-origin",
     section: "maintenance",
     title: "Ticket desde orden",

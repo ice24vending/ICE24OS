@@ -19,6 +19,8 @@ import { demoApiResponse } from "../../server/demo/api";
 import { defaultDemoState } from "../../server/demo/state";
 import { DEMO_PERSONAS, ROLE_PERMISSIONS, type DemoPersonaKey } from "../../server/demo/personas";
 const id = "70000000-0000-4000-8000-000000000384";
+const linkedTicketId = "70000000-0000-4000-8000-000000000385";
+const workOrderId = "10000000-0000-4000-8000-0000000007dd";
 const props = { id, contextId: "context", csrfToken: "csrf", permissions: ROLE_PERMISSIONS.OW };
 beforeEach(() => {
   vi.stubGlobal(
@@ -153,11 +155,13 @@ describe("ticket detail", () => {
       expect(!!screen.queryByRole("link", { name: "Asignar técnico" })).toBe(
         ["owner", "admin"].includes(persona),
       );
+      expect(screen.queryByRole("link", { name: "Ver orden de trabajo" })).toBeNull();
+      expect(screen.getByText("Este ticket todavía no tiene una orden de trabajo.")).toBeTruthy();
       if (["owner", "admin"].includes(persona)) {
-        expect(screen.getByRole("link", { name: "Asignar técnico" }).id).toBe("fila-new-order");
-        expect(
-          screen.getByRole("link", { name: "Asignar técnico" }).hasAttribute("data-row-link"),
-        ).toBe(true);
+        const assign = screen.getByRole("link", { name: "Asignar técnico" });
+        expect(assign.closest("header")).toBeTruthy();
+        expect(assign.id).toBe("fila-new-order");
+        expect(assign.hasAttribute("data-row-link")).toBe(true);
       }
       expect(screen.getAllByRole("main")).toHaveLength(1);
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -166,22 +170,36 @@ describe("ticket detail", () => {
       );
     },
   );
-  it("hides writing in read-only mode and links to the current work-order route", async () => {
-    access.canWrite = false;
-    render(<TicketDetailScreen {...props} id="70000000-0000-4000-8000-000000000385" />);
+  it.each([
+    { canWrite: false, online: true },
+    { canWrite: true, online: false },
+  ])("keeps the order link available with %o", async (mode) => {
+    Object.assign(access, mode);
+    render(<TicketDetailScreen {...props} id={linkedTicketId} />);
     await loaded();
     expect(screen.queryByRole("button", { name: "Guardar diagnóstico" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Ver orden de trabajo" }).getAttribute("href")).toMatch(
-      /^\/maintenance\/work-orders\/[0-9a-f-]+\?desde=/,
-    );
+    expect(
+      screen.getByRole("link", { name: "Ver orden de trabajo" }).closest("header"),
+    ).toBeTruthy();
     expect(screen.getByText("Atención iniciada")).toBeTruthy();
+  });
+  it("shows neither action for a linked order without permission to read it", async () => {
+    const permissions = props.permissions.filter(
+      (permission) => permission !== "maintenance.orders-read",
+    );
+    render(<TicketDetailScreen {...props} id={linkedTicketId} permissions={permissions} />);
+    await loaded();
+    expect(screen.getByText("Asignado a Ana Torres")).toBeTruthy();
+    expect(screen.getByText("OT-000014")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Ver orden de trabajo" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
   });
   it("keeps one top return and carries a nested origin and focus target to the order", async () => {
     const origin =
       "/maintenance/tickets?priority=high&vista=bloques&cuenta=account&sucursal=branch";
     navigation.query = new URLSearchParams({ desde: origin }).toString();
-    render(<TicketDetailScreen {...props} id="70000000-0000-4000-8000-000000000385" />);
+    render(<TicketDetailScreen {...props} id={linkedTicketId} />);
     await loaded();
     expect(screen.getAllByRole("link", { name: /^Volver a / })).toHaveLength(1);
     const back = new URL(
@@ -191,12 +209,16 @@ describe("ticket detail", () => {
     expect(back.searchParams.get("cuenta")).toBe("account");
     expect(back.searchParams.get("vista")).toBe("bloques");
     const order = screen.getByRole("link", { name: "Ver orden de trabajo" });
-    expect(order.hasAttribute("data-row-link")).toBe(true);
-    expect(order.id).toMatch(/^fila-/);
-    const nested = new URL(
-      new URL(order.getAttribute("href")!, "https://ice24.invalid").searchParams.get("desde")!,
-      "https://ice24.invalid",
+    expect(order.closest("header")).toBe(
+      screen.getByRole("heading", { level: 1 }).closest("header"),
     );
+    expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
+    expect(order.hasAttribute("data-row-link")).toBe(true);
+    expect(order.id).toBe(`fila-${workOrderId}`);
+    const href = new URL(order.getAttribute("href")!, "https://ice24.invalid");
+    expect(href.pathname).toBe(`/maintenance/work-orders/${workOrderId}`);
+    const nested = new URL(href.searchParams.get("desde")!, "https://ice24.invalid");
+    expect(nested.pathname).toBe(`/maintenance/tickets/${linkedTicketId}`);
     expect(nested.searchParams.get("desde")).toBe(origin);
   });
   it("falls back safely for an invalid direct origin", async () => {

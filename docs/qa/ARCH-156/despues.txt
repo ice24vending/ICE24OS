@@ -1,0 +1,626 @@
+### 5000 - mediana
+Limit  (cost=9.56..614.83 rows=26 width=56) (actual time=0.544..11.177 rows=26 loops=1)
+  Buffers: shared hit=616
+  ->  Nested Loop Left Join  (cost=9.56..38653.73 rows=1660 width=56) (actual time=0.543..11.170 rows=26 loops=1)
+        Buffers: shared hit=616
+        ->  Nested Loop Left Join  (cost=9.15..26083.78 rows=1660 width=431) (actual time=0.474..10.311 rows=26 loops=1)
+              Buffers: shared hit=486
+              ->  Nested Loop  (cost=8.86..19969.33 rows=1660 width=136) (actual time=0.459..10.159 rows=26 loops=1)
+                    Buffers: shared hit=408
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..5909.13 rows=1660 width=113) (actual time=0.431..9.426 rows=26 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Filter: files.file_visible(id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[])
+                          Rows Removed by Filter: 6
+                          Buffers: shared hit=304
+                    ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.027..0.027 rows=1 loops=26)
+                          Buffers: shared hit=104
+                          ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.026..0.026 rows=1 loops=26)
+                                Sort Key: file_bindings.created_at
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=104
+                                ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.023..0.023 rows=1 loops=26)
+                                      Index Cond: (file_object_id = f.id)
+                                      Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                      Buffers: shared hit=104
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..3.68 rows=1 width=311) (actual time=0.005..0.005 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..4.37 rows=1 width=51) (actual time=0.005..0.005 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.003 rows=1 loops=7)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=7
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.003 rows=1 loops=19)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=19
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.635 ms
+Execution Time: 11.321 ms
+
+### 5000 - ausente
+Limit  (cost=9.56..630.27 rows=26 width=56) (actual time=19.615..19.617 rows=0 loops=1)
+  Buffers: shared hit=37121
+  ->  Nested Loop  (cost=9.56..59454.12 rows=2490 width=56) (actual time=19.613..19.615 rows=0 loops=1)
+        Buffers: shared hit=37121
+        ->  Nested Loop Left Join  (cost=1.12..30395.82 rows=2490 width=443) (actual time=19.613..19.614 rows=0 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.original_filename, s.original_filename))::text ~~* '%zzz%'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 5000
+              Buffers: shared hit=37121
+              ->  Nested Loop Left Join  (cost=0.70..14195.42 rows=4979 width=408) (actual time=0.028..9.622 rows=5000 loops=1)
+                    Buffers: shared hit=17121
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..4664.38 rows=4979 width=113) (actual time=0.016..1.269 rows=5000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Buffers: shared hit=2121
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..1.91 rows=1 width=311) (actual time=0.001..0.001 rows=1 loops=5000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=15000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..2.99 rows=1 width=51) (actual time=0.001..0.001 rows=1 loops=5000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=20000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (never executed)
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (never executed)
+                    Sort Key: file_bindings.created_at
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (never executed)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (never executed)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (never executed)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.533 ms
+Execution Time: 19.736 ms
+
+### 5000 - pocas
+Limit  (cost=9.56..630.27 rows=26 width=56) (actual time=0.865..27.106 rows=6 loops=1)
+  Buffers: shared hit=37223
+  ->  Nested Loop  (cost=9.56..59454.12 rows=2490 width=56) (actual time=0.864..27.103 rows=6 loops=1)
+        Buffers: shared hit=37223
+        ->  Nested Loop Left Join  (cost=1.12..30395.82 rows=2490 width=443) (actual time=0.802..26.878 rows=6 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.original_filename, s.original_filename))::text ~~* '%escaso%'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 4994
+              Buffers: shared hit=37193
+              ->  Nested Loop Left Join  (cost=0.70..14195.42 rows=4979 width=408) (actual time=0.036..11.981 rows=5000 loops=1)
+                    Buffers: shared hit=17121
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..4664.38 rows=4979 width=113) (actual time=0.023..1.634 rows=5000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Buffers: shared hit=2121
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..1.91 rows=1 width=311) (actual time=0.002..0.002 rows=1 loops=5000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=15000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..2.99 rows=1 width=51) (actual time=0.002..0.002 rows=1 loops=5000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=20000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.009 rows=1 loops=6)
+              Buffers: shared hit=24
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=6)
+                    Sort Key: file_bindings.created_at
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=24
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=6)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                          Buffers: shared hit=24
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.003 rows=1 loops=2)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=2
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.003 rows=1 loops=4)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=4
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.881 ms
+Execution Time: 27.290 ms
+
+### 5000 - tipo
+Limit  (cost=9.56..630.27 rows=26 width=56) (actual time=0.550..19.690 rows=7 loops=1)
+  Buffers: shared hit=37228
+  ->  Nested Loop  (cost=9.56..59454.12 rows=2490 width=56) (actual time=0.549..19.687 rows=7 loops=1)
+        Buffers: shared hit=37228
+        ->  Nested Loop Left Join  (cost=1.12..30395.82 rows=2490 width=443) (actual time=0.461..19.431 rows=7 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.media_type, s.media_type))::text = 'application/pdf'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 4993
+              Buffers: shared hit=37193
+              ->  Nested Loop Left Join  (cost=0.70..14195.42 rows=4979 width=408) (actual time=0.032..9.287 rows=5000 loops=1)
+                    Buffers: shared hit=17121
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..4664.38 rows=4979 width=113) (actual time=0.016..1.242 rows=5000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Buffers: shared hit=2121
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..1.91 rows=1 width=311) (actual time=0.001..0.001 rows=1 loops=5000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=15000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..2.99 rows=1 width=51) (actual time=0.001..0.001 rows=1 loops=5000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=20000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.007..0.008 rows=1 loops=7)
+              Buffers: shared hit=28
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.007..0.007 rows=1 loops=7)
+                    Sort Key: file_bindings.created_at
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=28
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.004..0.005 rows=1 loops=7)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                          Buffers: shared hit=28
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=2)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=2
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=5)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=5
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.603 ms
+Execution Time: 19.846 ms
+
+### 5000 - alcance
+Limit  (cost=9.56..722.52 rows=26 width=56) (actual time=0.865..15.069 rows=26 loops=1)
+  Buffers: shared hit=1065
+  ->  Nested Loop Left Join  (cost=9.56..68288.83 rows=2490 width=56) (actual time=0.864..15.060 rows=26 loops=1)
+        Buffers: shared hit=1065
+        ->  Nested Loop Left Join  (cost=9.15..52872.63 rows=2490 width=431) (actual time=0.782..13.913 rows=26 loops=1)
+              Buffers: shared hit=935
+              ->  Nested Loop  (cost=8.86..48106.15 rows=2490 width=136) (actual time=0.757..13.653 rows=26 loops=1)
+                    Buffers: shared hit=857
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..4664.38 rows=4979 width=113) (actual time=0.035..0.169 rows=128 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Buffers: shared hit=57
+                    ->  Subquery Scan on b  (cost=8.44..8.71 rows=1 width=23) (actual time=0.105..0.105 rows=0 loops=128)
+                          Filter: CASE WHEN (lower((b.entity_type)::text) = 'machine'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[]) ELSE false END
+                          Rows Removed by Filter: 1
+                          Buffers: shared hit=800
+                          ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=128)
+                                Buffers: shared hit=512
+                                ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=128)
+                                      Sort Key: file_bindings.created_at
+                                      Sort Method: quicksort  Memory: 25kB
+                                      Buffers: shared hit=512
+                                      ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=128)
+                                            Index Cond: (file_object_id = f.id)
+                                            Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                            Buffers: shared hit=512
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..1.91 rows=1 width=311) (actual time=0.008..0.008 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..2.99 rows=1 width=51) (actual time=0.006..0.006 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.003..0.003 rows=1 loops=26)
+                Filter: ((id = b.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=26
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (never executed)
+                Filter: ((id = b.entity_id) AND (account_id = f.account_id))
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (b.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.772 ms
+Execution Time: 15.327 ms
+
+### 5000 - auditoria
+Limit  (cost=1892.00..1893.03 rows=1 width=88) (actual time=3.347..3.349 rows=0 loops=1)
+  Buffers: shared hit=200
+  ->  Result  (cost=1892.00..1893.03 rows=1 width=88) (actual time=3.345..3.347 rows=0 loops=1)
+        Buffers: shared hit=200
+        ->  Sort  (cost=1892.00..1892.00 rows=1 width=400) (actual time=3.345..3.346 rows=0 loops=1)
+              Sort Key: events.occurred_at_utc DESC, events.id DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=200
+              ->  Bitmap Heap Scan on events  (cost=270.01..1891.99 rows=1 width=400) (actual time=3.338..3.338 rows=0 loops=1)
+                    Recheck Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                    Filter: (((branch_id = ANY ('{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[])) OR (machine_id = ANY ('{}'::uuid[]))) AND (((operation)::text ~~* '%zzz%'::text) OR ((entity_type)::text ~~* '%zzz%'::text) OR ((operation)::text = ANY ('{}'::text[])) OR ((entity_type)::text = ANY ('{}'::text[]))))
+                    Rows Removed by Filter: 5000
+                    Heap Blocks: exact=140
+                    Buffers: shared hit=200
+                    ->  Bitmap Index Scan on audit_events_account_time  (cost=0.00..270.00 rows=5012 width=0) (actual time=0.221..0.221 rows=5000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Buffers: shared hit=60
+        SubPlan 1
+          ->  Seq Scan on users u  (cost=0.00..1.01 rows=1 width=7) (never executed)
+                Filter: (id = events.actor_user_id)
+Planning Time: 0.170 ms
+Execution Time: 3.478 ms
+
+### 5000 - lista
+Limit  (cost=9.56..614.83 rows=26 width=56) (actual time=0.464..8.541 rows=26 loops=1)
+  Buffers: shared hit=616
+  ->  Nested Loop Left Join  (cost=9.56..38653.73 rows=1660 width=56) (actual time=0.463..8.536 rows=26 loops=1)
+        Buffers: shared hit=616
+        ->  Nested Loop Left Join  (cost=9.15..26083.78 rows=1660 width=431) (actual time=0.419..7.851 rows=26 loops=1)
+              Buffers: shared hit=486
+              ->  Nested Loop  (cost=8.86..19969.33 rows=1660 width=136) (actual time=0.409..7.737 rows=26 loops=1)
+                    Buffers: shared hit=408
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..5909.13 rows=1660 width=113) (actual time=0.386..7.262 rows=26 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000005000'::uuid)
+                          Filter: files.file_visible(id, '00000000-0000-4000-8000-000000005000'::uuid, false, '{9cc888c3-ea8a-4cb0-8301-e6ab1093c36b}'::uuid[], '{}'::uuid[])
+                          Rows Removed by Filter: 6
+                          Buffers: shared hit=304
+                    ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.017..0.017 rows=1 loops=26)
+                          Buffers: shared hit=104
+                          ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.012..0.012 rows=1 loops=26)
+                                Sort Key: file_bindings.created_at
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=104
+                                ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.004..0.004 rows=1 loops=26)
+                                      Index Cond: (file_object_id = f.id)
+                                      Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                      Buffers: shared hit=104
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..3.68 rows=1 width=311) (actual time=0.004..0.004 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..4.37 rows=1 width=51) (actual time=0.003..0.003 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.001..0.002 rows=1 loops=7)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=7
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.001..0.002 rows=1 loops=19)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=19
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.719 ms
+Execution Time: 8.677 ms
+
+### 50000 - mediana
+Limit  (cost=9.56..400.58 rows=26 width=56) (actual time=0.667..11.615 rows=26 loops=1)
+  Buffers: shared hit=617
+  ->  Nested Loop Left Join  (cost=9.56..250771.03 rows=16674 width=56) (actual time=0.665..11.608 rows=26 loops=1)
+        Buffers: shared hit=617
+        ->  Nested Loop Left Join  (cost=9.15..175262.72 rows=16674 width=431) (actual time=0.594..10.543 rows=26 loops=1)
+              Buffers: shared hit=487
+              ->  Nested Loop  (cost=8.86..162135.47 rows=16674 width=136) (actual time=0.576..10.391 rows=26 loops=1)
+                    Buffers: shared hit=409
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..20906.69 rows=16674 width=113) (actual time=0.542..10.063 rows=26 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Filter: files.file_visible(id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[])
+                          Rows Removed by Filter: 6
+                          Buffers: shared hit=305
+                    ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.011..0.011 rows=1 loops=26)
+                          Buffers: shared hit=104
+                          ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.009..0.010 rows=1 loops=26)
+                                Sort Key: file_bindings.created_at
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=104
+                                ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.006..0.006 rows=1 loops=26)
+                                      Index Cond: (file_object_id = f.id)
+                                      Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                      Buffers: shared hit=104
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.79 rows=1 width=311) (actual time=0.005..0.005 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..1.33 rows=1 width=51) (actual time=0.005..0.005 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.003..0.004 rows=1 loops=7)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=7
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=19)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=19
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.662 ms
+Execution Time: 11.812 ms
+
+### 50000 - ausente
+Limit  (cost=9.56..397.69 rows=26 width=56) (actual time=205.314..205.318 rows=0 loops=1)
+  Buffers: shared hit=371186
+  ->  Nested Loop  (cost=9.56..373353.43 rows=25010 width=56) (actual time=205.313..205.316 rows=0 loops=1)
+        Buffers: shared hit=371186
+        ->  Nested Loop Left Join  (cost=1.12..81486.73 rows=25010 width=443) (actual time=205.312..205.313 rows=0 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.original_filename, s.original_filename))::text ~~* '%zzz%'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 50000
+              Buffers: shared hit=371186
+              ->  Nested Loop Left Join  (cost=0.70..31782.72 rows=50021 width=408) (actual time=0.043..100.386 rows=50000 loops=1)
+                    Buffers: shared hit=171186
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..8401.44 rows=50021 width=113) (actual time=0.024..13.417 rows=50000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Buffers: shared hit=21186
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.47 rows=1 width=311) (actual time=0.001..0.001 rows=1 loops=50000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=150000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..0.73 rows=1 width=51) (actual time=0.001..0.001 rows=1 loops=50000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=200000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (never executed)
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (never executed)
+                    Sort Key: file_bindings.created_at
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (never executed)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (never executed)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (never executed)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.763 ms
+Execution Time: 205.522 ms
+
+### 50000 - pocas
+Limit  (cost=9.56..397.69 rows=26 width=56) (actual time=0.788..205.698 rows=6 loops=1)
+  Buffers: shared hit=371288
+  ->  Nested Loop  (cost=9.56..373353.43 rows=25010 width=56) (actual time=0.787..205.695 rows=6 loops=1)
+        Buffers: shared hit=371288
+        ->  Nested Loop Left Join  (cost=1.12..81486.73 rows=25010 width=443) (actual time=0.730..205.495 rows=6 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.original_filename, s.original_filename))::text ~~* '%escaso%'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 49994
+              Buffers: shared hit=371258
+              ->  Nested Loop Left Join  (cost=0.70..31782.72 rows=50021 width=408) (actual time=0.031..98.239 rows=50000 loops=1)
+                    Buffers: shared hit=171186
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..8401.44 rows=50021 width=113) (actual time=0.019..13.957 rows=50000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Buffers: shared hit=21186
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.47 rows=1 width=311) (actual time=0.001..0.001 rows=1 loops=50000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=150000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..0.73 rows=1 width=51) (actual time=0.001..0.001 rows=1 loops=50000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=200000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=6)
+              Buffers: shared hit=24
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.007..0.007 rows=1 loops=6)
+                    Sort Key: file_bindings.created_at
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=24
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=6)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                          Buffers: shared hit=24
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.004..0.004 rows=1 loops=2)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=2
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=4)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=4
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.582 ms
+Execution Time: 205.914 ms
+
+### 50000 - tipo
+Limit  (cost=9.56..397.69 rows=26 width=56) (actual time=0.664..163.744 rows=7 loops=1)
+  Buffers: shared hit=371293
+  ->  Nested Loop  (cost=9.56..373353.43 rows=25010 width=56) (actual time=0.663..163.741 rows=7 loops=1)
+        Buffers: shared hit=371293
+        ->  Nested Loop Left Join  (cost=1.12..81486.73 rows=25010 width=443) (actual time=0.598..163.502 rows=7 loops=1)
+              Filter: CASE WHEN ((COALESCE(v.media_type, s.media_type))::text = 'application/pdf'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[]) ELSE false END
+              Rows Removed by Filter: 49993
+              Buffers: shared hit=371258
+              ->  Nested Loop Left Join  (cost=0.70..31782.72 rows=50021 width=408) (actual time=0.034..84.904 rows=50000 loops=1)
+                    Buffers: shared hit=171186
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..8401.44 rows=50021 width=113) (actual time=0.017..12.215 rows=50000 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Buffers: shared hit=21186
+                    ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.47 rows=1 width=311) (actual time=0.001..0.001 rows=1 loops=50000)
+                          Index Cond: (id = f.current_version_id)
+                          Buffers: shared hit=150000
+              ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..0.73 rows=1 width=51) (actual time=0.001..0.001 rows=1 loops=50000)
+                    Index Cond: (file_object_id = f.id)
+                    Buffers: shared hit=200000
+        ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=7)
+              Buffers: shared hit=28
+              ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=7)
+                    Sort Key: file_bindings.created_at
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=28
+                    ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=7)
+                          Index Cond: (file_object_id = f.id)
+                          Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                          Buffers: shared hit=28
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.003 rows=1 loops=2)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=2
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=5)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=5
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.814 ms
+Execution Time: 163.923 ms
+
+### 50000 - alcance
+Limit  (cost=9.56..586.36 rows=26 width=56) (actual time=0.767..10.748 rows=26 loops=1)
+  Buffers: shared hit=1065
+  ->  Nested Loop Left Join  (cost=9.56..554843.83 rows=25010 width=56) (actual time=0.767..10.741 rows=26 loops=1)
+        Buffers: shared hit=1065
+        ->  Nested Loop Left Join  (cost=9.15..456525.16 rows=25010 width=431) (actual time=0.724..9.970 rows=26 loops=1)
+              Buffers: shared hit=935
+              ->  Nested Loop  (cost=8.86..444834.66 rows=25010 width=136) (actual time=0.706..9.814 rows=26 loops=1)
+                    Buffers: shared hit=857
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..8401.44 rows=50021 width=113) (actual time=0.072..0.123 rows=128 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Buffers: shared hit=57
+                    ->  Subquery Scan on b  (cost=8.44..8.71 rows=1 width=23) (actual time=0.075..0.075 rows=0 loops=128)
+                          Filter: CASE WHEN (lower((b.entity_type)::text) = 'machine'::text) THEN files.file_visible(f.id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[]) ELSE false END
+                          Rows Removed by Filter: 1
+                          Buffers: shared hit=800
+                          ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=128)
+                                Buffers: shared hit=512
+                                ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=128)
+                                      Sort Key: file_bindings.created_at
+                                      Sort Method: quicksort  Memory: 25kB
+                                      Buffers: shared hit=512
+                                      ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.003..0.004 rows=1 loops=128)
+                                            Index Cond: (file_object_id = f.id)
+                                            Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                            Buffers: shared hit=512
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.47 rows=1 width=311) (actual time=0.005..0.005 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..0.73 rows=1 width=51) (actual time=0.004..0.004 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=26)
+                Filter: ((id = b.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=26
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (never executed)
+                Filter: ((id = b.entity_id) AND (account_id = f.account_id))
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (b.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.542 ms
+Execution Time: 10.886 ms
+
+### 50000 - auditoria
+Limit  (cost=2559.27..2560.30 rows=1 width=88) (actual time=26.100..26.102 rows=0 loops=1)
+  Buffers: shared hit=1528
+  ->  Result  (cost=2559.27..2560.30 rows=1 width=88) (actual time=26.099..26.100 rows=0 loops=1)
+        Buffers: shared hit=1528
+        ->  Sort  (cost=2559.27..2559.27 rows=1 width=400) (actual time=26.098..26.099 rows=0 loops=1)
+              Sort Key: events.occurred_at_utc DESC, events.id DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=1528
+              ->  Seq Scan on events  (cost=0.00..2559.26 rows=1 width=400) (actual time=26.091..26.092 rows=0 loops=1)
+                    Filter: (((branch_id = ANY ('{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[])) OR (machine_id = ANY ('{}'::uuid[]))) AND (account_id = '00000000-0000-4000-8000-000000050000'::uuid) AND (((operation)::text ~~* '%zzz%'::text) OR ((entity_type)::text ~~* '%zzz%'::text) OR ((operation)::text = ANY ('{}'::text[])) OR ((entity_type)::text = ANY ('{}'::text[]))))
+                    Rows Removed by Filter: 55000
+                    Buffers: shared hit=1528
+        SubPlan 1
+          ->  Seq Scan on users u  (cost=0.00..1.01 rows=1 width=7) (never executed)
+                Filter: (id = events.actor_user_id)
+Planning Time: 0.222 ms
+Execution Time: 26.199 ms
+
+### 50000 - lista
+Limit  (cost=9.56..400.58 rows=26 width=56) (actual time=0.629..10.036 rows=26 loops=1)
+  Buffers: shared hit=617
+  ->  Nested Loop Left Join  (cost=9.56..250771.03 rows=16674 width=56) (actual time=0.628..10.030 rows=26 loops=1)
+        Buffers: shared hit=617
+        ->  Nested Loop Left Join  (cost=9.15..175262.72 rows=16674 width=431) (actual time=0.541..9.226 rows=26 loops=1)
+              Buffers: shared hit=487
+              ->  Nested Loop  (cost=8.86..162135.47 rows=16674 width=136) (actual time=0.522..9.107 rows=26 loops=1)
+                    Buffers: shared hit=409
+                    ->  Index Scan using file_objects_account_cursor on file_objects f  (cost=0.41..20906.69 rows=16674 width=113) (actual time=0.482..8.828 rows=26 loops=1)
+                          Index Cond: (account_id = '00000000-0000-4000-8000-000000050000'::uuid)
+                          Filter: files.file_visible(id, '00000000-0000-4000-8000-000000050000'::uuid, false, '{8ff00fb5-a120-4f12-9fbe-cd062af5095d}'::uuid[], '{}'::uuid[])
+                          Rows Removed by Filter: 6
+                          Buffers: shared hit=305
+                    ->  Limit  (cost=8.44..8.45 rows=1 width=31) (actual time=0.009..0.009 rows=1 loops=26)
+                          Buffers: shared hit=104
+                          ->  Sort  (cost=8.44..8.45 rows=1 width=31) (actual time=0.008..0.008 rows=1 loops=26)
+                                Sort Key: file_bindings.created_at
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=104
+                                ->  Index Scan using file_bindings_file on file_bindings  (cost=0.41..8.43 rows=1 width=31) (actual time=0.005..0.005 rows=1 loops=26)
+                                      Index Cond: (file_object_id = f.id)
+                                      Filter: ((binding_role)::text = 'ORIGINAL'::text)
+                                      Buffers: shared hit=104
+              ->  Index Scan using file_versions_pkey on file_versions v  (cost=0.29..0.79 rows=1 width=311) (actual time=0.004..0.004 rows=1 loops=26)
+                    Index Cond: (id = f.current_version_id)
+                    Buffers: shared hit=78
+        ->  Index Scan using upload_sessions_file_object_id_key on upload_sessions s  (cost=0.41..1.33 rows=1 width=51) (actual time=0.003..0.003 rows=1 loops=26)
+              Index Cond: (file_object_id = f.id)
+              Buffers: shared hit=104
+        SubPlan 1
+          ->  Seq Scan on machines m  (cost=0.00..1.07 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=7)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=7
+        SubPlan 2
+          ->  Seq Scan on branches br  (cost=0.00..1.06 rows=1 width=32) (actual time=0.001..0.002 rows=1 loops=19)
+                Filter: ((id = file_bindings.entity_id) AND (account_id = f.account_id))
+                Rows Removed by Filter: 3
+                Buffers: shared hit=19
+        SubPlan 3
+          ->  Result  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                One-Time Filter: (file_bindings.entity_id = f.account_id)
+                ->  Seq Scan on accounts a  (cost=0.00..1.03 rows=1 width=13) (never executed)
+                      Filter: (id = f.account_id)
+Planning:
+  Buffers: shared hit=39
+Planning Time: 0.572 ms
+Execution Time: 10.314 ms

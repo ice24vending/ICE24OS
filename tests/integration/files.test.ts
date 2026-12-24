@@ -535,6 +535,38 @@ describe("F5-08 pre-authorized direct uploads, confirmation and temporary reads"
     },
   );
 
+  it("paginates filtered branch files without counting matches outside the scope", async () => {
+    reset();
+    await issue({
+      fileName: "serie-oculta.png",
+      relatedResource: { type: "branch", id: otherBranch },
+    });
+    const older = await issue({ fileName: "serie-uno.png" });
+    const pdf = await issue({ fileName: "serie-dos.pdf", mediaType: "application/pdf" });
+    const newer = await issue({ fileName: "serie-tres.png" });
+    const shared = await issue({ fileName: "serie-compartida.png" });
+    await pool!.query(
+      "insert into files.file_bindings(file_object_id,entity_type,entity_id,binding_role) values($1,'BRANCH',$2,'REFERENCE')",
+      [shared.fileId, otherBranch],
+    );
+
+    accountWide = false;
+    branchIds = new Set([branch]);
+    const list = async (query: string) =>
+      filePageSchema.strict().parse(await (await call(`files?${query}`)).json());
+    const all = await list("limit=3");
+    expect(all.items.map((item) => item.id)).toEqual([newer.fileId, pdf.fileId, older.fileId]);
+
+    const filters = "name=SERIE-&mediaType=image%2Fpng&scope=branch&status=pending&limit=1";
+    const first = await list(filters);
+    expect(first.items).toEqual([all.items[0]]);
+    expect(first.nextCursor).not.toBeNull();
+    const last = await list(`${filters}&cursor=${first.nextCursor}`);
+    expect(last.items).toEqual([all.items[2]]);
+    expect(last.nextCursor).toBeNull();
+    expect(await list("name=serie-oculta")).toMatchObject({ items: [], nextCursor: null });
+  });
+
   it("names the bound account or branch only inside the file's account (N6)", async () => {
     reset();
     const accountFile = await issue({
