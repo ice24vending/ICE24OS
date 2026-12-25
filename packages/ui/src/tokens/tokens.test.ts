@@ -57,6 +57,7 @@ describe("semantic tokens (F6-02)", () => {
       "action",
       "focus",
       "status",
+      "component",
       "overlay",
     ]);
   });

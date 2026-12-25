@@ -3,6 +3,14 @@ import { randomUUID } from "node:crypto";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { EquipmentDatabase } from "../../apps/api/src/modules/equipment/equipment.database.js";
+import { MachineComponentsStore } from "../../apps/api/src/modules/equipment/machine-components.store.js";
+import { TransfersStore } from "../../apps/api/src/modules/equipment/transfers.store.js";
+import { MachinesStore } from "../../apps/api/src/modules/equipment/machines.store.js";
+import { machineComponentsSchema, type WorkOrder } from "@ice24/contracts";
+import { processDomainEvents } from "../../apps/worker/src/processors/domain-events.js";
+import { processScheduleBatch } from "../../apps/worker/src/processors/scheduling.js";
+import { scheduleRecalcConsumer } from "../../apps/worker/src/processors/schedule-recalc.js";
 import { IdentityStore } from "../../apps/api/src/modules/identity/identity.store.js";
 import { WorkOrdersStore } from "../../apps/api/src/modules/work-orders/infrastructure/work-orders.store.js";
 import {
@@ -33,6 +41,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
   let identity: IdentityStore;
   let tickets: TicketsStore;
   let orders: WorkOrdersStore;
+  let equipment: EquipmentDatabase;
   const previous = process.env.DATABASE_URL;
   const a = randomUUID(),
     b = randomUUID(),
@@ -83,7 +92,11 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     };
   }
   beforeAll(async () => {
-    container = await new PostgreSqlContainer("postgres:17-alpine").start();
+    const postgres = new PostgreSqlContainer("postgres:17-alpine");
+    if (process.env.ICE24_ORDER_TEST_PORT === "54329")
+      postgres.withExposedPorts({ container: 5432, host: 54329 });
+    container = await postgres.start();
+    if (process.env.ICE24_ORDER_TEST_PORT === "54329") expect(container.getPort()).toBe(54329);
     pool = new Pool({ connectionString: container.getConnectionUri() });
     await pool.query("create role anon; create role authenticated; create role service_role;");
     await pool.query(
@@ -124,12 +137,14 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       "20261104000100_phase7_execution_reviews.sql",
       "20261106000100_phase7_offline_leases.sql",
       "20261108000100_phase7_sync_conflicts.sql",
+      "20261225000100_uxd36b_installed_parts.sql",
     ])
       await pool.query(await migration(name));
     process.env.DATABASE_URL = container.getConnectionUri();
     identity = new IdentityStore();
     tickets = new TicketsStore(identity);
     orders = new WorkOrdersStore(identity);
+    equipment = new EquipmentDatabase(identity);
     await pool.query(
       "insert into identity.accounts(id,name,account_type) values($1,'Synthetic A','COMPANY'),($2,'Synthetic B','COMPANY')",
       [a, b],
@@ -142,6 +157,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       ["owner", a, "OW", "ACCOUNT"],
       ["foreign", b, "OW", "ACCOUNT"],
       ["operator", a, "OP", "BRANCH"],
+      ["outside", a, "OP", "BRANCH"],
       ["technician", a, "TC", "MACHINE"],
       ["technician2", a, "TC", "ACCOUNT"],
       ["reader", a, "AU", "ACCOUNT"],
@@ -170,7 +186,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
           [
             membership,
             scope,
-            scope === "BRANCH" ? branch : null,
+            scope === "BRANCH" ? (name === "outside" ? otherBranch : branch) : null,
             scope === "MACHINE" ? machine : null,
           ],
         );
@@ -196,6 +212,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
         template,
         model,
         JSON.stringify({
+          changeSummary: "Plantilla de integración local",
           systems: [system],
           components: [component],
           activities: [demoOrderDefinition],
@@ -217,11 +234,17 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       );
     }
     await pool.query(
+      `insert into equipment.machine_periods(machine_id,kind,reference_id,valid_from,actor_id,reason)
+      values ($1,'ownership',$2,now()-interval '1 day',$3,'Cuenta de prueba'),($1,'template',$4,now()-interval '1 day',$3,'Plantilla de prueba')`,
+      [machine, a, actors.get("owner")!.user, template],
+    );
+    await pool.query(
       "insert into authz.user_scopes(membership_id,scope_type,machine_id) values($1,'MACHINE',$2)",
       [actors.get("technician")!.membership, machine],
     );
   });
   afterAll(async () => {
+    await equipment?.onModuleDestroy();
     await tickets?.onModuleDestroy();
     await orders?.onModuleDestroy();
     await identity?.onModuleDestroy();
@@ -1558,6 +1581,7 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
     );
     try {
       await expect(orders.list(req(), {})).rejects.toMatchObject({ status: 403 });
+      await expect(orders.usedParts(req(), {})).rejects.toMatchObject({ status: 403 });
     } finally {
       await pool.query("update identity.accounts set disabled_modules='{}' where id=$1", [a]);
     }
@@ -1710,5 +1734,485 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
         actors.get("technician")!.user,
       ]);
     }
+  });
+  describe("UXD-36B · piezas utilizadas", () => {
+    const reason = "Verificación de instalación ficticia";
+    const part = (id: string, lot = "F-01") => ({
+      code: "FILTRO",
+      name: "Filtro ficticio",
+      quantity: 1,
+      unit: "pieza",
+      lot,
+      componentCatalogId: id,
+      installed: true,
+    });
+    const ledger = "maintenance.component_installation_movements";
+    const componentState = async (id: string) =>
+      (
+        await pool.query(
+          `select id,model,installed_on::text,warranty_until::text,status,origin,row_version from equipment.machine_component_configs where machine_id=$1 and component_catalog_id=$2 and valid_to is null`,
+          [machine, id],
+        )
+      ).rows[0];
+    const moves = async (order: WorkOrder) =>
+      (
+        await pool.query(
+          `select * from ${ledger} where order_id=$1 order by created_at,line_number`,
+          [order.id],
+        )
+      ).rows;
+    const history = async (actor = "owner") =>
+      machineComponentsSchema.parse(
+        await new MachinesStore(equipment).detail(req(actor), machine, "components"),
+      ).installations!;
+    async function catalog(account = a, extra: Record<string, unknown> = {}) {
+      const id = randomUUID();
+      await pool.query(
+        `insert into equipment.catalog_entries(id,kind,code,data,scope,account_id) values ($1,'component',$2,$3,'ACCOUNT',$4)`,
+        [
+          id,
+          "FILTER_" + id.slice(0, 8).toUpperCase(),
+          JSON.stringify({ name: "Filtro de demostración", schemaVersion: 1, ...extra }),
+          account,
+        ],
+      );
+      return id;
+    }
+    async function closeParts(id: string, parts = [part(id)]) {
+      const { order, data } = await executionFixture();
+      const execution = { ...data, parts };
+      const saved = await orders.saveExecution(
+        req("technician", order.rowVersion),
+        order.id,
+        execution,
+      );
+      const closed = await orders.transition(req("technician", saved.rowVersion), order.id, {
+        action: "complete",
+      });
+      return { closed, execution };
+    }
+    function review(order: WorkOrder, action = "review", execution?: unknown, key = randomUUID()) {
+      return orders.review(req("owner", order.rowVersion, key), order.id, {
+        action,
+        reason,
+        execution,
+      });
+    }
+
+    it("only approval installs, groups lines, scopes the read models and handles repeated approvals", async () => {
+      const id = await catalog(a, {
+        maintenanceActivity: {
+          code: "FILTRO-UX",
+          name: "Revisar filtro",
+          category: "maintenance",
+          defaultFrequency: { value: 2, unit: "months" },
+          checklist: [{ code: "INSPECT", label: "Revisión", required: true }],
+          evidenceRules: { required: false, minimumFiles: 0 },
+        },
+      });
+      const { closed, execution } = await closeParts(id, [
+        part(id),
+        part(id, "F-02"),
+        { ...part(id, "CONSUMO"), installed: false },
+      ]);
+      expect(await componentState(id)).toBeUndefined();
+      expect(await moves(closed)).toEqual([]);
+      expect((await orders.detail(req(), closed.id)).installationPending).toBe(true);
+      expect((await orders.usedParts(req(), { installed: "true" })).items).toEqual([]);
+      const key = randomUUID();
+      const approved = await review(closed, "review", undefined, key);
+      expect(await review(closed, "review", undefined, key)).toEqual(approved);
+      expect(await review(closed)).toEqual(approved);
+      const repeated = await review(approved);
+      const config = await componentState(id);
+      expect(config).toMatchObject({
+        status: "active",
+        origin: "ACCOUNT_CUSTOM",
+        row_version: 1,
+        warranty_until: null,
+      });
+      expect((await moves(closed)).map((m) => m.lot)).toEqual(["F-01", "F-02"]);
+      expect((await orders.detail(req(), closed.id)).installationPending).toBe(false);
+      const filters = { date: config.installed_on, branchId: branch, machineId: machine };
+      expect(
+        (await orders.usedParts(req("operator"), filters)).items.filter(
+          (row) => row.orderId === closed.id,
+        ),
+      ).toHaveLength(3);
+      expect(
+        (await orders.usedParts(req("reader"), { ...filters, installed: "true" })).items.filter(
+          (row) => row.orderId === closed.id,
+        ),
+      ).toHaveLength(2);
+      for (const query of [
+        { branchId: otherBranch },
+        { machineId: otherMachine },
+        { date: "2000-01-01" },
+      ])
+        expect((await orders.usedParts(req(), query)).items).toEqual([]);
+      for (const actor of ["foreign", "outside"]) {
+        const page = await orders.usedParts(req(actor), filters);
+        expect(page).toMatchObject({ items: [], machines: [], branches: [] });
+        await expect(history(actor)).rejects.toMatchObject({ status: 404 });
+      }
+      expect((await history()).filter((m) => m.orderId === closed.id)).toHaveLength(2);
+      // Reading a newly assigned machine does not grant access to orders from its former branch.
+      await pool.query("update equipment.machines set branch_id=$2 where id=$1", [
+        machine,
+        otherBranch,
+      ]);
+      try {
+        expect(await history("outside")).toEqual([]);
+        expect((await orders.usedParts(req("outside"), {})).items).toEqual([]);
+      } finally {
+        await pool.query("update equipment.machines set branch_id=$2 where id=$1", [
+          machine,
+          branch,
+        ]);
+      }
+      await pool.query("select * from infra.publish_outbox(500)");
+      while (
+        (await processDomainEvents(pool, [scheduleRecalcConsumer], { batchSize: 100 })).received > 0
+      );
+      while ((await processScheduleBatch(pool)) > 0);
+      expect(
+        (
+          await pool.query(
+            "select status from equipment.schedule_jobs where machine_id=$1 and kind='recalc'",
+            [machine],
+          )
+        ).rows,
+      ).toContainEqual({ status: "completed" });
+      expect(
+        (
+          await pool.query(
+            "select id from equipment.scheduled_activities where machine_id=$1 and component_catalog_id=$2 and status='pending'",
+            [machine, id],
+          )
+        ).rowCount,
+      ).toBe(1);
+      const corrected = await review(repeated, "correct", execution);
+      expect(await componentState(id)).toMatchObject({
+        status: "inactive",
+        installed_on: null,
+        row_version: 2,
+      });
+      expect(await moves(closed)).toHaveLength(4);
+      await review(corrected);
+      expect(await componentState(id)).toMatchObject({ status: "active", row_version: 3 });
+      expect(await moves(closed)).toHaveLength(6);
+    });
+
+    it("keeps installation intact when a technician requests a correction", async () => {
+      const id = await catalog();
+      const { closed } = await closeParts(id);
+      const approved = await review(closed);
+      const before = await componentState(id);
+      await orders.review(req("technician", approved.rowVersion), closed.id, {
+        action: "request_correction",
+        reason,
+      });
+      expect(await componentState(id)).toEqual(before);
+      expect(await moves(closed)).toHaveLength(1);
+      expect((await orders.detail(req(), closed.id)).installationPending).toBe(false);
+    });
+
+    it("rejects changes and direct browser access to the ledger", async () => {
+      const result = await pool.query(
+        `select relrowsecurity,has_table_privilege('anon',oid,'select') as anon,
+        has_table_privilege('authenticated',oid,'select,insert') as browser from pg_class where oid=$1::regclass`,
+        [ledger],
+      );
+      expect(result.rows[0]).toEqual({ relrowsecurity: true, anon: false, browser: false });
+      const client = await pool.connect();
+      try {
+        await client.query("begin");
+        await client.query(
+          `grant usage on schema maintenance to authenticated; grant select on ${ledger} to authenticated; set local role authenticated`,
+        );
+        expect((await client.query(`select * from ${ledger}`)).rows).toEqual([]);
+      } finally {
+        await client.query("rollback");
+        client.release();
+      }
+      for (const sql of [
+        `update ${ledger} set lot='otro'`,
+        `delete from ${ledger}`,
+        `truncate ${ledger}`,
+      ])
+        await expect(pool.query(sql)).rejects.toThrow();
+    });
+
+    it.each([true, false])(
+      "restores the initial inactive version in either reversal order, oldest first=%s",
+      async (oldest) => {
+        const id = await catalog();
+        await pool.query(
+          `insert into equipment.machine_component_configs(machine_id,component_catalog_id,origin,status,actor_id,valid_from,reason,model,installed_on,warranty_until)
+       values($1,$2,'ACCOUNT_CUSTOM','inactive',$3,now()-interval '1 day',$4,'M-10','2020-01-02','2021-01-02')`,
+          [machine, id, actors.get("owner")!.user, reason],
+        );
+        const first = await review((await closeParts(id)).closed);
+        expect(await componentState(id)).toMatchObject({
+          status: "active",
+          model: "M-10",
+          warranty_until: null,
+        });
+        const last = await review((await closeParts(id)).closed);
+        const before = await componentState(id);
+        const target = oldest ? first : last;
+        const key = randomUUID();
+        const reopened = await review(target, "reopen", undefined, key);
+        expect(await review(target, "reopen", undefined, key)).toEqual(reopened);
+        if (oldest) expect(await componentState(id)).toEqual(before);
+        else expect(await componentState(id)).toMatchObject({ status: "active", row_version: 4 });
+        await review(oldest ? last : first, "cancel");
+        expect(await componentState(id)).toMatchObject({
+          status: "inactive",
+          model: "M-10",
+          installed_on: "2020-01-02",
+          warranty_until: "2021-01-02",
+        });
+        expect((await moves(target)).map((m) => m.kind)).toEqual(["install", "reverse"]);
+      },
+    );
+
+    it("serializes two simultaneous approvals and preserves a later manual change", async () => {
+      const id = await catalog();
+      const first = await closeParts(id),
+        second = await closeParts(id);
+      const both = await Promise.all([review(first.closed), review(second.closed)]);
+      expect((await componentState(id)).row_version).toBe(2);
+      const manual = await new MachineComponentsStore(equipment).update(
+        req("owner", 2),
+        machine,
+        id,
+        {
+          model: "Manual",
+          installedOn: "2022-06-01",
+          warrantyUntil: "2023-06-01",
+          reason,
+          confirmation: true,
+        },
+      );
+      for (const order of both) await review(order, "cancel");
+      expect((await componentState(id)).id).toBe(manual.id);
+    });
+
+    it.each(["retired", "incompatible"])(
+      "rolls back the whole review when a component becomes %s",
+      async (problem) => {
+        const id = await catalog(),
+          other = await catalog();
+        const { closed } = await closeParts(id, [part(other), part(id)]);
+        if (problem === "retired")
+          await pool.query("update equipment.catalog_entries set status='retired' where id=$1", [
+            id,
+          ]);
+        else
+          await pool.query(
+            "update equipment.catalog_entries set data=data||$2::jsonb where id=$1",
+            [id, JSON.stringify({ compatibleModelIds: [randomUUID()] })],
+          );
+        await expect(review(closed)).rejects.toMatchObject({
+          status: 409,
+          response: {
+            error: { details: { componentConflict: problem, part: "Filtro de demostración" } },
+          },
+        });
+        expect((await orders.execution(req(), closed.id)).reviews).toHaveLength(0);
+        expect(await componentState(other)).toBeUndefined();
+        expect(await moves(closed)).toHaveLength(0);
+      },
+    );
+
+    it("negotiates the catalog and keeps linked drafts safe from clients that cannot round-trip them", async () => {
+      const { order, data } = await executionFixture();
+      const saved = await orders.saveExecution(req("technician", order.rowVersion), order.id, {
+        ...data,
+        parts: [part(component)],
+      });
+      const deviceId = randomUUID();
+      await expect(
+        orders.downloadOffline(req("technician", saved.rowVersion), order.id, { deviceId }),
+      ).rejects.toMatchObject({ status: 409 });
+      const packet = await orders.downloadOffline(req("technician", saved.rowVersion), order.id, {
+        deviceId,
+        includePartCatalog: true,
+      });
+      expect(packet.execution?.parts).toEqual([part(component)]);
+      await orders.releaseOffline(req("owner", packet.order.rowVersion), order.id, { reason });
+    });
+
+    it("validates even a non-installed catalog link at save time", async () => {
+      const id = await catalog(b);
+      const { order, data } = await executionFixture();
+      for (const invalid of [id, system])
+        await expect(
+          orders.saveExecution(req("technician", order.rowVersion), order.id, {
+            ...data,
+            parts: [{ ...part(invalid), installed: false }],
+          }),
+        ).rejects.toMatchObject({ status: 400 });
+      expect(
+        (await orders.execution(req(), order.id)).partCatalog?.some((entry) => entry.id === id),
+      ).toBe(false);
+    });
+
+    it.each(["valid", "bad", "future", "old"])(
+      "synchronizes once and uses the branch date with a %s device clock",
+      async (clock) => {
+        const { order, data } = await executionFixture();
+        const deviceId = randomUUID();
+        const packet = await orders.downloadOffline(req("technician", order.rowVersion), order.id, {
+          deviceId,
+          includePartCatalog: true,
+        });
+        expect(packet.partCatalog?.some((entry) => entry.id === component)).toBe(true);
+        await pool.query(
+          "update maintenance.work_order_offline_leases set downloaded_at=now()-interval '48 hours' where id=$1",
+          [packet.lease.id],
+        );
+        const yesterday = new Date(Date.now() - 86400000);
+        yesterday.setUTCHours(1, 0, 0, 0);
+        const executedAt = {
+          valid: yesterday.toISOString(),
+          bad: "desconocida",
+          future: "2099-01-01T00:00:00Z",
+          old: "2001-01-01T00:00:00Z",
+        }[clock]!;
+        const operation = {
+          id: randomUUID(),
+          orderId: order.id,
+          leaseId: packet.lease.id,
+          deviceId,
+          expectedVersion: packet.order.rowVersion,
+          action: "close",
+          executedAt,
+          execution: { ...data, parts: [part(component)] },
+        };
+        const sync = () =>
+          orders.syncOffline(req("technician", operation.expectedVersion, operation.id), operation);
+        const result = await sync();
+        if ("conflictId" in result) throw new Error("Unexpected conflict");
+        expect(await sync()).toEqual(result);
+        expect(await moves(order)).toHaveLength(0);
+        await review(result);
+        expect(await sync()).toEqual(result);
+        expect(await moves(order)).toHaveLength(1);
+        const row = (
+          await pool.query(
+            "select executed_at=created_at as fallback, (executed_at at time zone 'America/Mexico_City')::date::text as day from maintenance.work_order_executions where order_id=$1",
+            [order.id],
+          )
+        ).rows[0];
+        expect(row.fallback).toBe(clock !== "valid");
+        if (clock === "valid")
+          expect(row.day).toBe(
+            new Date(yesterday.valueOf() - 6 * 3600000).toISOString().slice(0, 10),
+          );
+        expect(await componentState(component)).toMatchObject({
+          installed_on: row.day,
+          origin: "TEMPLATE_DEFAULT",
+        });
+      },
+    );
+    it("reverses a closed conflict correction and never repeats it on replay", async () => {
+      const id = await catalog();
+      const { order, data } = await executionFixture();
+      const deviceId = randomUUID();
+      const packet = await orders.downloadOffline(req("technician", order.rowVersion), order.id, {
+        deviceId,
+      });
+      expect(packet.partCatalog).toBeUndefined();
+      await orders.releaseOffline(req("owner", packet.order.rowVersion), order.id, { reason });
+      const saved = await orders.saveExecution(
+        req("technician", packet.order.rowVersion),
+        order.id,
+        { ...data, parts: [part(id)] },
+      );
+      const closed = await orders.transition(req("technician", saved.rowVersion), order.id, {
+        action: "complete",
+      });
+      const approved = await review(closed);
+      const operation = {
+        id: randomUUID(),
+        orderId: order.id,
+        leaseId: packet.lease.id,
+        deviceId,
+        expectedVersion: packet.order.rowVersion,
+        action: "close",
+        execution: data,
+      };
+      const result = await orders.syncOffline(
+        req("technician", operation.expectedVersion, operation.id),
+        operation,
+      );
+      if (!("conflictId" in result)) throw new Error("Expected conflict");
+      const request = req("owner", approved.rowVersion);
+      const resolve = () =>
+        orders.resolveConflict(request, result.conflictId, {
+          strategy: "local",
+          confirmed: true,
+          reason,
+        });
+      await pool.query("update equipment.machines set branch_id=$2 where id=$1", [
+        machine,
+        otherBranch,
+      ]);
+      try {
+        await expect(resolve()).rejects.toMatchObject({ status: 409 });
+      } finally {
+        await pool.query("update equipment.machines set branch_id=$2 where id=$1", [
+          machine,
+          branch,
+        ]);
+      }
+      expect(await moves(order)).toHaveLength(1);
+      const corrected = await resolve();
+      expect(await resolve()).toEqual(corrected);
+      expect((await moves(order)).map((m) => m.action)).toEqual(["review", "correct"]);
+      expect((await componentState(id)).status).toBe("inactive");
+    });
+    it("keeps previous folios, lots and movements private when a machine with installations is transferred", async () => {
+      const { closed } = await closeParts(component, [part(component, "LOTE-PRIVADO-FICTICIO")]);
+      const approved = await review(closed);
+      const toBranchId = randomUUID();
+      await pool.query("insert into equipment.branches(id,account_id,data) values($1,$2,'{}')", [
+        toBranchId,
+        b,
+      ]);
+      const transfer = new TransfersStore(equipment);
+      const terms = { reason, confirmation: true };
+      const version = (
+        await pool.query("select row_version from equipment.machines where id=$1", [machine])
+      ).rows[0].row_version;
+      const record = await transfer.create(req("owner", version), {
+        ...terms,
+        machineId: machine,
+        toAccountId: b,
+        toBranchId,
+        commercialDataTransfer: { sales: false, customers: false, recharges: false, orders: false },
+        authorizationFileIds: [],
+      });
+      const allowed = await transfer.transition(
+        req("platform", record.row_version),
+        record.id,
+        terms,
+        "approve",
+      );
+      await transfer.transition(req("platform", allowed.row_version), record.id, terms, "execute");
+      expect(await history("foreign")).toEqual([]);
+      const components = await new MachinesStore(equipment).detail(
+        req("foreign"),
+        machine,
+        "components",
+      );
+      expect(JSON.stringify(components)).not.toContain(closed.folio);
+      expect(JSON.stringify(components)).not.toContain("LOTE-PRIVADO-FICTICIO");
+      expect((await orders.usedParts(req("foreign"), { machineId: machine })).items).toEqual([]);
+      await expect(review(approved, "cancel")).rejects.toMatchObject({ status: 404 });
+      expect(await moves(approved)).toHaveLength(1);
+    });
   });
 });

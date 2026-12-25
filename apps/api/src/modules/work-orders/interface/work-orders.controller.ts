@@ -49,6 +49,16 @@ const schema = (key: string) => workOrdersOpenApi[key] as ApiResponseSchemaHost[
 @Controller("work-orders")
 export class WorkOrdersController {
   constructor(@Inject(WorkOrdersStore) private readonly store: WorkOrdersStore) {}
+  @Get("parts")
+  @Header("Cache-Control", "no-store")
+  @policy("read")
+  @ApiResponse({
+    status: 200,
+    schema: executionOpenApi.usedParts as ApiResponseSchemaHost["schema"],
+  })
+  usedParts(@Req() r: SecurityRequest, @Query() query: unknown) {
+    return this.store.usedParts(r, query);
+  }
   @Get(":id/execution")
   @Header("Cache-Control", "no-store")
   @policy("read")

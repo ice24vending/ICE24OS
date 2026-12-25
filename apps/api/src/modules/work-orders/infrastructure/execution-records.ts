@@ -71,8 +71,20 @@ export async function appendExecution(
   input: unknown,
   kind: "draft" | "closure" | "correction",
   reason: string,
+  offline?: { executedAt?: string | undefined; leaseId: string },
 ) {
   const data = workOrderExecutionSchema.parse(input);
+  const ids = [
+    ...new Set(data.parts.flatMap((p) => (p.componentCatalogId ? [p.componentCatalogId] : []))),
+  ];
+  if (ids.length) {
+    const entries = await client.query(
+      "select id from equipment.catalog_entries where id=any($1::uuid[]) and kind='component' and (scope='OFFICIAL' or account_id=$2) for share",
+      [ids, accountId],
+    );
+    if (entries.rowCount !== ids.length)
+      throw new BadRequestException("Componente no válido para esta cuenta.");
+  }
   const invalid = validateGuidedExecution(order.definition, data);
   if (invalid.length)
     throw new BadRequestException({ message: "Respuestas guiadas no válidas.", missing: invalid });
@@ -83,10 +95,24 @@ export async function appendExecution(
       missing: assessment.missing,
     });
   await verifyExecutionFiles(client, accountId, order, data, kind !== "draft");
+  const deviceTime = offline?.executedAt ? new Date(offline.executedAt) : null;
   const id = randomUUID();
   await client.query(
-    `insert into maintenance.work_order_executions(id,account_id,order_id,version,kind,actor_id,reason,execution) select $1,$2,$3,coalesce(max(version),0)+1,$4,$5,$6,$7 from maintenance.work_order_executions where order_id=$3`,
-    [id, accountId, order.id, kind, actorId, reason, JSON.stringify(data)],
+    `insert into maintenance.work_order_executions(id,account_id,order_id,version,kind,actor_id,reason,execution,executed_at) select $1,$2,$3,coalesce(max(version),0)+1,$4,$5,$6,$7,
+ case when $4='correction' then (select coalesce(e.executed_at,e.created_at) from maintenance.work_order_executions e where e.order_id=$3 and e.kind='closure' order by e.version desc limit 1)
+ when $4='closure' then coalesce((select $8::timestamptz from maintenance.work_order_offline_leases where id=$9 and order_id=$3 and $8::timestamptz between date_trunc('milliseconds',downloaded_at) and now()),now()) end
+ from maintenance.work_order_executions where order_id=$3`,
+    [
+      id,
+      accountId,
+      order.id,
+      kind,
+      actorId,
+      reason,
+      JSON.stringify(data),
+      deviceTime && Number.isFinite(deviceTime.valueOf()) ? deviceTime : null,
+      offline?.leaseId ?? null,
+    ],
   );
   for (const evidence of data.evidence)
     if (hasEvidenceFile(evidence))

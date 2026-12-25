@@ -620,6 +620,20 @@ export const machineComponentConfigSchema = z.strictObject({
   warrantyUntil: z.iso.date().nullable().optional(),
 });
 export const machineComponentsSchema = z.strictObject({
+  installations: z
+    .array(
+      z.strictObject({
+        id: z.uuid(),
+        componentCatalogId: z.uuid(),
+        orderId: z.uuid(),
+        folio: z.string(),
+        lot: z.string(),
+        installedOn: z.iso.date(),
+        createdAt: z.iso.datetime(),
+        action: z.enum(["review", "correct", "cancel", "reopen"]),
+      }),
+    )
+    .optional(),
   machineId: id,
   current: z.array(machineComponentConfigSchema),
   history: z.array(machineComponentConfigSchema),

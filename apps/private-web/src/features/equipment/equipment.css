@@ -651,13 +651,46 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-subtle);
-  font: var(--font-label-sm);
 }
-.component-family svg {
+.component-family-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
   flex: none;
+  border-radius: var(--radius-md);
+}
+.component-family-icon--generic {
+  color: var(--color-component-generic-fg);
+  background: var(--color-component-generic-bg);
+}
+.component-family-icon--filter {
+  color: var(--color-component-filter-fg);
+  background: var(--color-component-filter-bg);
+}
+.component-family-icon--lamp {
+  color: var(--color-component-lamp-fg);
+  background: var(--color-component-lamp-bg);
+}
+.component-family-icon--condenser {
+  color: var(--color-component-condenser-fg);
+  background: var(--color-component-condenser-bg);
+}
+.component-family-icon--pump {
+  color: var(--color-component-pump-fg);
+  background: var(--color-component-pump-bg);
+}
+.component-family-icon--valve {
+  color: var(--color-component-valve-fg);
+  background: var(--color-component-valve-bg);
+}
+.component-family-icon--compressor {
+  color: var(--color-component-compressor-fg);
+  background: var(--color-component-compressor-bg);
+}
+.component-family-icon--tank {
+  color: var(--color-component-tank-fg);
+  background: var(--color-component-tank-bg);
 }
 .component-origin {
   display: block;

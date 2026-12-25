@@ -97,6 +97,7 @@ export const workOrderOptionsSchema = z.object({
   activities: z.array(workOrderDefinitionSchema),
 });
 export const workOrderDetailSchema = z.object({
+  installationPending: z.boolean().optional(),
   order: workOrderSchema,
   actions: z.array(
     z.object({ action: workOrderActionSchema, allowed: z.boolean(), message: z.string() }),

@@ -322,6 +322,7 @@ function OfflineEditor({
         csrfToken=""
         mode={mode}
         detail={{
+          partCatalog: packet.partCatalog,
           revisions: [
             {
               id: packet.lease.id,

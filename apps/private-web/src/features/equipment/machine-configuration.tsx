@@ -192,11 +192,13 @@ function ComponentHistory({ history }: { history: MachineComponentConfig[] }) {
 function ComponentDetail({
   row,
   history,
+  installations,
   activity,
   onClose,
 }: {
   row: MachineComponentConfig;
   history: MachineComponents["history"];
+  installations: NonNullable<MachineComponents["installations"]>;
   activity: OwnActivity | undefined;
   onClose: () => void;
 }) {
@@ -214,6 +216,27 @@ function ComponentDetail({
           Actividad propia: {activity.name} · cada {formatFrequency(activity.defaultFrequency)} ·{" "}
           {activity.checklist.length} pasos
         </p>
+      )}
+      {installations.length > 0 && (
+        <div className="config-history">
+          <h3>Instalaciones en órdenes</h3>
+          <ol>
+            {installations.map((movement) => (
+              <li key={movement.id}>
+                {movement.action === "review"
+                  ? "Instalado en la orden "
+                  : `Instalación revertida por ${{ correct: "corrección", reopen: "reapertura", cancel: "cancelación" }[movement.action]} de la orden `}
+                <a href={`/maintenance/work-orders/${movement.orderId}`}>{movement.folio}</a>
+                {" · "}
+                {movement.action === "review"
+                  ? recordDate(movement.installedOn)
+                  : formatDate(movement.createdAt)}
+                {" · Lote "}
+                {movement.lot || "Sin dato"}
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
       <ComponentHistory
         history={history.filter((entry) => entry.componentCatalogId === row.componentCatalogId)}
@@ -506,7 +529,11 @@ export function MachineComponentsPanel({
                 const family = COMPONENT_ICONS[row.component.iconKey ?? "generic"];
                 return (
                   <span className="component-family">
-                    <Icon name={family.icon} />
+                    <span
+                      className={`component-family-icon component-family-icon--${row.component.iconKey ?? "generic"}`}
+                    >
+                      <Icon name={family.icon} />
+                    </span>
                     {family.label}
                   </span>
                 );
@@ -595,6 +622,9 @@ export function MachineComponentsPanel({
         <ComponentDetail
           row={detail}
           history={components.history}
+          installations={(components.installations ?? []).filter(
+            (entry) => entry.componentCatalogId === detail.componentCatalogId,
+          )}
           activity={detail.component ? activityOf(byId.get(detail.componentCatalogId)) : undefined}
           onClose={() => setDetailId(undefined)}
         />

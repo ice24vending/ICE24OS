@@ -83,7 +83,7 @@ function describeValue(
       value.parts
         .map(
           (part) =>
-            `${part.name}: ${part.quantity} ${part.unit}${part.lot ? ` · Lote ${part.lot}` : ""}`,
+            `${part.name}: ${part.quantity} ${part.unit}${part.lot ? ` · Lote ${part.lot}` : ""}${part.installed ? " · Se instaló en el equipo" : ""}`,
         )
         .join("; ") || "Sin refacciones"
     );
@@ -248,6 +248,18 @@ export function ExecutionScreen({
     if (local) local.onChange(currentData.current);
     setDirty(!local);
   };
+  const updatePart = (index: number, patch: Partial<WorkOrderExecution["parts"][number]>) =>
+    update({ parts: data.parts.map((part, i) => (i === index ? { ...part, ...patch } : part)) });
+  const approved = detail.reviews.some(
+    (r) => r.action === "review" && r.revisionId === detail.revisions[0]?.id,
+  );
+  const pending =
+    data.parts.some((p) => p.installed) &&
+    (done && mode === "review"
+      ? reviewAction === "correct" || (reviewAction === "request_correction" && !approved)
+      : !approved) &&
+    order.state !== "cancelled" &&
+    !(mode === "review" && order.state === "in_progress");
   const canDictate = editing && !blocked;
   const dictation = (field: (typeof textFields)[number]["key"] | "followup") =>
     canDictate && (
@@ -440,6 +452,11 @@ export function ExecutionScreen({
       <LiveRegion role="status" ref={feedback} tabIndex={-1} data-announcement="execution-action">
         {message}
       </LiveRegion>
+      {pending && (
+        <p role="status">
+          <strong>Instalación pendiente de revisión</strong>
+        </p>
+      )}
       {mode === "review" && authorized && access.canWrite && (
         <section className="execution-panel">
           <h2>Acción de revisión</h2>
@@ -666,6 +683,50 @@ export function ExecutionScreen({
                   />
                 </label>
               ))}
+              <div className="execution-install">
+                <label>
+                  Componente del catálogo
+                  <select
+                    value={part.componentCatalogId ?? ""}
+                    onChange={(e) =>
+                      updatePart(index, {
+                        componentCatalogId: e.target.value || undefined,
+                        installed: false,
+                      })
+                    }
+                  >
+                    <option value="">Sin vincular</option>
+                    {part.componentCatalogId &&
+                      !detail.partCatalog?.some(
+                        (entry) => entry.id === part.componentCatalogId,
+                      ) && (
+                        <option value={part.componentCatalogId}>{part.name} · No disponible</option>
+                      )}
+                    {detail.partCatalog?.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name} · {entry.code} ·{" "}
+                        {entry.scope === "OFFICIAL" ? "Oficial" : "Propio"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="execution-check">
+                  <input
+                    type="checkbox"
+                    disabled={!part.componentCatalogId}
+                    checked={part.installed ?? false}
+                    onChange={(e) => updatePart(index, { installed: e.target.checked })}
+                  />
+                  Se instaló en el equipo
+                </label>
+                {editing && !part.componentCatalogId && (
+                  <small>
+                    {local && !detail.partCatalog
+                      ? "Esta descarga no incluye el catálogo. Puedes registrar el consumo sin vincular."
+                      : "Vincula un componente para marcar la instalación."}
+                  </small>
+                )}
+              </div>
               <Button
                 icon="close"
                 variant="tertiary"

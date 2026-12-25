@@ -560,6 +560,11 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         <div className="ids-detail-layout__body ids-detail-layout__body--aside">
           <div className="ids-detail-layout__main">
             <Card title="Datos de la orden">
+              {props.detail.installationPending && (
+                <p>
+                  <StatusTag tone="warning">Instalación pendiente de revisión</StatusTag>
+                </p>
+              )}
               <StatusTag
                 tone={
                   order.state === "nonconforming"

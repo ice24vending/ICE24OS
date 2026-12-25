@@ -1,3 +1,4 @@
+import { demoPartCatalog } from "./equipment";
 import { verifyDemoEvidence } from "./field-evidence";
 import { demoConflictResponse, provokeDemoConflict, recordDemoConflict } from "./conflicts";
 import { randomUUID } from "node:crypto";
@@ -197,6 +198,7 @@ export function demoOfflineResponse(
       return json({ message: "La orden no admite descarga." }, 409);
     const packet = offlineOrderPackageSchema.parse({
       formatVersion: 1,
+      ...(parsed.data.includePartCatalog ? { partCatalog: demoPartCatalog(request) } : {}),
       accountId: request.account.id,
       userId: request.subject.userId,
       order: {

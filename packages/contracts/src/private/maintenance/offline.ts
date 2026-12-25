@@ -1,9 +1,12 @@
 import { z } from "zod";
 import { workOrderSchema } from "./work-orders.js";
-import { workOrderExecutionSchema } from "./evidence.js";
+import { partCatalogSchema, workOrderExecutionSchema } from "./evidence.js";
 
-export const offlineDownloadSchema = z.strictObject({ deviceId: z.uuid() });
-export const offlineRouteQuerySchema = offlineDownloadSchema.partial();
+export const offlineDownloadSchema = z.strictObject({
+  deviceId: z.uuid(),
+  includePartCatalog: z.literal(true).optional(),
+});
+export const offlineRouteQuerySchema = offlineDownloadSchema.pick({ deviceId: true }).partial();
 export const offlineRoutePlanSchema = z.object({
   accountId: z.uuid(),
   userId: z.uuid(),
@@ -27,6 +30,7 @@ export const offlineLeaseSchema = z.object({
   expiresAt: z.iso.datetime(),
 });
 export const offlineOrderPackageSchema = z.strictObject({
+  partCatalog: partCatalogSchema.optional(),
   formatVersion: z.literal(1),
   localTime: z.object({ downloadedAt: z.number(), expiresAt: z.number() }).optional(),
   accountId: z.uuid(),
@@ -43,6 +47,8 @@ export const offlineSyncOperationSchema = z.strictObject({
   deviceId: z.uuid(),
   expectedVersion: z.number().int().positive(),
   action: z.enum(["save", "close"]),
+  // Device time is advisory. Invalid timestamps must never reject an offline closure.
+  executedAt: z.iso.datetime({ offset: true }).optional().catch(undefined),
   execution: workOrderExecutionSchema,
 });
 export const offlineSyncResultSchema = z.discriminatedUnion("status", [

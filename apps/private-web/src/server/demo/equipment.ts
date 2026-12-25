@@ -269,6 +269,17 @@ export function equipmentCatalog(request: DemoRequest) {
   ].filter((entry) => entry.status === "active");
 }
 
+export function demoPartCatalog(request: DemoRequest) {
+  return equipmentCatalog(request)
+    .filter((entry) => entry.kind === "component")
+    .map((entry) => ({
+      id: entry.id,
+      scope: entry.scope,
+      name: entry.data.name,
+      code: entry.code,
+    }));
+}
+
 export function equipmentComponents(request: DemoRequest, machine: DemoMachine): MachineComponents {
   if (empty(request)) return { machineId: machine.id, current: [], history: [] };
   const index = indexOf(machine);
@@ -324,6 +335,8 @@ export function equipmentComponents(request: DemoRequest, machine: DemoMachine):
       warrantyUntil: null,
     },
   ];
+  const installed = machine.id === demoIds.machine(1) && request.state.maintenance !== "empty";
+  if (installed) current[2]!.installedOn = "2026-11-03";
   const previous = {
     ...current[1]!,
     id: demoIds.component(index * 10 + 4),
@@ -337,6 +350,21 @@ export function equipmentComponents(request: DemoRequest, machine: DemoMachine):
     machineId: machine.id,
     current,
     history: [current[0]!, previous, current[1]!, current[2]!],
+    installations:
+      installed && request.can("maintenance.orders-read")
+        ? [
+            {
+              id: demoIds.audit(2001),
+              orderId: demoIds.job(2004),
+              folio: "OT-000005",
+              componentCatalogId: own.id,
+              lot: "UV-26-04",
+              installedOn: "2026-11-03",
+              createdAt: "2026-11-03T19:00:00.000Z",
+              action: "review",
+            },
+          ]
+        : [],
   };
 }
 

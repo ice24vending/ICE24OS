@@ -1219,6 +1219,64 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "deshabilitado", label: "Módulo deshabilitado", demo: { maintenance: "disabled" } },
     ],
   })),
+  {
+    id: "maintenance-parts",
+    section: "maintenance",
+    title: "Insumos y refacciones",
+    path: "/maintenance/parts",
+    review:
+      "Piezas utilizadas por máquina, sucursal y fecha. Distinguir las instaladas de las pendientes de revisión.",
+    states: [
+      normal,
+      { id: "vacio", label: "Sin piezas", demo: { maintenance: "empty" } },
+      readOnly,
+      failing,
+      offline,
+    ],
+  },
+  {
+    id: "machine-record-components-installation",
+    title: "Ficha de máquina · Instalación",
+    path: "/machines/c0000000-0000-4000-8000-000000000001",
+    review: "Detalle con fecha, lote y enlace a la orden aprobada.",
+    states: [
+      {
+        id: "normal",
+        label: "Historial",
+        steps: [
+          { click: "Componentes", role: "tab" },
+          { click: "Ver detalle de Lámpara ultravioleta de 40 W" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ui-wo-pending-installation",
+    section: "maintenance",
+    title: "Instalación pendiente de revisión",
+    path: "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d5/review",
+    review: "El aviso distingue el cierre de la aprobación.",
+    states: [normal],
+  },
+  {
+    id: "ui-wo-installed-part",
+    section: "maintenance",
+    title: "Ejecución · Refacción utilizada",
+    path: "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d3/execute",
+    review: "El técnico debe seleccionar el componente y marcar la instalación.",
+    states: [
+      {
+        id: "normal",
+        label: "Pieza vinculada",
+        demo: { persona: "technician" },
+        steps: [
+          { click: "Agregar refacción" },
+          { select: "Componente del catálogo", value: demoIds.catalog(4) },
+          { click: "Se instaló en el equipo", role: "checkbox" },
+        ],
+      },
+    ],
+  },
   ...[
     {
       id: "ui-wo-02",
