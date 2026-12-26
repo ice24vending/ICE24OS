@@ -75,6 +75,7 @@ export const workOrderSchema = z.object({
   ticketPriority: ticketPrioritySchema.nullish(),
 });
 export const workOrderQuerySchema = z.object({
+  folio: z.string().trim().max(80).optional(),
   state: workOrderStateSchema.optional(),
   machineId: z.uuid().optional(),
   assigneeId: z.uuid().optional(),

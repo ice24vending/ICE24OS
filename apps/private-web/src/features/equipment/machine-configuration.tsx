@@ -51,6 +51,7 @@ import {
 export interface CatalogRow {
   id: string;
   kind?: string;
+  status?: string;
   code?: string;
   scope?: "OFFICIAL" | "ACCOUNT";
   data?: Record<string, unknown>;
@@ -252,11 +253,13 @@ function ComponentDetail({
  */
 export function MachineComponentsPanel({
   machineId,
+  modelId,
   client,
   mode,
   canCreateOwn,
 }: {
   machineId: string;
+  modelId?: string | null | undefined;
   client: EquipmentClient;
   mode: ConfigurationMode;
   canCreateOwn: boolean;
@@ -292,7 +295,17 @@ export function MachineComponentsPanel({
   }
   const rows = [...components.current, ...previous.values()];
   const detail = rows.find((row) => row.componentCatalogId === detailId);
-  const available = catalog.filter((row) => row.kind === "component" && !configured.has(row.id));
+  const available = catalog.filter((row) => {
+    const compatible = row.data?.compatibleModelIds;
+    return (
+      row.kind === "component" &&
+      (!row.status || row.status === "active") &&
+      !configured.has(row.id) &&
+      (!Array.isArray(compatible) ||
+        !compatible.length ||
+        (!!modelId && compatible.includes(modelId)))
+    );
+  });
   const transition =
     (row: MachineComponentConfig, action: "activate" | "deactivate") =>
     async (form: FormData, key: string): Promise<ActionResult> => {
@@ -362,7 +375,7 @@ export function MachineComponentsPanel({
               )}
               {available.length === 0 && (
                 <p className="config-hint">
-                  Todos los componentes del catálogo ya están en la máquina.
+                  No hay otros componentes compatibles disponibles para esta máquina.
                 </p>
               )}
             </ActionForm>

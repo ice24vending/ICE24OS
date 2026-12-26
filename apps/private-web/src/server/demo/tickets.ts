@@ -222,6 +222,7 @@ export function demoTicketsResponse(
   if (route === "tickets") {
     const filtered = rows.filter(
       (ticket) =>
+        (!query.folio || ticket.folio.toLowerCase().includes(query.folio.toLowerCase())) &&
         (!query.machineId || ticket.machineId === query.machineId) &&
         (!query.branchId || ticket.branchId === query.branchId) &&
         (!query.state ||

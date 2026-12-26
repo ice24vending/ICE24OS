@@ -826,6 +826,7 @@ export type EquipmentConfigurationAccess = z.infer<typeof equipmentConfiguration
 
 // UXD-04: validated reads for the machine detail.
 export const machineDetailSchema = z.object({
+  model_id: z.uuid().nullish(),
   id: z.string().uuid(),
   machine_code: z.string(),
   branch_id: z.string().uuid(),

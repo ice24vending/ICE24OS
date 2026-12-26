@@ -1808,6 +1808,17 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
         installed: false,
       }));
       const { closed } = await closeParts(id, lines);
+      for (const folio of [closed.folio.toLowerCase(), closed.folio.split("-").at(-1)!]) {
+        const page = await orders.list(req("operator"), { machineId: machine, folio, limit: 1 });
+        expect(page.items.map((row) => row.id)).toEqual([closed.id]);
+        expect((await orders.list(req("operator"), { folio, cursor: closed.id })).items).toEqual(
+          [],
+        );
+      }
+      for (const folio of ["%", "_", "NO-EXISTE"])
+        expect((await orders.list(req(), { folio })).items).toEqual([]);
+      for (const actor of ["foreign", "outside"])
+        expect((await orders.list(req(actor), { folio: closed.folio })).items).toEqual([]);
       const filters = { machineId: machine, branchId: branch, q: "PRUEBA DE Repuesto" };
       const first = await orders.usedParts(req("operator"), filters);
       expect(first.items).toHaveLength(50);

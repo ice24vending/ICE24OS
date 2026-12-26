@@ -241,7 +241,7 @@ export function demoMachineDetailResponse(
       return fail(409, "CONFLICT", "No se puede agregar el componente.");
     if (
       entry.data.compatibleModelIds?.length &&
-      !entry.data.compatibleModelIds.includes(fixture.model_id)
+      (!fixture.model_id || !entry.data.compatibleModelIds.includes(fixture.model_id))
     )
       return fail(409, "CONFLICT", "El componente no es compatible con este modelo.");
     const row: MachineComponents["current"][number] = {

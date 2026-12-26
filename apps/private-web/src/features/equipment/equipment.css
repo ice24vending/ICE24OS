@@ -144,6 +144,17 @@
     padding: 1rem;
   }
 }
+:is(.equipment-shell, .config-dialog)
+  :is(
+    input:not([type="checkbox"], [type="radio"], .ids-visually-hidden),
+    select,
+    textarea
+  ):disabled {
+  background: var(--color-action-disabled-bg);
+  border-color: var(--color-action-disabled-border);
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
 
 /* TASK-F4-22: components and frequencies (RA-01). Same palette as the F4-16 screens; text
    colors keep at least 4.5:1 on their backgrounds (WCAG 2.2 AA). */

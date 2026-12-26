@@ -69,6 +69,12 @@
 .tickets-screen textarea {
   min-height: 8rem;
 }
+.tickets-screen textarea:disabled {
+  background: var(--color-action-disabled-bg);
+  border-color: var(--color-action-disabled-border);
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
 .tickets-screen fieldset {
   min-width: 0;
   border: 0;

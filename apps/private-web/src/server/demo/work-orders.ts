@@ -229,6 +229,7 @@ export function demoWorkOrdersResponse(
         : orders
             .filter(
               (o) =>
+                (!q.folio || o.folio.toLowerCase().includes(q.folio.toLowerCase())) &&
                 (!q.state || q.state === o.state) &&
                 (!q.machineId || q.machineId === o.machineId) &&
                 (!q.assigneeId || q.assigneeId === o.assigneeId) &&
