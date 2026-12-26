@@ -2,14 +2,25 @@
   padding-block: 1.5rem 4rem;
   overflow-wrap: anywhere;
 }
-.used-parts-filters {
+.used-parts .used-parts-filters {
   display: grid;
+  max-width: none;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
 .used-parts-filters > * {
   min-width: 0;
+}
+@media (width >= 80rem) {
+  .used-parts .used-parts-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 11rem auto;
+    column-gap: var(--space-3);
+  }
+  .used-parts-filters > .ids-choice {
+    margin-block-start: var(--space-6);
+    margin-inline-start: 0;
+  }
 }
 .used-parts nav {
   display: flex;

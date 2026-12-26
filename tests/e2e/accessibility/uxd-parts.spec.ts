@@ -25,6 +25,11 @@ for (const width of [375, 1280]) {
     await expect(main.getByText("Pendiente de revisión").first()).toBeVisible();
     if (width < 768) await main.getByRole("button", { name: "Filtros", exact: true }).click();
     const search = main.getByRole("searchbox", { name: "Buscar" });
+    if (width >= 1280) {
+      const machine = main.getByRole("combobox", { name: "Máquina", exact: true });
+      await expect(machine).toBeVisible();
+      expect((await machine.boundingBox())!.y).toBe((await search.boundingBox())!.y);
+    }
     await search.fill("ot-000005");
     await expect(page).toHaveURL(/q=ot-000005/);
     await expect(search).toBeFocused();
