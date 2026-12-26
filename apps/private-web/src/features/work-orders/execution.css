@@ -16,7 +16,7 @@
   margin-block: 1rem;
 }
 .execution-panel textarea,
-.execution-panel input:not([type="checkbox"]):not(.ids-visually-hidden):not(.ids-input),
+.execution-panel input:not([type="checkbox"], .ids-visually-hidden, .ids-input),
 .execution-panel select:not(.ids-input) {
   margin-block-start: var(--space-2);
   display: block;

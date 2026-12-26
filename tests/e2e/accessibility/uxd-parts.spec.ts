@@ -8,16 +8,38 @@ import {
 import { REVIEW_ROUTES } from "../../visual/ux-review.routes";
 import { seriousViolations } from "./axe";
 
-async function open(page: Page, id: string, width: number) {
+async function open(page: Page, id: string, width: number, stateId?: string) {
   const route = REVIEW_ROUTES.find((item) => item.id === id)!;
+  const state = stateId ? route.states.find((item) => item.id === stateId)! : route.states[0]!;
   await page.setViewportSize({ width, height: 900 });
   await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
-  await useReviewState(page.context(), route, route.states[0]!, UI_QUALITY_BASES.web);
-  await openReviewState(page, route, route.states[0]!, UI_QUALITY_BASES);
+  await useReviewState(page.context(), route, state, UI_QUALITY_BASES.web);
+  await openReviewState(page, route, state, UI_QUALITY_BASES);
   expect(await seriousViolations(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 for (const width of [375, 1280]) {
+  for (const state of ["solo-lectura", "tecnico"]) {
+    test(`UXD-36B · fondo de campos de ejecución en ${state} a ${width} px`, async ({ page }) => {
+      await open(page, "ui-wo-02", width, state);
+      const enabled = state === "tecnico";
+      const diagnosis = page.getByRole("textbox", { name: /^Diagnóstico/ });
+      await expect(diagnosis).toBeEnabled({ enabled });
+      const background = await diagnosis.evaluate(
+        (field) => getComputedStyle(field).backgroundColor,
+      );
+      for (const label of [
+        "Temperatura de salida",
+        "Lote del filtro",
+        "Nombre de quien recibe",
+        "Puesto de quien recibe",
+      ]) {
+        const field = page.getByLabel(label);
+        await expect(field).toBeEnabled({ enabled });
+        await expect(field).toHaveCSS("background-color", background);
+      }
+    });
+  }
   test(`UXD-36B · consulta y filtros de insumos a ${width} px`, async ({ page }) => {
     await open(page, "maintenance-parts", width);
     const main = page.getByRole("main");
