@@ -242,7 +242,7 @@ export class TicketsStore implements OnModuleDestroy {
     // Only fixed SQL fragments vary. Cursor values are always bound parameters.
     const pageOrder = recent ? '"_reportedAt" desc,id desc' : "id";
     const aggregateOrder = recent ? 'p."_reportedAt" desc,p.id desc' : "p.id";
-    const afterCursor = recent ? '("_reportedAt",id)<($14::timestamptz,$12::uuid)' : "id>$12";
+    const afterCursor = recent ? '("_reportedAt",id)<($15::timestamptz,$12::uuid)' : "id>$12";
     return this.run(request, "read", async (tx) => {
       // One statement provides a consistent snapshot. KPI/facets use the entire authorized
       // scope; filters and cursor apply only to rows. Never compute totals from a loaded page.
@@ -256,6 +256,7 @@ export class TicketsStore implements OnModuleDestroy {
           select s.* from scoped_tickets s cross join clock
           where ($5::uuid is null or "machineId"=$5)
             and ($6::uuid is null or "branchId"=$6)
+            and ($14::text is null or strpos(lower(s.folio),lower($14))>0)
             and ($7::text is null
               or ($7='order_assigned' and "displayState"='pending_assignment' and "workOrderId" is not null)
               or ($7='pending_assignment' and "displayState"=$7 and "workOrderId" is null)
@@ -302,6 +303,7 @@ export class TicketsStore implements OnModuleDestroy {
             query.metric ?? null,
             recent ? (point?.[1] ?? null) : (query.cursor ?? null),
             query.limit + 1,
+            query.folio || null,
             ...(recent ? [point?.[0] ?? null] : []),
           ],
         )

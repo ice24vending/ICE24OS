@@ -322,6 +322,7 @@ function OfflineEditor({
         csrfToken=""
         mode={mode}
         detail={{
+          partCatalog: packet.partCatalog,
           revisions: [
             {
               id: packet.lease.id,
@@ -343,6 +344,9 @@ function OfflineEditor({
         }}
         local={{
           blocked: expired || closing,
+          blockedReason: expired
+            ? "La descarga venció. Vuelve a conectarte para continuar."
+            : "El cierre está pendiente de sincronización.",
           onChange: save,
           saveStatus: message,
           photoPending,

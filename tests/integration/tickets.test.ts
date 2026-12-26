@@ -264,6 +264,7 @@ describe("F7-02 tickets: tenant scope, replay, evidence and atomic audit", () =>
         tickets.create(req(name), { ...input, machineId: otherMachine }),
       ).rejects.toMatchObject({ status: 404 });
       expect((await tickets.list(req(name), { machineId: otherMachine })).items).toEqual([]);
+      expect((await tickets.list(req(name), { folio: ticket.folio })).items).toEqual([]);
     }
   });
   it("paginates on the server, preserves global KPI and never leaks another branch through filters", async () => {
@@ -275,6 +276,19 @@ describe("F7-02 tickets: tenant scope, replay, evidence and atomic audit", () =>
     const next = await tickets.list(req(), { limit: 1, cursor: owner.nextCursor });
     expect(next.items[0]!.id).not.toBe(owner.items[0]!.id);
     expect(next.summary?.open).toBe(owner.summary?.open);
+    const item = owner.items[0]!;
+    for (const folio of [item.folio.toLowerCase(), item.folio.split("-").at(-1)!]) {
+      const result = await tickets.list(req(), { folio, priority: item.priority });
+      expect(result.items.map((row) => row.id)).toContain(item.id);
+      expect(result.filters).toEqual(owner.filters);
+      expect(result.summary?.open).toBe(owner.summary?.open);
+    }
+    for (const folio of ["%", "_", "NO-EXISTE"]) {
+      const result = await tickets.list(req(), { folio });
+      expect(result.items).toEqual([]);
+      expect(result.filters).toEqual(owner.filters);
+      expect(result.summary?.open).toBe(owner.summary?.open);
+    }
     const low = await tickets.list(req(), { priority: "low", state: "pending_assignment" });
     expect(low.items.every((item) => item.priority === "low")).toBe(true);
     expect(low.summary?.open).toBe(owner.summary?.open);
@@ -329,7 +343,14 @@ describe("F7-02 tickets: tenant scope, replay, evidence and atomic audit", () =>
         const seen: string[] = [];
         let cursor: string | undefined;
         for (let pageIndex = 0; pageIndex <= fixtures.length; pageIndex++) {
-          const page = await tickets.list(req(), { sort, limit, cursor, from: date, to: date });
+          const page = await tickets.list(req(), {
+            sort,
+            limit,
+            cursor,
+            from: date,
+            to: date,
+            folio: "tkt-pag-",
+          });
           expect(page.total).toBe(fixtures.length);
           expect(page.items.map((row) => row.id)).toEqual(
             expected.slice(seen.length, seen.length + limit).map((row) => row.id),

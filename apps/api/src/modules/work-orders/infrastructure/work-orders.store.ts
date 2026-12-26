@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { authorize, type AuthorizationSubject } from "@ice24/authorization";
 import { WORK_ORDER_SCOPE_SQL as scoped } from "@ice24/database";
 import {
+  usedPartsPageSchema,
+  usedPartsQuerySchema,
   offlineRoutePlanSchema,
   offlineRouteQuerySchema,
   activityInputSchema,
@@ -53,6 +55,7 @@ import { Pool, type PoolClient } from "pg";
 import { getHeader, type SecurityRequest } from "../../../common/security/security-request.js";
 import { AccountReadOnlyException } from "../../../common/authorization/account-write.guard.js";
 import { IdentityStore } from "../../identity/identity.store.js";
+import { partCatalog, recordInstallations } from "./installations.js";
 import { appendExecution, executionHistory, verifyExecutionFiles } from "./execution-records.js";
 
 type Tx = {
@@ -421,7 +424,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
             );
           if (lease)
             await tx.client.query("select set_config('ice24.offline_lease',$1,true)", [lease.id]);
-          const machine = await this.machine(tx, order.machineId);
+          const machine = await this.machine(tx, order.machineId, true);
           if (machine.branch_id !== order.branchId)
             throw new ConflictException("La máquina cambió de sucursal.");
           let execution;
@@ -443,6 +446,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
             execution,
             closed ? "correction" : closing ? "closure" : "draft",
             data.reason,
+            conflict.local,
           );
           let changed: WorkOrder;
           if (closed) {
@@ -604,13 +608,25 @@ export class WorkOrdersStore implements OnModuleDestroy {
           ).rows[0];
           await this.audit(tx, current, "WorkOrderDownloaded", JSON.stringify(lease), order);
           const revisions = await executionHistory(tx.client, tx.subject.membershipAccountId, id);
+          const latest = revisions[0]?.execution;
+          // A strict legacy client cannot round-trip an already linked draft. Roll the lease back.
+          if (
+            !data.includePartCatalog &&
+            latest?.parts.some((part) => part.componentCatalogId || part.installed !== undefined)
+          )
+            throw new ConflictException(
+              "Actualiza la aplicación para descargar esta ejecución con componentes vinculados.",
+            );
           return offlineOrderPackageSchema.parse({
             formatVersion: 1,
+            ...(data.includePartCatalog
+              ? { partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId, order) }
+              : {}),
             accountId: tx.subject.membershipAccountId,
             userId: tx.userId,
             order: current,
             lease,
-            execution: revisions[0]?.execution ?? null,
+            execution: latest ?? null,
             policy: "F7-D03-proposal",
           });
         },
@@ -720,6 +736,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
             data.execution,
             data.action === "close" ? "closure" : "draft",
             "Sincronización de ejecución offline",
+            data,
           );
           let changed: WorkOrder;
           if (data.action === "close") {
@@ -765,7 +782,13 @@ export class WorkOrdersStore implements OnModuleDestroy {
       );
     });
   }
-  private async machine(tx: Tx, id: string) {
+  private async machine(tx: Tx, id: string, exclusive = false) {
+    // Do not upgrade a shared machine lock under concurrent approvals.
+    if (exclusive)
+      await tx.client.query(
+        "select id from equipment.machines where id=$1 and account_id=$2 for update",
+        [id, tx.subject.membershipAccountId],
+      );
     const row = (
       await tx.client.query<{
         id: string;
@@ -859,7 +882,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
     request: SecurityRequest,
     operation: string,
     input: unknown,
-    write: () => Promise<WorkOrder>,
+    write: (digest: string) => Promise<WorkOrder>,
   ) {
     const key = getHeader(request, "idempotency-key");
     if (!key || key.length < 8 || key.length > 200)
@@ -885,7 +908,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
       await this.machine(tx, order.machineId);
       return order;
     }
-    const result = await write();
+    const result = await write(digest);
     await tx.client.query(
       "insert into maintenance.work_order_idempotency(actor_id,account_id,operation,key,digest,response) values($1,$2,$3,$4,$5,$6)",
       [...values, digest, JSON.stringify(result)],
@@ -923,7 +946,9 @@ export class WorkOrdersStore implements OnModuleDestroy {
         await tx.client.query(
           `select ${selection},
            (select t.priority from maintenance.tickets t where t.id=w.ticket_id and t.account_id=w.account_id and t.branch_id=w.branch_id) as "ticketPriority"
-           from maintenance.work_orders w where ${scoped} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.assignee_id=$6) and ($7::text is null or w.state=$7) and ($8::uuid is null or w.id>$8) and $9<>'downloaded' and ($9<>'pending' or w.state in ('scheduled','upcoming','overdue')) order by w.id limit $10`,
+           from maintenance.work_orders w where ${scoped} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.assignee_id=$6) and ($7::text is null or w.state=$7) and ($8::uuid is null or w.id>$8) and $9<>'downloaded' and ($9<>'pending' or w.state in ('scheduled','upcoming','overdue'))
+           and ($11::text is null or strpos(lower(w.folio),lower($11))>0)
+           order by w.id limit $10`,
           [
             ...scope(tx.subject),
             query.machineId ?? null,
@@ -932,6 +957,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
             query.cursor ?? null,
             query.view,
             query.limit + 1,
+            query.folio || null,
           ],
         )
       ).rows;
@@ -1117,6 +1143,13 @@ export class WorkOrdersStore implements OnModuleDestroy {
       if (result.code === "FORBIDDEN") throw new ForbiddenException(result.message);
       throw new ConflictException(result.message);
     }
+    if (action === "correct" || action === "cancel" || action === "reopen")
+      await recordInstallations(
+        tx.client,
+        { ...tx, accountId: tx.subject.membershipAccountId, admin: false },
+        order,
+        action,
+      );
     await tx.client.query("update maintenance.work_orders set state=$2 where id=$1", [
       order.id,
       result.state,
@@ -1170,6 +1203,60 @@ export class WorkOrdersStore implements OnModuleDestroy {
       }),
     );
   }
+  usedParts(request: SecurityRequest, input: unknown) {
+    const query = usedPartsQuerySchema.parse(input);
+    return this.run(request, "read", async (tx) => {
+      const base = `from maintenance.work_orders w join equipment.branches b on b.id=w.branch_id and b.account_id=w.account_id
+      join lateral (select id,execution,coalesce(executed_at,created_at) as at from maintenance.work_order_executions
+      where order_id=w.id and account_id=w.account_id and kind in ('closure','correction') order by version desc limit 1) e on true`;
+      const visible = `${scoped} and w.state in ('completed','with_observations','nonconforming','corrected')
+      and jsonb_array_length(e.execution->'parts')>0`;
+      const day =
+        "(e.at at time zone coalesce(nullif(b.data->>'timezone',''),'America/Mexico_City'))::date";
+      const branchName = "coalesce(nullif(b.data->>'name',''),'Sucursal')";
+      const filters = await tx.client.query(
+        `select distinct w.machine_id,w.machine_code,w.branch_id,${branchName} as branch_name
+      ${base} where ${visible} order by w.machine_code,branch_name`,
+        scope(tx.subject),
+      );
+      const size = 50;
+      const result = await tx.client.query(
+        `
+     select w.id as "orderId",w.folio,w.machine_id as "machineId",w.machine_code as "machineCode",w.branch_id as "branchId",
+        ${branchName} as "branchName", ${day}::text as date,p.ordinality::int as line,p.part,coalesce(active.installed,false) as installed
+      ${base}
+      cross join lateral jsonb_array_elements(e.execution->'parts') with ordinality p(part,ordinality)
+      left join lateral (select bool_and(m.kind='install') as installed from maintenance.component_installation_movements m
+        where m.order_id=w.id and m.account_id=w.account_id and m.revision_id=e.id and m.line_number=p.ordinality) active on true
+      where ${visible} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.branch_id=$6)
+      and ($7::date is null or ${day}=$7) and (not $8::boolean or active.installed)
+      and ($11::text is null or p.part->>'name' ilike $11 escape '!'
+        or p.part->>'code' ilike $11 escape '!' or w.folio ilike $11 escape '!')
+      order by e.at desc,w.id,p.ordinality limit $9 offset $10`,
+        [
+          ...scope(tx.subject),
+          query.machineId,
+          query.branchId,
+          query.date,
+          !!query.installed,
+          size + 1,
+          (query.page - 1) * size,
+          query.q ? `%${query.q.replace(/[!%_]/g, "!$&")}%` : null,
+        ],
+      );
+      const options = (key: string, label: string) => [
+        ...new Map(
+          filters.rows.map((row) => [row[key], { id: row[key], label: row[label] }]),
+        ).values(),
+      ];
+      return usedPartsPageSchema.parse({
+        items: result.rows.slice(0, size),
+        hasMore: result.rows.length > size,
+        machines: options("machine_id", "machine_code"),
+        branches: options("branch_id", "branch_name"),
+      });
+    });
+  }
   execution(request: SecurityRequest, id: string) {
     ticketIdSchema.parse(id);
     return this.run(request, "read", async (tx) => {
@@ -1218,7 +1305,12 @@ export class WorkOrdersStore implements OnModuleDestroy {
       return workOrderExecutionDetailSchema.parse({
         revisions,
         reviews,
+        partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId, order),
         ...assessment,
+        canStart:
+          can(tx.subject, "execute") &&
+          activeAssignee &&
+          workOrderTransitions.some((t) => t.from === order.state && t.action === "start"),
         canExecute: can(tx.subject, "execute") && activeAssignee && order.state === "in_progress",
         canReview:
           can(tx.subject, "review") &&
@@ -1330,13 +1422,32 @@ export class WorkOrdersStore implements OnModuleDestroy {
       data.action === "request_correction" ? "execute" : "review",
       async (tx) => {
         const current = await this.get(tx, id, true);
-        const machine = await this.machine(tx, current.machineId);
+        const machine = await this.machine(tx, current.machineId, true);
         if (machine.branch_id !== current.branchId)
           throw new ConflictException("La máquina cambió de sucursal.");
         if (data.action === "request_correction") await this.assertExecutor(tx, current);
-        return this.replay(tx, request, `review:${id}`, data, async () => {
-          if (current.rowVersion !== version)
+        return this.replay(tx, request, `review:${id}`, data, async (digest) => {
+          if (current.rowVersion !== version) {
+            // Two submissions of the same approval may use different keys. Accept only the
+            // identical request whose response is still current, never an intervening edit.
+            if (data.action === "review" && current.rowVersion === version + 1) {
+              const duplicate = await tx.client.query(
+                `select 1 from maintenance.work_order_idempotency
+                where actor_id=$1 and account_id=$2 and operation=$3 and digest=$4 and response->>'rowVersion'=$5
+                and exists(select 1 from maintenance.component_installation_movements where order_id=$6 and kind='install') limit 1`,
+                [
+                  tx.userId,
+                  tx.subject.membershipAccountId,
+                  `review:${id}`,
+                  digest,
+                  String(current.rowVersion),
+                  id,
+                ],
+              );
+              if (duplicate.rowCount) return current;
+            }
             throw new ConflictException("La orden cambió. Recarga antes de revisar.");
+          }
           if (
             !["completed", "with_observations", "nonconforming", "corrected"].includes(
               current.state,
@@ -1362,6 +1473,14 @@ export class WorkOrdersStore implements OnModuleDestroy {
             "insert into maintenance.work_order_reviews(account_id,order_id,revision_id,actor_id,action,reason) values($1,$2,$3,$4,$5,$6)",
             [tx.subject.membershipAccountId, id, revisionId, tx.userId, data.action, data.reason],
           );
+          if (data.action === "review")
+            await recordInstallations(
+              tx.client,
+              { ...tx, accountId: tx.subject.membershipAccountId, admin: false },
+              current,
+              "review",
+              revisionId,
+            );
           if (data.action === "correct" || data.action === "cancel" || data.action === "reopen")
             return this.applyTransition(tx, current, data.action, data.reason, version, {
               correctionRecorded: data.action === "correct",
@@ -1475,7 +1594,16 @@ export class WorkOrdersStore implements OnModuleDestroy {
             [tx.subject.membershipAccountId, id],
           )
         ).rows[0] ?? null;
+      const pending = await tx.client.query(
+        `select 1 from (
+        select id,execution from maintenance.work_order_executions where account_id=$1 and order_id=$2 order by version desc limit 1
+      ) latest where latest.execution->'parts' @> '[{"installed":true}]'::jsonb and not exists (
+        select 1 from maintenance.work_order_reviews r where r.order_id=$2 and r.revision_id=latest.id
+          and r.action in ('review','cancel','reopen'))`,
+        [tx.subject.membershipAccountId, id],
+      );
       return workOrderDetailSchema.parse({
+        installationPending: !!pending.rowCount,
         order,
         actions,
         offlineLease,

@@ -58,6 +58,12 @@ body:has(.demo-banner) .shell-topbar {
     max-inline-size: calc(14rem - 2 * var(--space-3));
   }
 
+  /* Keep the brand aligned with the sticky topbar and leave the nav its own scroll area. */
+  body:has(.demo-banner) .shell-sidebar__inner {
+    top: var(--space-6);
+    height: calc(100dvh - var(--space-6));
+  }
+
   body:has(.demo-panel) .shell-sidebar__inner {
     padding-block-end: calc(2.75rem + 2 * var(--space-4));
   }

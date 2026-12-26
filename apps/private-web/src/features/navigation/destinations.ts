@@ -110,6 +110,16 @@ export const DESTINATIONS = [
     placement: "sidebar",
   },
   {
+    key: "parts",
+    group: "Operación",
+    href: "/maintenance/parts",
+    label: "Insumos y refacciones",
+    icon: "archive",
+    permission: "maintenance.orders-read",
+    module: "maintenance",
+    placement: "sidebar",
+  },
+  {
     key: "notifications",
     group: "Operación",
     href: "/notifications",
@@ -357,6 +367,7 @@ export function currentDestination(
     return byKey("users");
   if (pathname === "/maintenance" && view.length === 1 && view[0] === "list")
     return byKey("activities");
+  if (pathname === "/maintenance/parts") return byKey("parts");
   if (pathname === "/maintenance/tickets" || pathname.startsWith("/maintenance/tickets/"))
     return byKey("tickets");
   if (
@@ -389,6 +400,7 @@ export const sectionOf = (pathname: string): string | undefined =>
 /** Sibling screens joined by the Mantenimiento section tabs, which already show the location. */
 const SECTION_TAB_PATHS: ReadonlySet<string> = new Set([
   "/maintenance/tickets",
+  "/maintenance/parts",
   "/maintenance/work-orders",
 ]);
 

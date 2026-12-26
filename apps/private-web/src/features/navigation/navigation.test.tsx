@@ -66,6 +66,7 @@ describe("destination registry", () => {
     "activities",
     "tickets",
     "orders",
+    "parts",
     "notifications",
   ];
   const administration = ["account", "users", "transfers"];
@@ -144,7 +145,10 @@ describe("destination registry", () => {
       ["Resumen", []],
       ["Sucursales", ["Directorio"]],
       ["Máquinas", ["Inventario", "Solicitudes"]],
-      ["Mantenimiento", ["Calendario", "Actividades", "Tickets", "Órdenes"]],
+      [
+        "Mantenimiento",
+        ["Calendario", "Actividades", "Tickets", "Órdenes", "Insumos y refacciones"],
+      ],
       ["Avisos", []],
       ["Documentos", ["Archivos privados"]],
       [
@@ -164,7 +168,7 @@ describe("destination registry", () => {
 
   it.each([
     ["maintenance.tickets-read", ["Tickets"]],
-    ["maintenance.orders-read", ["Órdenes"]],
+    ["maintenance.orders-read", ["Órdenes", "Insumos y refacciones"]],
     ["maintenance.read", ["Calendario", "Actividades"]],
   ] as const)("keeps %s independent of the other maintenance permissions", (permission, labels) => {
     const menu = groupsOf(
@@ -184,6 +188,7 @@ describe("destination registry", () => {
     ["/account?pestana=transferencias", "transfers"],
     ["/maintenance?view=list", "activities"],
     ["/maintenance?view=calendar", "maintenance"],
+    ["/maintenance/parts", "parts"],
     ["/maintenance/work-orders/1/review", "orders"],
     ["/maintenance/tickets/new", "tickets"],
   ])("selects the correct child for %s", (path, key) => {

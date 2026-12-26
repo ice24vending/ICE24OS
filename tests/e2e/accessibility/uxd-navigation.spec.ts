@@ -67,7 +67,7 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
       await maintenance.press("Space");
       await expect(
         menu(page).getByRole("list", { name: "Mantenimiento" }).getByRole("link"),
-      ).toHaveText(["Calendario", "Actividades", "Tickets", "Órdenes"]);
+      ).toHaveText(["Calendario", "Actividades", "Tickets", "Órdenes", "Insumos y refacciones"]);
       await maintenance.press("Enter");
       await expect(maintenance).toHaveAttribute("aria-expanded", "false");
       if (width < 1024) {
@@ -148,6 +148,7 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
       ["Actividades", "/maintenance?view=list"],
       ["Tickets", "/maintenance/tickets"],
       ["Órdenes", "/maintenance/work-orders"],
+      ["Insumos y refacciones", "/maintenance/parts"],
       ["Calendario", "/maintenance"],
       ["Archivos privados", "/files"],
     ] as const) {

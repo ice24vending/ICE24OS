@@ -12,6 +12,7 @@ import {
   ButtonLink,
   DateField,
   FilterRange,
+  FilterTextField,
   ListLayout,
   MoreFilters,
   PageWidth,
@@ -52,7 +53,8 @@ type Totals = Partial<Record<keyof typeof METRICS, number | undefined>>;
 // for its authorized total, independent of its cursor and the visible rows.
 function metricScope(query: string) {
   const params = new URLSearchParams(query);
-  for (const key of ["metric", "state", "priority", "cursor", "limit", "sort"]) params.delete(key);
+  for (const key of ["metric", "state", "priority", "folio", "cursor", "limit", "sort"])
+    params.delete(key);
   return params.toString();
 }
 
@@ -166,7 +168,9 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
     )
       change({ from: next.from, to: next.to });
   };
+  const [resetFolio, setResetFolio] = useState(0);
   const clear = () => {
+    setResetFolio((value) => value + 1);
     setDates({ source: dateSource, from: "", to: "" });
     change(Object.fromEntries(FILTER_KEYS.map((key) => [key, ""])));
   };
@@ -221,6 +225,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
   const machineName = filterOptions?.machines.find((item) => item.id === selectedMachine)?.name;
   const metric = params.get("metric");
   const filterLabels: Record<(typeof FILTER_KEYS)[number], string> = {
+    folio: `Folio: ${params.get("folio")}`,
     state: `Estado: ${STATE_FILTERS[params.get("state") ?? ""] ?? params.get("state")}`,
     priority: `Prioridad: ${PRIORITIES[params.get("priority") as keyof typeof PRIORITIES]?.label ?? params.get("priority")}`,
     branchId: `Sucursal: ${filterOptions?.branches.find((item) => item.id === params.get("branchId"))?.name ?? "seleccionada"}`,
@@ -265,7 +270,12 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
               action="Ver tickets"
               loading={loading || (!!scope && !totals && !failure)}
               items={Object.entries(METRICS).map(([key, label]) => {
-                const values = { metric: metric === key ? "" : key, state: "", priority: "" };
+                const values = {
+                  metric: metric === key ? "" : key,
+                  state: "",
+                  priority: "",
+                  folio: "",
+                };
                 return {
                   id: key,
                   label,
@@ -286,6 +296,15 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
         }
         filters={
           <>
+            <FilterTextField
+              type="search"
+              name="folio"
+              label="Buscar por folio"
+              maxLength={80}
+              value={params.get("folio") ?? ""}
+              resetKey={resetFolio}
+              onValueChange={(value) => change({ folio: value.trim() })}
+            />
             <Select
               label="Estado"
               value={params.get("state") ?? ""}

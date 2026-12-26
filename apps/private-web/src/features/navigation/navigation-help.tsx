@@ -55,6 +55,10 @@ const GUIDES: Record<NavDestination["key"], readonly [Step, Step]> = {
     ["Busca el ticket", "Filtra por estado y prioridad para localizar la falla."],
     ["Revisa la falla", "Abre el ticket para consultar el equipo afectado y su seguimiento."],
   ],
+  parts: [
+    ["Filtra las piezas", "Selecciona una máquina, sucursal o fecha de ejecución."],
+    ["Consulta la orden", "Abre el folio para revisar los datos de la pieza y su instalación."],
+  ],
   orders: [
     [
       "Elige una vista",

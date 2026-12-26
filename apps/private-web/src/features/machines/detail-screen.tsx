@@ -277,6 +277,7 @@ export function MachineDetailScreen({
                   content: (
                     <MachineComponentsPanel
                       machineId={id}
+                      modelId={machine.model_id}
                       client={client}
                       mode={access.components}
                       canCreateOwn={access.createOwn}
