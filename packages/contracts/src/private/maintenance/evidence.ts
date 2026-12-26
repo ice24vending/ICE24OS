@@ -72,6 +72,7 @@ export const partCatalogSchema = z.array(
     code: z.string(),
     name: z.string(),
     scope: z.enum(["OFFICIAL", "ACCOUNT"]),
+    onMachine: z.boolean().optional(),
   }),
 );
 
@@ -146,6 +147,7 @@ export const workOrderExecutionDetailSchema = z.object({
   ),
   missing: z.array(z.object({ field: z.string(), message: z.string() })),
   outOfRange: z.array(z.string()),
+  canStart: z.boolean().optional(),
   canExecute: z.boolean(),
   canReview: z.boolean(),
   canRequestCorrection: z.boolean(),

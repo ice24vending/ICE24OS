@@ -360,6 +360,10 @@ export function demoWorkOrdersResponse(
         reviews: reviewed ? [review] : [],
         missing: [],
         outOfRange: [],
+        canStart:
+          request.authorize("maintenance.orders-execute", "WRITE").allowed &&
+          request.subject.userId === order.assigneeId &&
+          workOrderTransitions.some((t) => t.from === order.state && t.action === "start"),
         canExecute:
           request.authorize("maintenance.orders-execute", "WRITE").allowed &&
           request.subject.userId === order.assigneeId &&

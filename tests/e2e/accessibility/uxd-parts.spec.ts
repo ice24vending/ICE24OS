@@ -40,6 +40,27 @@ for (const width of [375, 1280]) {
     await main.getByRole("link", { name: "OT-000005" }).click();
     await expect(page).toHaveURL(/work-orders\/.*7d4/);
   });
+  test(`UXD-36B · refacciones en la ejecución a ${width} px`, async ({ page }) => {
+    await open(page, "ui-wo-installed-part", width);
+    const first = page.getByRole("region", { name: "Refacción 1" });
+    const component = first.getByRole("combobox", { name: "Componente del catálogo" });
+    const installed = first.getByRole("checkbox", { name: "Se instaló en el equipo" });
+    await expect(installed).toBeChecked();
+    await expect(first.getByLabel("Código", { exact: true })).toHaveValue("FILTRO_AGUA");
+    await expect(first.getByLabel("Nombre", { exact: true })).toHaveValue("Filtro de agua");
+    await expect(first.getByLabel("Nombre", { exact: true })).not.toBeEditable();
+    await component.selectOption({ label: "Otra pieza (no está en el catálogo)" });
+    await expect(installed).not.toBeChecked();
+    await expect(installed).toBeDisabled();
+    await expect(first.getByLabel("Código", { exact: true })).toHaveValue("");
+    await expect(first.getByLabel("Nombre", { exact: true })).toBeEditable();
+    const add = page.getByRole("button", { name: "Agregar refacción" });
+    await add.click();
+    const second = page.getByRole("region", { name: "Refacción 2" });
+    await expect(second.getByRole("combobox")).toBeFocused();
+    await second.getByRole("button", { name: "Quitar refacción 2" }).click();
+    await expect(add).toBeFocused();
+  });
   test(`UXD-36B · lote y folio del componente a ${width} px`, async ({ page }) => {
     await open(page, "machine-record-components-installation", width);
     const dialog = page.getByRole("dialog");

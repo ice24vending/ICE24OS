@@ -22,14 +22,26 @@ type Line = {
 };
 const ledger = "maintenance.component_installation_movements";
 
-export async function partCatalog(client: PoolClient, accountId: string) {
-  return (
-    await client.query(
-      `select id,code,coalesce(data->>'name',code) as name,scope from equipment.catalog_entries
- where kind='component' and status='active' and (scope='OFFICIAL' or account_id=$1) order by name,code,id`,
-      [accountId],
-    )
-  ).rows;
+function compatible(data: Record<string, unknown>, modelId: string) {
+  const models = catalogMetadata(data).compatibleModelIds;
+  return !models.length || models.includes(modelId);
+}
+
+export async function partCatalog(client: PoolClient, accountId: string, order: WorkOrder) {
+  const entries = await client.query(
+    `select c.id, c.code, coalesce(c.data->>'name',c.code) as name, c.scope, c.data,
+            m.model_id, cfg.id is not null as "onMachine"
+      from equipment.machines m
+      join equipment.catalog_entries c on c.kind='component' and c.status='active'
+        and (c.scope='OFFICIAL' or c.account_id=m.account_id)
+      left join equipment.machine_component_configs cfg on cfg.machine_id=m.id
+        and cfg.component_catalog_id=c.id and cfg.valid_to is null and cfg.status='active'
+      where m.id=$2 and m.account_id=$1 and m.branch_id=$3 order by name, c.code, c.id`,
+    [accountId, order.machineId, order.branchId],
+  );
+  return entries.rows.flatMap(({ data, model_id, ...option }) =>
+    compatible(data, model_id) ? [option] : [],
+  );
 }
 
 async function installLines(
@@ -190,9 +202,7 @@ export async function recordInstallations(
         );
         const name = String(entry.data.name ?? entry.code);
         if (entry.status !== "active") throw blocked(op, name, "retired");
-        const models = catalogMetadata(entry.data).compatibleModelIds;
-        if (models.length && !models.includes(machine.model_id))
-          throw blocked(op, name, "incompatible");
+        if (!compatible(entry.data, machine.model_id)) throw blocked(op, name, "incompatible");
         origin ??= componentOrigin(entry, machine.definition);
       }
       const time = (await client.query<{ at: string }>("select clock_timestamp()::text as at"))

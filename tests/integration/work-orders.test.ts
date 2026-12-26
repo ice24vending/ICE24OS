@@ -2061,6 +2061,42 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       },
     );
 
+    it("offers active compatible components and the same groups after download", async () => {
+      const { order } = await executionFixture();
+      const model = (
+        await pool.query("select model_id from equipment.machines where id=$1", [machine])
+      ).rows[0].model_id;
+      const on = await catalog(a, { compatibleModelIds: [model] });
+      const inactive = await catalog();
+      const absent = await catalog();
+      const incompatible = await catalog(a, { compatibleModelIds: [randomUUID()] });
+      await pool.query(
+        `insert into equipment.machine_component_configs(machine_id,component_catalog_id,origin,status,actor_id,valid_from,reason)
+        values($1,$2,'ACCOUNT_CUSTOM','active',$4,now(),$5),($1,$3,'ACCOUNT_CUSTOM','inactive',$4,now(),$5)`,
+        [machine, on, inactive, actors.get("owner")!.user, reason],
+      );
+      const detail = await orders.execution(req("technician"), order.id);
+      for (const id of [on, inactive, absent])
+        expect(detail.partCatalog?.find((c) => c.id === id)?.onMachine).toBe(id === on);
+      expect(detail.partCatalog?.some((c) => c.id === incompatible)).toBe(false);
+      const packet = await orders.downloadOffline(req("technician", order.rowVersion), order.id, {
+        deviceId: randomUUID(),
+        includePartCatalog: true,
+      });
+      expect(packet.partCatalog).toEqual(detail.partCatalog);
+      const released = await orders.releaseOffline(
+        req("owner", packet.order.rowVersion),
+        order.id,
+        { reason },
+      );
+      const legacy = await orders.downloadOffline(
+        req("technician", released.rowVersion),
+        order.id,
+        { deviceId: randomUUID() },
+      );
+      expect(legacy.partCatalog).toBeUndefined();
+      await orders.releaseOffline(req("owner", legacy.order.rowVersion), order.id, { reason });
+    });
     it("negotiates the catalog and keeps linked drafts safe from clients that cannot round-trip them", async () => {
       const { order, data } = await executionFixture();
       const saved = await orders.saveExecution(req("technician", order.rowVersion), order.id, {

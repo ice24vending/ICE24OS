@@ -620,7 +620,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
           return offlineOrderPackageSchema.parse({
             formatVersion: 1,
             ...(data.includePartCatalog
-              ? { partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId) }
+              ? { partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId, order) }
               : {}),
             accountId: tx.subject.membershipAccountId,
             userId: tx.userId,
@@ -1302,8 +1302,12 @@ export class WorkOrdersStore implements OnModuleDestroy {
       return workOrderExecutionDetailSchema.parse({
         revisions,
         reviews,
-        partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId),
+        partCatalog: await partCatalog(tx.client, tx.subject.membershipAccountId, order),
         ...assessment,
+        canStart:
+          can(tx.subject, "execute") &&
+          activeAssignee &&
+          workOrderTransitions.some((t) => t.from === order.state && t.action === "start"),
         canExecute: can(tx.subject, "execute") && activeAssignee && order.state === "in_progress",
         canReview:
           can(tx.subject, "review") &&

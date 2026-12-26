@@ -11,13 +11,14 @@
   background: var(--color-surface-default);
   min-width: 0;
 }
-.execution-panel label {
+.execution-panel label:not(:where(.execution-part *)) {
   display: block;
   margin-block: 1rem;
 }
 .execution-panel textarea,
-.execution-panel input:not([type="checkbox"]):not(.ids-visually-hidden),
-.execution-panel select {
+.execution-panel input:not([type="checkbox"]):not(.ids-visually-hidden):not(.ids-input),
+.execution-panel select:not(.ids-input) {
+  margin-block-start: var(--space-2);
   display: block;
   width: 100%;
   min-height: 2.75rem;
@@ -32,7 +33,7 @@
 .execution-panel textarea {
   min-height: 6rem;
 }
-.execution-panel input[type="checkbox"] {
+.execution-panel input[type="checkbox"]:not(.ids-choice__input) {
   width: 1.25rem;
   flex: 0 0 1.25rem;
   margin: 0;
@@ -55,24 +56,47 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
+.execution-panel :is(input, select, textarea):disabled:not([type="checkbox"]) {
+  background: var(--color-action-disabled-bg);
+  border-color: var(--color-action-disabled-border);
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
 .execution-part {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 1rem;
+  min-width: 0;
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  gap: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
 }
-.execution-part > label,
-.execution-install > label {
+.execution-part header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.execution-part h3 {
+  margin: 0;
+}
+.execution-part-identity,
+.execution-part-usage {
+  display: grid;
+  gap: var(--space-4);
+}
+.execution-part .ids-field,
+.execution-part > * {
   min-width: 0;
 }
-.execution-install {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  column-gap: 1rem;
-  align-items: end;
-}
-.execution-install small {
-  grid-column: 1/-1;
+@media (width >= 48rem) {
+  .execution-part-identity {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .execution-part-usage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .execution-actions {
   display: flex;
