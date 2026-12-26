@@ -10,7 +10,7 @@ import {
   type WorkOrder,
 } from "@ice24/contracts";
 import { evaluateWorkOrderTransition, workOrderTransitions } from "@ice24/domain";
-import { demoPartCatalog } from "./equipment";
+import { demoPartCatalog } from "./machine-detail";
 import { isOperationScenario, operationOrders } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
@@ -283,7 +283,7 @@ export function demoWorkOrdersResponse(
     );
     return json(
       workOrderExecutionDetailSchema.parse({
-        partCatalog: demoPartCatalog(request),
+        partCatalog: demoPartCatalog(request, order.machineId),
         revisions: drafts
           ? drafts.revisions
           : !synchronized &&

@@ -109,6 +109,13 @@ it("requires an explicit installation after linking the catalog, never copying p
     name: "Componente del catálogo",
   }) as HTMLSelectElement;
   expect(document.activeElement).toBe(select);
+  expect(screen.getByRole("group", { name: "Ya está en esta máquina" }).textContent).toContain(
+    "COMPRESOR",
+  );
+  expect(screen.getByRole("group", { name: "Otros compatibles" }).textContent).toContain(
+    "FILTRO_AGUA",
+  );
+  expect(screen.queryByRole("option", { name: /CONDENSADOR/ })).toBeNull();
   expect(select.options[select.options.length - 1]!.text).toBe(
     "Otra pieza (no está en el catálogo)",
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useFilterQuery } from "../navigation/use-filter-query";
 import type { UsedPartsPage, UsedPartsQuery } from "@ice24/contracts";
 import {
@@ -36,8 +36,21 @@ export function UsedPartsScreen({
   const replace = useFilterQuery(path);
   const [pending, startTransition] = useTransition();
   const [resetKey, setResetKey] = useState(0);
+  // Keep each control responsive while Next reads the newly filtered page.
+  const [fields, updateFields] = useOptimistic(
+    {
+      machineId: query?.machineId,
+      branchId: query?.branchId,
+      date: query?.date,
+      installed: query?.installed,
+    },
+    (current, patch: Record<string, string>) => ({ ...current, ...patch }),
+  );
   const change = (values: Record<string, string>) =>
-    startTransition(() => replace(values, ["page", "volverA"]));
+    startTransition(() => {
+      updateFields(values);
+      replace(values, ["page", "volverA"]);
+    });
   const clear = () => {
     setResetKey((key) => key + 1);
     change({ q: "", machineId: "", branchId: "", date: "", installed: "" });
@@ -117,28 +130,28 @@ export function UsedPartsScreen({
                 name="machineId"
                 label="Máquina"
                 readOnly={focused}
-                value={query.machineId ?? ""}
+                value={fields.machineId ?? ""}
                 onChange={(event) => change({ machineId: event.target.value })}
                 options={options("Todas las máquinas", page.machines)}
               />
               <Select
                 name="branchId"
                 label="Sucursal"
-                value={query.branchId ?? ""}
+                value={fields.branchId ?? ""}
                 onChange={(event) => change({ branchId: event.target.value })}
                 options={options("Todas las sucursales", page.branches)}
               />
               <DateField
                 name="date"
                 label="Fecha de ejecución"
-                value={query.date ?? ""}
+                value={fields.date ?? ""}
                 onChange={(event) => change({ date: event.target.value })}
               />
               <Checkbox
                 name="installed"
                 label="Sólo instaladas"
                 value="true"
-                checked={!!query.installed}
+                checked={!!fields.installed}
                 onChange={(event) => change({ installed: event.target.checked ? "true" : "" })}
               />
             </form>

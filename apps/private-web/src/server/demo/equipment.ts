@@ -234,7 +234,10 @@ export function equipmentCatalog(request: DemoRequest) {
           ? {
               iconKey: component.iconKey,
               description: "Ejemplo ficticio para revisar la captura del catálogo.",
-              compatibleModelIds: DEMO_MODELS.map((model) => model.id),
+              compatibleModelIds:
+                component.code === "CONDENSADOR"
+                  ? [demoIds.model(3)]
+                  : DEMO_MODELS.map((model) => model.id),
             }
           : {}),
       },
@@ -267,17 +270,6 @@ export function equipmentCatalog(request: DemoRequest) {
       },
     })),
   ].filter((entry) => entry.status === "active");
-}
-
-export function demoPartCatalog(request: DemoRequest) {
-  return equipmentCatalog(request)
-    .filter((entry) => entry.kind === "component")
-    .map((entry) => ({
-      id: entry.id,
-      scope: entry.scope,
-      name: entry.data.name,
-      code: entry.code,
-    }));
 }
 
 export function equipmentComponents(request: DemoRequest, machine: DemoMachine): MachineComponents {

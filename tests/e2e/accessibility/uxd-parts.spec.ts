@@ -45,6 +45,13 @@ for (const width of [375, 1280]) {
     const first = page.getByRole("region", { name: "Refacción 1" });
     const component = first.getByRole("combobox", { name: "Componente del catálogo" });
     const installed = first.getByRole("checkbox", { name: "Se instaló en el equipo" });
+    await expect(component.locator('optgroup[label="Ya está en esta máquina"]')).toContainText(
+      "COMPRESOR",
+    );
+    await expect(component.locator('optgroup[label="Otros compatibles"]')).toContainText(
+      "FILTRO_AGUA",
+    );
+    await expect(component.locator("option").filter({ hasText: "CONDENSADOR" })).toHaveCount(0);
     await expect(installed).toBeChecked();
     await expect(first.getByLabel("Código", { exact: true })).toHaveValue("FILTRO_AGUA");
     await expect(first.getByLabel("Nombre", { exact: true })).toHaveValue("Filtro de agua");
@@ -67,5 +74,52 @@ for (const width of [375, 1280]) {
     await expect(dialog.getByText(/Lote UV-26-04/)).toBeVisible();
     await dialog.getByRole("link", { name: "OT-000005" }).press("Enter");
     await expect(page).toHaveURL(/work-orders\/.*7d4/);
+  });
+}
+
+test("UXD-36B · la franja demo deja visibles el logo y el final del menú al bajar", async ({
+  page,
+}) => {
+  await open(page, "ui-wo-01", 1280);
+  await page.setViewportSize({ width: 1280, height: 510 });
+  const sidebar = page
+    .getByRole("complementary")
+    .filter({ has: page.getByRole("navigation", { name: "Navegación principal" }) });
+  const logo = sidebar.getByText(/^ICE24/).first();
+  const banner = page.getByText("DEMO — datos ficticios", { exact: true });
+  for (const collapsed of [false, true]) {
+    if (collapsed) await page.getByRole("button", { name: "Contraer menú" }).click();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect(logo).toBeInViewport({ ratio: 1 });
+    const strip = await banner.boundingBox();
+    expect((await logo.boundingBox())!.y).toBeGreaterThanOrEqual(strip!.y + strip!.height);
+    const nav = sidebar.getByRole("navigation", { name: "Navegación principal" });
+    const last = nav.locator("a:visible, button:visible").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click({ trial: true });
+  }
+  await page.getByRole("button", { name: "Expandir menú" }).click();
+  await expect(logo).toBeInViewport({ ratio: 1 });
+});
+
+for (const [route, folio] of [
+  ["tickets-list", "TKT-000001"],
+  ["ui-wo-01", "OT-000004"],
+] as const) {
+  test(`UXD-36B · búsqueda de ${folio} en la demo`, async ({ page }) => {
+    await open(page, route, 1280);
+    const main = page.getByRole("main");
+    if (route === "ui-wo-01")
+      await main.getByRole("combobox", { name: "Alcance de órdenes" }).selectOption("assigned");
+    const search = main.getByRole("searchbox", { name: "Buscar por folio" });
+    await search.fill(folio.toLowerCase());
+    await expect(page).toHaveURL(new RegExp("folio=" + folio.toLowerCase()));
+    await expect(main.getByRole("link", { name: new RegExp(folio) }).first()).toBeVisible();
+    await expect(main.getByRole("link", { name: /000002/ })).toHaveCount(0);
+    await search.fill("%_");
+    await expect(page).toHaveURL(/folio=%25_/);
+    await expect(main.getByRole("link", { name: new RegExp(folio) })).toHaveCount(0);
   });
 }
