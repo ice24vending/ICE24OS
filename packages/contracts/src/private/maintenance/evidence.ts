@@ -165,6 +165,7 @@ export function hasEvidenceFile(item: ExecutionEvidence): item is EvidenceWithFi
 export type EvidenceRequirement = z.infer<typeof evidenceRequirementSchema>;
 export type WorkOrderExecutionDetail = z.infer<typeof workOrderExecutionDetailSchema>;
 export const usedPartsQuerySchema = z.strictObject({
+  q: z.string().trim().max(160).optional(),
   machineId: z.uuid().optional(),
   branchId: z.uuid().optional(),
   date: z.iso.date().optional(),

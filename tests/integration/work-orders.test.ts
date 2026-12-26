@@ -1799,6 +1799,41 @@ describe("F7-03/04 work orders: snapshots, authorization, concurrency and audit"
       });
     }
 
+    it("searches scoped parts literally by name, code or folio before paging", async () => {
+      const id = await catalog();
+      const lines = Array.from({ length: 51 }, (_, i) => ({
+        ...part(id),
+        name: "Prueba de repuesto",
+        code: i === 50 ? "UX%!_ABC" : "UXABC",
+        installed: false,
+      }));
+      const { closed } = await closeParts(id, lines);
+      const filters = { machineId: machine, branchId: branch, q: "PRUEBA DE Repuesto" };
+      const first = await orders.usedParts(req("operator"), filters);
+      expect(first.items).toHaveLength(50);
+      expect(first.hasMore).toBe(true);
+      expect(
+        await orders.usedParts(req("operator"), {
+          ...filters,
+          q: closed.folio.toLowerCase(),
+          page: 2,
+        }),
+      ).toMatchObject({ items: [{ orderId: closed.id, line: 51 }], hasMore: false });
+      for (const q of ["ux%!_abc", "UX%", "!_", "_ABC"]) {
+        expect(
+          (await orders.usedParts(req(), { ...filters, q })).items.map((row) => row.line),
+        ).toEqual([51]);
+      }
+      for (const q of ["UX%ABC", "UX_ABC", "NO EXISTE"])
+        expect((await orders.usedParts(req(), { q })).items).toEqual([]);
+      for (const actor of ["foreign", "outside"])
+        expect(await orders.usedParts(req(actor), filters)).toMatchObject({
+          items: [],
+          machines: [],
+          branches: [],
+        });
+    });
+
     it("only approval installs, groups lines, scopes the read models and handles repeated approvals", async () => {
       const id = await catalog(a, {
         maintenanceActivity: {

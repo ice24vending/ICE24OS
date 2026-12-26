@@ -18,7 +18,11 @@ export default async function Page({
   const denied = await authorizeWorkOrderBff(session, "read");
   const raw = await searchParams;
   const filters = usedPartsQuerySchema.safeParse({
-    ...Object.fromEntries(Object.entries(raw).filter(([, value]) => value !== "")),
+    ...Object.fromEntries(
+      Object.entries(raw).filter(
+        ([key, value]) => Object.hasOwn(usedPartsQuerySchema.shape, key) && value !== "",
+      ),
+    ),
     machineId: session.focus?.machineId ?? (raw.machineId || undefined),
   });
   const response =

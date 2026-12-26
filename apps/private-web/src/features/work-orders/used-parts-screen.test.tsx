@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { UsedPartsPage } from "@ice24/contracts";
 import { UsedPartsScreen } from "./used-parts-screen";
 import { DemoRequest } from "../../server/demo/api";
@@ -10,6 +10,11 @@ import { AccessProvider } from "../account-shell/access-provider";
 import { readOnlyNotice } from "../account-shell/access";
 import { ExecutionScreen } from "./execution-screen";
 
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("page=3"),
+  useRouter: () => ({ replace }),
+}));
 afterEach(cleanup);
 const request = new DemoRequest(defaultDemoState(), Date.now());
 const query = { page: 1 };
@@ -23,13 +28,20 @@ it("shows actual consumptions with scoped filters and order links", async () => 
     "work-orders/",
   );
   const row = page.items[0]!;
-  const form = screen.getByRole("form") as HTMLFormElement;
+  const search = screen.getByRole("searchbox", { name: "Buscar" });
+  expect(screen.queryByRole("button", { name: "Filtrar" })).toBeNull();
+  fireEvent.change(search, { target: { value: "uv_40w" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(replace).toHaveBeenLastCalledWith("/maintenance/parts?q=uv_40w", { scroll: false });
   fireEvent.change(screen.getByLabelText("Máquina"), { target: { value: row.machineId } });
   fireEvent.change(screen.getByLabelText("Sucursal"), { target: { value: row.branchId } });
   fireEvent.change(screen.getByLabelText("Fecha de ejecución"), { target: { value: row.date } });
   fireEvent.click(screen.getByLabelText("Sólo instaladas"));
-  const filters = Object.fromEntries(new FormData(form));
+  const filters = Object.fromEntries(
+    new URL(replace.mock.lastCall![0], "http://localhost").searchParams,
+  );
   expect(filters).toEqual({
+    q: "uv_40w",
     machineId: row.machineId,
     branchId: row.branchId,
     date: row.date,
@@ -38,6 +50,15 @@ it("shows actual consumptions with scoped filters and order links", async () => 
   expect(
     (await parts(new URLSearchParams(filters as Record<string, string>).toString())).items,
   ).toEqual([row]);
+});
+it("searches literal text and removes the applied query from a shared link", async () => {
+  const page = await parts("q=Ot-000005");
+  expect(page.items).toHaveLength(2);
+  expect((await parts("q=SELLADO")).items).toHaveLength(1);
+  expect((await parts("q=%25")).items).toHaveLength(0);
+  render(<UsedPartsScreen page={page} query={{ page: 1, q: "Ot-000005" }} forbidden={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "Quitar Buscar: Ot-000005" }));
+  expect(replace).toHaveBeenLastCalledWith("/maintenance/parts", { scroll: false });
 });
 it("distinguishes empty results and refused access without leaking the list", async () => {
   const view = render(

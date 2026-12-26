@@ -1,10 +1,14 @@
 "use client";
+import { useState, useTransition } from "react";
+import { useFilterQuery } from "../navigation/use-filter-query";
 import type { UsedPartsPage, UsedPartsQuery } from "@ice24/contracts";
 import {
   PageWidth,
   PageHeader,
   Table,
-  Button,
+  FilterPanel,
+  FilterTextField,
+  LiveRegion,
   ButtonLink,
   Checkbox,
   DateField,
@@ -29,6 +33,34 @@ export function UsedPartsScreen({
   forbidden: boolean;
   focused?: boolean;
 }) {
+  const replace = useFilterQuery(path);
+  const [pending, startTransition] = useTransition();
+  const [resetKey, setResetKey] = useState(0);
+  const change = (values: Record<string, string>) =>
+    startTransition(() => replace(values, ["page", "volverA"]));
+  const clear = () => {
+    setResetKey((key) => key + 1);
+    change({ q: "", machineId: "", branchId: "", date: "", installed: "" });
+  };
+  const chips = [
+    ["q", query?.q && `Buscar: ${query.q}`],
+    [
+      "machineId",
+      !focused &&
+        query?.machineId &&
+        `Máquina: ${page?.machines.find((m) => m.id === query.machineId)?.label ?? "Seleccionada"}`,
+    ],
+    [
+      "branchId",
+      query?.branchId &&
+        `Sucursal: ${page?.branches.find((b) => b.id === query.branchId)?.label ?? "Seleccionada"}`,
+    ],
+    ["date", query?.date && `Ejecución: ${query.date.split("-").reverse().join("/")}`],
+    ["installed", query?.installed && "Sólo instaladas"],
+  ] as const;
+  const active = chips.flatMap(([id, label]) =>
+    label ? [{ id, label, onRemove: () => change({ [id]: "" }) }] : [],
+  );
   const href = (number: number) =>
     path +
     "?" +
@@ -64,47 +96,63 @@ export function UsedPartsScreen({
         />
       ) : (
         <>
-          <form
-            key={href(query.page)}
-            method="get"
-            action={path}
-            aria-label="Filtros de piezas"
-            className="used-parts-filters"
-          >
-            <Select
-              name="machineId"
-              label="Máquina"
-              disabled={focused}
-              defaultValue={query.machineId ?? ""}
-              options={options("Todas las máquinas", page.machines)}
-            />
-            <Select
-              name="branchId"
-              label="Sucursal"
-              defaultValue={query.branchId ?? ""}
-              options={options("Todas las sucursales", page.branches)}
-            />
-            <DateField name="date" label="Fecha de ejecución" defaultValue={query.date ?? ""} />
-            <Checkbox
-              name="installed"
-              label="Sólo instaladas"
-              value="true"
-              defaultChecked={!!query.installed}
-            />
-            <div>
-              <Button type="submit" icon="filter">
-                Filtrar
-              </Button>
-              <ButtonLink variant="tertiary" href={path}>
-                Limpiar
-              </ButtonLink>
-            </div>
-          </form>
+          <FilterPanel chips={active} onClear={clear}>
+            <form
+              className="used-parts-filters"
+              aria-label="Filtros de piezas"
+              aria-busy={pending}
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <FilterTextField
+                type="search"
+                name="q"
+                label="Buscar"
+                placeholder="Pieza, código u orden"
+                maxLength={160}
+                value={query.q ?? ""}
+                resetKey={resetKey}
+                onValueChange={(value) => change({ q: value.trim() })}
+              />
+              <Select
+                name="machineId"
+                label="Máquina"
+                readOnly={focused}
+                value={query.machineId ?? ""}
+                onChange={(event) => change({ machineId: event.target.value })}
+                options={options("Todas las máquinas", page.machines)}
+              />
+              <Select
+                name="branchId"
+                label="Sucursal"
+                value={query.branchId ?? ""}
+                onChange={(event) => change({ branchId: event.target.value })}
+                options={options("Todas las sucursales", page.branches)}
+              />
+              <DateField
+                name="date"
+                label="Fecha de ejecución"
+                value={query.date ?? ""}
+                onChange={(event) => change({ date: event.target.value })}
+              />
+              <Checkbox
+                name="installed"
+                label="Sólo instaladas"
+                value="true"
+                checked={!!query.installed}
+                onChange={(event) => change({ installed: event.target.checked ? "true" : "" })}
+              />
+            </form>
+          </FilterPanel>
+          <LiveRegion className="ids-visually-hidden">
+            {pending
+              ? "Actualizando piezas"
+              : `Página ${query.page}. Resultados en esta página: ${page.items.length}. ${active.map((c) => c.label).join(". ")}`}
+          </LiveRegion>
           {!page.items.length ? (
             <SystemState
               kind="empty"
               title="Sin piezas utilizadas"
-              message="No hay piezas registradas para esta consulta. Prueba con otra fecha o cambia los filtros."
+              message="No se encontraron piezas. Prueba con otra búsqueda o cambia los filtros."
             />
           ) : (
             <Table

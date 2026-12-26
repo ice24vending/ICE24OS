@@ -1227,6 +1227,8 @@ export class WorkOrdersStore implements OnModuleDestroy {
         where m.order_id=w.id and m.account_id=w.account_id and m.revision_id=e.id and m.line_number=p.ordinality) active on true
       where ${visible} and ($5::uuid is null or w.machine_id=$5) and ($6::uuid is null or w.branch_id=$6)
       and ($7::date is null or ${day}=$7) and (not $8::boolean or active.installed)
+      and ($11::text is null or p.part->>'name' ilike $11 escape '!'
+        or p.part->>'code' ilike $11 escape '!' or w.folio ilike $11 escape '!')
       order by e.at desc,w.id,p.ordinality limit $9 offset $10`,
         [
           ...scope(tx.subject),
@@ -1236,6 +1238,7 @@ export class WorkOrdersStore implements OnModuleDestroy {
           !!query.installed,
           size + 1,
           (query.page - 1) * size,
+          query.q ? `%${query.q.replace(/[!%_]/g, "!$&")}%` : null,
         ],
       );
       const options = (key: string, label: string) => [

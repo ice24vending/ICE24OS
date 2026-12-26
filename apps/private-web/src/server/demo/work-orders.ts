@@ -158,6 +158,10 @@ export function demoWorkOrdersResponse(
     );
     const items = rows.filter(
       (item) =>
+        (!q.q ||
+          [item.part.name, item.part.code, item.folio].some((v) =>
+            v.toLowerCase().includes(q.q!.toLowerCase()),
+          )) &&
         (!q.date || item.date === q.date) &&
         (!q.machineId || item.machineId === q.machineId) &&
         (!q.branchId || item.branchId === q.branchId) &&
@@ -165,8 +169,8 @@ export function demoWorkOrdersResponse(
     );
     return json(
       usedPartsPageSchema.parse({
-        items: q.page === 1 ? items : [],
-        hasMore: false,
+        items: items.slice((q.page - 1) * 50, q.page * 50),
+        hasMore: items.length > q.page * 50,
         machines: [
           ...new Map(
             rows.map((r) => [r.machineId, { id: r.machineId, label: r.machineCode }]),

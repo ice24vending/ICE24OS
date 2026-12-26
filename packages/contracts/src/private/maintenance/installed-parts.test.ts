@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { workOrderExecutionSchema } from "./evidence.js";
+import { workOrderExecutionSchema, usedPartsQuerySchema } from "./evidence.js";
 import { offlineOrderPackageSchema, offlineSyncOperationSchema } from "./offline.js";
 
 const id = "10000000-0000-4000-8000-000000000001";
@@ -16,6 +16,11 @@ const execution = {
   result: "conforming",
   followup: "",
 };
+it("limits literal part searches to the name length", () => {
+  expect(usedPartsQuerySchema.parse({ q: "  %_  " })).toEqual({ q: "%_", page: 1 });
+  expect(usedPartsQuerySchema.safeParse({ q: "a".repeat(160) }).success).toBe(true);
+  expect(usedPartsQuerySchema.safeParse({ q: "a".repeat(161) }).success).toBe(false);
+});
 it("keeps unlinked, linked and explicitly installed parts distinct", () => {
   const linked = { ...part, componentCatalogId: id };
   for (const item of [
