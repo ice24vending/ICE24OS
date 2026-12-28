@@ -13,7 +13,7 @@
 | NestJS                 |      11.2.15 |
 | @nestjs/swagger        |       11.4.8 |
 | Prisma                 |        7.9.1 |
-| Vitest                 |       4.1.11 |
+| Vitest                 |       4.1.12 |
 | Testcontainers         |       12.1.0 |
 | OpenTelemetry API      |        1.9.1 |
 | OpenTelemetry Node SDK |      0.221.0 |
