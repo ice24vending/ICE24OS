@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { BrowserContext, Page } from "playwright";
+import { stubBranchMap } from "./branch-map";
 
 import {
   DEMO_COOKIE,
@@ -145,6 +146,9 @@ export async function openReviewState(
   bases: ReviewBases,
 ) {
   const problems: string[] = [];
+  if (route.id.startsWith("sucursales-") && state.id.startsWith("mapa")) {
+    await stubBranchMap(page, state.id === "mapa-error");
+  }
   const onError = (error: Error) => problems.push(`Error en la página: ${error.message}`);
   page.on("pageerror", onError);
   try {
