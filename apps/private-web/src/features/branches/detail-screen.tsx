@@ -21,6 +21,7 @@ import { timeZoneLabel } from "../profile/model";
 import { formatOperationalDate } from "../shared/operational-time";
 import { ReturnLink, rowLinkId } from "../navigation/return-focus";
 import { BranchForm } from "./branch-form";
+import { BranchMap } from "./branch-map";
 import { BranchStatus } from "./list-screen";
 import { branchReturn, OPERATION } from "./model";
 
@@ -118,7 +119,15 @@ function Maintenance({
     </Card>
   );
 }
-function Facts({ title, facts }: { title: string; facts: Record<string, React.ReactNode> }) {
+function Facts({
+  title,
+  facts,
+  children,
+}: {
+  title: string;
+  facts: Record<string, React.ReactNode>;
+  children?: React.ReactNode;
+}) {
   return (
     <Card title={title}>
       <dl className="branches-data">
@@ -129,6 +138,7 @@ function Facts({ title, facts }: { title: string; facts: Record<string, React.Re
           </div>
         ))}
       </dl>
+      {children}
     </Card>
   );
 }
@@ -345,7 +355,13 @@ export function BranchDetailScreen({
                             `${formatCoordinate(branch.data.latitude)}, ${formatCoordinate(branch.data.longitude)}`
                           ),
                       }}
-                    />
+                    >
+                      {process.env.ICE24_BRANCH_MAPS_ENABLED === "1" &&
+                        branch.data.longitude != null &&
+                        branch.data.latitude != null && (
+                          <BranchMap point={[branch.data.longitude, branch.data.latitude]} />
+                        )}
+                    </Facts>
                     <Facts
                       title="Datos administrativos"
                       facts={{
