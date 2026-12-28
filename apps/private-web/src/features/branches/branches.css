@@ -80,6 +80,52 @@
   font: var(--font-body-sm);
   color: var(--color-text-muted);
 }
+.branch-map {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  font: var(--font-body-sm);
+}
+.branch-map-view {
+  height: clamp(16rem, 40vh, 25rem);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+}
+.branch-map button {
+  min-height: 44px;
+  min-width: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.branch-map-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.branch-pin {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+.branch-pin::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--color-surface-default);
+  border-radius: 50% 50% 0 50%;
+  transform: rotate(45deg);
+  background: var(--color-text-brand);
+  box-shadow: 0 0 0 1px var(--color-text-brand);
+}
+.branch-pin:focus-visible {
+  outline: 3px solid var(--color-text-brand);
+  box-shadow: 0 0 0 6px var(--color-surface-default);
+}
 .branches-data {
   margin: 0;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { branchInputSchema, type BranchInput, type BranchOverview } from "@ice24/contracts";
 import { Banner, Button, ButtonLink, Card, Checkbox, Dialog, TextArea, TextField } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
@@ -7,6 +7,8 @@ import { toFailure, type Failure } from "../../components/system-state/failure";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import { useAccountAccess } from "../account-shell/access-provider";
 import type { EquipmentClient } from "../equipment/configuration-client";
+import { BranchMap } from "./branch-map";
+import type { Point } from "./map-adapter";
 
 export function BranchForm({
   branch,
@@ -35,7 +37,33 @@ export function BranchForm({
   const formRef = useRef<HTMLFormElement>(null);
   const locationHelp = useId();
   const data = branch?.data;
-  useUnsavedChanges(dirty);
+  const [point, setPoint] = useState<Point | null>(() =>
+    data?.latitude != null && data.longitude != null ? [data.longitude, data.latitude] : null,
+  );
+  const [draft, setDraft] = useState<Point | null>(null);
+  const [warning, setWarning] = useState(false);
+  const movePin = useCallback((next: Point | null) => {
+    setDraft(next);
+    setWarning(false);
+  }, []);
+  useUnsavedChanges(dirty || !!draft);
+  function commitPoint(next: Point | null) {
+    const fields = formRef.current!.elements;
+    (fields.namedItem("latitude") as HTMLInputElement).value = next?.[1].toFixed(6) ?? "";
+    (fields.namedItem("longitude") as HTMLInputElement).value = next?.[0].toFixed(6) ?? "";
+    syncCoordinates();
+    setDirty(true);
+    setErrors((current) => ({ ...current, latitude: "", longitude: "" }));
+  }
+  function syncCoordinates() {
+    const fields = formRef.current!.elements;
+    const lat = fields.namedItem("latitude") as HTMLInputElement;
+    const lng = fields.namedItem("longitude") as HTMLInputElement;
+    if (!lat.validity.valid || !lng.validity.valid || !!lat.value !== !!lng.value) return;
+    setPoint(lat.value ? [lng.valueAsNumber, lat.valueAsNumber] : null);
+    setDraft(null);
+    setWarning(false);
+  }
   // Editing an existing branch replaces «Editar»: start at the first field (UXD-15, N5). Only on
   // opening; the new-branch page keeps the shell's page focus.
   const editsExisting = useRef(Boolean(branch));
@@ -46,6 +74,10 @@ export function BranchForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || !canWrite || !online) return;
+    if (draft) {
+      setWarning(true);
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const values = Object.fromEntries(form);
     const parsed = branchInputSchema.safeParse({
@@ -118,7 +150,7 @@ export function BranchForm({
       error={errors[key]}
     />
   );
-  const cancel = () => (dirty ? setDiscard(true) : onCancel?.());
+  const cancel = () => (dirty || draft ? setDiscard(true) : onCancel?.());
   return (
     <form
       ref={formRef}
@@ -228,6 +260,7 @@ export function BranchForm({
             <TextField
               label="Latitud"
               name="latitude"
+              onChange={syncCoordinates}
               type="number"
               step="any"
               min={-90}
@@ -239,6 +272,7 @@ export function BranchForm({
             <TextField
               label="Longitud"
               name="longitude"
+              onChange={syncCoordinates}
               type="number"
               step="any"
               min={-180}
@@ -247,6 +281,18 @@ export function BranchForm({
               defaultValue={data?.longitude ?? ""}
               error={errors.longitude}
             />
+            {process.env.ICE24_BRANCH_MAPS_ENABLED === "1" && (
+              <BranchMap
+                point={point}
+                editor={{
+                  draft,
+                  move: movePin,
+                  commit: commitPoint,
+                  warning,
+                  disabled: pending || !canWrite || !online,
+                }}
+              />
+            )}
             <TextField
               label="Zona horaria"
               name="timezone"
@@ -328,6 +374,7 @@ export function BranchForm({
             variant="danger"
             onClick={() => {
               setDirty(false);
+              setDraft(null);
               setDiscard(false);
               onCancel?.();
             }}
