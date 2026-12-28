@@ -12,7 +12,7 @@
 | React                  |       19.2.8 |
 | NestJS                 |      11.2.15 |
 | @nestjs/swagger        |       11.4.8 |
-| Prisma                 |        7.9.1 |
+| Prisma                 |       7.10.1 |
 | Vitest                 |       4.1.12 |
 | Testcontainers         |       12.1.0 |
 | OpenTelemetry API      |        1.9.1 |
