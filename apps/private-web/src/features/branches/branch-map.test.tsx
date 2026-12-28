@@ -29,6 +29,7 @@ function click(label: string) {
 async function open() {
   click("Mostrar mapa");
   await screen.findByText("Acercar");
+  await waitFor(() => expect(sync).toHaveBeenCalled());
 }
 beforeEach(() => {
   vi.stubEnv("ICE24_BRANCH_MAPS_ENABLED", "1");
