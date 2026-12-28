@@ -10,7 +10,8 @@
 | TypeScript             |        6.0.3 |
 | Next.js                |       16.3.1 |
 | React                  |       19.2.8 |
-| NestJS                 |       11.2.1 |
+| NestJS                 |      11.2.15 |
+| @nestjs/swagger        |       11.4.8 |
 | Prisma                 |        7.9.1 |
 | Vitest                 |       4.1.11 |
 | Testcontainers         |       12.1.0 |
