@@ -6,7 +6,7 @@
 | [ADR-016](adr-016-stack.md) | Stack TypeScript y Vitest | Propuesta aceptada para implementación |
 | [ADR-017](adr-017-identity.md) | Supabase Auth, BFF, TOTP y sesiones de contexto | En revisión de seguridad/operación |
 | [ADR-018](adr-018-continuity.md) | SLO, RPO, RTO y retención provisional | En revisión legal y operativa |
-| [ADR-019](adr-019-integrations.md) | Supabase Storage, Resend, Mapbox y antimalware | En revisión de costo/privacidad |
+| [ADR-019](adr-019-integrations.md) | Supabase Storage, Resend, MapLibre con OpenFreeMap y antimalware | En revisión de costo/privacidad |
 | [ADR-020](adr-020-identifiers.md) | Código ICE24 OS y folios | En revisión funcional |
 | [ADR-021](adr-021-phase-2-provisioning.md) | Terraform, estados, gates y promoción | Implementada; activación condicionada |
 | [ADR-023](adr-023-stripe-sessions.md) | Sesiones Stripe, expiración y contratación desde demo | Implementada para revisión en F5-02 |
