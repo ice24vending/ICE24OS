@@ -1,6 +1,7 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   call: vi.fn(),
+  destinations: [] as { key: string }[],
   capabilities: { permissions: ["maintenance.read", "maintenance.orders-read"] } as object | null,
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
@@ -10,7 +11,10 @@ vi.mock("../../server/session/session", () => ({
 vi.mock("../../server/session/supabase-auth", () => ({ callPrivateApi: mocks.call }));
 vi.mock("../../server/account/shell", () => ({
   guardDestination: async () => null,
-  loadAccountShell: async () => ({ capabilities: mocks.capabilities }),
+  loadAccountShell: async () => ({
+    capabilities: mocks.capabilities,
+    destinations: mocks.destinations,
+  }),
 }));
 vi.mock("../../server/demo/session", () => ({ demoStateOf: () => null }));
 import SummaryPage from "../../app/(account)/summary/page";
@@ -64,3 +68,50 @@ it("passes the notification account zone without querying account configuration"
   expect(mocks.call.mock.calls.some(([path]) => String(path).startsWith("accounts/"))).toBe(false);
   expect(mocks.call.mock.calls.some(([path]) => path === "notifications/summary")).toBe(true);
 });
+
+afterEach(() => {
+  mocks.destinations = [];
+  mocks.capabilities = { permissions: ["maintenance.read", "maintenance.orders-read"] };
+});
+it.each([
+  [[], false, false, false, false, false],
+  [["maintenance.tickets-create"], false, false, false, false, false],
+  [
+    ["maintenance.tickets-read", "maintenance.tickets-create", "maintenance.read"],
+    false,
+    true,
+    true,
+    false,
+    false,
+  ],
+  [
+    ["maintenance.orders-read", "maintenance.orders-review", "files.upload"],
+    false,
+    false,
+    false,
+    true,
+    false,
+  ],
+  [
+    ["maintenance.orders-read", "maintenance.orders-review", "files.upload"],
+    true,
+    false,
+    false,
+    true,
+    true,
+  ],
+] as const)(
+  "permits only existing shortcuts for %j with sanitary destination %s",
+  async (permissions, sanitary, report, calendar, orders, reading) => {
+    mocks.capabilities = { permissions };
+    mocks.destinations = sanitary ? [{ key: "bitacora" }] : [];
+    mocks.call.mockImplementation(async () => new Response(null, { status: 503 }));
+    const { props } = await SummaryPage();
+    expect(props).toMatchObject({
+      canReport: report,
+      canCalendar: calendar,
+      canOrders: orders,
+      canRegister: reading,
+    });
+  },
+);

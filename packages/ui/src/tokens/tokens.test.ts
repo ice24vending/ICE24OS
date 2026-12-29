@@ -51,6 +51,8 @@ describe("brand palette (F6-01)", () => {
 describe("semantic tokens (F6-02)", () => {
   it("covers every group the design system requires", () => {
     expect(Object.keys(semanticColorRefs)).toEqual([
+      "menu",
+      "summary",
       "surface",
       "text",
       "border",

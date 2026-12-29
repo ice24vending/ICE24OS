@@ -75,8 +75,10 @@ async function checkFrame(page: Page, width: number) {
     };
     return {
       // Without either on narrow details, the title itself carries the frame edge.
-      section: box(".shell-section, .shell-content .ids-breadcrumbs, #main-content h1"),
-      title: box("#main-content h1"),
+      section: box(
+        ".shell-section, .shell-content .ids-breadcrumbs, .summary-hero, #main-content h1",
+      ),
+      title: box(".summary-hero, #main-content h1"),
       host: box(".shell-content"),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
     };
@@ -173,8 +175,9 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         const route = REVIEW_ROUTES.find((item) => item.id === "resumen")!;
         await open(page, route, { id: maintenance, label: maintenance, demo: { maintenance } });
         await checkFrame(page, width);
+        await page.locator(".summary-detail>summary").press("Enter");
         const charts = page.getByRole("region", { name: "Tablero operativo" });
-        await expect(charts.locator(".ids-operational-chart table")).toHaveCount(4);
+        await expect(charts.locator(".ids-operational-chart table")).toHaveCount(3);
         if (maintenance === "operation-empty") {
           await expect(
             charts.getByText("Sin tickets reportados hoy", { exact: true }),
@@ -204,16 +207,16 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         width < 1024
           ? page.getByRole("dialog", { name: "Menú", exact: true })
           : page.locator("#shell-sidebar");
-      const parents = menu.locator(".shell-menu__parent");
+      const parents = menu.locator(".shell-menu__group");
       await expect(parents).toHaveText([
-        "Sucursales",
-        "Máquinas",
+        "General",
+        "Equipos",
         "Mantenimiento",
         "Control sanitario",
         "Documentos",
         "Administración",
+        "Demo",
       ]);
-      await menu.getByRole("button", { name: "Administración", exact: true }).click();
       await expect(menu.getByRole("list", { name: "Administración" }).getByRole("link")).toHaveText(
         [
           "Configuración",

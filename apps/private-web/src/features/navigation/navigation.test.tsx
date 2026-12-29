@@ -1,4 +1,9 @@
+import type * as Bell from "../notifications/bell";
 import { renderToStaticMarkup } from "react-dom/server";
+vi.mock("../notifications/bell", async (importOriginal) => ({
+  ...(await importOriginal<typeof Bell>()),
+  useNotificationSummary: () => ({ badge: 4, pinned: 1 }),
+}));
 import { describe, expect, it, vi } from "vitest";
 
 import { DemoRequest, capabilities } from "../../server/demo/api";
@@ -141,15 +146,20 @@ describe("destination registry", () => {
 
   it("keeps administration last and exposes only authorized children", () => {
     const menu = groupsOf(authorizedDestinations(capabilitiesOf("platform")));
-    expect(menu.map(([parent, items]) => [parent.label, items.map(linkLabel)])).toEqual([
-      ["Resumen", []],
-      ["Sucursales", ["Directorio"]],
-      ["Máquinas", ["Inventario", "Solicitudes"]],
+    expect(
+      menu.map(([parent, items]) => [
+        parent,
+        items.map((item) =>
+          ["branches", "machines"].includes(item.key) ? item.label : linkLabel(item),
+        ),
+      ]),
+    ).toEqual([
+      ["General", ["Resumen", "Avisos"]],
+      ["Equipos", ["Sucursales", "Máquinas", "Solicitudes"]],
       [
         "Mantenimiento",
         ["Calendario", "Actividades", "Tickets", "Órdenes", "Insumos y refacciones"],
       ],
-      ["Avisos", []],
       ["Documentos", ["Archivos privados"]],
       [
         "Administración",
@@ -174,7 +184,7 @@ describe("destination registry", () => {
     const menu = groupsOf(
       authorizedDestinations({ permissions: [permission], accountWide: false, mfaVerified: false }),
     );
-    expect(menu.map(([p, children]) => [p.label, children.map(linkLabel)])).toEqual([
+    expect(menu.map(([p, children]) => [p, children.map(linkLabel)])).toEqual([
       ["Mantenimiento", labels],
     ]);
   });
@@ -317,8 +327,11 @@ describe("PrivateShell", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain('aria-label="Contraer menú"');
     expect(html).toContain('aria-controls="shell-sidebar"');
-    // The user appears once, in the topbar, as the way into «Mi perfil».
-    expect(html.match(/Laura Méndez/gu)?.length).toBe(1);
+    expect(html).toContain("4 avisos relevantes");
+    expect(html).toContain("Avisos: 4 relevantes");
+    expect(html).toContain('aria-label="ICE24 OS"');
+    expect(html).not.toContain("shell-menu__parent");
+    expect(html.match(/Laura Méndez/gu)?.length).toBe(2);
     expect(html).toContain(">Más<");
   });
 

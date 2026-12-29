@@ -38,7 +38,7 @@ test.describe("UXD-39 · Control sanitario", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, "/branches");
     const menu = page.getByRole("navigation", { name: "Navegación principal", exact: true });
-    await menu.getByRole("button", { name: "Control sanitario" }).press("Enter");
+    await menu.getByRole("link", { name: "Insumos y refacciones" }).focus();
     const links = menu.getByRole("list", { name: "Control sanitario" }).getByRole("link");
     await expect(links).toHaveText(sections.map(([, label]) => label));
     await page.keyboard.press("Tab");
@@ -113,7 +113,7 @@ test.describe("UXD-39 · Control sanitario", () => {
         persona === "admin" ? 1 : 0,
       );
       if (persona === "ice24") {
-        await expect(page.getByRole("button", { name: "Control sanitario" })).toHaveCount(0);
+        await expect(page.getByRole("list", { name: "Control sanitario" })).toHaveCount(0);
         await expect(page.getByRole("navigation", { name: "Control sanitario" })).toHaveCount(0);
         await expect(main(page).getByRole("link", { name: /Ver registro/ })).toHaveCount(0);
       } else {

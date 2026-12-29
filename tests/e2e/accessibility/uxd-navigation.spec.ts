@@ -58,18 +58,11 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
         exact: true,
       });
       if (width < 1024) await trigger.press("Enter");
-      await expect(menu(page).getByRole("button", { name: "Sucursales" })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
-      await expect(menu(page).locator('[aria-current="page"]')).toHaveText("Directorio");
-      const maintenance = menu(page).getByRole("button", { name: "Mantenimiento" });
-      await maintenance.press("Space");
+      await expect(menu(page).locator('[aria-current="page"]')).toHaveText("Sucursales");
+      await expect(menu(page).getByRole("button")).toHaveCount(0);
       await expect(
         menu(page).getByRole("list", { name: "Mantenimiento" }).getByRole("link"),
       ).toHaveText(["Calendario", "Actividades", "Tickets", "Órdenes", "Insumos y refacciones"]);
-      await maintenance.press("Enter");
-      await expect(maintenance).toHaveAttribute("aria-expanded", "false");
       if (width < 1024) {
         await page.keyboard.press("Escape");
         await expect(trigger).toBeFocused();
@@ -92,7 +85,7 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
       await expect(page).toHaveURL(url);
       await expect(card.getByRole("link")).toBeFocused();
       if (width < 1024) await trigger.click();
-      await expect(menu(page).locator('[aria-current="page"]')).toHaveText("Directorio");
+      await expect(menu(page).locator('[aria-current="page"]')).toHaveText("Sucursales");
     });
   }
 
@@ -101,7 +94,6 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
   }) => {
     await open(page, "/summary");
     const nav = menu(page);
-    await nav.getByRole("button", { name: "Máquinas" }).click();
     await nav.getByRole("link", { name: "Solicitudes" }).click();
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Solicitudes");
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Solicitudes");
@@ -109,8 +101,7 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
     await expect(editor).toBeVisible();
     await expect(editor).toHaveJSProperty("open", false);
     await main(page).getByRole("button", { name: "Máquinas", exact: true }).click();
-    await expect(nav.locator('[aria-current="page"]')).toHaveText("Inventario");
-    await nav.getByRole("button", { name: "Administración", exact: true }).click();
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Máquinas");
     await nav.getByRole("link", { name: "Transferencias" }).click();
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Transferencias");
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Transferencias");
@@ -143,7 +134,6 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
     const bottom = page.getByRole("navigation", { name: "Navegación inferior" });
     const more = bottom.getByRole("button", { name: "Más" });
     await more.click();
-    await menu(page).getByRole("button", { name: "Mantenimiento" }).click();
     for (const [label, path] of [
       ["Actividades", "/maintenance?view=list"],
       ["Tickets", "/maintenance/tickets"],
@@ -152,8 +142,6 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
       ["Calendario", "/maintenance"],
       ["Archivos privados", "/files"],
     ] as const) {
-      if (label === "Archivos privados")
-        await menu(page).getByRole("button", { name: "Documentos" }).click();
       await menu(page).getByRole("link", { name: label, exact: true }).click();
       await expect(page).toHaveURL(path);
       await expect(main(page)).toHaveAttribute("data-page-ready", "true");
@@ -175,10 +163,14 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
     await open(page, "/machines");
     await page.getByRole("button", { name: "Contraer menú" }).click();
     await expect(page.getByRole("button", { name: "Expandir menú" })).toBeVisible();
-    await menu(page).getByRole("button", { name: "Mantenimiento" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Expandir menú" })).toBeFocused();
+    await menu(page).getByRole("link", { name: "Solicitudes" }).focus();
     await page.keyboard.press("Tab");
     await expect(menu(page).getByRole("link", { name: "Calendario" })).toBeFocused();
-    await page.getByRole("link", { name: /Mi perfil/ }).click();
+    await page
+      .locator(".shell-foot")
+      .getByRole("link", { name: /Mi perfil/ })
+      .click();
     await expect(page).toHaveURL(/\/profile$/);
     for (const name of [
       "Datos de perfil",

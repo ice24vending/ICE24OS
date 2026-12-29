@@ -94,6 +94,7 @@ for (const width of [375, 1440])
       page,
     }) => {
       await page.goto("/summary");
+      await page.locator(".summary-detail>summary").press("Enter");
       const quickView = page.locator(".summary-screen__machines");
       await expect(quickView).toContainText(machine.code);
       await expect(quickView).toContainText(machine.name);

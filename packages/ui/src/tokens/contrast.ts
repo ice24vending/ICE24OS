@@ -56,6 +56,11 @@ const forbidden = (fg: string, bg: string, kind: ContrastKind, usage: string): C
  * to pass unnoticed, because the documentation would then be wrong.
  */
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  ...over("menu-fg", ["menu-bg"], "text", "Menú del piloto"),
+  ...over("menu-current-fg", ["menu-current-bg"], "text", "Opción actual"),
+  ...over("text-brand", ["summary-header"], "text", "Saludo del Resumen"),
+  ...over("text-link-hover", ["summary-header"], "text", "Fecha del Resumen"),
+  ...over("summary-urgent-fg", ["summary-urgent-bg"], "text", "Indicador urgente"),
   ...over("component-generic-fg", ["component-generic-bg"], "ui", "Ícono de familia · Genérico"),
   ...over("component-filter-fg", ["component-filter-bg"], "ui", "Ícono de familia · Filtro"),
   ...over("component-lamp-fg", ["component-lamp-bg"], "ui", "Ícono de familia · Lámpara"),
