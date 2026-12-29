@@ -12,7 +12,7 @@ import { DashboardLayout, KpiCard } from "./dashboard-layout.js";
 import { DetailLayout } from "./detail-layout.js";
 import { FilterPanel, FilterRange, ListLayout, MoreFilters } from "./list-layout.js";
 import { MobileOperationalLayout } from "./mobile-operational-layout.js";
-import { PageHeader } from "./page-header.js";
+import { OperationalHeader, RowIdentity, PageHeader } from "./page-header.js";
 import { WizardLayout } from "./wizard-layout.js";
 
 afterEach(cleanup);
@@ -517,4 +517,32 @@ it("makes an optional KPI one keyboard link with a named value", async () => {
   expect(link.getAttribute("href")).toBe("/machines");
   await userEvent.setup().tab();
   expect(document.activeElement).toBe(link);
+});
+
+it("keeps operational metrics inside the only page header, before navigation", () => {
+  render(
+    <ListLayout
+      operational
+      title="Órdenes"
+      summary={<KpiCard label="Abiertas" value={0} period="Hoy" />}
+      navigation={<nav>Lista</nav>}
+    >
+      <RowIdentity title="OT-1" secondary="Equipo 3" />
+    </ListLayout>,
+  );
+  const header = screen.getByRole("banner");
+  expect(within(header).getByRole("heading", { level: 1 }).textContent).toBe("Órdenes");
+  expect(within(header).getByText("0")).toBeTruthy();
+  expect(header.nextElementSibling?.textContent).toBe("Lista");
+  expect(screen.getByText("OT-1").nextElementSibling?.textContent).toBe("Equipo 3");
+});
+
+it("does not create an empty group for a header without metrics", () => {
+  render(
+    <OperationalHeader compact>
+      <h1>Órdenes</h1>
+    </OperationalHeader>,
+  );
+  expect(screen.getByRole("banner").textContent).toBe("Órdenes");
+  expect(screen.queryByRole("region")).toBeNull();
 });

@@ -6,6 +6,7 @@ import { cx } from "../../components/base/shared.js";
 import { PageHeader } from "./page-header.js";
 
 export interface DetailLayoutProps {
+  readonly operational?: boolean;
   readonly title: ReactNode;
   /** Folio or code of the record (ICE24-MTY-0001), shown above the title. */
   readonly identifier?: ReactNode;
@@ -55,6 +56,7 @@ export function DetailLayout({
   backHref,
   backLabel,
   backLink,
+  operational,
   navigation,
   breadcrumbs,
   className,
@@ -73,6 +75,7 @@ export function DetailLayout({
         />
       )}
       <PageHeader
+        operational={operational}
         eyebrow={identifier}
         title={title}
         description={description}

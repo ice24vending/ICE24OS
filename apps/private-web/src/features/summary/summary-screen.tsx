@@ -1,7 +1,9 @@
 "use client";
-import { LiveRegion } from "@ice24/ui";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import {
+  LiveRegion,
+  OperationalHeader,
+  RowIdentity,
   ButtonLink,
   Card,
   KpiCard,
@@ -69,15 +71,19 @@ function TaskList({ tasks }: { tasks: readonly MaintenanceTask[] }) {
         <li key={t.id}>
           <a className="summary-task" id={rowLinkId(t.id)} data-row-link href={t.href}>
             <Icon name={t.kind === "order" ? "tool" : "list"} />
-            <span>
-              <span className="ids-visually-hidden">
-                {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}:{" "}
-              </span>
-              <strong>{t.label}</strong>
-              <span>
-                {t.machine} · {t.branch} · {t.assignee ?? <Unassigned />}
-              </span>
-            </span>
+            <RowIdentity
+              prefix={
+                <span className="ids-visually-hidden">
+                  {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}:{" "}
+                </span>
+              }
+              title={t.label}
+              secondary={
+                <>
+                  {t.machine} · {t.branch} · {t.assignee ?? <Unassigned />}
+                </>
+              }
+            />
             <span className="summary-task__due">
               <StatusTag
                 tone={
@@ -316,25 +322,26 @@ export function SummaryScreen({
       data-page-ready={String(hydrated)}
       className="summary-screen"
     >
-      <header className="summary-hero">
-        <div className="summary-heading">
-          <div>
-            <p className="summary-date">Inicio · {date}</p>
-            <h1>{firstName ? "Hola, " + firstName : "Resumen"}</h1>
-            <p>
-              {data.locationQuery
-                ? "Datos de la selección actual y avisos de la cuenta."
-                : "Tus prioridades de hoy."}
-            </p>
-          </div>
+      <OperationalHeader
+        indicators={
+          <section aria-label="Indicadores" className="summary-kpis">
+            <h2 className="ids-visually-hidden">Indicadores</h2>
+            {kpis.map((item) => (
+              <KpiCard key={item.label} {...item} />
+            ))}
+          </section>
+        }
+      >
+        <div>
+          <p className="summary-date">Inicio · {date}</p>
+          <h1>{firstName ? "Hola, " + firstName : "Resumen"}</h1>
+          <p>
+            {data.locationQuery
+              ? "Datos de la selección actual y avisos de la cuenta."
+              : "Tus prioridades de hoy."}
+          </p>
         </div>
-        <section aria-label="Indicadores" className="summary-kpis">
-          <h2 className="ids-visually-hidden">Indicadores</h2>
-          {kpis.map((item) => (
-            <KpiCard key={item.label} {...item} />
-          ))}
-        </section>
-      </header>
+      </OperationalHeader>
       <div className="summary-screen__board" role="region" aria-label="Tablero operativo">
         <MachinesAttention
           rows={data.attention.data}

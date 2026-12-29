@@ -8,7 +8,8 @@ import { Button } from "../../components/base/button.js";
 import { NavigationTabs } from "../../components/base/tabs.js";
 import { DateField, Select } from "../../components/base/field.js";
 import { FilterTextField } from "../../components/base/filter-text-field.js";
-import { PageHeader } from "./page-header.js";
+import { KpiCard } from "./dashboard-layout.js";
+import { OperationalHeader, RowIdentity, PageHeader } from "./page-header.js";
 import { LayoutMatrix, ListSample } from "./stories-kit.js";
 
 const meta = {
@@ -160,4 +161,42 @@ export const MasFiltros: Story = {
 export const MatrizDeEstados: Story = {
   name: "Matriz de estados",
   render: () => <LayoutMatrix component="ListLayout" Sample={ListSample} />,
+};
+
+export const Operacion: Story = {
+  render: () => (
+    <ListLayout
+      operational
+      title="Actividades"
+      summary={
+        <section className="summary-kpis" aria-label="Indicadores">
+          {[2, 0, null].map((value, i) => (
+            <KpiCard
+              key={i}
+              label={["Vencidas", "En atención", "Sin asignar"][i]!}
+              value={value}
+              period="Hoy"
+              className={value ? "summary-urgent" : undefined}
+            />
+          ))}
+        </section>
+      }
+    >
+      <RowIdentity title="Revisión" secondary="Equipo 3 · Sin asignar" />
+    </ListLayout>
+  ),
+};
+
+export const Encabezado: Story = {
+  render: () => (
+    <OperationalHeader
+      indicators={
+        <section className="summary-kpis" aria-label="Indicadores">
+          <KpiCard label="Vencidas" value={0} period="Hoy" />
+        </section>
+      }
+    >
+      <h1>Resumen</h1>
+    </OperationalHeader>
+  ),
 };

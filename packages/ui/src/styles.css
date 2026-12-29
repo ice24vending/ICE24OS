@@ -3,6 +3,7 @@
 @import "./components/base/base.css";
 @import "./components/domain/domain.css";
 @import "./patterns/layouts/layouts.css";
+@import "./patterns/layouts/operational.css";
 @import "./patterns/status/status.css";
 @import "./patterns/charts/operational-chart.css";
 

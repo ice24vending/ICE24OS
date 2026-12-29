@@ -11,7 +11,6 @@
 .summary-screen__charts,
 .summary-attention,
 .summary-screen__board > section:not(.ids-card),
-.summary-hero,
 .summary-attention__groups,
 .summary-attention__group ul,
 .summary-screen .alert-list {
@@ -26,27 +25,7 @@
   gap: var(--space-6);
   align-items: start;
 }
-.summary-hero {
-  margin-top: var(--space-5);
-  background: linear-gradient(var(--color-summary-header), var(--color-surface-default));
-  border: 1px solid var(--color-border-brand);
-  padding: clamp(0.75rem, 3cqi, 2rem);
-  border-radius: var(--radius-xl);
-  gap: var(--space-5);
-}
-.summary-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-text-brand);
-}
-.summary-heading :is(h1, h2, p) {
-  margin: 0;
-}
-.summary-heading h1 {
-  font: var(--font-heading-1);
-  font-weight: 800;
-}
+
 .summary-heading h2,
 .summary-detail > summary {
   font: var(--font-heading-3);
@@ -82,16 +61,12 @@
   color: var(--color-summary-urgent-fg);
   background: var(--color-summary-urgent-bg);
 }
-.summary-kpis,
 .summary-states {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
-.summary-kpis > :last-child:nth-child(even) {
-  grid-column: 1/-1;
-}
-.summary-kpis .ids-kpi,
+
 .summary-states a,
 .summary-row,
 .summary-task,
@@ -108,11 +83,7 @@
 .summary-screen .ids-card {
   padding: 0;
 }
-.summary-kpis .ids-kpi {
-  height: 100%;
-  align-content: start;
-}
-.summary-kpis .ids-kpi__value,
+
 .summary-states strong {
   font: var(--font-heading-2);
   font-weight: 800;
@@ -120,23 +91,11 @@
   order: -1;
   display: block;
 }
-.summary-kpis .ids-kpi__label,
 .summary-states a {
   font: var(--font-body-sm);
   color: inherit;
 }
-.summary-kpis .ids-kpi__period {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.summary-kpis .summary-urgent {
-  background: var(--color-summary-urgent-bg);
-  color: var(--color-summary-urgent-fg);
-  border-color: var(--color-summary-urgent-bg);
-}
+
 .summary-states a {
   text-decoration: none;
 }
@@ -259,10 +218,7 @@ summary:hover .summary-attend,
   font: var(--font-body-sm);
   text-decoration: none;
 }
-.summary-task strong + span {
-  display: block;
-  color: var(--color-text-muted);
-}
+
 .summary-task__due {
   display: grid;
   justify-items: end;
@@ -341,13 +297,9 @@ summary:hover .summary-attend,
   }
 }
 @container summary (width >= 42rem) {
-  .summary-kpis,
   .summary-states {
     grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
     gap: var(--space-3);
-  }
-  .summary-kpis > :last-child:nth-child(even) {
-    grid-column: auto;
   }
 }
 @container summary (width >= 60rem) {
