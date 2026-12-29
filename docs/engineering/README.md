@@ -5,10 +5,10 @@
 | Componente             |      Versión |
 | ---------------------- | -----------: |
 | Node.js                |  24.19.0 LTS |
-| pnpm                   |      11.19.0 |
+| pnpm                   |      11.24.0 |
 | Turborepo              |      2.10.11 |
 | TypeScript             |        6.0.3 |
-| Next.js                |       16.3.1 |
+| Next.js                |       16.4.5 |
 | React                  |       19.2.8 |
 | NestJS                 |      11.2.15 |
 | @nestjs/swagger        |       11.4.8 |
