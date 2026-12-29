@@ -1,15 +1,15 @@
 # Shell privado y navegación (F6-06, F6-07, F6-08)
 
-Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-F6-07](../tasks/task-f6-07.md)); selector de contexto el 20/10/2026 ([TASK-F6-08](../tasks/task-f6-08.md)). Fuentes: UI_UX §10, §11.1, §11.2 y §16; AppFlow FL-02, FL-11 y §5.3; ADR-025 para colores. El wordmark de texto «ICE24 OS» sigue provisional (D7). El 24/10/2026 la barra lateral, el encabezado y la tipografía se alinearon con la referencia aprobada (D-03, [referencia](reference/README.md)).
+Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-F6-07](../tasks/task-f6-07.md)); selector de contexto el 20/10/2026 ([TASK-F6-08](../tasks/task-f6-08.md)). Fuentes: UI_UX §10, §11.1, §11.2 y §16; AppFlow FL-02, FL-11 y §5.3; ADR-025 para colores. La propuesta del 29/12/2026 combina el logo ICE24 y OS en Manrope 700, con un solo nombre accesible. Espera aprobación de Dirección (DEC-020). El 24/10/2026 la barra lateral, el encabezado y la tipografía se alinearon con la referencia aprobada (D-03, [referencia](reference/README.md)).
 
 ## Estructura
 
-| Zona                | Escritorio (≥ 64rem)                                                                                                                                                                                                                  | Tableta (48–64rem)                                       | Móvil (< 48rem)                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Barra superior      | Blanca, borde `border-brand`: botón de menú que contrae la barra lateral, selector de contexto, campana con contador y avatar con iniciales y nombre que abre «Mi perfil»                                                             | Igual, con botón «Abrir menú» y wordmark                 | Compacta: menú, wordmark, campana y avatar; el selector en segunda fila |
-| Menú principal      | Barra lateral `brand-900` de 256 px y altura completa: wordmark arriba, destinos por sección (`group`); se contrae a 72 px (iconos + `title`) desde el botón de menú de la barra superior, y la preferencia se recuerda por navegador | Cajón modal sobre el contenido, con las mismas secciones | Cajón modal desde «Más»                                                 |
-| Navegación inferior | —                                                                                                                                                                                                                                     | —                                                        | Hasta 4 destinos prioritarios + «Más» (máximo 5, UI_UX §10.3)           |
-| Breadcrumbs         | Ruta completa solo en páginas profundas (hoy todas las rutas son de un nivel)                                                                                                                                                         | Igual                                                    | Regreso al padre + título (componente `Breadcrumbs` de F6-03)           |
+| Zona                | Escritorio (≥ 64rem)                                                                                           | Tableta (48–64rem)                   | Móvil (< 48rem)                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| Barra superior      | Selector de contexto, ayuda, campana y perfil                                                                  | Añade «Abrir menú» y marca           | Selector en segunda fila                                      |
+| Menú principal      | Blanco, de 16.5rem a 4.5rem. La lista se desplaza y el pie fija el botón de contracción y la tarjeta de perfil | Cajón modal con las mismas secciones | Cajón desde «Abrir menú» o «Más»                              |
+| Navegación inferior | —                                                                                                              | —                                    | Hasta 4 destinos prioritarios + «Más» (máximo 5, UI_UX §10.3) |
+| Breadcrumbs         | Ruta completa solo en páginas profundas                                                                        | Igual                                | Regreso al padre + título (componente `Breadcrumbs` de F6-03) |
 
 - Componentes de `@ice24/ui`: `NavItem` (`sidebar`, `bottom`), `Breadcrumbs` e `Icon`. El shell vive en `apps/private-web/src/features/navigation` (`private-shell.tsx`, `navigation.css`) porque depende del router y de la campana de avisos.
 - El cajón es un `<dialog>` nativo con `showModal()`: atrapa el foco, hace inerte la página, cierra con Escape o clic en el fondo y devuelve el foco al botón que lo abrió. No se usa `Dialog` de F6-03 porque es una ventana centrada con título y pie, no un panel lateral.
@@ -38,8 +38,8 @@ Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-
 | Resumen                  | `equipment.read`        | inferior  |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
 | Sucursales               | `equipment.read`        | lateral   |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
 | Máquinas                 | `equipment.read`        | inferior  |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
-| Avisos                   | `notifications.read`    | inferior  |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
-| Archivos privados        | `files.read`            | inferior  |   ✓   |       ✓       |    ✓    |      ✓       |       —        |      ✓      |
+| Avisos                   | `notifications.read`    | lateral   |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
+| Archivos privados        | `files.read`            | lateral   |   ✓   |       ✓       |    ✓    |      ✓       |       —        |      ✓      |
 | Configuración de cuenta² | `equipment.read`        | lateral   |   ✓   |       —       |    —    |      ✓       |       ✓        |      ✓      |
 | Suscripción              | `subscriptions.read`    | lateral   |   ✓   |       —       |    —    |      —       |       ✓        |      ✓      |
 | Auditoría                | `audit.read`            | lateral   |   ✓   |       —       |    —    |      ✓       |       —        |      ✓      |
@@ -47,7 +47,7 @@ Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-
 | Administración ICE24     | `equipment.admin`       | lateral   |   —   |       —       |    —    |      —       |       ✓        |      ✓      |
 | Perfil                   | `identity.profile-read` | inferior¹ |   ✓   |       ✓       |    ✓    |      ✓       |       ✓        |      ✓      |
 
-¹ La barra inferior muestra los cuatro primeros destinos `bottom` (Resumen, Máquinas, Avisos, Archivos privados); Perfil queda en «Más» y en el avatar del encabezado.
+¹ Hasta cuatro destinos autorizados en la barra inferior (Resumen, Máquinas, Mantenimiento y Perfil), más «Más». La cápsula marca el icono actual.
 
 ² Además del permiso, exige un contexto de toda la cuenta (`accountWide` en las capacidades): los roles limitados a sucursal o máquina no la ven.
 
@@ -55,7 +55,9 @@ Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-
 
 La búsqueda global del encabezado (UI_UX §10.5) queda pendiente: requiere un endpoint autorizado y la decisión por rol de AppFlow pregunta 17. El indicador de sincronización de la referencia llega con el trabajo offline de la Fase 7. Mientras tanto, el aviso «Sin conexión» (`OfflineBanner`, F5-15) aparece cuando el navegador pierde la red.
 
-**Resumen** (`/summary`, D-03) es la portada de la cuenta según la referencia aprobada: indicadores con icono, alertas críticas fijadas con las mismas transiciones que el centro de avisos (`useAlertActions`), tareas y vista rápida de máquinas. Cada sección pide su propio permiso a la API; sin `notifications.read` no se dibujan las alertas. Mantenimiento, control sanitario y tareas muestran «Sin datos» con el módulo que los activa (Fases 7 y 8). Actividad reciente queda fuera hasta tener nombres legibles para las operaciones de auditoría.
+**Piloto del 29/12/2026 (#180).** El menú organiza enlaces directos en General, Equipos, Mantenimiento, Control sanitario, Documentos, Administración y Demo. Solo muestra secciones con destinos autorizados. Conserva el destino activo al entrar al detalle. Avisos comparte la consulta de la campana. La preferencia de contracción se recuerda en el navegador.
+
+**Resumen** (`/summary`). El saludo y la fecha preceden a los indicadores. Solo se destaca el primer valor positivo entre actividades vencidas y avisos urgentes. «Lo que sigue» ofrece hasta tres filas entre avisos críticos sin enterado y máquinas, primero las urgentes. «Atender» despliega las acciones del aviso o abre la ficha. «Ver pendientes» muestra todas las máquinas y sus causas. Siguen los accesos permitidos, los estados del inventario y hasta cinco tareas. «Más detalle» reúne la vista rápida y tres gráficas con tablas. Se abre al regresar a una fila de la vista rápida.
 
 La tabla sale de las concesiones de las migraciones (`authz.role_permissions`) y la verifica `navigation.test.tsx` con el `authorize()` real. En una cuenta suspendida no se muestra ningún destino. En modo lectura se muestran todos los de lectura.
 
@@ -83,4 +85,3 @@ Persistencia y seguridad:
 - **Módulos habilitados por cuenta:** ICE24 los configura con ORG-004 (`identity.accounts.disabled_modules`). La API retira los permisos del módulo deshabilitado al cargar el sujeto, así que las capacidades ya llegan sin ellos y `authorizedDestinations()` no necesita otro filtro. Abrir el destino por URL muestra «Sin permiso» y se audita con motivo `action_not_granted`.
 - **Búsqueda global** (UI_UX §10.5): no hay endpoint de búsqueda; la barra superior no la muestra.
 - **Foco como filtro:** las pantallas aún no filtran por la sucursal o máquina elegidas (F6-09 en adelante y cada módulo).
-- **Estado colapsado:** no se recuerda entre cargas.

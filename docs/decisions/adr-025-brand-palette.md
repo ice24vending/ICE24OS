@@ -10,6 +10,8 @@ Fecha: 12/10/2026. Estado: **aceptada** — paleta, foco y dirección visual apr
 | Tareas | [TASK-F6-01](../tasks/task-f6-01.md), [TASK-F6-02](../tasks/task-f6-02.md) |
 | Catálogo | [Tokens del ICE24 Design System](../design-system/tokens.md) |
 
+> Propuesta del 29/12/2026 (#180): menú claro, Manrope y logo con OS. Pendiente de la aprobación de Dirección en la demo.
+
 ## Aprobación de marca
 
 | Campo | Valor |
