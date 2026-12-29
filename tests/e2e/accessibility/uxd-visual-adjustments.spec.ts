@@ -209,6 +209,7 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         "Sucursales",
         "Máquinas",
         "Mantenimiento",
+        "Control sanitario",
         "Documentos",
         "Administración",
       ]);

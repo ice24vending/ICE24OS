@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type FormEvent } from "react";
 import { Icon, ButtonLink } from "@ice24/ui";
 
@@ -17,6 +18,7 @@ export interface DemoPanelProps {
   readonly mode: string;
   readonly network: string;
   readonly scenario: string;
+  readonly billing?: string;
   readonly maintenance?: string;
   readonly maintenanceOptions?: readonly DemoPanelOption[];
   readonly personas: readonly DemoPanelOption[];
@@ -84,6 +86,10 @@ function Choice({
  */
 export function DemoPanel(props: DemoPanelProps) {
   const returnTo = useRef<HTMLInputElement>(null);
+  const pathname = usePathname();
+  // A reviewer can switch examples before hydration attaches the submit handler.
+  const fallback =
+    pathname === "/subscription" || pathname === "/branches/new" ? pathname : "/summary";
   useSimulatedOffline(props.network === "offline");
   const persona = props.personas.find((option) => option.value === props.persona);
   const keepLocation = (event: FormEvent<HTMLFormElement>) => {
@@ -99,11 +105,12 @@ export function DemoPanel(props: DemoPanelProps) {
           <span>{persona?.label ?? "Persona"}</span>
         </summary>
         <p className="demo-panel__note">
-          Datos ficticios. Los cambios no se guardan. Los permisos de cada persona son los reales.
+          Datos ficticios. Las altas de sucursales se conservan durante la sesión. Cada persona usa
+          sus permisos reales.
         </p>
         <form method="post" action="/api/demo" onSubmit={keepLocation}>
           <input type="hidden" name="csrfToken" value={props.csrfToken} />
-          <input type="hidden" name="returnTo" ref={returnTo} defaultValue="/summary" />
+          <input type="hidden" name="returnTo" ref={returnTo} defaultValue={fallback} />
           <Choice
             name="persona"
             label="Persona"
@@ -136,6 +143,17 @@ export function DemoPanel(props: DemoPanelProps) {
             value={props.scenario}
             options={props.scenarios}
             help="Solo aplica a las pantallas del menú «Ejemplos de interfaz»."
+          />
+          <Choice
+            name="billing"
+            label="Ejemplo de cobro"
+            value={props.billing ?? "normal"}
+            options={[
+              { value: "normal", label: "Sucursales de la cuenta" },
+              { value: "one", label: "1 sucursal · 20 máquinas" },
+              { value: "two", label: "2 sucursales" },
+            ]}
+            help="Solo para Suscripción y Nueva sucursal. Se suman las altas de esta sesión."
           />
           <div className="demo-panel__actions">
             <Choice

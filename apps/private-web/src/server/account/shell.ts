@@ -20,6 +20,7 @@ import {
   DESTINATIONS,
   TEMPLATES_DESTINATION,
   authorizedDestinations,
+  sanitaryDestinations,
   isAuthorized,
   type DestinationKey,
   type NavDestination,
@@ -106,6 +107,14 @@ const loadShell = cache(
     let subscription: SubscriptionView | null = null;
     if (current?.accessMode === "READ_ONLY")
       subscription = await parse(await get(session, "subscription"), subscriptionViewSchema);
+    const destinations = capabilities ? authorizedDestinations(capabilities) : [];
+    if (capabilities && isDemoSession(session)) {
+      const orders = destinations.findIndex((item) => item.key === "orders");
+      // Without Órdenes the group goes last rather than above Resumen.
+      const at = orders < 0 ? destinations.length : orders + 1;
+      destinations.splice(at, 0, ...sanitaryDestinations(capabilities.permissions));
+      destinations.push(TEMPLATES_DESTINATION);
+    }
     return {
       accountName: current?.accountName ?? null,
       userName: profile?.displayName ?? null,
@@ -114,12 +123,7 @@ const loadShell = cache(
       notice: readOnlyNotice(subscription, billingOwner),
       billingOwner,
       capabilities,
-      destinations: capabilities
-        ? [
-            ...authorizedDestinations(capabilities),
-            ...(isDemoSession(session) ? [TEMPLATES_DESTINATION] : []),
-          ]
-        : [],
+      destinations,
       // Gone from the identity's valid contexts too (membership ended, context revoked). A
       // suspended account keeps its context listed and shows «sin permiso» instead (F6-07).
       contextLost:

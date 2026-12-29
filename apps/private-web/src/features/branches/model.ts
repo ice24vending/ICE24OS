@@ -46,7 +46,11 @@ export function matchingBranches(rows: BranchOverview[], query: string, city: st
   return rows.filter(
     (row) =>
       (!city || row.data.city === city) &&
-      fold([row.data.name, row.data.code, address(row), row.responsible].join(" ")).includes(text),
+      fold(
+        [row.data.name, row.data.code, address(row), row.data.postalCode, row.responsible].join(
+          " ",
+        ),
+      ).includes(text),
   );
 }
 

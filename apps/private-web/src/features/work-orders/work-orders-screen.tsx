@@ -1,6 +1,7 @@
 "use client";
 import {
   FilterPanel,
+  FilterTextField,
   LiveRegion,
   PageHeader,
   PageWidth,
@@ -38,7 +39,7 @@ import { useRestoreFocus } from "../../components/use-restore-focus";
 import { ORDER_LABELS, WorkOrdersCollection, sortWorkOrders } from "./work-orders-collection";
 import { useViewPreference } from "../navigation/use-view-preference";
 import { useFilterQuery } from "../navigation/use-filter-query";
-import { FROM_PARAM, withOrigin } from "../navigation/deep-links";
+import { FROM_PARAM, listBackHref, withOrigin } from "../navigation/deep-links";
 import { listOrigin, ReturnLink, rowLinkId } from "../navigation/return-focus";
 import { maintenanceReturn } from "../maintenance/detail-navigation";
 import { formatOperationalDate } from "../shared/operational-time";
@@ -68,6 +69,7 @@ export interface WorkOrdersScreenProps {
   nextCursor?: string | null;
   filters?: Record<string, string>;
   sourceTicketFolio?: string | undefined;
+  sanitaryHref?: string | undefined;
   machineOptions?: readonly { value: string; label: string }[];
   lockedMachineId?: string | undefined;
   readOnly?: boolean;
@@ -98,6 +100,7 @@ export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
         startTransition(() =>
           changeQuery({
             ...Object.fromEntries(query),
+            folio: query.get("folio") ?? "",
             state: query.get("state") ?? "",
             machineId: query.get("machineId") ?? "",
             assigneeId: query.get("assigneeId") ?? "",
@@ -167,6 +170,9 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   const blocked = !ready || busy || props.readOnly || !access.canWrite || !access.online;
   const order = props.detail?.order;
   const back = maintenanceReturn(navigationQuery.get(FROM_PARAM));
+  const sanitaryList = props.sanitaryHref?.slice(0, props.sanitaryHref.lastIndexOf("/"));
+  const sanitaryOrigin =
+    sanitaryList && listBackHref(navigationQuery.get(FROM_PARAM), sanitaryList);
   const assignmentSource =
     props.mode === "create" && navigationQuery.get("sourceType") === "activity"
       ? navigationQuery.get("sourceId")
@@ -232,7 +238,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
   }
   const defaultView = props.canDownloadRoute ? "assigned" : "pending";
   const appliedQuery = new URLSearchParams(props.queryString);
-  for (const key of ["view", "state", "machineId", "assigneeId", "cursor", "limit"])
+  for (const key of ["view", "folio", "state", "machineId", "assigneeId", "cursor", "limit"])
     appliedQuery.delete(key);
   for (const [key, value] of Object.entries(props.filters ?? {}))
     if (value) appliedQuery.set(key, value);
@@ -279,9 +285,17 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     else next.delete(key);
     applyFilters(next);
   };
+  const [resetFolio, setResetFolio] = useState(0);
+  const [localFolio, setLocalFolio] = useState("");
   const clearFilters = () => {
+    setResetFolio((key) => key + 1);
     const next = new URLSearchParams(filterQuery);
-    for (const key of ["state", "machineId", ...(!props.canDownloadRoute ? ["assigneeId"] : [])])
+    for (const key of [
+      "folio",
+      "state",
+      "machineId",
+      ...(!props.canDownloadRoute ? ["assigneeId"] : []),
+    ])
       next.delete(key);
     applyFilters(next);
   };
@@ -308,6 +322,9 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     ).values(),
   ];
   const filterChips = [
+    ...(filterQuery.get("folio")
+      ? [{ id: "folio", label: `Folio: ${filterQuery.get("folio")}` }]
+      : []),
     ...(filterQuery.get("state")
       ? [
           {
@@ -443,7 +460,16 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         {error}
       </LiveRegion>
       {!access.online && props.mode === "list" ? (
-        <DownloadedOrders />
+        <>
+          <FilterTextField
+            type="search"
+            label="Buscar por folio"
+            maxLength={80}
+            value={localFolio}
+            onValueChange={setLocalFolio}
+          />
+          <DownloadedOrders filters={{ folio: localFolio.trim() }} />
+        </>
       ) : saved ? (
         <Card title="Orden guardada">
           <p>
@@ -556,6 +582,11 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         <div className="ids-detail-layout__body ids-detail-layout__body--aside">
           <div className="ids-detail-layout__main">
             <Card title="Datos de la orden">
+              {props.detail.installationPending && (
+                <p>
+                  <StatusTag tone="warning">Instalación pendiente de revisión</StatusTag>
+                </p>
+              )}
               <StatusTag
                 tone={
                   order.state === "nonconforming"
@@ -582,6 +613,21 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               <p>
                 Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
               </p>
+              {props.sanitaryHref && (
+                <div className="work-order-origin">
+                  <ButtonLink
+                    icon="drop"
+                    variant="secondary"
+                    href={
+                      sanitaryOrigin && sanitaryOrigin !== sanitaryList
+                        ? withOrigin(props.sanitaryHref, sanitaryOrigin)
+                        : props.sanitaryHref
+                    }
+                  >
+                    Ver registro sanitario y evidencia
+                  </ButtonLink>
+                </div>
+              )}
               {order.ticketId && (
                 <div className="work-order-origin">
                   <ButtonLink
@@ -783,6 +829,16 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               {props.filters?.limit && (
                 <input type="hidden" name="limit" value={props.filters.limit} />
               )}
+              <FilterTextField
+                type="search"
+                label="Buscar por folio"
+                name="folio"
+                disabled={!ready}
+                maxLength={80}
+                value={filterQuery.get("folio") ?? ""}
+                resetKey={resetFolio}
+                onValueChange={(value) => changeFilter("folio", value.trim())}
+              />
               <Select
                 label="Alcance de órdenes"
                 disabled={!ready}
@@ -859,7 +915,9 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               {props.nextCursor ? "; hay más páginas." : "."}
             </p>
           )}
-          {appliedView === "downloaded" && <DownloadedOrders />}
+          {appliedView === "downloaded" && (
+            <DownloadedOrders filters={Object.fromEntries(filterQuery)} />
+          )}
           {appliedView === "downloaded" ? null : !props.items?.length ? (
             <SystemState kind="empty" message="No hay órdenes con estos filtros en tu contexto." />
           ) : (

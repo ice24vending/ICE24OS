@@ -4,6 +4,7 @@ import { ButtonLink, Card, DetailLayout, StatusTag, Table } from "@ice24/ui";
 import type { AuditEvent } from "@ice24/contracts";
 import type { ReactNode } from "react";
 import { ServiceState } from "../../components/system-state/service-state";
+import { withReturnFocus } from "../navigation/return-focus";
 import { auditLocation, auditReturn } from "./filters";
 import {
   ACTOR_TYPES,
@@ -118,7 +119,7 @@ export function AuditDetail({
     <AuditPageContent title="Detalle de auditoría" className="audit-detail" breadcrumbs>
       <DetailLayout
         title="Detalle de auditoría"
-        backHref={back}
+        backHref={event ? withReturnFocus(back, `audit-${event.id}`) : back}
         backLabel="Volver a auditoría"
         breadcrumbs={[{ label: "Auditoría", href: back }, { label: "Detalle" }]}
         status={

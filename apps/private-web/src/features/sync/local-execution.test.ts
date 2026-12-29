@@ -20,6 +20,7 @@ import {
   readLocalExecution,
   readLocalOrder,
   saveLocalDraft,
+  saveLocalEvidenceFile,
   storeLocalOrder,
 } from "./local-orders";
 import { synchronizeLocal } from "./synchronize";
@@ -179,6 +180,37 @@ it("does not infer guided answers for a downloaded historical execution or draft
   expect(await readLocalExecution(value)).toEqual(value.execution);
   await saveLocalDraft(value, { ...value.execution, tests: "Prueba histórica editada" });
   expect((await readLocalExecution(value)).guided).toBeUndefined();
+});
+
+it("retires only the replaced signature upload when saving an offline draft", async () => {
+  const value = packet();
+  await storeLocalOrder(value);
+  await pendingPhoto(value);
+  vi.stubGlobal("navigator", { storage: { estimate: async () => ({}) } });
+  const file = await saveLocalEvidenceFile(
+    value,
+    new File(["trazo"], "firma.png", { type: "image/png" }),
+  );
+  const before = captured();
+  before.evidence[1] = {
+    type: "signature",
+    name: "Luz Prado",
+    jobTitle: "Encargada",
+    requirementCode: "SIGN",
+    confirmed: true,
+    confirmedAt: "2026-10-20T16:00:00.000Z",
+    ...file,
+  };
+  await saveLocalDraft(value, before);
+  expect(await readLocalExecution(value)).toEqual(before);
+  const after = {
+    ...before,
+    evidence: before.evidence.filter((item) => item.type !== "signature"),
+  };
+  await saveLocalDraft(value, after, before);
+  expect(await readLocalExecution(value)).toEqual(after);
+  expect((await offlineDb.pendingOperations.get(file.fileId))?.state).toBe("resolved");
+  expect((await offlineDb.pendingOperations.get(id(5)))?.state).toBe("pending");
 });
 
 it.each([false, true])(

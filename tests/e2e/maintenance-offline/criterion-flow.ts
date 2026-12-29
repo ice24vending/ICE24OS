@@ -266,8 +266,9 @@ export async function fieldCriterion(input: {
     await page.getByLabel("Inspeccionar el filtro", { exact: false }).check();
     await page.getByLabel("Temperatura de salida (°C)").fill("2");
     await page.getByLabel("Lote del filtro").fill("CAMPO-F7");
-    await page.getByLabel("Nombre de quien confirma").fill("Técnico de campo");
-    await page.getByRole("button", { name: "Confirmo la ejecución" }).click();
+    await page.getByLabel("Nombre de quien recibe").fill("Luz Prado");
+    await page.getByLabel("Puesto de quien recibe").fill("Encargada");
+    await page.getByRole("button", { name: "Confirmar sin dibujo" }).click();
     const png = await page.evaluate(() => {
       const c = document.createElement("canvas");
       c.width = c.height = 32;

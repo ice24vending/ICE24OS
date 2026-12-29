@@ -203,7 +203,10 @@ export class FilesService {
         throw fail(400, "VALIDATION_FAILED");
       }
     }
-    return this.files.listFiles(scope, parsed.data.limit, before).catch(translate);
+    const { limit, name, mediaType, scope: resource, status } = parsed.data;
+    return this.files
+      .listFiles(scope, limit, before, { name, mediaType, scope: resource, status })
+      .catch(translate);
   }
 
   /** FIL-003. */

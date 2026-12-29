@@ -1333,7 +1333,7 @@ describe("F5-15 account services UI end to end", () => {
       const { page, context } = await pageAs(owner);
       // Error with support reference and a retry that sends one new read, never a write.
       await page.goto(`${origin}/audit`);
-      await page.getByRole("heading", { name: "Auditoría", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Eventos de auditoría", exact: true }).waitFor();
       await page
         .locator('#main-content:visible[aria-label="Auditoría"][data-page-ready="true"]')
         .waitFor();

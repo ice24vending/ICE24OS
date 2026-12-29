@@ -93,8 +93,9 @@ export async function captureExecution(page: Page, order = executionOrder()) {
   await page.getByLabel("Inspeccionar el filtro", { exact: false }).check();
   await page.getByLabel("Temperatura de salida (°C)").fill("2");
   await page.getByLabel("Lote del filtro").fill("LOT-26-04");
-  await page.getByLabel("Nombre de quien confirma").fill("Ana Torres");
-  await page.getByRole("button", { name: "Confirmo la ejecución" }).click();
+  await page.getByLabel("Nombre de quien recibe").fill("Luz Prado");
+  await page.getByLabel("Puesto de quien recibe").fill("Encargada");
+  await page.getByRole("button", { name: "Confirmar sin dibujo" }).click();
   const png = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 20;

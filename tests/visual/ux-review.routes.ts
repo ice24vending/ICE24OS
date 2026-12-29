@@ -41,7 +41,7 @@ export interface ReviewState {
   readonly demo?: Partial<
     Pick<
       DemoState,
-      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance"
+      "persona" | "account" | "mode" | "network" | "focus" | "scenario" | "maintenance" | "billing"
     >
   >;
   /** `loading` captures the page while it is still waiting for the (slow) data. */
@@ -1093,6 +1093,14 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "ticket-with-order",
+    section: "maintenance",
+    title: "Ticket con orden de trabajo",
+    path: "/maintenance/tickets/70000000-0000-4000-8000-000000000385",
+    review: "Enlace a la orden en la cabecera y tarjeta con el técnico y el folio.",
+    states: [normal],
+  },
+  {
     id: "ticket-order-origin",
     section: "maintenance",
     title: "Ticket desde orden",
@@ -1211,6 +1219,64 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       { id: "deshabilitado", label: "Módulo deshabilitado", demo: { maintenance: "disabled" } },
     ],
   })),
+  {
+    id: "maintenance-parts",
+    section: "maintenance",
+    title: "Insumos y refacciones",
+    path: "/maintenance/parts",
+    review:
+      "Piezas utilizadas por máquina, sucursal y fecha. Distinguir las instaladas de las pendientes de revisión.",
+    states: [
+      normal,
+      { id: "vacio", label: "Sin piezas", demo: { maintenance: "empty" } },
+      readOnly,
+      failing,
+      offline,
+    ],
+  },
+  {
+    id: "machine-record-components-installation",
+    title: "Ficha de máquina · Instalación",
+    path: "/machines/c0000000-0000-4000-8000-000000000001",
+    review: "Detalle con fecha, lote y enlace a la orden aprobada.",
+    states: [
+      {
+        id: "normal",
+        label: "Historial",
+        steps: [
+          { click: "Componentes", role: "tab" },
+          { click: "Ver detalle de Lámpara ultravioleta de 40 W" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ui-wo-pending-installation",
+    section: "maintenance",
+    title: "Instalación pendiente de revisión",
+    path: "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d5/review",
+    review: "El aviso distingue el cierre de la aprobación.",
+    states: [normal],
+  },
+  {
+    id: "ui-wo-installed-part",
+    section: "maintenance",
+    title: "Ejecución · Refacción utilizada",
+    path: "/maintenance/work-orders/10000000-0000-4000-8000-0000000007d3/execute",
+    review: "El técnico debe seleccionar el componente y marcar la instalación.",
+    states: [
+      {
+        id: "normal",
+        label: "Pieza vinculada",
+        demo: { persona: "technician" },
+        steps: [
+          { click: "Agregar refacción" },
+          { select: "Componente del catálogo", value: demoIds.catalog(4) },
+          { click: "Se instaló en el equipo", role: "checkbox" },
+        ],
+      },
+    ],
+  },
   ...[
     {
       id: "ui-wo-02",
@@ -1240,6 +1306,16 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       readOnly,
       { id: "vacio", label: "Sin ejecución", demo: { maintenance: "empty" } },
     ],
+  })),
+  ...["pendiente", "confirmada", "dictado"].map((state): ReviewRoute => ({
+    id: "field-" + state,
+    section: "maintenance",
+    title: state === "dictado" ? "Dictado de notas" : "Firma de quien recibe · " + state,
+    path: "Storybook · Firma y dictado",
+    storybook: "field-controls--" + state,
+    review:
+      "Confirmación de recepción con puesto, dibujo opcional y aviso de privacidad del dictado.",
+    states: [normal],
   })),
   ...[
     "disponible",
@@ -1460,6 +1536,62 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "sanitario-bitacora",
+    title: "Control sanitario · Bitácora",
+    path: "/sanitario/bitacora",
+    review: "Datos ficticios, ejemplo cada cuatro días, filtros y acceso a la ficha.",
+    states: [normal, readOnly],
+  },
+  {
+    id: "sanitario-ot",
+    title: "Control sanitario · Orden de sanitización",
+    path: `/maintenance/work-orders/${demoIds.job(2014)}`,
+    review: "La orden de ejemplo enlaza directamente a su ficha y evidencia.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-orden",
+    title: "Control sanitario · Registro vinculado",
+    path: "/sanitario/bitacora/sanitizacion-015",
+    review: "La ficha enlaza a la orden que contiene la evidencia.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-lectura",
+    title: "Control sanitario · Lecturas de abastecimiento",
+    path: "/sanitario/bitacora/lectura-ICE24-MTY-0001",
+    review: "Cuatro parámetros con límites y fuentes de ejemplo.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-analisis",
+    title: "Control sanitario · Análisis de agua y hielo",
+    path: "/sanitario/analisis",
+    review: "Semáforo de comparación con texto y color.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-informe",
+    title: "Control sanitario · Informe de laboratorio",
+    path: "/sanitario/analisis/muestra-ICE24-MTY-0004",
+    review: "Resultado de agua envasada, cita y seguimiento.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-verificaciones",
+    title: "Control sanitario · Verificaciones y acciones",
+    path: "/sanitario/verificaciones",
+    review: "Acciones abiertas y cerradas, con sus sucursales.",
+    states: [normal],
+  },
+  {
+    id: "sanitario-hallazgo",
+    title: "Control sanitario · Hallazgo",
+    path: "/sanitario/verificaciones/revision-ICE24-MTY-0002",
+    review: "Hallazgo cerrado, responsable y evidencia.",
+    states: [normal],
+  },
+  {
     id: "ejemplos-interfaz",
     title: "Ejemplos de interfaz",
     path: "/plantillas",
@@ -1586,9 +1718,10 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "sucursales-alta",
     title: "Sucursales · Alta",
     path: "/branches/new",
-    review: "Formulario propio, ancho legible, coordenadas y datos complementarios conservados.",
+    review: "Antes del alta, comparar la mensualidad y la parte proporcional en la demo.",
     states: [
       normal,
+      { id: "prueba", label: "Estimación al contratar", demo: { account: "bajio" } },
       loading,
       failing,
       offline,
@@ -1626,6 +1759,13 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
         ],
       },
     ],
+  },
+  {
+    id: "sucursales-pendiente",
+    title: "Sucursales · Ubicación pendiente",
+    path: `/branches/${DEMO_ACCOUNTS.polar.branches[1]!.id}`,
+    review: "Cumbres conserva sus máquinas y su código postal sin coordenadas.",
+    states: [normal],
   },
   {
     id: "configuracion-cuenta",
@@ -1707,8 +1847,21 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     title: "Avisos",
     path: "/notifications",
     review:
-      "Lista compacta con seis filtros, prioridades y lectura; acciones en el detalle elegido y sin selección automática.",
-    states: [normal, readOnly, loading, failing, offline],
+      "Orden por fecha o prioridad, lectura y atención. Las críticas siguen fijadas hasta confirmar Enterado.",
+    states: [
+      normal,
+      {
+        id: "tabla",
+        label: "Tabla con alerta crítica pendiente",
+        demo: { maintenance: "alert-announcement" },
+        steps: [{ click: "Tabla", role: "radio" }],
+        readyAfterSteps: ".alert-table",
+      },
+      readOnly,
+      loading,
+      failing,
+      offline,
+    ],
   },
   {
     id: "avisos-filtro",
@@ -1755,9 +1908,12 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     id: "suscripcion",
     title: "Suscripción",
     path: "/subscription",
-    review: "Estado del pago y qué hacer cuando la cuenta queda en solo lectura.",
+    review:
+      "Comparar periodo, renovación y ejemplos por sucursal. Revisar el estado de lectura y las acciones sin cobros.",
     states: [
       normal,
+      { id: "una", label: "Una sucursal con 20 máquinas", demo: { billing: "one" } },
+      { id: "dos", label: "Dos sucursales", demo: { billing: "two" } },
       readOnly,
       { id: "demo", label: "Cuenta demo", demo: { account: "bajio" } },
       forbidden("technician"),

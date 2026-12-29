@@ -118,7 +118,8 @@ test.describe("UXD-12 · Pulido", () => {
         await expect(page.getByRole("button", { name: "Seleccionar archivo" })).toBeVisible();
       }
       await open(page, "suscripcion", state);
-      await expect(page.getByRole("button", { name: "Ver todas las facturas" })).toHaveCount(
+      await expect(page.getByRole("button", { name: "Ver todas las facturas" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Ver comprobantes" })).toHaveCount(
         persona === "owner" ? 1 : 0,
       );
     });

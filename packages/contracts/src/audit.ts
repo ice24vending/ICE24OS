@@ -2,6 +2,8 @@ import { z } from "zod";
 import { createCursorPageSchema, cursorPageRequestSchema } from "./pagination.js";
 import { ianaTimeZoneSchema } from "./scheduler.js";
 
+export { AUDIT_OPERATIONS, AUDIT_ENTITIES, auditSearchCodes } from "./audit-labels.js";
+
 /** Calendar day (YYYY-MM-DD) that really exists, e.g. rejects 2026-02-30. */
 const civilDate = z.iso.date();
 
@@ -72,6 +74,16 @@ export const auditEventSchema = auditEventInputSchema.safeExtend({
 });
 export const auditQuerySchema = cursorPageRequestSchema
   .extend({
+    search: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .refine((value) => !value.includes("\0"))
+      .describe(
+        "Literal operation or entity type code or Spanish label, within the authorized scope",
+      )
+      .optional(),
     accountId: uuid.optional(),
     branchId: uuid.optional(),
     machineId: uuid.optional(),

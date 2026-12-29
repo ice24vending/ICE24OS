@@ -93,7 +93,12 @@ for (const width of [360, 375, 768, 1280, 1440, 1920]) {
     expect(submitted?.evidence).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "reading", value: 2, unit: "°C" }),
-        expect.objectContaining({ type: "signature", name: "Ana Torres", confirmed: true }),
+        expect.objectContaining({
+          type: "signature",
+          name: "Luz Prado",
+          jobTitle: "Encargada",
+          confirmed: true,
+        }),
         expect.objectContaining({ type: "lot", value: "LOT-26-04" }),
       ]),
     );

@@ -27,7 +27,11 @@ const file = (n: number, status: FileStatus): FileObject => ({
     rowVersion: 1,
   },
 });
-const show = (files: FileObject[], mode: "ACTIVE" | "READ_ONLY" = "ACTIVE") =>
+const show = (
+  files: FileObject[],
+  mode: "ACTIVE" | "READ_ONLY" = "ACTIVE",
+  nextCursor: string | null = null,
+) =>
   render(
     <AccessProvider initialMode={mode} initialNotice={readOnlyNotice(null, true)} billingOwner>
       <FileUploader
@@ -35,6 +39,7 @@ const show = (files: FileObject[], mode: "ACTIVE" | "READ_ONLY" = "ACTIVE") =>
         csrfToken="t"
         resources={[{ type: "branch", id: branch, label: "Sucursal Centro" }]}
         initialFiles={files}
+        nextCursor={nextCursor}
         enhancedControls
         panels
       />
@@ -82,6 +87,46 @@ const choose = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe("Archivos panels (UXD-24)", () => {
+  it("restarts the cursor on every filter, pages the same query and ignores old results", async () => {
+    let slow!: (response: Response) => void;
+    const fetcher = vi.fn((path: string) => {
+      if (path === "/api/files?mediaType=application%2Fpdf")
+        return new Promise<Response>((resolve) => {
+          slow = resolve;
+        });
+      const more = path.includes("cursor=next");
+      return Promise.resolve(
+        Response.json({
+          items: [file(more ? 3 : 2, "available")],
+          nextCursor: more ? null : "next",
+        }),
+      );
+    });
+    vi.stubGlobal("fetch", fetcher);
+    show([file(1, "pending")], "ACTIVE", "old");
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByLabelText("Tipo"), "application/pdf");
+    await user.selectOptions(screen.getByLabelText("Alcance"), "branch");
+    slow(Response.json({ items: [file(1, "pending")], nextCursor: "old" }));
+    await user.selectOptions(screen.getByLabelText("Estado"), "available");
+    await user.type(screen.getByLabelText("Buscar por nombre"), "archivo{Enter}");
+    const query =
+      "/api/files?mediaType=application%2Fpdf&scope=branch&status=available&name=archivo";
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual([
+      "/api/files?mediaType=application%2Fpdf",
+      "/api/files?mediaType=application%2Fpdf&scope=branch",
+      "/api/files?mediaType=application%2Fpdf&scope=branch&status=available",
+      query,
+    ]);
+    expect(screen.queryByText("archivo-1.pdf")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Ver más archivos" }));
+    expect(fetcher.mock.calls.at(-1)?.[0]).toBe(query + "&cursor=next");
+    expect(row(2)).toBeTruthy();
+    expect(row(3)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(fetcher.mock.calls.at(-1)?.[0]).toBe("/api/files");
+  });
+
   it("offers the status check only where the status can still change", () => {
     const statuses = ["available", "pending", "processing", "quarantined", "rejected"] as const;
     show(statuses.map((status, index) => file(index + 1, status)));

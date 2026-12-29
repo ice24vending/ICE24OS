@@ -30,7 +30,11 @@ import {
 import { InputValidationFilter } from "../../apps/api/src/common/security/input-validation.filter.js";
 import { processScheduleBatch } from "../../apps/worker/src/processors/scheduling.js";
 import type { SecurityRequest } from "../../apps/api/src/common/security/security-request.js";
-import { machineAttentionSchema, machineOverviewSchema } from "@ice24/contracts";
+import {
+  branchOverviewPageSchema,
+  machineAttentionSchema,
+  machineOverviewSchema,
+} from "@ice24/contracts";
 
 describe("Phase 4 transactional lifecycle and isolation", () => {
   let container: StartedPostgreSqlContainer;
@@ -283,7 +287,24 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
   });
 
   it("creates tenant branches; denies cross-account reads, writes and reader mutation", async () => {
-    branchA = (await accounts.branches(req("ownerA"), branchData)) as RecordRow;
+    const created = await fetch(`${baseUrl}/v1/branches`, {
+      method: "POST",
+      headers: {
+        authorization: "Bearer ownerA",
+        "x-ice24-context-id": actors.get("ownerA")!.context,
+        "content-type": "application/json",
+        "idempotency-key": randomUUID(),
+      },
+      body: JSON.stringify({
+        ...branchData,
+        postalCode: "01234",
+        latitude: undefined,
+        longitude: undefined,
+      }),
+    });
+    expect(created.status).toBe(201);
+    branchA = (await created.json()) as RecordRow;
+    expect(branchA.data).toMatchObject({ postalCode: "01234", latitude: null, longitude: null });
     branchA2 = (await accounts.branches(req("ownerA"), {
       ...branchData,
       name: "QA second branch",
@@ -319,9 +340,9 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     branchA = (await response.json()) as RecordRow;
     expect(branchA.data).toEqual({ ...previous.data, name: "Centro actualizado" });
     expect(branchA.data).toMatchObject(metadata);
-    // An older form sends its full known schema but omits all four new keys.
+    // The older form sends its full schema but doesn't know about the new metadata.
     branchA = await accounts.branch(req("ownerA", branchA.row_version), branchA.id, branchData);
-    expect(branchA.data).toMatchObject(metadata);
+    expect(branchA.data).toMatchObject({ ...metadata, postalCode: "01234" });
     const events = (
       await pool.query(
         "select before_data,after_data from equipment.events where resource_id=$1 and event_type='BRANCH_UPDATED' order by occurred_at",
@@ -357,6 +378,47 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
       code: "centro-01",
     });
     expect(branchB.data.code).toBe("CENTRO-01");
+  });
+  it("validates merged locations in HTTP PATCH and reads pending and legacy branches together", async () => {
+    const headers = {
+      authorization: "Bearer ownerA",
+      "x-ice24-context-id": actors.get("ownerA")!.context,
+    };
+    async function patch(body: object, status = 200) {
+      const response = await fetch(`${baseUrl}/v1/branches/${branchA.id}`, {
+        method: "PATCH",
+        headers: {
+          ...headers,
+          "content-type": "application/json",
+          "idempotency-key": randomUUID(),
+          "if-match": String(branchA.row_version),
+        },
+        body: JSON.stringify(body),
+      });
+      expect(response.status).toBe(status);
+      if (status === 200) branchA = (await response.json()) as RecordRow;
+    }
+    const pending = { latitude: null, longitude: null };
+    await patch({ latitude: null }, 400);
+    await patch({ longitude: 0 });
+    expect(branchA.data).toMatchObject({ latitude: branchData.latitude, longitude: 0 });
+    await patch(pending);
+    expect(branchA.data).toMatchObject({ ...pending, postalCode: "01234" });
+    await patch({ longitude: 0 }, 400);
+    await patch({ latitude: 0, longitude: 0 });
+    expect(branchA.data).toMatchObject({ latitude: 0, longitude: 0 });
+    await patch({ postalCode: "1234" }, 400);
+    await patch({ ...pending, postalCode: "" });
+    const response = await fetch(`${baseUrl}/v1/branches/overview`, { headers });
+    expect(response.status).toBe(200);
+    const rows = branchOverviewPageSchema.parse(await response.json());
+    expect(rows.map((row) => row.id)).toEqual([branchA.id, branchA2.id]);
+    expect(rows[0]!.data).toMatchObject({ ...pending, postalCode: "" });
+    expect(rows[1]!.data).not.toHaveProperty("postalCode");
+    expect(rows[1]!.data).toMatchObject({
+      latitude: branchData.latitude,
+      longitude: branchData.longitude,
+    });
   });
   it("requires MFA for central administration and immutable publication", async () => {
     await expect(
@@ -420,7 +482,9 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     ).rejects.toThrow("immutable");
   });
   it("blocks incomplete drafts and unvalidated evidence", async () => {
+    expect(branchA.data).toMatchObject({ latitude: null, longitude: null });
     draft = await requests.save(req("ownerA"), { branchId: branchA.id });
+    expect(draft.branch_id).toBe(branchA.id);
     await expect(requests.transition(req("ownerA"), draft.id, reason, "submit")).rejects.toThrow(
       "required",
     );
@@ -540,6 +604,7 @@ describe("Phase 4 transactional lifecycle and isolation", () => {
     const detail = (await accounts.branchOverview(req("branchAdmin"), branchA.id)) as {
       machines: { id: string }[];
     };
+    expect(detail).toMatchObject({ branch: { data: { latitude: null, longitude: null } } });
     expect(detail.machines.map((row) => row.id)).toEqual([machine.id]);
     await expect(accounts.branches(req("branchAdmin"), branchData)).rejects.toThrow(
       "not authorized",

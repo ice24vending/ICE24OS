@@ -32,3 +32,16 @@ it("forwards only validated pagination and preserves a private response", async 
     expect.anything(),
   );
 });
+
+it("forwards only the literal name, type, scope and public status filters", async () => {
+  expect((await GET(request("?scope=global"))).status).toBe(400);
+  expect(
+    (await GET(request("?name=a%26b&mediaType=image%2Fpng&scope=machine&status=processing")))
+      .status,
+  ).toBe(200);
+  expect(mocks.api).toHaveBeenCalledWith(
+    "files?limit=25&name=a%26b&mediaType=image%2Fpng&scope=machine&status=processing",
+    expect.anything(),
+    expect.anything(),
+  );
+});

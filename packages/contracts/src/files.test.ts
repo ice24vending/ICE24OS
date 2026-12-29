@@ -19,6 +19,17 @@ it("bounds account file pagination and preserves microsecond cursor precision", 
   expect(fileListQuerySchema.parse({ limit: "100" }).limit).toBe(100);
   for (const limit of [0, 101, 1.5, "invalid"])
     expect(fileListQuerySchema.safeParse({ limit }).success).toBe(false);
+  expect(fileListQuerySchema.parse({ name: "  prueba  " })).toEqual({ limit: 25, name: "prueba" });
+  for (const invalid of [
+    { name: " " },
+    { name: "a".repeat(121) },
+    { name: "\0" },
+    { mediaType: "text/html" },
+    { scope: "global" },
+    { status: "internal" },
+    { accountId: id },
+  ])
+    expect(fileListQuerySchema.safeParse(invalid).success).toBe(false);
   const cursor = { id, createdAt: "2026-10-20T16:00:00.123456Z" };
   expect(fileCursorSchema.parse(cursor)).toEqual(cursor);
   expect(fileCursorSchema.safeParse({ ...cursor, accountId: id }).success).toBe(false);

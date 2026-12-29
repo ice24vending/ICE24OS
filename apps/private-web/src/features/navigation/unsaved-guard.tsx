@@ -18,18 +18,37 @@ type Leaving =
 const here = () => `${window.location.pathname}${window.location.search}`;
 
 /** An in-page click that the browser would turn into a same-origin navigation. */
-function internalHref(event: MouseEvent): string | null {
+function internalUrl(event: MouseEvent): URL | null {
   if (event.defaultPrevented || event.button !== 0) return null;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
   const anchor = (event.target as Element | null)?.closest?.("a[href]");
   if (!(anchor instanceof HTMLAnchorElement)) return null;
   if ((anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return null;
   const url = new URL(anchor.href, window.location.href);
-  if (url.origin !== window.location.origin) return null;
-  // Same page, another anchor: nothing is left behind.
-  if (url.pathname === window.location.pathname && url.search === window.location.search)
-    return null;
-  return url.pathname + url.search + url.hash;
+  return url.origin === window.location.origin ? url : null;
+}
+
+function followFragment(url: URL) {
+  // A native fragment navigation emits popstate too. Keep the guard's extra entry
+  // in place so the next real Back still lands on the original page.
+  window.history.replaceState(window.history.state, "", url.href);
+  let id = url.hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // A literal percent sign can be part of an element's id.
+  }
+  const target = document.getElementById(id) ?? document.getElementsByName(id)[0];
+  if (!target) {
+    if (!id || id.toLowerCase() === "top") window.scrollTo(0, 0);
+    return;
+  }
+  if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+    target.tabIndex = -1;
+    target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+  }
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
 }
 
 const COPY = {
@@ -77,11 +96,14 @@ export function UnsavedChangesGuard({ expiresAt }: { readonly expiresAt: number 
 
     const onClick = (event: MouseEvent) => {
       if (!hasUnsavedChanges()) return;
-      const href = internalHref(event);
-      if (href === null) return;
+      const url = internalUrl(event);
+      if (!url) return;
+      const path = url.pathname + url.search;
+      if (path === here() && !url.href.includes("#")) return;
       event.preventDefault();
       event.stopPropagation(); // Next's <Link> must not navigate either.
-      setLeaving({ kind: "link", href });
+      if (path === here()) followFragment(url);
+      else setLeaving({ kind: "link", href: path + url.hash });
     };
     const onPopState = (event: PopStateEvent) => {
       if (!trapped.current) return;

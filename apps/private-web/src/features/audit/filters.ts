@@ -9,7 +9,7 @@ export const UUID_FILTERS = [
   "machineId",
   "accountId",
 ] as const;
-export const TEXT_FILTERS = ["operation", "entityType", "result"] as const;
+export const TEXT_FILTERS = ["operation", "entityType", "result", "search"] as const;
 export type AuditFilterName =
   (typeof UUID_FILTERS)[number] | (typeof TEXT_FILTERS)[number] | "from" | "to" | "scope";
 export type AuditFilters = Partial<Record<AuditFilterName, string>>;
@@ -19,6 +19,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const NAME = /^[A-Za-z][A-Za-z0-9_.]{0,79}$/u;
 
 export const FILTER_LABELS: Record<AuditFilterName, string> = {
+  search: "Buscar acción o entidad",
   from: "Desde",
   to: "Hasta",
   operation: "Tipo de evento",
@@ -57,6 +58,12 @@ export function validateFilters(raw: Record<string, string | undefined>): {
     if (!value) continue;
     if (NAME.test(value)) filters[name] = value;
     else errors[name] = "Selecciona una opción de la lista.";
+  }
+  const search = raw.search?.trim();
+  if (search) {
+    if (search.length > 80 || search.includes("\0"))
+      errors.search = "Escribe hasta 80 caracteres válidos.";
+    else filters.search = search;
   }
   const result = raw.result?.trim();
   if (result && ["SUCCESS", "DENIED", "FAILED"].includes(result)) filters.result = result;

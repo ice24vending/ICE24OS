@@ -62,7 +62,7 @@ describe("UXD-10 audit detail", () => {
     );
     expect(named).toContain("ICE24-MTY-0001 · Despachadora");
     expect(named).toContain("(Tiempo universal coordinado)");
-    expect(html).toContain('href="/audit?result=SUCCESS"');
+    expect(html).toContain(`href="/audit?result=SUCCESS&amp;volverA=audit-${event.id}"`);
     expect(html).toContain(`href="/audit?correlation=${event.correlationId}&amp;origen=`);
     expect(html).toContain(`href="/machines/${event.machineId}`);
     expect(html).toContain("Cambió");

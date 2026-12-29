@@ -22,7 +22,7 @@ export function OfflineStatus({
       </LiveRegion>
       <LiveRegion data-announcement="offline-save">{message}</LiveRegion>
       {state === "saved_locally" && (
-        <p>Al confirmar el cierre se enviará la ejecución junto con sus fotos.</p>
+        <p>Al confirmar el cierre se enviará la ejecución junto con sus evidencias.</p>
       )}
       <p>{pending} operaciones pendientes · Disponibles hasta 72 horas desde la descarga.</p>
     </section>

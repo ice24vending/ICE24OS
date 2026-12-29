@@ -32,10 +32,10 @@ export function parseCursor(value: unknown): string | null {
 }
 
 export const SORTS = {
-  recent: "Más recientes",
-  oldest: "Más antiguos",
-  priority: "Mayor prioridad",
-  "priority-asc": "Menor prioridad",
+  recent: "Fecha · recientes primero",
+  oldest: "Fecha · antiguos primero",
+  priority: "Prioridad · mayor primero",
+  "priority-asc": "Prioridad · menor primero",
 } as const;
 export type SortId = keyof typeof SORTS;
 /** How the list is read, besides its filter: kept when a detail is opened and on the way back. */
@@ -45,7 +45,7 @@ export interface Presentation {
 }
 export const DEFAULT_PRESENTATION: Presentation = { sort: "recent", view: "bloques" };
 export const parsePresentation = (sort: unknown, view: unknown): Presentation => ({
-  sort: typeof sort === "string" && sort in SORTS ? (sort as SortId) : "recent",
+  sort: typeof sort === "string" && Object.hasOwn(SORTS, sort) ? (sort as SortId) : "recent",
   view: view === "lista" ? "lista" : "bloques",
 });
 /** Query of the API for a filter and an order. */

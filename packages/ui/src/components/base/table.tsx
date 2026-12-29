@@ -1,9 +1,19 @@
 "use client";
 import { LiveRegion } from "./live-region.js";
 
-import { useId, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  startTransition,
+  useId,
+  useMemo,
+  useOptimistic,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
+import { IconButton } from "./button.js";
 import { Checkbox } from "./choice.js";
+import { Select } from "./field.js";
 import { Icon } from "./icon.js";
 import { cx } from "./shared.js";
 
@@ -12,6 +22,67 @@ export type SortDirection = "ascending" | "descending";
 export interface TableSort {
   readonly columnId: string;
   readonly direction: SortDirection;
+}
+
+type SortColumn = Pick<TableColumn<unknown>, "id" | "header">;
+
+/** Shared by responsive tables and standalone cards, with one source of sort state. */
+export function CardSort({
+  columns,
+  sort,
+  onSortChange,
+}: {
+  columns: readonly SortColumn[];
+  sort: TableSort | null;
+  onSortChange: (next: TableSort) => void;
+}) {
+  // A second keystroke can arrive before navigation commits the new column.
+  const [selection, setSelection] = useOptimistic(sort);
+  const choose = (next: TableSort) =>
+    startTransition(() => {
+      setSelection(next);
+      onSortChange(next);
+    });
+  const current = columns.find((column) => column.id === selection?.columnId);
+  const descending = selection?.direction === "descending";
+  const direction = descending
+    ? "Orden descendente. Cambiar a ascendente"
+    : "Orden ascendente. Cambiar a descendente";
+  return (
+    <div className="ids-card-sort">
+      <Select
+        label={
+          <>
+            Ordenar por
+            {current && (
+              <span aria-hidden="true" className="ids-card-sort__direction">
+                {descending ? " · Descendente" : " · Ascendente"}
+              </span>
+            )}
+          </>
+        }
+        value={current?.id ?? ""}
+        options={[
+          ...(!current ? [{ value: "", label: "Elegir columna", disabled: true }] : []),
+          ...columns.map(({ id, header }) => ({ value: id, label: header })),
+        ]}
+        onChange={(event) =>
+          choose({ columnId: event.target.value, direction: selection?.direction ?? "ascending" })
+        }
+      />
+      <IconButton
+        variant="secondary"
+        icon={descending ? "chevron-down" : "chevron-up"}
+        label={direction}
+        title={direction}
+        disabled={!current}
+        onClick={() =>
+          current &&
+          choose({ columnId: current.id, direction: descending ? "ascending" : "descending" })
+        }
+      />
+    </div>
+  );
 }
 
 export interface TableColumn<Row> {
@@ -47,6 +118,12 @@ export interface TableProps<Row> {
   readonly getRowLabel?: ((row: Row) => string) | undefined;
   /** Opt-in detail link in the first data cell (undefined: that row has no destination). That cell must return non-interactive content. */
   readonly getRowHref?: ((row: Row) => string | undefined) | undefined;
+  /** Optional location of the single detail link when the first column is metadata. */
+  readonly rowLinkColumn?: string;
+  /** A plain click can open a panel while the link keeps its own URL. */
+  readonly onRowLinkClick?: (row: Row, event: MouseEvent<HTMLAnchorElement>) => void;
+  /** Delegate plain row clicks to the panel opener marked data-row-detail in rowActions. */
+  readonly rowDetailAction?: boolean;
   /** Stable link ID for returning focus from the detail page. */
   readonly getRowLinkId?: ((row: Row) => string) | undefined;
   /**
@@ -76,6 +153,8 @@ export interface TableProps<Row> {
   readonly responsive?: boolean | undefined;
   /** `bloques` uses cards at every width; the same rows and controls stay mounted. */
   readonly view?: "lista" | "bloques" | undefined;
+  /** Optional split of a combined heading (e.g. name and code) in card view. */
+  readonly cardSortColumns?: readonly SortColumn[];
   /** Pagination or totals under the table. */
   readonly footer?: ReactNode | undefined;
   readonly className?: string | undefined;
@@ -110,7 +189,7 @@ function followRowLink(event: MouseEvent<HTMLTableRowElement>) {
   if (control && event.currentTarget.contains(control)) return;
   // A secondary link (e.g. the machine of an order) may also restore its own focus.
   event.currentTarget
-    .querySelector<HTMLAnchorElement>("a.ids-table__row-link[data-row-link]")
+    .querySelector<HTMLElement>("a.ids-table__row-link[data-row-link],button[data-row-detail]")
     ?.click();
 }
 
@@ -128,6 +207,9 @@ export function Table<Row>({
   getRowLabel,
   getRowHref,
   getRowLinkId,
+  rowLinkColumn,
+  onRowLinkClick,
+  rowDetailAction = false,
   rowLinkLabel,
   sort,
   defaultSort,
@@ -144,6 +226,7 @@ export function Table<Row>({
   density = "comfortable",
   responsive = true,
   view,
+  cardSortColumns,
   footer,
   className,
 }: TableProps<Row>) {
@@ -161,15 +244,19 @@ export function Table<Row>({
     return [...rows].sort((a, b) => factor * compare(value(a), value(b)));
   }, [rows, columns, activeSort, sortMode]);
 
+  const updateSort = (next: TableSort) => {
+    if (sort === undefined) setOwnSort(next);
+    onSortChange?.(next);
+  };
   const changeSort = (columnId: string) => {
     const direction: SortDirection =
       activeSort?.columnId === columnId && activeSort.direction === "ascending"
         ? "descending"
         : "ascending";
-    const next = { columnId, direction };
-    if (sort === undefined) setOwnSort(next);
-    onSortChange?.(next);
+    updateSort({ columnId, direction });
   };
+  const sortColumns =
+    cardSortColumns ?? columns.filter((column) => column.sortable ?? Boolean(column.sortValue));
   const changeSelection = (ids: string[]) => {
     if (selectedIds === undefined) setOwnSelection(ids);
     onSelectionChange?.(ids);
@@ -195,6 +282,9 @@ export function Table<Row>({
       )}
       aria-busy={loading || undefined}
     >
+      {view !== undefined && sortColumns.length > 0 && (
+        <CardSort columns={sortColumns} sort={activeSort} onSortChange={updateSort} />
+      )}
       <div className="ids-table__scroll" tabIndex={0} role="region" aria-label={caption}>
         <table
           role="table"
@@ -311,9 +401,9 @@ export function Table<Row>({
                     className={cx(
                       "ids-table__row",
                       selected && "ids-table__row--selected",
-                      rowHref && "ids-table__row--linked",
+                      (rowHref || rowDetailAction) && "ids-table__row--linked",
                     )}
-                    onClick={rowHref ? followRowLink : undefined}
+                    onClick={rowHref || rowDetailAction ? followRowLink : undefined}
                   >
                     {selectable && (
                       <td role="cell" className="ids-table__select">
@@ -345,10 +435,15 @@ export function Table<Row>({
                         )}
                       >
                         <span className="ids-table__value">
-                          {index === 0 && rowHref && !rowLinkLabel ? (
+                          {(rowLinkColumn ? column.id === rowLinkColumn : index === 0) &&
+                          rowHref &&
+                          !rowLinkLabel ? (
                             <a
                               href={rowHref}
                               id={getRowLinkId?.(row)}
+                              onClick={
+                                onRowLinkClick ? (event) => onRowLinkClick(row, event) : undefined
+                              }
                               data-row-link
                               className="ids-table__row-link"
                             >
@@ -371,6 +466,9 @@ export function Table<Row>({
                           <a
                             href={rowHref}
                             id={getRowLinkId?.(row)}
+                            onClick={
+                              onRowLinkClick ? (event) => onRowLinkClick(row, event) : undefined
+                            }
                             data-row-link
                             className="ids-table__row-link ids-table__go-link"
                           >

@@ -17,5 +17,5 @@ test("UXD-25 conflicto guiado conserva las respuestas y requiere resolución aut
   page,
   baseURL,
 }) => {
-  await offlineFieldFlow(page, baseURL!, undefined, { guided: true, conflict: true });
+  await offlineFieldFlow(page, baseURL!, undefined, { guided: true, conflict: true, drawn: true });
 });

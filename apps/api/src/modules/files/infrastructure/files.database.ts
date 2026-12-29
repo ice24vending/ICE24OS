@@ -5,6 +5,8 @@ import {
   toPublicJobStatus,
   type FileObject,
   type FileCursor,
+  type FileListFilters,
+  internalFileStatusSchema,
   type FilePage,
   type InternalFileStatus,
   type JobStatus,
@@ -220,17 +222,12 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
     scope: FileScope,
     limit: number,
     before?: FileCursor,
+    filters: FileListFilters = {},
   ): Promise<FilePage> {
     const result = await this.pool.query<{
       value: Record<string, unknown> & { status: InternalFileStatus };
     }>(
-      `with visible as (
-        select f.* from files.file_objects f
-        where f.account_id=$1 and files.file_visible(f.id, $1, $2, $3, $4)
-          and ($5::timestamptz is null or (f.created_at, f.id) < ($5::timestamptz, $6::uuid))
-        order by f.created_at desc, f.id desc limit $7
-      )
-      select jsonb_strip_nulls(jsonb_build_object(
+      `select jsonb_strip_nulls(jsonb_build_object(
         'id', f.id, 'ownerAccountId', f.account_id,
         'fileName', coalesce(v.original_filename, s.original_filename),
         'currentVersionId', f.current_version_id,
@@ -242,12 +239,22 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
         'visibility', 'private', 'status', f.status,
         'audit', jsonb_build_object('createdAt', ${iso("f.created_at")}, 'createdBy', f.created_by,
           'updatedAt', ${iso("f.updated_at")}, 'rowVersion', f.row_version))) as value
-      from visible f
+      from files.file_objects f
       join lateral (select entity_type, entity_id from files.file_bindings
         where file_object_id=f.id and binding_role='ORIGINAL' order by created_at limit 1) b on true
       left join files.file_versions v on v.id=f.current_version_id
       left join files.upload_sessions s on s.file_object_id=f.id
-      order by f.created_at desc, f.id desc`,
+      where f.account_id=$1
+        and ($5::timestamptz is null or (f.created_at, f.id) < ($5::timestamptz, $6::uuid))
+        -- Keep the cursor indexable. CASE prevents PostgreSQL from pushing the visibility
+        -- check below the joins that supply the filters. LIMIT counts only visible rows.
+        and case when ($11::text[] is null or f.status::text = any($11))
+          and ($8::text is null or coalesce(v.original_filename, s.original_filename) ilike $8 escape '!')
+          and ($9::text is null or coalesce(v.media_type, s.media_type)=$9)
+          and ($10::text is null or lower(b.entity_type)=$10)
+          then files.file_visible(f.id, $1, $2, $3, $4)
+          else false end
+      order by f.created_at desc, f.id desc limit $7`,
       [
         scope.accountId,
         scope.accountWide,
@@ -256,6 +263,14 @@ export class FilesDatabase extends FilesPort implements OnModuleDestroy {
         before?.createdAt ?? null,
         before?.id ?? null,
         limit + 1,
+        filters.name ? "%" + filters.name.replace(/[!%_]/gu, "!$&") + "%" : null,
+        filters.mediaType ?? null,
+        filters.scope ?? null,
+        filters.status
+          ? internalFileStatusSchema.options.filter(
+              (status) => toPublicFileStatus(status) === filters.status,
+            )
+          : null,
       ],
     );
     const zone = await this.pool.query<{ zone: string | null }>(

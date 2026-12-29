@@ -5,14 +5,16 @@
 | Componente             |      Versión |
 | ---------------------- | -----------: |
 | Node.js                |  24.19.0 LTS |
-| pnpm                   |      11.19.0 |
+| pnpm                   |      11.24.0 |
 | Turborepo              |      2.10.11 |
 | TypeScript             |        6.0.3 |
-| Next.js                |       16.3.1 |
+| Next.js                |       16.4.5 |
 | React                  |       19.2.8 |
-| NestJS                 |       11.2.1 |
-| Prisma                 |        7.9.1 |
-| Vitest                 |       4.1.11 |
+| NestJS                 |      11.2.15 |
+| @nestjs/swagger        |       11.4.8 |
+| Prisma                 |       7.10.1 |
+| Vitest                 |       4.1.12 |
+| Zod                    |        4.6.7 |
 | Testcontainers         |       12.1.0 |
 | OpenTelemetry API      |        1.9.1 |
 | OpenTelemetry Node SDK |      0.221.0 |

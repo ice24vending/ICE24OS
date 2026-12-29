@@ -10,8 +10,10 @@ export async function GET(request: Request) {
     Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!parsed.success) return failure("La página de archivos no es válida.", 400);
-  const query = new URLSearchParams({ limit: String(parsed.data.limit) });
-  if (parsed.data.cursor) query.set("cursor", parsed.data.cursor);
+  const { limit, cursor, ...filters } = parsed.data;
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (cursor) query.set("cursor", cursor);
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   try {
     const response = await callPrivateApi(`files?${query}`, checked.session, {
       signal: AbortSignal.timeout(8000),

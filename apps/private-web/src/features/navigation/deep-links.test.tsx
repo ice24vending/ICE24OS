@@ -141,6 +141,47 @@ describe("DeepLinkPrompt (F6-11)", () => {
 describe("UnsavedChangesGuard (F6-11)", () => {
   const dirty = () => renderHook(({ on }) => useUnsavedChanges(on), { initialProps: { on: true } });
 
+  it("replaces fragments without consuming the guard, including repeated and encoded targets", async () => {
+    const user = userEvent.setup();
+    const original = window.location.href;
+    const state = { page: "execution" };
+    window.history.replaceState(state, "", "/execute?order=4");
+    try {
+      render(
+        <>
+          <UnsavedChangesGuard expiresAt={Date.now() + 60_000} />
+          <a href="#diagn%C3%B3stico">Diagnóstico</a>
+          <h2 id="diagnóstico">Notas</h2>
+          <a href="?order=5#diagnóstico">Otra orden</a>
+        </>,
+      );
+      dirty();
+      const before = window.history.length;
+      const heading = screen.getByRole("heading");
+      heading.scrollIntoView = vi.fn();
+      const anchor = screen.getByRole("link", { name: "Diagnóstico" });
+      await user.click(anchor);
+      await user.click(anchor);
+      expect(document.activeElement).toBe(heading);
+      expect(heading.scrollIntoView).toHaveBeenCalledTimes(2);
+      expect(window.location.hash).toBe("#diagn%C3%B3stico");
+      expect(window.history.length).toBe(before);
+      expect(window.history.state).toEqual(state);
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+      await user.click(screen.getByRole("link", { name: "Otra orden" }));
+      await user.click(screen.getByRole("button", { name: "Seguir editando" }));
+      act(() => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+      expect(screen.getByRole("button", { name: "Descartar y regresar" })).toBeTruthy();
+      expect(hasUnsavedChanges()).toBe(true);
+      expect(push).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, "", original);
+    }
+  });
+
   it("confirms an in-app link with unsaved changes and goes on only when discarded", async () => {
     const user = userEvent.setup();
     render(

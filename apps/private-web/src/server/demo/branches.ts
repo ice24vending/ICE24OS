@@ -9,10 +9,14 @@ import {
   type ErrorCode,
 } from "@ice24/contracts";
 import type { DemoRequest } from "./api";
-import { demoIds } from "./fixtures";
+import { at, demoIds } from "./fixtures";
+import { accountCalendar, type BillingBranch, type BillingPeriod } from "./branch-pricing";
+import { equipmentAccount } from "./equipment";
 
 type Session = {
   rows: BranchOverview[];
+  startedAt: number;
+  dates: Map<string, BillingBranch>;
   receipts: Map<string, { fingerprint: string; row: BranchOverview }>;
   audit: { operation: string; id: string; before?: BranchInput; after: BranchInput }[];
 };
@@ -52,7 +56,7 @@ function fixtures(request: DemoRequest): BranchOverview[] {
     account_id: request.account.id,
     row_version: i + 1,
     status: branch.archived ? "archived" : "active",
-    data: {
+    data: branchInputSchema.parse({
       name: branch.name,
       code: branch.code,
       address: branch.address,
@@ -64,14 +68,15 @@ function fixtures(request: DemoRequest): BranchOverview[] {
         "Pendiente de instalar la primera máquina.",
         "Operación trasladada a la sucursal Centro.",
       ][i]!,
-      latitude: 25.6866 + i * 0.02,
-      longitude: -100.3161 - i * 0.03,
+      postalCode: `0123${i}`,
+      latitude: i === 1 ? null : Number((25.6866 + i * 0.02).toFixed(6)),
+      longitude: i === 1 ? null : Number((-100.3161 - i * 0.03).toFixed(6)),
       timezone: "America/Mexico_City",
       schedule: i === 1 ? "Todos los días, 07:00 a 22:00" : "Lunes a sábado, 08:00 a 18:00",
       publicPhone: i < 2 ? `81 5550 12${String(i).padStart(2, "0")}` : "",
       ownerPhonePublic: false,
       referenceTemperature: i < 2 ? -8 : null,
-    },
+    }),
     machineCounts: request.account.machines
       .filter((m) => m.branchId === branch.id)
       .reduce<Record<string, number>>((counts, m) => {
@@ -87,12 +92,42 @@ function session(request: DemoRequest) {
   if (!value) {
     // Bounded, fictional, per-browser state. It never writes to production or global fixtures.
     if (sessions.size >= 200) sessions.delete(sessions.keys().next().value!);
-    value = { rows: fixtures(request), receipts: new Map(), audit: [] };
+    const rows = fixtures(request);
+    // The two original locations opened in different months. Bodega closed this cycle.
+    const dates = new Map(
+      rows.map((row, i) => [
+        row.id,
+        {
+          createdAt: at(request.now, [-192, -132, -72, -192][i]!),
+          archivedAt: row.status === "archived" ? at(request.now, -4) : null,
+        },
+      ]),
+    );
+    value = { rows, dates, startedAt: request.now, receipts: new Map(), audit: [] };
     sessions.set(key, value);
   }
   return value;
 }
 export const demoBranchAudit = (request: DemoRequest) => session(request).audit;
+
+// Anchor the demo's 30-day fixture to the browser session, so midnight does not move the renewal.
+export function demoBillingPeriod(request: DemoRequest, previous = 0): BillingPeriod {
+  const { startedAt } = session(request);
+  const day = accountCalendar(equipmentAccount(request).details.timezone);
+  const elapsed = Math.floor((day(request.now) - day(startedAt) + 12) / 30);
+  const offset = -12 + 30 * (elapsed - previous);
+  return { start: at(startedAt, offset), end: at(startedAt, offset + 30) };
+}
+
+export function demoBillingBranches(request: DemoRequest) {
+  const { rows, dates } = session(request);
+  const example = request.state.billing;
+  // Examples only change the initial billing sample. Every new branch still counts.
+  const selected = example
+    ? rows.filter((_, i) => i < (example === "one" ? 1 : 2) || i >= 4)
+    : rows;
+  return selected.map((row) => dates.get(row.id)!);
+}
 
 export function demoBranchesResponse(
   request: DemoRequest,
@@ -196,9 +231,14 @@ export function demoBranchesResponse(
         current!.row_version)
   )
     return fail(409, "CONFLICT", "Otra persona cambió la sucursal.");
-  const parsed = (id ? branchUpdateSchema : branchInputSchema).safeParse(input);
+  if (current) {
+    const patch = branchUpdateSchema.safeParse(input);
+    if (!patch.success) return fail(400, "VALIDATION_FAILED", "Revisa los campos de la sucursal.");
+    input = { ...current.data, ...patch.data };
+  }
+  const parsed = branchInputSchema.safeParse(input);
   if (!parsed.success) return fail(400, "VALIDATION_FAILED", "Revisa los campos de la sucursal.");
-  const data = branchInputSchema.parse({ ...current?.data, ...parsed.data });
+  const data = parsed.data;
   if (
     data.code &&
     store.rows.some(
@@ -223,6 +263,8 @@ export function demoBranchesResponse(
   store.rows = current
     ? store.rows.map((item) => (item.id === id ? row : item))
     : [...store.rows, row];
+  if (!current)
+    store.dates.set(row.id, { createdAt: new Date(request.now).toISOString(), archivedAt: null });
   store.receipts.set(receiptKey, { fingerprint, row });
   store.audit.push({
     operation: id ? "BRANCH_UPDATED" : "BRANCH_CREATED",

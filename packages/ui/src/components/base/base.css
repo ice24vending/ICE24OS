@@ -1814,6 +1814,8 @@ th[aria-sort] .ids-table__sort {
   .ids-table--responsive .ids-table__table td.ids-table__cell--title {
     display: block;
     padding-inline-end: var(--size-touch-target);
+    white-space: normal;
+    overflow-wrap: anywhere;
     font-size: var(--font-body-md-size);
     font-weight: 600;
   }
@@ -2223,25 +2225,46 @@ th[aria-sort] .ids-table__sort {
   border: 0;
 }
 
-/* Opt-in views keep ordering reachable when rows become cards, including on mobile. */
-.ids-table--blocks .ids-table__head {
-  display: block;
+/* Card fields already name each value. Keep only the select-all checkbox. */
+.ids-table--blocks .ids-table__head:not(:has(.ids-table__select)),
+.ids-table--blocks .ids-table__head th:not(.ids-table__select) {
+  display: none;
 }
 
-.ids-table--blocks .ids-table__head tr {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+.ids-card-sort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  max-inline-size: 24rem;
 }
 
-.ids-table--blocks .ids-table__head th {
-  display: block;
-  width: auto;
-  min-width: 0;
-  padding: 0 0 var(--space-2);
-  border: 0;
-  background: transparent;
-  white-space: normal;
+.ids-card-sort .ids-select {
+  min-inline-size: 0;
+}
+
+.ids-card-sort__direction {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+
+@media (width < 22rem) {
+  .ids-card-sort .ids-select__control {
+    padding-inline: var(--space-1) var(--space-6);
+  }
+
+  .ids-card-sort .ids-select__chevron {
+    inset-inline-end: var(--space-1);
+  }
+}
+
+.ids-table > .ids-card-sort {
+  display: none;
+  margin-block-end: var(--space-3);
+}
+
+.ids-table--blocks > .ids-card-sort {
+  display: grid;
 }
 
 .ids-table--view .ids-table__sort {
@@ -2249,24 +2272,12 @@ th[aria-sort] .ids-table__sort {
 }
 
 @media (width < 48rem) {
-  .ids-table--view.ids-table--responsive .ids-table__head {
-    display: block;
+  .ids-table--responsive > .ids-card-sort {
+    display: grid;
   }
 
-  .ids-table--view.ids-table--responsive .ids-table__head tr {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .ids-table--view.ids-table--responsive .ids-table__head th {
-    display: block;
-    width: auto;
-    min-width: 0;
-    padding: 0 0 var(--space-2);
-    border: 0;
-    background: transparent;
-    white-space: normal;
+  .ids-table--responsive .ids-table__table td.ids-table__actions:empty {
+    display: none;
   }
 
   .ids-table--view .ids-table__table td {

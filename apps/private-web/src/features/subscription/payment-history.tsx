@@ -14,6 +14,7 @@ export function PaymentHistory({
   loading = false,
   canManage = false,
   canOpenPortal = false,
+  preview = false,
   contextId,
   csrfToken,
 }: {
@@ -22,6 +23,7 @@ export function PaymentHistory({
   loading?: boolean;
   canManage?: boolean;
   canOpenPortal?: boolean;
+  preview?: boolean;
   contextId: string;
   csrfToken: string;
 }) {
@@ -58,10 +60,23 @@ export function PaymentHistory({
     }
   }
   return (
-    <Card className="subscription-history">
+    <Card
+      className={
+        preview ? "subscription-history subscription-history--demo" : "subscription-history"
+      }
+    >
       <section aria-labelledby="payment-history-title" data-history-ready={!loading && !retrying}>
-        <h2 id="payment-history-title">Historial de pagos</h2>
-        <p>Últimos 12 pagos de la cuenta.</p>
+        <h2 id="payment-history-title" tabIndex={preview ? -1 : undefined}>
+          Historial de pagos
+        </h2>
+        {preview && canManage ? (
+          <p>
+            Pagos de ejemplo, sin cobros reales. Stripe emite los comprobantes. ICE24 OS no timbra
+            facturas.
+          </p>
+        ) : (
+          <p>Últimos 12 pagos de la cuenta.</p>
+        )}
         {loading || retrying ? (
           <ServiceState kind="loading" skeleton="list" title="Cargando pagos…" />
         ) : !canManage ? (

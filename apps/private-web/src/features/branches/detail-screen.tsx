@@ -24,6 +24,8 @@ import { BranchForm } from "./branch-form";
 import { BranchStatus } from "./list-screen";
 import { branchReturn, OPERATION } from "./model";
 
+const formatCoordinate = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 6 }).format;
+
 function Maintenance({
   id,
   client,
@@ -116,13 +118,7 @@ function Maintenance({
     </Card>
   );
 }
-function Facts({
-  title,
-  facts,
-}: {
-  title: string;
-  facts: Record<string, string | null | undefined>;
-}) {
+function Facts({ title, facts }: { title: string; facts: Record<string, React.ReactNode> }) {
   return (
     <Card title={title}>
       <dl className="branches-data">
@@ -139,6 +135,7 @@ function Facts({
 export function BranchDetailScreen({
   detail,
   create,
+  impact,
   canEdit,
   loading,
   failure,
@@ -147,6 +144,7 @@ export function BranchDetailScreen({
 }: {
   detail?: BranchDetail | undefined;
   create: boolean;
+  impact?: React.ReactNode;
   canEdit: boolean;
   loading: boolean;
   failure?: Failure | undefined;
@@ -255,6 +253,7 @@ export function BranchDetailScreen({
             <p role="status">{saved}</p>
             {create || editing ? (
               <BranchForm
+                impact={create && canEdit ? impact : null}
                 branch={branch}
                 client={client}
                 backHref={back}
@@ -333,15 +332,26 @@ export function BranchDetailScreen({
                       }}
                     />
                     <Facts
+                      title="Ubicación"
+                      facts={{
+                        Dirección: branch.data.address,
+                        "Código postal": branch.data.postalCode,
+                        Ciudad: branch.data.city,
+                        "Entidad federativa": branch.data.state,
+                        Coordenadas:
+                          branch.data.latitude == null || branch.data.longitude == null ? (
+                            <StatusTag tone="nodata">Ubicación pendiente</StatusTag>
+                          ) : (
+                            `${formatCoordinate(branch.data.latitude)}, ${formatCoordinate(branch.data.longitude)}`
+                          ),
+                      }}
+                    />
+                    <Facts
                       title="Datos administrativos"
                       facts={{
                         Nombre: branch.data.name,
                         Código: branch.data.code,
-                        Dirección: branch.data.address,
-                        Ciudad: branch.data.city,
-                        "Entidad federativa": branch.data.state,
                         "Zona horaria": timeZoneLabel(branch.data.timezone),
-                        Coordenadas: `${branch.data.latitude}, ${branch.data.longitude}`,
                         "Temperatura de referencia":
                           branch.data.referenceTemperature === null
                             ? "Sin capturar"

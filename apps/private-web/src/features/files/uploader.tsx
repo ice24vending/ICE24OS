@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, LiveRegion, Panel, Select } from "@ice24/ui";
+import { focusPanelRow } from "../navigation/return-focus-panel";
+import { FileFilters } from "./filters";
 import { FilePicker } from "./file-picker";
 import {
   FILE_UPLOAD_PURPOSES,
@@ -9,6 +11,7 @@ import {
   filePageSchema,
   publicJobSchema,
   uploadSessionSchema,
+  type FileListFilters,
   type FileObject,
   type FileUploadPurpose,
 } from "@ice24/contracts";
@@ -120,6 +123,9 @@ export function FileUploader({
   const [error, setError] = useState("");
   const [failure, setFailure] = useState<Failure | null>(null);
   const [notice, setNotice] = useState("");
+  const [filters, setFilters] = useState<FileListFilters>({});
+  const listRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => listRequest.current?.abort(), []);
   const [cursor, setCursor] = useState(nextCursor);
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState(listFailure);
@@ -165,7 +171,7 @@ export function FileUploader({
   }, [panel]);
   function closeDetails() {
     // Beside the list this is immediate; behind a modal sheet the sheet restores focus itself.
-    if (openId) document.getElementById(fileDetailId(openId))?.focus();
+    if (openId) focusPanelRow(fileDetailId(openId), "file-list-title");
     setPanel(null);
   }
   const tell = (id: string, text: string, failed = false) =>
@@ -177,17 +183,28 @@ export function FileUploader({
   }, [busy, onBusyChange]);
   const uploadBlocked = !access.canWrite || !access.online;
   const headers = { "x-ice24-workspace-context": contextId };
-  async function loadFiles() {
-    if (listBusy) return;
+  async function loadFiles(next = filters, after = cursor) {
+    listRequest.current?.abort();
+    const controller = new AbortController();
+    listRequest.current = controller;
     setListBusy(true);
     setListError(undefined);
+    setListNotice("");
+    if (!after) {
+      setCursor(null);
+      setFiles([]);
+    }
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(next)) if (value) params.set(key, value);
+    if (after) params.set("cursor", after);
     try {
       const response = await request(
-        `/api/files${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
-        { headers },
+        `/api/files${params.size ? `?${params}` : ""}`,
+        { headers, signal: controller.signal, cache: "no-store" },
         "No fue posible consultar los archivos.",
       );
       const page = filePageSchema.parse(await response.json());
+      if (controller.signal.aborted) return;
       setFiles((current) => {
         const incoming = page.items.map((file) => ({
           id: file.id,
@@ -196,20 +213,33 @@ export function FileUploader({
           jobId: null,
           meta: file,
         }));
-        return cursor
+        return after
           ? [...current, ...incoming.filter((file) => !current.some((item) => item.id === file.id))]
           : incoming;
       });
       setCursor(page.nextCursor);
       if (page.timeZone) setTimeZone(page.timeZone);
-      setListNotice(`${page.items.length} archivos consultados.`);
+      if (after) setListNotice("Se cargó otra página de archivos.");
     } catch (cause) {
-      setListError(toFailure(cause, "No fue posible consultar los archivos."));
+      if (controller.signal.aborted) return;
+      const error = toFailure(cause, "No fue posible consultar los archivos.");
+      if (error.kind === "forbidden" || error.kind === "session") {
+        setPanel(null);
+        setFiles([]);
+        setCursor(null);
+      }
+      setListError(error);
     } finally {
-      setListBusy(false);
+      if (!controller.signal.aborted) setListBusy(false);
     }
   }
 
+  function changeFilters(next: FileListFilters) {
+    if (openId) setPanel(null);
+    setFilters(next);
+    void loadFiles(next, null);
+  }
+  const filtered = Object.keys(filters).length > 0;
   const form = (fields: Record<string, string>) => {
     const data = new FormData();
     data.set("csrfToken", csrfToken);
@@ -305,23 +335,27 @@ export function FileUploader({
       } catch (cause) {
         // Without an answer nobody rejected it: the confirmation is simply unknown.
         const { status } = toFailure(cause, "");
-        setFiles((current) => [
-          {
-            id: session.fileId,
-            name: file.name,
-            status: status === 0 || status >= 500 ? "pending" : "rejected",
-            jobId: null,
-          },
-          ...current,
-        ]);
+        if (filtered) void loadFiles(filters, null);
+        else
+          setFiles((current) => [
+            {
+              id: session.fileId,
+              name: file.name,
+              status: status === 0 || status >= 500 ? "pending" : "rejected",
+              jobId: null,
+            },
+            ...current,
+          ]);
         throw cause;
       }
       const job = publicJobSchema.parse(await confirmed.json());
       onUploaded?.(session.fileId);
-      setFiles((current) => [
-        { id: session.fileId, name: file.name, status: "processing", jobId: job.id },
-        ...current,
-      ]);
+      if (filtered) void loadFiles(filters, null);
+      else
+        setFiles((current) => [
+          { id: session.fileId, name: file.name, status: "processing", jobId: job.id },
+          ...current,
+        ]);
       setNotice(
         `Archivo «${file.name}» recibido. Quedó en cuarentena en espera de la verificación antivirus.`,
       );
@@ -344,6 +378,7 @@ export function FileUploader({
 
   /** FIL-003. `quiet` only updates the status, keeping the message that triggered it. */
   async function refresh(file: TrackedFile, quiet = false) {
+    const source = listRequest.current;
     if (!quiet) {
       setError("");
       setFailure(null);
@@ -355,7 +390,14 @@ export function FileUploader({
         "No fue posible consultar el archivo.",
       );
       const value = fileObjectSchema.parse(await response.json());
+      if (source !== listRequest.current) return;
       if (value.status === "available") onVerified?.(value);
+      if (filters.status && filters.status !== value.status) {
+        if (openId === file.id) setPanel(null);
+        void loadFiles(filters, null);
+        setListNotice("El archivo cambió de estado y salió de la selección.");
+        return;
+      }
       update(file.id, { status: value.status, meta: value });
       if (!quiet) report(file, `Estado de «${file.name}»: ${fileStatusLabels[value.status]}.`);
     } catch (cause) {
@@ -588,7 +630,7 @@ export function FileUploader({
       {!panels && <div className="file-panel">{uploadArea}</div>}
       <section aria-labelledby="file-list-title" className="file-list">
         <div className={panels ? "file-list-heading" : undefined}>
-          <h2 id="file-list-title">
+          <h2 id="file-list-title" tabIndex={-1}>
             {enhancedControls && !fixedPurpose ? "Archivos de la cuenta" : "Archivos cargados"}
           </h2>
           {panels && canUpload && (
@@ -608,6 +650,8 @@ export function FileUploader({
             </Button>
           )}
         </div>
+        {panels && <FileFilters disabled={!hydrated} value={filters} onChange={changeFilters} />}
+        {listBusy && !cursor && <ServiceState kind="loading" title="Consultando archivos…" />}
         {listError && (
           <ServiceState
             kind={listError.kind}
@@ -633,11 +677,14 @@ export function FileUploader({
             }
           />
         ) : (
-          !listError && (
+          !listError &&
+          !listBusy && (
             <p className="file-hint">
-              {enhancedControls && !fixedPurpose
-                ? "No hay archivos disponibles en tu alcance. Aquí aparecerán los documentos y evidencias de la cuenta."
-                : "Aún no has cargado archivos en esta sesión. Cada archivo aparecerá aquí con su estado de verificación y sus versiones descargables."}
+              {filtered
+                ? "No hay archivos que coincidan con estos filtros."
+                : enhancedControls && !fixedPurpose
+                  ? "No hay archivos disponibles en tu alcance. Aquí aparecerán los documentos y evidencias de la cuenta."
+                  : "Aún no has cargado archivos en esta sesión. Cada archivo aparecerá aquí con su estado de verificación y sus versiones descargables."}
             </p>
           )
         )}

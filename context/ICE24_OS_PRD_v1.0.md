@@ -703,7 +703,7 @@ El documento fuente define el diseño integral y una construcción por etapas. N
 
 | ID | Requerimiento | Etapa fuente |
 |---|---|---|
-| RF-SUB-001 | El sistema debe manejar un plan único de $399 MXN mensuales por cuenta, con usuarios, sucursales y máquinas ilimitados. | 1 |
+| RF-SUB-001 | (UXD-40A) Dirección aprobó el 15/12/2026 el plan Mantenimiento de $399 MXN al mes por sucursal activa, con usuarios y máquinas ilimitados en cada una. Solo se aplica en la demo. El alta cuesta 39 900 centavos × días restantes ÷ días del periodo, con un único redondeo final a centavos. Según la confirmación del 17/12/2026, se cuentan días de calendario de la cuenta, incluido el del alta y excluido el de la renovación. Una sucursal archivada se conserva en el periodo en curso sin reembolso y se excluye desde la siguiente renovación. Stripe continúa cobrando $399 MXN al mes por cuenta hasta UXD-40B, antes del primer cliente. Quedan pendientes otros planes y la regla de reactivación de sucursales archivadas. | 1 |
 | RF-SUB-002 | ICE24 debe poder configurar precio y condiciones para futuros ajustes o acuerdos especiales. | 1 |
 | RF-SUB-003 | Stripe debe utilizarse exclusivamente para la suscripción de ICE24 OS. | 1 |
 | RF-SUB-004 | El cobro mensual debe ocurrir en la fecha de activación y ajustarse al último día en meses más cortos. | 1 |
@@ -901,7 +901,7 @@ El documento fuente define el diseño integral y una construcción por etapas. N
 3. ICE24 OS no timbra facturas fiscales.
 4. La plataforma no conoce automáticamente el saldo físico real de las tarjetas.
 5. Las ganancias de repartidor son estimaciones y no utilidad contable.
-6. El plan definido es único: $399 MXN mensuales por cuenta, con usuarios, sucursales y máquinas ilimitados; el valor debe poder configurarse por ICE24.
+6. (UXD-40A) Mantenimiento se calcula por sucursal activa en la demo según RF-SUB-001. El precio sigue siendo configurable por ICE24. El cobro real por cuenta se sustituirá en UXD-40B antes del primer cliente.
 
 ### 10.4 Restricciones regulatorias y de comunicación
 

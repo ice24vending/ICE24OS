@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: npm # también cubre pnpm
+    directory: / # un solo pnpm-lock.yaml para todo el repositorio
+    schedule:
+      interval: weekly # obligatorio; sólo lo usan las actualizaciones de versión
+    open-pull-requests-limit: 0 # sólo seguridad, sin actualizaciones de versión
+    groups:
+      seguridad:
+        applies-to: security-updates
+        patterns: ["*"]

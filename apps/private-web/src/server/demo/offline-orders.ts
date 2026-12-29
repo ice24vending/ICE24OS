@@ -1,3 +1,5 @@
+import { demoPartCatalog } from "./machine-detail";
+import { verifyDemoEvidence } from "./field-evidence";
 import { demoConflictResponse, provokeDemoConflict, recordDemoConflict } from "./conflicts";
 import { randomUUID } from "node:crypto";
 import {
@@ -13,6 +15,7 @@ import { assessWorkOrderExecution } from "@ice24/domain";
 import type { DemoRequest } from "./api";
 import { demoWorkOrders } from "./work-orders";
 import {
+  demoFieldOrders,
   demoOfflinePackages as packages,
   demoOfflineReceipts as receipts,
   demoOfflineKey,
@@ -195,6 +198,9 @@ export function demoOfflineResponse(
       return json({ message: "La orden no admite descarga." }, 409);
     const packet = offlineOrderPackageSchema.parse({
       formatVersion: 1,
+      ...(parsed.data.includePartCatalog
+        ? { partCatalog: demoPartCatalog(request, order.machineId) }
+        : {}),
       accountId: request.account.id,
       userId: request.subject.userId,
       order: {
@@ -202,7 +208,10 @@ export function demoOfflineResponse(
         state: "in_progress",
         rowVersion: order.state === "in_progress" ? order.rowVersion : order.rowVersion + 1,
       },
-      execution: null,
+      execution:
+        existing?.execution ??
+        demoFieldOrders.get(demoOfflineKey(request, id))?.revisions[0]?.execution ??
+        null,
       lease: {
         id: randomUUID(),
         deviceId: parsed.data.deviceId,
@@ -227,6 +236,13 @@ export function demoOfflineResponse(
       return json({ message: "Clave o versión inválida." }, 400);
     if (packet.lease.id !== data.leaseId || packet.lease.deviceId !== data.deviceId)
       return json({ message: "Descarga ajena al dispositivo." }, 403);
+    const invalid = verifyDemoEvidence(
+      request,
+      packet.order,
+      data.execution,
+      data.action === "close",
+    );
+    if (invalid) return invalid;
     provokeDemoConflict(request, packet, data);
     if (
       packet.order.rowVersion !== data.expectedVersion ||

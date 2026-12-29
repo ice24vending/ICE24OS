@@ -136,6 +136,7 @@ export function ActionForm({
   emptyHint,
   defaultOpen = false,
   trigger,
+  triggerLabel,
   onSubmit,
   onReload,
 }: {
@@ -151,6 +152,8 @@ export function ActionForm({
   defaultOpen?: boolean;
   /** Draws the toggle as a secondary button of this size instead of a text disclosure (UXD-28). */
   trigger?: "md" | "sm";
+  /** Short visible action in a row. Keep the full summary for its accessible name and legend. */
+  triggerLabel?: string;
   onSubmit: (form: FormData, key: string) => Promise<ActionResult>;
   onReload: () => void;
 }) {
@@ -197,8 +200,11 @@ export function ActionForm({
   }
   return (
     <details className="equipment-editor" open={defaultOpen || undefined}>
-      <summary className={trigger && `ids-button ids-button--secondary ids-button--${trigger}`}>
-        {summary}
+      <summary
+        className={trigger && `ids-button ids-button--secondary ids-button--${trigger}`}
+        aria-label={triggerLabel ? summary : undefined}
+      >
+        {triggerLabel ?? summary}
       </summary>
       <form
         onSubmit={submit}

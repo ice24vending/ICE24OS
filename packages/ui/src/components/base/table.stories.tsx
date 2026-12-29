@@ -6,7 +6,7 @@ import { Banner } from "./banner.js";
 import { Button, IconButton } from "./button.js";
 import { Pagination } from "./navigation.js";
 import { MOBILE } from "./stories-kit.js";
-import { EmptyState, Table, type TableColumn } from "./table.js";
+import { CardSort, EmptyState, Table, type TableColumn, type TableSort } from "./table.js";
 import { componentDocs, na, StateMatrix } from "../../stories/catalog-kit.js";
 
 interface MachineRow {
@@ -201,6 +201,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Datos: Story = {};
+export const OrdenEnTarjetas: Story = {
+  name: "Orden en tarjetas independientes",
+  globals: MOBILE,
+  render: function SortStory() {
+    const [sort, setSort] = useState<TableSort>({ columnId: "cycles", direction: "descending" });
+    return (
+      <CardSort
+        columns={COLUMNS.filter((column) => column.sortValue)}
+        sort={sort}
+        onSortChange={setSort}
+      />
+    );
+  },
+};
 export const DesplazamientoPropio: Story = {
   name: "Encabezado fijo en una lista larga",
   render: () => (
