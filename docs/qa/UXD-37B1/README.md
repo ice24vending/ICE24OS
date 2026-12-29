@@ -15,17 +15,32 @@
 
 En PowerShell desde `apps/private-web`, ejecutar `$env:ICE24_DEMO_MODE='1'` y después `pnpm exec next dev -p 3400`. Entrar en `/?demo=1` como Dueño. Editar Cumbres, mostrar el mapa, colocar el pin, elegir «Usar esta ubicación» y «Guardar cambios». Recargar y mostrar el mapa. Probar también «Quitar ubicación». Centro Monterrey ya tiene un punto ficticio.
 
-[Captura de la comprobación manual con Liberty](liberty.png). Chrome contactó a OpenFreeMap solo después del clic, sin cookies ni referrer en la primera petición. El servicio no garantiza disponibilidad. La IP y la zona visible quedan expuestas al proveedor y potencialmente a su red de distribución. Las pruebas automáticas [interceptan el origen](../../../tests/visual/branch-map.ts) con datos locales.
+### Rueda y mapa ampliado
+
+1. En Centro Monterrey, elige «Mostrar mapa». La rueda desplaza la página. Usa Ctrl y la rueda (⌘ en Mac) para acercar o alejar. En pantalla táctil, mueve el mapa con dos dedos.
+2. Elige «Ampliar mapa» en [detalle](../../../tests/visual/__screenshots__/sucursales-detalle--mapa-ampliado--escritorio.png), alta o [edición](../../../tests/visual/__screenshots__/sucursales-detalle--mapa-edicion-ampliado--movil.png). Gira la rueda sobre un punto fuera del centro. En celular, arrastra con un dedo y pellizca para cambiar el zoom.
+3. En edición, escribe una nota y mueve el pin con las flechas. Pulsa Esc o «Cerrar». Revisa el foco en «Ampliar mapa», la nota y el punto provisional. «Guardar cambios» pide resolver el pin. Vuelve a ampliar y prueba «Cancelar pin» para recuperar el confirmado o «Usar esta ubicación» para confirmarlo sin salir del mapa.
+
+[Vista de página con Liberty](liberty.png) y [vista ampliada tras usar la rueda](liberty-ampliado.png). En la comprobación con datos ficticios, Chrome contactó a OpenFreeMap solo después del clic, sin cookies ni referrer en la primera petición. Esc devolvió el foco a «Ampliar mapa». El servicio no garantiza disponibilidad. La IP y la zona visible quedan expuestas al proveedor y potencialmente a su red de distribución. Las pruebas automáticas [interceptan el origen](../../../tests/visual/branch-map.ts) con datos locales.
 
 ## Red y CSP
 
 La única ampliación es `https://tiles.openfreemap.org` en `connect-src` para el estilo, los mosaicos, las fuentes y los iconos. Sin ese origen Chrome bloqueó el estilo y apareció «Reintentar». El worker se sirve desde el mismo sitio bajo la política existente. No se añadió `blob:`, evaluación dinámica ni comodines. El service worker descarta las solicitudes de otros orígenes.
 
-Fuera de la demo solo `ICE24_BRANCH_MAPS=1` al compilar habilita el botón y el permiso. El build apagado omitió el origen. En Chrome con el build activo, antes del clic se descargaron **0 B del motor, su CSS y su worker**. Después se descargaron 265 495 B de JavaScript, 10 118 B de CSS y 145 270 B del worker. En total **420 883 B** de cuerpos codificados y **422 083 B** transferidos según Resource Timing. Sin contar el proveedor. Los cuatro archivos suman 1 573 474 B sin comprimir.
+Fuera de la demo solo `ICE24_BRANCH_MAPS=1` al compilar habilita el botón y el permiso. El build apagado omitió el origen. En la medición inicial con Chrome y el build activo, antes del clic se descargaron **0 B del motor, su CSS y su worker**. Después se descargaron 265 495 B de JavaScript, 10 118 B de CSS y 145 270 B del worker. En total **420 883 B** de cuerpos codificados y **422 083 B** transferidos según Resource Timing. Sin contar el proveedor. Los cuatro archivos suman 1 573 474 B sin comprimir. La ampliación traslada el mismo mapa al diálogo, sin crear otro motor ni cambiar la CSP.
 
 La prueba temporal en Chrome usó el alta autenticada de la integración con estilo local y escuchó `securitypolicyviolation` desde el inicio. Abrir el mapa añadió cero violaciones. Antes del clic ya se registraba una de `script-src` por la comprobación de Zod con `Function("")`. Se mantuvo el bloqueo. Al retirar solo el origen del mapa de la respuesta de prueba, se registró además `connect-src` para Liberty.
 
-## Verificación local
+## Verificación de la ampliación
+
+- En el contenedor oficial de Playwright 1.62.1, el primer intento de generación pasó 20 de 24 casos. Los cuatro del alta sin pin esperaban el selector anterior. Tras corregirlo y restaurar por ruta las cuatro imágenes del fallo del proveedor, pasaron 23/23 (20 capturas del mapa y tres pruebas de interacción). Se revisaron 12 referencias actualizadas y ocho nuevas. Las capturas de página completa incluyen el contenido inerte por debajo del alto de la ventana.
+- La comparación dirigida pasó 332/332 sin actualizar referencias (188 de accesibilidad y teclado, 144 visuales). Incluye los cinco tamaños de UXD-14 del detalle. Playwright y axe cubren alta, edición, detalle y fallo a 320, 375, 768, 1280 y 1920 px y en horizontal táctil de 667 × 375, con zoom al 200 %. Se comprobó el desplazamiento con rueda, el zoom hacia el cursor, el regreso del foco y la posición del pin al cerrar.
+- `pnpm check` pasó con 1 894 pruebas en 233 archivos y `VITEST_MAX_WORKERS=2`. Las nueve pruebas del mapa incluyen conservación del borrador y del formulario, precisión, confirmación, cancelación, cambio de permisos, liberación y reintento dentro del diálogo.
+- Con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329` pasaron el build web apagado y `pnpm build --force` activo (14/14). El origen de OpenFreeMap solo apareció en la CSP activa.
+
+- Integración completa con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 265/265 en 24 archivos. Se restauraron por ruta 14 capturas de fase 5 y seis de fase 6. La suite visual completa queda para CI. Falta comprobar los gestos en hardware táctil y el atajo en un Mac físico.
+
+## Verificación inicial
 
 - `pnpm check` pasó con 1 890 pruebas en 233 archivos y `VITEST_MAX_WORKERS=2`. La primera ejecución tuvo ocho tiempos de espera en otras áreas y una aserción prematura del nuevo test. Se esperó la sincronización del pin sin cambiar plazos ni tolerancias.
 - Build de la web apagado y `pnpm build --force` activado con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329` correctos (14/14 tareas). Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 265/265 en 24 archivos. Se restauraron las 20 imágenes de fases 5 y 6 por ruta.
