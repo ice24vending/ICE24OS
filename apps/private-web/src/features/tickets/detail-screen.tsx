@@ -278,6 +278,7 @@ export function TicketDetailScreen({
       className="uxd-tickets"
     >
       <DetailLayout
+        operational
         title="Detalle del ticket"
         identifier={ticket?.folio}
         breadcrumbs={[
@@ -351,6 +352,36 @@ export function TicketDetailScreen({
         summary={
           ticket && (
             <div className="uxd-tickets__stack">
+              {canDiagnose && (
+                <Card title="Registrar diagnóstico">
+                  <form onSubmit={(event) => void diagnose(event)} onChange={() => setDirty(true)}>
+                    <fieldset disabled={!access.online || busy}>
+                      <legend>Actualización con historial</legend>
+                      <label htmlFor="ticket-diagnosis">Diagnóstico</label>
+                      <textarea
+                        id="ticket-diagnosis"
+                        name="diagnosis"
+                        minLength={10}
+                        maxLength={4000}
+                        required
+                        defaultValue={ticket.diagnosis ?? ""}
+                      />
+                      <TextField
+                        label="Motivo de la actualización"
+                        name="reason"
+                        minLength={5}
+                        maxLength={1000}
+                        required
+                      />
+                      <Button icon="save" type="submit" loading={busy}>
+                        Guardar diagnóstico
+                      </Button>
+                    </fieldset>
+                  </form>
+                </Card>
+              )}
+              <LiveRegion role="status">{notice}</LiveRegion>
+              {actionFailure && <ServiceState {...actionFailure} />}
               <Card title="Descripción de la falla">
                 <p className="uxd-tickets__description">{ticket.description}</p>
               </Card>
@@ -382,39 +413,9 @@ export function TicketDetailScreen({
                   </div>
                 )}
               </Card>
-              {canDiagnose && (
-                <Card title="Registrar diagnóstico">
-                  <form onSubmit={(event) => void diagnose(event)} onChange={() => setDirty(true)}>
-                    <fieldset disabled={!access.online || busy}>
-                      <legend>Actualización con historial</legend>
-                      <label htmlFor="ticket-diagnosis">Diagnóstico</label>
-                      <textarea
-                        id="ticket-diagnosis"
-                        name="diagnosis"
-                        minLength={10}
-                        maxLength={4000}
-                        required
-                        defaultValue={ticket.diagnosis ?? ""}
-                      />
-                      <TextField
-                        label="Motivo de la actualización"
-                        name="reason"
-                        minLength={5}
-                        maxLength={1000}
-                        required
-                      />
-                      <Button icon="save" type="submit" loading={busy}>
-                        Guardar diagnóstico
-                      </Button>
-                    </fieldset>
-                  </form>
-                </Card>
-              )}
-              <LiveRegion role="status">{notice}</LiveRegion>
-              {actionFailure && <ServiceState {...actionFailure} />}
               <Card title="Seguimiento cronológico">
                 {!detail.events.length && <p>Aún no hay seguimiento registrado.</p>}
-                <ol className="uxd-tickets__timeline">
+                <ol className="maintenance-timeline">
                   {detail.events.map((event) => (
                     <li key={event.id}>
                       <h3>{EVENT_LABELS[event.operation] ?? "Seguimiento actualizado"}</h3>

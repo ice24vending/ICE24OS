@@ -243,8 +243,9 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       className="uxd-tickets"
     >
       <ListLayout
+        operational
         title="Tickets de mantenimiento"
-        description="Consulta las fallas, su prioridad y quién las está atendiendo."
+
         actions={
           <>
             {permissions.includes("maintenance.tickets-create") && canWrite && online && (
@@ -266,6 +267,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
         summary={
           <div className="uxd-tickets__overview">
             <MetricLinks
+              urgentId="highPriority"
               label="Resumen de tickets"
               action="Ver tickets"
               loading={loading || (!!scope && !totals && !failure)}

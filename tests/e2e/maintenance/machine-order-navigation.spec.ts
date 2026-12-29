@@ -136,6 +136,7 @@ for (const width of [375, 1440])
       await expect(page).toHaveURL(new RegExp(`machineId=${machine}`));
       await expect(rows.locator(".ids-table__row--linked")).toHaveCount(1);
       await openFilters();
+      await page.getByRole("button", { name: "Más filtros", exact: true }).click();
       const technician = await page
         .getByLabel("Responsable", { exact: true })
         .locator("option")

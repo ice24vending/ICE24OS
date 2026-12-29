@@ -1,6 +1,7 @@
 "use client";
 import {
   FilterPanel,
+  MoreFilters,
   FilterTextField,
   LiveRegion,
   PageHeader,
@@ -113,7 +114,7 @@ export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
 }
 export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"] }) {
   return (
-    <ol aria-label="Línea de estados de la orden">
+    <ol className="maintenance-timeline" aria-label="Línea de estados de la orden">
       {events.map((event) => (
         <li key={event.id}>
           <strong>{event.state ? ORDER_LABELS[event.state] : "Actualización"}</strong>
@@ -411,6 +412,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         />
       )}
       <PageHeader
+        operational={props.mode === "list" || props.mode === "detail"}
         title={title}
         eyebrow={props.mode === "detail" ? order?.folio : undefined}
         backLink={
@@ -424,11 +426,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             />
           ) : undefined
         }
-        description={
-          props.mode === "list"
-            ? "Consulta las órdenes de trabajo, su estado, su fecha límite y su responsable."
-            : undefined
-        }
+        description={props.mode === "list" ? "Consulta fechas límite y responsables." : undefined}
         navigation={<MaintenanceNavigation current="orders" />}
         actions={
           <>
@@ -872,28 +870,31 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 options={[{ value: "", label: "Todas" }, ...machineOptions]}
               />
               {!props.canDownloadRoute && (
-                <Select
-                  label="Responsable"
-                  disabled={!ready}
-                  name="assigneeId"
-                  value={filterQuery.get("assigneeId") ?? ""}
-                  onChange={(event) => changeFilter("assigneeId", event.target.value)}
-                  options={[
-                    { value: "", label: "Todos" },
-                    ...(filterQuery.get("assigneeId") &&
-                    !(props.items ?? []).some(
-                      (item) => item.assigneeId === filterQuery.get("assigneeId"),
-                    )
-                      ? [
-                          {
-                            value: filterQuery.get("assigneeId")!,
-                            label: "Responsable seleccionado",
-                          },
-                        ]
-                      : []),
-                    ...assigneeOptions,
-                  ]}
-                />
+                <MoreFilters active={filterQuery.get("assigneeId") ? 1 : 0}>
+                  {" "}
+                  <Select
+                    label="Responsable"
+                    disabled={!ready}
+                    name="assigneeId"
+                    value={filterQuery.get("assigneeId") ?? ""}
+                    onChange={(event) => changeFilter("assigneeId", event.target.value)}
+                    options={[
+                      { value: "", label: "Todos" },
+                      ...(filterQuery.get("assigneeId") &&
+                      !(props.items ?? []).some(
+                        (item) => item.assigneeId === filterQuery.get("assigneeId"),
+                      )
+                        ? [
+                            {
+                              value: filterQuery.get("assigneeId")!,
+                              label: "Responsable seleccionado",
+                            },
+                          ]
+                        : []),
+                      ...assigneeOptions,
+                    ]}
+                  />
+                </MoreFilters>
               )}
             </form>
           </FilterPanel>

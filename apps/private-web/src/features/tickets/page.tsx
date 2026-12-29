@@ -4,6 +4,7 @@ import { readBrowserSession } from "../../server/session/session";
 import { demoStateOf } from "../../server/demo/session";
 import { TicketsListScreen } from "./list-screen";
 import { TicketDetailScreen } from "./detail-screen";
+import "../maintenance/maintenance.css";
 import "./tickets.css";
 
 export async function TicketsWorkspacePage({ id }: { id?: string }) {

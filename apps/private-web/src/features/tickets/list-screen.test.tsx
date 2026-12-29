@@ -85,9 +85,29 @@ describe("tickets list", () => {
         await waitFor(() =>
           expect(link.querySelector("strong")?.textContent).toBe(String(list.items.length)),
         );
+        expect(Boolean(link.querySelector(".summary-urgent"))).toBe(
+          params.get("metric") === "highPriority" && list.items.length > 0,
+        );
       }
     },
   );
+  it.each([0, 3])("reserves the solid alert for %i high-priority tickets", async (highPriority) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const res = await demoApiResponse(url.replace("/api/", ""), {}, defaultDemoState());
+        const data = await res.json();
+        return Response.json({ ...data, summary: { ...data.summary, highPriority } });
+      }),
+    );
+    const { container } = render(<TicketsListScreen {...props} />);
+    await loaded();
+    const link = screen.getByRole("link", { name: /^Alta prioridad/ });
+    expect(link.querySelector("strong")?.textContent).toBe(String(highPriority));
+    expect(link.getAttribute("href")).toContain("metric=highPriority");
+    expect(container.querySelectorAll(".summary-urgent")).toHaveLength(highPriority ? 1 : 0);
+    expect(Boolean(link.querySelector(".summary-urgent"))).toBe(highPriority > 0);
+  });
   it("never substitutes zero for a missing total or failed metric", async () => {
     mock.query = `branchId=${DEMO_ACCOUNTS.polar.branches[0]!.id}`;
     vi.stubGlobal(

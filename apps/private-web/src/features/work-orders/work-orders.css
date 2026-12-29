@@ -97,7 +97,7 @@
 .work-order-board {
   display: grid;
   grid-auto-flow: column;
-  /* Each column keeps a readable card width, with a following column visible on mobile. */
+  /* Keep a readable width when several groups share a row. */
   grid-auto-columns: min(18rem, calc(100vw - 5rem));
   gap: var(--space-3);
   align-items: start;
@@ -216,9 +216,6 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .work-order-deadline .ids-tag[data-family="due"] {
-    inline-size: fit-content;
-  }
 }
 .work-order-table .ids-table__go-link {
   position: relative;
@@ -276,4 +273,11 @@
   margin: 0;
   color: var(--color-text-muted);
   font: var(--font-body-sm);
+}
+
+@media (width < 48rem) {
+  .work-order-board {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
