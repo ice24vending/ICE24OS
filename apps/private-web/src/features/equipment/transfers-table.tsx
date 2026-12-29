@@ -183,6 +183,7 @@ export function TransfersTable({
         </p>
       )}
       <Table
+        className="transfer-table"
         view={compact ? "bloques" : undefined}
         caption="Transferencias enviadas"
         captionHidden

@@ -931,6 +931,20 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     ],
   },
   {
+    id: "configuracion-cuenta-transferencias-historial",
+    title: "Configuración de cuenta · Historial de transferencias",
+    path: "/account?pestana=transferencias&envios=historial",
+    review: "Envíos ejecutados, rechazados y cancelados.",
+    states: [normal],
+  },
+  {
+    id: "configuracion-cuenta-transferencias-detalle",
+    title: "Configuración de cuenta · Detalle de transferencia",
+    path: "/account?pestana=transferencias&envios=historial&transferencia=TRF-PN-0003",
+    review: "Envío ejecutado y sus eventos de Auditoría.",
+    states: [{ ...normal, readyAfterSteps: ".transfer-events" }],
+  },
+  {
     id: "configuracion-cuenta-modelo",
     title: "Configuración de cuenta · Frecuencias por modelo",
     path: "/account",

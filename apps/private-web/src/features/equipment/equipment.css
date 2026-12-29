@@ -807,3 +807,9 @@
 .transfer-events p {
   margin: 0;
 }
+
+@media (width >= 48rem) {
+  .transfer-table:not(.ids-table--blocks) .ids-table__table :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+}
