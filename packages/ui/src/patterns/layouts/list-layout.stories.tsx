@@ -187,7 +187,7 @@ export const Operacion: Story = {
   ),
 };
 
-export const Encabezado: Story = {
+export const EncabezadoOperativo: Story = {
   render: () => (
     <OperationalHeader
       indicators={

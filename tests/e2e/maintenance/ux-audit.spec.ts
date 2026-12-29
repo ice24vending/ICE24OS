@@ -49,11 +49,17 @@ for (const width of [375, 768, 1280, 1440])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await page
-        .getByRole("navigation", { name: "Mantenimiento", exact: true })
-        .getByRole("link", { name: "Lista", exact: true })
-        .click();
-      await expect(page.locator('.ids-navigation-tabs [aria-current="page"]')).toHaveText("Lista");
+      const desktop = width >= 1200;
+      const nav = page.getByRole("navigation", {
+        name: desktop ? "Navegación principal" : "Mantenimiento",
+        exact: true,
+      });
+      const destination = nav.getByRole("link", {
+        name: desktop ? "Actividades" : "Lista",
+        exact: true,
+      });
+      await destination.click();
+      await expect(destination).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".ids-table .ids-button--primary")).toHaveCount(0);
       const closed = page
         .locator("tr")

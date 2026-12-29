@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon, type IconName, type StatusTone } from "@ice24/ui";
+import { KpiCard, Icon, type IconName, type StatusTone } from "@ice24/ui";
 
 export interface MetricLink {
   id: string;
@@ -20,19 +20,21 @@ export function MetricLinks({
   label,
   items,
   loading = false,
+  urgentId,
   action,
   onSelect,
 }: {
   label: string;
   items: readonly MetricLink[];
   loading?: boolean;
+  urgentId?: string;
   /** Name of the link for assistive technology, e.g. «Ver tickets». */
   action: string;
   /** One handler for every total, instead of one per item. */
   onSelect?: (id: string) => void;
 }) {
   return (
-    <section aria-label={label} className="metric-links">
+    <section aria-label={label} className={urgentId ? "summary-kpis" : "metric-links"}>
       {items.map((item) => (
         <Link
           key={item.id}
@@ -54,23 +56,43 @@ export function MetricLinks({
             onSelect?.(item.id);
           }}
           aria-current={item.current ? "true" : undefined}
-          className="metric-links__item"
+          className={urgentId ? "ids-kpi-link" : "metric-links__item"}
         >
-          <span>
-            {item.label}
-            {item.accent && (
-              <span className={`ids-card__icon ids-card__icon--${item.accent.tone}`}>
-                <Icon name={item.accent.icon} size={16} />
+          {urgentId ? (
+            <KpiCard
+              label={item.label}
+              period={item.current ? "Quitar filtro" : action}
+              value={<strong>{loading ? "…" : (item.value ?? "—")}</strong>}
+              className={
+                !loading && item.id === urgentId && (item.value ?? 0) > 0
+                  ? "summary-urgent"
+                  : undefined
+              }
+            />
+          ) : (
+            <>
+              <span>
+                {item.label}
+                {item.accent && (
+                  <span className={`ids-card__icon ids-card__icon--${item.accent.tone}`}>
+                    <Icon name={item.accent.icon} size={16} />
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-          <strong>{loading ? "…" : (item.value ?? "—")}</strong>
-          <span className="metric-links__action">
-            <span className={item.current ? undefined : "ids-visually-hidden"}>
-              {item.current ? "Quitar filtro" : action}
+              <strong>{loading ? "…" : (item.value ?? "—")}</strong>
+              <span className="metric-links__action">
+                <span className={item.current ? undefined : "ids-visually-hidden"}>
+                  {item.current ? "Quitar filtro" : action}
+                </span>
+                <Icon name={item.current ? "close" : "chevron-right"} size={20} />
+              </span>
+            </>
+          )}
+          {urgentId && (
+            <span className="operational-metric-action">
+              <Icon name={item.current ? "close" : "chevron-right"} size={16} />
             </span>
-            <Icon name={item.current ? "close" : "chevron-right"} size={20} />
-          </span>
+          )}
         </Link>
       ))}
     </section>

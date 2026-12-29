@@ -1,4 +1,4 @@
-import { ButtonLink, StatusTag, Table, type TableColumn } from "@ice24/ui";
+import { RowIdentity, ButtonLink, StatusTag, Table, type TableColumn } from "@ice24/ui";
 import type { ScheduledActivity } from "@ice24/contracts";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
@@ -27,11 +27,15 @@ export function ActivityTable({
       mobile: "title",
       cell: (r) => (
         <div className="maintenance-machine-cell">
-          <strong>{r.name}</strong>
-          <span>
-            {r.componentName && `Componente: ${r.componentName} · `}
-            {r.branchName}
-          </span>
+          <RowIdentity
+            title={r.name}
+            secondary={
+              <>
+                {r.componentName && `Componente: ${r.componentName} · `}
+                {r.branchName}
+              </>
+            }
+          />
           <div className="maintenance-machine-actions">
             <MaintenanceMachineLink item={r} canRead={canReadMachines} origin={origin} />
           </div>
@@ -88,8 +92,9 @@ export function ActivityTable({
           <ButtonLink
             id={rowLinkId(`asignar-${r.id}`)}
             data-row-link
-            variant="secondary"
-            icon="user-plus"
+            variant="tertiary"
+            icon="chevron-right"
+            iconPosition="end"
             href={origin ? withOrigin(href, origin) : href}
           >
             Asignar técnico
@@ -113,6 +118,7 @@ export function ActivityTable({
       </p>
       <Table
         className="maintenance-activities-table"
+        view={agenda ? "bloques" : "lista"}
         density="compact"
         columns={columns}
         rows={items}

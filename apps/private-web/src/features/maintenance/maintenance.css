@@ -64,7 +64,7 @@
   gap: 0;
   min-width: 0;
 }
-.maintenance-machine-cell > span {
+.maintenance-machine-cell > .ids-row-identity strong + span {
   font: var(--font-body-sm);
   color: var(--color-text-muted);
 }
@@ -97,7 +97,7 @@
   padding-inline: var(--space-2);
 }
 @media (width >= 48rem) {
-  .maintenance-activities-table table {
+  .maintenance-activities-table:not(.ids-table--blocks) table {
     table-layout: fixed;
     min-width: 56rem;
   }
@@ -261,9 +261,11 @@
   font: var(--font-label-md);
 }
 .maintenance-calendar__day[data-today="true"] .maintenance-calendar__number {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-brand);
+  color: var(--color-surface-default);
+  min-width: var(--space-6);
+  text-align: center;
 }
 .maintenance-calendar__select-day {
   display: flex;
@@ -271,7 +273,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-1);
-  min-height: 3.5rem;
+  min-height: var(--size-touch-target);
   min-width: 0;
   width: 100%;
   border: 0;
@@ -374,4 +376,184 @@
 
 .maintenance-calendar .ids-table {
   position: relative;
+}
+
+.maintenance-screen .ids-operational-header .ids-page-header__actions {
+  display: none;
+}
+.ids-layout:has(> .ids-operational-header) {
+  gap: var(--space-3);
+}
+.ids-operational-header .ids-page-header__description {
+  font: var(--font-body-sm);
+}
+.operational-metric-action {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  color: var(--color-text-link);
+}
+.ids-kpi-link:has(.summary-urgent) .operational-metric-action {
+  color: var(--color-summary-urgent-fg);
+}
+.ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs a {
+  flex: 1;
+  padding-inline: var(--space-2);
+  font: var(--font-label-sm);
+  gap: var(--space-1);
+}
+@media (width < 32rem) {
+  .ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ids-operational-header .ids-page-header__actions {
+    gap: var(--space-1);
+  }
+}
+@media (width >= 75rem) {
+  /* Only the expanded menu with all four destinations replaces the tabs. Keep scoped links. */
+  .shell:not([data-collapsed]):has(.shell-sidebar a[href="/maintenance"]):has(
+      .shell-sidebar a[href="/maintenance?view=list"]
+    ):has(.shell-sidebar a[href="/maintenance/tickets"]):has(
+      .shell-sidebar a[href="/maintenance/work-orders"]
+    )
+    :is(
+      .ids-list-layout:not(:has(.ids-list-layout__filter-chips)),
+      .work-orders-screen:not(.tickets-screen)
+    )
+    > .ids-operational-header {
+    & + .ids-page-header__navigation {
+      display: none;
+    }
+    & .ids-page-header__actions {
+      display: flex;
+    }
+  }
+}
+.maintenance-calendar__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.maintenance-calendar__agenda {
+  min-width: 0;
+  margin: 0;
+}
+.maintenance-calendar__agenda h3 {
+  margin: 0 0 var(--space-2);
+  font: var(--font-heading-4);
+}
+.maintenance-calendar__agenda .maintenance-table-hint {
+  display: none;
+}
+.maintenance-calendar__hint {
+  margin-block-end: var(--space-2);
+}
+@media (width >= 75rem) {
+  .maintenance-calendar__content:has(.maintenance-calendar__grid) {
+    grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr);
+  }
+  .maintenance-calendar__select-day {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+.maintenance-timeline {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3);
+}
+.maintenance-timeline li {
+  position: relative;
+  padding: 0 0 var(--space-5) var(--space-5);
+  border-inline-start: 2px solid var(--color-border-brand);
+  overflow-wrap: anywhere;
+}
+.maintenance-timeline li:last-child {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+.maintenance-timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-2) - 1px);
+  top: var(--space-1);
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-link);
+}
+.maintenance-timeline time {
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
+.maintenance-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--font-label-sm);
+  color: var(--color-status-danger-fg);
+}
+.maintenance-overdue svg {
+  flex: none;
+}
+:is(.maintenance-screen, .uxd-tickets, .work-orders-screen) .ids-table__go-link {
+  color: var(--color-text-link);
+  font: var(--font-label-md);
+}
+:is(.uxd-tickets, .work-orders-screen) .ids-table__row td:nth-child(-n + 2) .ids-table__value {
+  font-weight: 800;
+  color: var(--color-text-brand);
+}
+.uxd-tickets .ids-table__row td:is(:nth-child(3), :nth-child(4), :nth-child(7)) .ids-table__value,
+.work-order-table td:nth-child(7) .ids-table__value,
+.work-order-card .ids-row-identity strong + span {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+@media (width >= 48rem) {
+  :is(.work-orders-screen, .maintenance-screen)
+    .ids-table:not(.ids-table--blocks)
+    .ids-table__row
+    td {
+    padding-block: var(--space-3);
+  }
+}
+@media (width < 48rem) {
+  .work-orders-screen:has(.ids-operational-header) .ids-detail-layout__aside {
+    grid-row: 1;
+  }
+}
+
+@media (width >= 48rem) {
+  :is(.uxd-tickets, .work-orders-screen, .maintenance-screen)
+    .ids-table:not(.ids-table--blocks)
+    .ids-table__go-label {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    white-space: normal;
+    overflow: visible;
+  }
+  :is(.maintenance-activities-table, .work-order-table):not(.ids-table--blocks)
+    .ids-table__table
+    .ids-table__go {
+    width: 7.5rem;
+    padding-inline: var(--space-2);
+  }
+}
+:is(.uxd-tickets, .work-orders-screen, .maintenance-screen)
+  .ids-table__go-link
+  .ids-table__chevron {
+  color: inherit;
+  flex: none;
+}
+
+/* Seven 44px targets plus the six dividers use the gutter on the smallest phones. */
+@media (width < 23rem) {
+  .maintenance-calendar__grid {
+    margin-inline: calc(-1 * (var(--ids-page-gutter) + var(--space-2) - 2px));
+  }
 }
