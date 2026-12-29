@@ -132,6 +132,12 @@ export function SummaryScreen({
   const alertsAllowed = !data.alerts.denied;
   const [alerts, setAlerts] = useState(data.alerts.data);
   const pinned = alerts?.pinned;
+  const alertPlace = (alert: NonNullable<typeof pinned>[number]) => {
+    const resource = alert.relatedResource;
+    const machine =
+      resource?.type === "machine" ? machines?.find((item) => item.id === resource.id) : undefined;
+    return machine ? machine.name + " · " + machine.branchName : (alert.place ?? "Toda la cuenta");
+  };
   const [alertFailure, setAlertFailure] = useState<Failure | null>(null),
     [message, setMessage] = useState(""),
     [openId, setOpenId] = useState<string | null>(null);
@@ -385,7 +391,7 @@ export function SummaryScreen({
                           <summary className="summary-row" data-urgent>
                             <Icon name="bell" size={20} />
                             <span>
-                              <strong>{notification.place ?? "Toda la cuenta"}</strong>
+                              <strong>{alertPlace(notification)}</strong>
                               <span>{notification.title}</span>
                             </span>
                             <span className="summary-priority">Urgente</span>
