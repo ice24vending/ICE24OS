@@ -30,6 +30,7 @@ export const METRICS = {
   resolvedToday: "Resueltos hoy",
 } as const;
 export const FILTER_KEYS = [
+  "folio",
   "state",
   "priority",
   "branchId",

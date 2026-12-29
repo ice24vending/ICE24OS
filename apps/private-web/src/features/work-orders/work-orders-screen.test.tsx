@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import type { WorkOrderDetail } from "@ice24/contracts";
 import { demoOrderDefinition } from "../../server/demo/work-order-fixtures";
+import { DownloadedOrdersList } from "../sync/downloaded-orders";
 import { RoutedWorkOrdersScreen, WorkOrdersScreen } from "./work-orders-screen";
 
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), query: "" }));
@@ -45,6 +46,53 @@ const detail: WorkOrderDetail = {
     { action: "expire", allowed: false, message: "La fecha límite aún no se supera." },
   ],
 };
+it("restarts the server cursor and combines folio with the other order filters", () => {
+  const change = vi.fn();
+  render(
+    <WorkOrdersScreen
+      mode="list"
+      contextId="context"
+      csrfToken="csrf"
+      items={[detail.order]}
+      filters={{ view: "assigned", state: "scheduled", cursor: "old" }}
+      onFiltersChange={change}
+    />,
+  );
+  const search = screen.getByRole("searchbox", { name: "Buscar por folio" });
+  fireEvent.change(search, { target: { value: "ot-000004" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(Object.fromEntries(change.mock.lastCall![0])).toEqual({
+    view: "assigned",
+    vista: "lista",
+    state: "scheduled",
+    folio: "ot-000004",
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Quitar Folio: ot-000004" }));
+  expect(change.mock.lastCall![0].has("folio")).toBe(false);
+});
+it.each(["4", "000004", "ot-000004", "OT-000004"])(
+  "filters local packages by literal folio %s",
+  (folio) => {
+    const items = ["OT-000004", "OT-000001"].map((id) => ({
+      formatVersion: 1 as const,
+      policy: "F7-D03-proposal" as const,
+      accountId: "account",
+      userId: "user",
+      order: { ...detail.order, id, folio: id },
+      execution: null,
+      lease: {
+        id: "lease",
+        deviceId: "device",
+        userId: "user",
+        downloadedAt: "2026-12-25T08:00:00Z",
+        expiresAt: "2026-12-26T08:00:00Z",
+      },
+    }));
+    render(<DownloadedOrdersList items={items} message="Descargas" filters={{ folio }} />);
+    expect(screen.getByText(/OT-000004/)).toBeTruthy();
+    expect(screen.queryByText(/OT-000001/)).toBeNull();
+  },
+);
 it("shows filters on first load without an active filter", () => {
   render(<WorkOrdersScreen mode="list" contextId="context" csrfToken="csrf" items={[]} />);
   expect(screen.getByRole("button", { name: "Filtros" }).getAttribute("aria-expanded")).toBe(

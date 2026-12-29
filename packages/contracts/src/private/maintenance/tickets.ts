@@ -73,6 +73,7 @@ export const ticketRecentCursorSchema = z
 const ticketCursorSchema = z.union([ticketIdSchema, ticketRecentCursorSchema]);
 export const ticketQuerySchema = z
   .object({
+    folio: z.string().trim().max(80).optional(),
     machineId: z.uuid().optional(),
     branchId: z.uuid().optional(),
     /**

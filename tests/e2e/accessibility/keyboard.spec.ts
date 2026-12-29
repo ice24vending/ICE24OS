@@ -61,6 +61,7 @@ test.describe("Shell", () => {
       "Actividades",
       "Tickets",
       "Órdenes",
+      "Insumos y refacciones",
       "Control sanitario",
       "Bitácora sanitaria",
       "Análisis de agua y hielo",

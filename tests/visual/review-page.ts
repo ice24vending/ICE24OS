@@ -194,6 +194,20 @@ export async function openReviewState(
         if (state.equipmentRequestState)
           await page.locator('.alert-bell[aria-label^="Avisos:"]').waitFor();
       }
+      if (
+        (route.id === "administracion-ice24" || route.id === "ice24-cuenta-detalle") &&
+        (page.viewportSize()?.width ?? 0) >= 1024
+      ) {
+        // The demo strip shortens the sidebar. During streaming the shell reveals its last
+        // destination on hydration. Verify it is fully in view while the data is still loading.
+        await page.waitForFunction(() => {
+          const nav = document.querySelector(".shell-sidebar__nav");
+          const active = nav?.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+          if (!nav || !active) return false;
+          const frame = nav.getBoundingClientRect();
+          return active.height > 0 && active.top >= frame.top && active.bottom <= frame.bottom;
+        });
+      }
       await alignEquipmentTab(page, route);
       // Match loaded captures: clicking a tab scrolls the surrounding list beneath the
       // fixed header. Start the full-page capture and axe measurement at the top.

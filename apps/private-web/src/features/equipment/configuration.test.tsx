@@ -642,6 +642,45 @@ describe("Frecuencias y alertas", () => {
 });
 
 describe("Componentes", () => {
+  it("only offers active, compatible components that are not already configured", async () => {
+    const entry = (name: string, compatibleModelIds?: string[], status = "active") => ({
+      id: name,
+      kind: "component",
+      scope: "OFFICIAL",
+      status,
+      data: { name, compatibleModelIds },
+    });
+    bff({
+      [`machines/${MACHINE}/components`]: { body: components },
+      catalogs: {
+        body: [
+          ...catalog,
+          entry("Libre"),
+          entry("Para este modelo", [MODEL]),
+          entry("Otro modelo", [MACHINE]),
+          entry("Retirado", [], "retired"),
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <MachineComponentsPanel
+        machineId={MACHINE}
+        modelId={MODEL}
+        client={client}
+        mode="edit"
+        canCreateOwn={false}
+      />,
+    );
+    await user.click(
+      await screen.findByText("Agregar componente del catálogo", { selector: "summary" }),
+    );
+    expect(screen.getByRole("option", { name: /Libre/ })).toBeTruthy();
+    expect(screen.getByRole("option", { name: /Para este modelo/ })).toBeTruthy();
+    expect(
+      screen.queryByRole("option", { name: /Otro modelo|Retirado|Compresor|Filtro UV/ }),
+    ).toBeNull();
+  });
   it("lists components with origin and state, history and the owner's actions", async () => {
     bff({
       [`machines/${MACHINE}/components`]: {
