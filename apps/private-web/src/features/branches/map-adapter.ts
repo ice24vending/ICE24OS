@@ -11,7 +11,7 @@ const directions = {
 } as const;
 
 export function mountMap(
-  container: HTMLElement,
+  host: HTMLElement,
   editable: boolean,
   initial: Point | null,
   events: {
@@ -23,12 +23,15 @@ export function mountMap(
   },
 ) {
   setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+  // MapLibre owns this subtree. Move it intact between the page and the dialog.
+  const container = document.createElement("div");
+  host.append(container);
   const map = new Map({
     container,
     style: "https://tiles.openfreemap.org/styles/liberty",
     center: initial ?? [-102, 23.5],
     zoom: initial ? 15 : Math.max(1, Math.min(3.2, Math.log2(container.clientWidth / 52))),
-    cooperativeGestures: true,
+    cooperativeGestures: !host.closest('[role="dialog"]'),
     attributionControl: false,
     dragRotate: false,
     touchPitch: false,
@@ -108,6 +111,12 @@ export function mountMap(
     };
   }
   return {
+    relocate(target: HTMLElement, expanded: boolean) {
+      target.append(container);
+      if (expanded) map.cooperativeGestures.disable();
+      else map.cooperativeGestures.enable();
+      map.resize();
+    },
     sync(point: Point | null) {
       if (point) {
         if (placed && marker.getLngLat().lng === point[0] && marker.getLngLat().lat === point[1])
@@ -124,6 +133,7 @@ export function mountMap(
     destroy() {
       marker.remove();
       map.remove();
+      container.remove();
     },
   };
 }

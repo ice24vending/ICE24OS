@@ -11,6 +11,7 @@ const adapter = vi.hoisted(() => vi.fn<typeof mountMap>());
 vi.mock("./map-adapter", () => ({ mountMap: adapter }));
 const sync = vi.fn();
 const destroy = vi.fn();
+const relocate = vi.fn();
 const send = vi.fn().mockResolvedValue(branch);
 const original = 25.123456789;
 function edit() {
@@ -35,7 +36,13 @@ beforeEach(() => {
   vi.stubEnv("ICE24_BRANCH_MAPS_ENABLED", "1");
   adapter.mockImplementation((_, __, ___, events) => {
     events.ready();
-    return { sync, destroy, center: () => events.move([-100, 25.4567899]), zoom: vi.fn() };
+    return {
+      sync,
+      destroy,
+      relocate,
+      center: () => events.move([-100, 25.4567899]),
+      zoom: vi.fn(),
+    };
   });
 });
 afterEach(() => {
@@ -126,4 +133,84 @@ it("leaves manual input only with the switch off", () => {
   expect(screen.queryByText("Mostrar mapa")).toBeNull();
   expect(screen.getByLabelText("Latitud")).toBeTruthy();
   expect(adapter).not.toHaveBeenCalled();
+});
+it("moves one map without changing the confirmed point, pending pin or other fields", async () => {
+  edit();
+  await open();
+  const lat = screen.getByLabelText("Latitud") as HTMLInputElement;
+  click("Ampliar mapa");
+  expect(hasUnsavedChanges()).toBe(false);
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Ampliar mapa" }));
+  expect(hasUnsavedChanges()).toBe(false);
+  const notes = screen.getByLabelText("Notas") as HTMLTextAreaElement;
+  fireEvent.change(notes, { target: { value: "Borrador" } });
+  click("Colocar pin en el centro");
+  click("Ampliar mapa");
+  expect(within(screen.getByRole("dialog")).getByText(/Pin provisional/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(relocate.mock.calls.map((call) => call[1])).toEqual([true, false, true, false]);
+  expect(adapter).toHaveBeenCalledOnce();
+  expect(destroy).not.toHaveBeenCalled();
+  expect(notes.value).toBe("Borrador");
+  expect(lat.value).toBe(String(original));
+  click("Guardar cambios");
+  expect(screen.getByText(/Confirma o cancela/)).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+  cleanup();
+  expect(destroy).toHaveBeenCalledOnce();
+});
+it("cancels and confirms inside the dialog without closing or saving", async () => {
+  edit();
+  await open();
+  click("Ampliar mapa");
+  click("Colocar pin en el centro");
+  click("Cancelar pin");
+  expect(sync).toHaveBeenLastCalledWith([-100.31, original]);
+  expect(hasUnsavedChanges()).toBe(false);
+  click("Colocar pin en el centro");
+  click("Usar esta ubicación");
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.queryByText(/Pin provisional/)).toBeNull();
+  expect(hasUnsavedChanges()).toBe(true);
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect((screen.getByLabelText("Latitud") as HTMLInputElement).value).toBe("25.456790");
+  expect(send).not.toHaveBeenCalled();
+});
+it("releases a failed map and retries inside the same dialog", async () => {
+  render(<BranchMap point={[-100, 25]} />);
+  await open();
+  click("Ampliar mapa");
+  act(() => adapter.mock.calls[0]![3].fail());
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByRole("alert")).toBeTruthy();
+  expect(destroy).toHaveBeenCalledOnce();
+  fireEvent.click(dialog.getByText("Reintentar"));
+  await dialog.findByText("Acercar");
+  expect(dialog.queryByText("Colocar pin en el centro")).toBeNull();
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  click("Cerrar mapa");
+  expect(destroy).toHaveBeenCalledTimes(2);
+});
+it("blocks editing in the portal if access changes and still allows closing", async () => {
+  const editor = {
+    move: vi.fn(),
+    commit: vi.fn(),
+    disabled: false,
+    warning: false,
+    draft: [-99, 24] as [number, number],
+  };
+  const { rerender } = render(<BranchMap point={null} editor={editor} />);
+  await open();
+  click("Ampliar mapa");
+  rerender(<BranchMap point={null} editor={{ ...editor, disabled: true }} />);
+  expect(document.querySelector(".branch-map-view[inert]")).toBeTruthy();
+  for (const label of ["Colocar pin en el centro", "Usar esta ubicación", "Cancelar pin"]) {
+    expect((screen.getByText(label).closest("button") as HTMLButtonElement).disabled).toBe(true);
+    click(label);
+  }
+  expect(editor.move).not.toHaveBeenCalled();
+  expect(editor.commit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

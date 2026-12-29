@@ -93,11 +93,96 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-subtle);
 }
-.branch-map button {
+.branch-map-view > div {
+  height: 100%;
+  border-radius: inherit;
+}
+.branch-map-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.branch-map-tools:empty {
+  display: none;
+}
+.branch-map button,
+.branch-map-dialog button {
   min-height: 44px;
   min-width: 44px;
   white-space: normal;
   max-width: 100%;
+}
+.ids-dialog-layer:has(> .branch-map-dialog) {
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.ids-dialog.branch-map-dialog {
+  container: branch-map / size;
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.branch-map-dialog .ids-dialog__header {
+  padding: var(--space-1) var(--space-3);
+  align-items: center;
+}
+.branch-map-dialog .ids-dialog__title {
+  font: var(--font-heading-4);
+}
+.branch-map-dialog .ids-dialog__close,
+.branch-map-dialog p {
+  margin: 0;
+}
+.branch-map-dialog .ids-dialog__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
+  padding: 0 var(--space-2) var(--space-2);
+  font: var(--font-body-sm);
+  gap: var(--space-1);
+}
+.branch-map-dialog .branch-map-view {
+  flex: 1 0 7rem;
+  height: auto;
+}
+.branch-map-dialog .branch-map-credit {
+  flex: none;
+  text-align: center;
+}
+.branch-map-dialog .branch-map-tools {
+  flex: 0 1 auto;
+  min-height: 5rem;
+  overflow: auto;
+  padding: var(--space-1);
+  gap: var(--space-1);
+}
+.branch-map-dialog .branches-actions {
+  gap: var(--space-1);
+}
+.branch-map-dialog .ids-button {
+  padding-inline: var(--space-2);
+  height: auto;
+}
+@container branch-map (max-height: 32rem) and (min-width: 36rem) {
+  .branch-map-dialog .ids-dialog__body:has(.branch-map-view) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 35%);
+    grid-template-rows: minmax(7rem, 1fr) auto;
+  }
+  .branch-map-dialog .branch-map-tools {
+    grid-area: 1 / 2 / 3;
+    align-content: start;
+  }
+}
+@container branch-map (max-height: 20rem) and (max-width: 36rem) {
+  .branch-map-dialog .branch-map-tools {
+    flex: none;
+  }
 }
 .branch-map-credit a {
   display: inline-flex;
