@@ -785,6 +785,19 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+/* The shell spaces form labels; here both controls share one line and one height. */
+.equipment-shell .transfer-tools label {
+  margin: 0;
+}
+.transfer-tools .ids-field {
+  flex: 0 1 22rem;
+  gap: var(--space-1);
+}
+.equipment-shell .transfer-tools input[type="search"] {
+  min-block-size: calc(
+    var(--size-touch-target) + 2 * var(--space-1) + 2 * var(--size-border-default)
+  );
+}
 
 .transfer-detail {
   overflow-wrap: anywhere;

@@ -173,6 +173,7 @@ export function TransfersTable({
           id="transfer-search"
           label="Buscar por folio o máquina"
           type="search"
+          placeholder="Ej. TRF-PN-0001 o Juárez"
           value={query}
           onValueChange={(value) => update("buscarEnvio", value)}
         />
