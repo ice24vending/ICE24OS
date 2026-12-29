@@ -2,7 +2,7 @@ import type * as Bell from "../notifications/bell";
 import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("../notifications/bell", async (importOriginal) => ({
   ...(await importOriginal<typeof Bell>()),
-  useNotificationSummary: () => ({ badge: 4, pinned: 1 }),
+  useNotificationSummary: () => ({ badge: 4, pinned: 0 }),
 }));
 import { describe, expect, it, vi } from "vitest";
 
@@ -10,6 +10,8 @@ import { DemoRequest, capabilities } from "../../server/demo/api";
 import { DEMO_PERSONAS, type DemoPersonaKey } from "../../server/demo/personas";
 import { defaultDemoState } from "../../server/demo/state";
 import {
+  sanitaryDestinations,
+  TEMPLATES_DESTINATION,
   BOTTOM_LIMIT,
   DESTINATIONS,
   authorizedDestinations,
@@ -98,6 +100,18 @@ describe("destination registry", () => {
     expect(keysOf(persona)).toEqual(expected);
   });
 
+  it.each(Object.keys(DEMO_PERSONAS) as DemoPersonaKey[])(
+    "gives every visible menu entry a distinct icon for %s",
+    (persona) => {
+      const access = capabilitiesOf(persona);
+      const icons = groupsOf([
+        ...authorizedDestinations(access),
+        ...sanitaryDestinations(access.permissions),
+        TEMPLATES_DESTINATION,
+      ]).flatMap(([, items]) => items.map((item) => item.icon));
+      expect(new Set(icons).size).toBe(icons.length);
+    },
+  );
   it("covers every demo persona", () => {
     expect(Object.keys(DEMO_PERSONAS).sort()).toEqual(
       ["owner", "admin", "technician", "readonly", "ice24", "platform"].sort(),
@@ -329,6 +343,7 @@ describe("PrivateShell", () => {
     expect(html).toContain('aria-controls="shell-sidebar"');
     expect(html).toContain("4 avisos relevantes");
     expect(html).toContain("Avisos: 4 relevantes");
+    expect(html).toContain('class="alert-badge" aria-hidden="true">4</span>');
     expect(html).toContain('aria-label="ICE24 OS"');
     expect(html).not.toContain("shell-menu__parent");
     expect(html.match(/Laura Méndez/gu)?.length).toBe(2);

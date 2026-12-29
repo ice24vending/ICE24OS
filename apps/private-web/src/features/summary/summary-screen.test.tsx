@@ -17,6 +17,7 @@ vi.mock("../notifications/center", () => ({
 }));
 import { filterOf, parseFilter } from "../notifications/filters";
 import { SummaryScreen } from "./summary-screen";
+import { maintenanceDueMatches } from "@ice24/domain";
 import { loadOperationalSummary } from "./load-operational-summary";
 import { demoApiResponse } from "../../server/demo/api";
 import { defaultDemoState } from "../../server/demo/state";
@@ -204,8 +205,51 @@ it("shows the branch of a known machine and reserves one of three rows for its p
     <SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" />,
   );
   const rows = container.querySelectorAll(".summary-row");
+
   expect(rows).toHaveLength(3);
+  for (const row of rows) expect(row.querySelector(".summary-attend svg")).toBeTruthy();
+  for (const name of ["Ver pendientes", "Ver todas", "Ver todas las tareas"]) {
+    for (const link of screen.getAllByRole("link", { name }))
+      expect(link.querySelector("svg")).toBeTruthy();
+  }
   expect(rows[0]?.textContent).toContain(machine.name + " · " + machine.branchName);
   expect(rows[0]?.textContent).toContain(result.alerts.data!.pinned[0]!.title);
   expect(rows[1]?.querySelector("a[data-row-link]")).toBeTruthy();
+});
+
+it("keeps the five task links in order with their focus targets", async () => {
+  const result = await data();
+  render(<SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" />);
+  const list = within(screen.getByRole("list", { name: "Tareas por atender" }));
+  expect(list.getAllByRole("listitem")).toHaveLength(5);
+  const links = list.getAllByRole("link");
+  result.tasks!.forEach((task, i) => {
+    const link = links[i]!;
+    expect(link.id).toBe("fila-" + task.id);
+    expect(link.hasAttribute("data-row-link")).toBe(true);
+    expect(link.getAttribute("href")).toBe(task.href);
+    for (const text of [task.label, task.machine, task.branch, task.assignee ?? "Sin asignar"])
+      expect(link.textContent).toContain(text);
+  });
+});
+it("uses the server total for the chart and its text when work expires during the request", async () => {
+  const result = await data();
+  const activity = {
+    ...result.activities.data![0]!,
+    state: "in_progress" as const,
+    dueAt: new Date(now + 500).toISOString(),
+  };
+  result.activities.data = [activity];
+  expect(maintenanceDueMatches(activity, "overdue", new Date(now))).toBe(false);
+  const overdue = Number(maintenanceDueMatches(activity, "overdue", new Date(now + 1000)));
+  expect(overdue).toBe(1);
+  result.activityTotals = { ...result.activityTotals!, overdue };
+  render(<SummaryScreen data={result} now={now} contextId="ctx" csrfToken="csrf" showDetail />);
+  expect(
+    screen.getByRole("link", { name: /^Actividades vencidas/ }).querySelector(".ids-kpi__value")
+      ?.textContent,
+  ).toBe("1");
+  const chart = within(screen.getByRole("region", { name: /Actividades programadas para/ }));
+  expect(chart.getByText(/y 1 vencidas por atender/)).toBeTruthy();
+  expect(within(chart.getByRole("table")).getByRole("row", { name: /Vencidas 1/ })).toBeTruthy();
 });

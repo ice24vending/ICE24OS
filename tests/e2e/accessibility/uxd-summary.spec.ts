@@ -60,7 +60,9 @@ test.describe("UXD-01 · Resumen", () => {
           .getByRole("region", { name: "Tablero operativo" })
           .locator(".ids-operational-chart table"),
       ).toHaveCount(3);
-      await expect(page.locator(".summary-screen__tasks tbody tr")).toHaveCount(5);
+      await expect(
+        page.getByRole("list", { name: "Tareas por atender" }).getByRole("listitem"),
+      ).toHaveCount(5);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
