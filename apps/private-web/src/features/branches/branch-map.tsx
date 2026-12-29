@@ -129,7 +129,7 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
           {status === "ready" && editable && (
             <p className="branch-map-instruction">
               {visible
-                ? "Arrastra el pin o haz clic en otro punto para moverlo."
+                ? `Arrastra el pin o ${touchOnly ? "toca" : "haz clic en"} otro punto para moverlo.`
                 : `${touchOnly ? "Toca" : "Haz clic en"} el mapa para colocar el pin, o usa el botón para ponerlo en el centro.`}
             </p>
           )}

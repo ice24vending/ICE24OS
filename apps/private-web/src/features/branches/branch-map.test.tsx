@@ -90,6 +90,11 @@ it.each([
     }));
     edit();
     await open();
+    expect(
+      screen.getByText(
+        `Arrastra el pin o ${key ? "haz clic en" : "toca"} otro punto para moverlo.`,
+      ),
+    ).toBeTruthy();
     click("Quitar ubicación");
     expect(screen.getByText(key ? /^Haz clic en el mapa/ : /^Toca el mapa/)).toBeTruthy();
     expect(
