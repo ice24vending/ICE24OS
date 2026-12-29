@@ -22,7 +22,7 @@ export function MaintenanceNavigation({
         {
           href: "/maintenance/tickets",
           label: "Tickets",
-          icon: "inbox",
+          icon: "warning",
           current: current === "tickets",
         },
         {

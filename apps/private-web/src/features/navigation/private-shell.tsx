@@ -158,6 +158,7 @@ function PrivateShellView({
     const short = window.matchMedia("(height < 30rem)");
     const update = () => {
       const top = topbar.current;
+      if (top) root.style.setProperty("--shell-topbar-height", getComputedStyle(top).height);
       const start =
         top && !short.matches
           ? top.getBoundingClientRect().height + (Number.parseFloat(getComputedStyle(top).top) || 0)
@@ -176,6 +177,7 @@ function PrivateShellView({
     return () => {
       observer?.disconnect();
       short.removeEventListener("change", update);
+      root.style.removeProperty("--shell-topbar-height");
       root.style.removeProperty("--shell-sticky-start");
       root.style.removeProperty("--shell-sticky-end");
     };

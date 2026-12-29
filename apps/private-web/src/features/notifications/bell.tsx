@@ -57,10 +57,7 @@ export function NotificationBell({ summary }: { summary: NotificationSummary | n
     >
       <Icon name="bell" />
       {badge > 0 && (
-        <span
-          className={`alert-badge${critical ? " alert-badge--critical" : ""}`}
-          aria-hidden="true"
-        >
+        <span className="alert-badge" aria-hidden="true">
           {badge}
         </span>
       )}

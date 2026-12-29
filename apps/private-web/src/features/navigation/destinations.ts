@@ -74,7 +74,7 @@ export const DESTINATIONS = [
     group: "Operación",
     href: "/maintenance",
     label: "Mantenimiento",
-    icon: "tool",
+    icon: "calendar",
     permission: "maintenance.read",
     module: "maintenance",
     placement: "bottom",
@@ -94,7 +94,7 @@ export const DESTINATIONS = [
     group: "Operación",
     href: "/maintenance/tickets",
     label: "Tickets",
-    icon: "inbox",
+    icon: "warning",
     permission: "maintenance.tickets-read",
     module: "maintenance",
     placement: "sidebar",
@@ -208,7 +208,7 @@ export const DESTINATIONS = [
     group: "ICE24",
     href: "/ice24",
     label: "Administración ICE24",
-    icon: "shield",
+    icon: "lock",
     permission: "equipment.admin",
     module: "equipment",
     placement: "sidebar",
@@ -237,7 +237,7 @@ export type NavDestination = Pick<
 > & { readonly key: DestinationKey | "templates" | SanitarySection };
 
 export const SANITARY_SECTIONS = [
-  { key: "bitacora", label: "Bitácora sanitaria", tab: "Bitácora", icon: "list" },
+  { key: "bitacora", label: "Bitácora sanitaria", tab: "Bitácora", icon: "edit" },
   { key: "analisis", label: "Análisis de agua y hielo", tab: "Análisis", icon: "drop" },
   {
     key: "verificaciones",
@@ -275,7 +275,7 @@ export const TEMPLATES_DESTINATION: NavDestination = {
   key: "templates",
   href: "/plantillas",
   label: "Ejemplos de interfaz",
-  icon: "archive",
+  icon: "layers",
   group: "Demo",
   placement: "sidebar",
 };
