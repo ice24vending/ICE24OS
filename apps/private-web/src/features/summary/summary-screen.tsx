@@ -4,7 +4,8 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import {
   ButtonLink,
   Card,
-  DashboardLayout,
+  KpiCard,
+  Icon,
   PageWidth,
   OperationalChart,
   EmptyState,
@@ -40,6 +41,12 @@ const serverReady = () => false;
 const QUICK_VIEW_ROWS = 5;
 
 export interface SummaryScreenProps {
+  readonly userName?: string | null;
+  readonly showDetail?: boolean;
+  readonly canReport?: boolean;
+  readonly canRegister?: boolean;
+  readonly canCalendar?: boolean;
+  readonly canOrders?: boolean;
   readonly expanded?: boolean;
   readonly data: Awaited<ReturnType<typeof loadOperationalSummary>>;
   readonly now: number;
@@ -104,6 +111,12 @@ const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
 ];
 export function SummaryScreen({
   data,
+  userName,
+  showDetail = false,
+  canReport,
+  canRegister,
+  canCalendar,
+  canOrders,
   now,
   notificationTimeZone = null,
   maintenanceDisabled = false,
@@ -112,7 +125,7 @@ export function SummaryScreen({
   contextId,
   csrfToken,
 }: SummaryScreenProps) {
-  const { online } = useAccountAccess();
+  const { online, canWrite } = useAccountAccess();
   const hydrated = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const { machines, tasks: maintenanceTasks } = data;
   const maintenanceAllowed = !data.activities.denied;
@@ -164,15 +177,6 @@ export function SummaryScreen({
   const today = data.tickets.day;
   const location = data.locationQuery ? "&" + data.locationQuery : "";
   const kpis: KpiCardProps[] = [
-    {
-      label: "Máquinas disponibles",
-      href: "/machines?estado=available",
-      value: machines ? counts.available : null,
-      period: "Ahora",
-      context: machines ? `de ${total} en tu alcance` : undefined,
-      icon: "machine",
-      tone: "success",
-    },
     ...(maintenanceAllowed
       ? [
           {
@@ -181,8 +185,7 @@ export function SummaryScreen({
             value: data.activityTotals?.overdue ?? null,
             period: "Ahora",
             context: "Incluye críticas",
-            icon: "warning",
-            tone: "danger",
+            className: (data.activityTotals?.overdue ?? 0) > 0 ? "summary-urgent" : undefined,
           } satisfies KpiCardProps,
         ]
       : []),
@@ -194,8 +197,10 @@ export function SummaryScreen({
             value: alerts?.total ?? null,
             period: "Ahora",
             context: "Alta y crítica sin enterado",
-            icon: "danger",
-            tone: "warning",
+            className:
+              (!maintenanceAllowed || !data.activityTotals?.overdue) && (alerts?.total ?? 0) > 0
+                ? "summary-urgent"
+                : undefined,
           } satisfies KpiCardProps,
         ]
       : []),
@@ -207,8 +212,6 @@ export function SummaryScreen({
             value: data.activityTotals?.upcoming ?? null,
             period: "Según su aviso",
             context: "Actividades programadas",
-            icon: "calendar",
-            tone: "info",
           } satisfies KpiCardProps,
         ]
       : []),
@@ -222,12 +225,52 @@ export function SummaryScreen({
             value: data.tickets.openToday,
             period: "Hoy",
             context: "Pendientes y en atención",
-            icon: "tool",
-            tone: "warning",
           } satisfies KpiCardProps,
         ]
       : []),
+    {
+      label: "Máquinas disponibles",
+      href: "/machines?estado=available",
+      value: machines ? counts.available + " de " + total : null,
+      period: "Ahora",
+    },
   ];
+
+  const firstName = userName?.trim().split(/\s+/u)[0];
+  const date = new Intl.DateTimeFormat("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: data.timeZone,
+  }).format(now);
+  const writable = canWrite && online;
+  const shortcuts = [
+    {
+      label: "Reportar una falla",
+      icon: "warning",
+      href: "/maintenance/tickets/new",
+      allowed: writable && canReport && !data.tickets.denied,
+    },
+    {
+      label: "Ver calendario",
+      icon: "calendar",
+      href: "/maintenance",
+      allowed: canCalendar && maintenanceAllowed,
+    },
+    {
+      label: "Órdenes de trabajo",
+      icon: "tool",
+      href: "/maintenance/work-orders",
+      allowed: canOrders && !data.orders.denied,
+    },
+    {
+      label: "Nueva lectura sanitaria",
+      icon: "drop",
+      href: "/sanitario/bitacora",
+      allowed: writable && canRegister && Boolean(machines?.length),
+    },
+  ] as const;
+  const visibleShortcuts = shortcuts.filter((item) => item.allowed && !maintenanceDisabled);
   const dayLabels = Array.from({ length: 8 }, (_, i) => summaryDay(now + i * 86400000));
   const ticketItems = counts.today
     ? [
@@ -274,16 +317,34 @@ export function SummaryScreen({
       data-page-ready={String(hydrated)}
       className="summary-screen"
     >
-      <DashboardLayout
-        title="Resumen"
-        description={
-          data.locationQuery
-            ? "Máquinas, actividades y tickets de la selección actual. Avisos de tu cuenta según tus permisos."
-            : "Máquinas, actividades, avisos y tickets de tu alcance autorizado."
-        }
-        kpis={kpis}
-      >
-        <div className="summary-screen__board" role="region" aria-label="Tablero operativo">
+      <header className="summary-hero">
+        <div className="summary-heading">
+          <Icon name="home" />
+          <div>
+            <p className="summary-date">Inicio · {date}</p>
+            <h1>{firstName ? "Hola, " + firstName : "Resumen"}</h1>
+            <p>
+              {data.locationQuery
+                ? "Datos de la selección actual y avisos de la cuenta."
+                : "Tus prioridades de hoy."}
+            </p>
+          </div>
+        </div>
+        <section aria-label="Indicadores" className="summary-kpis">
+          <h2 className="ids-visually-hidden">Indicadores</h2>
+          {kpis.map((item) => (
+            <KpiCard key={item.label} {...item} />
+          ))}
+        </section>
+      </header>
+      <div className="summary-screen__board" role="region" aria-label="Tablero operativo">
+        <MachinesAttention
+          rows={data.attention.data}
+          denied={data.attention.denied}
+          expanded={expanded}
+          pinnedCount={alerts?.pinnedCount ?? 0}
+          alertsFailed={alertsAllowed && !alerts}
+        >
           {alertsAllowed && (
             <>
               <LiveRegion
@@ -319,77 +380,147 @@ export function SummaryScreen({
                   </h2>
                   <ul className="alert-list">
                     {pinned.map((notification) => (
-                      <AlertCard
-                        key={notification.id}
-                        notification={notification}
-                        timeZone={notificationTimeZone}
-                        now={now}
-                        busy={busy}
-                        pending={pending?.id === notification.id ? pending.action : null}
-                        online={online}
-                        failure={
-                          cardFailure?.notificationId === notification.id ? cardFailure : null
-                        }
-                        onAction={(n, a) => void act(n, a)}
-                        onOpen={(n) => {
-                          const opening = openId !== n.id;
-                          setOpenId(opening ? n.id : null);
-                          // Opening an alert marks it read, never acknowledged (UI/UX 26.2).
-                          if (opening && n.status === "unread") void act(n, "read");
-                        }}
-                        onRefresh={() => {
-                          setActionFailure(null);
-                          void refresh();
-                        }}
-                        open={openId === notification.id}
-                      />
+                      <li key={notification.id}>
+                        <details>
+                          <summary className="summary-row" data-urgent>
+                            <Icon name="bell" size={20} />
+                            <span>
+                              <strong>{notification.place ?? "Toda la cuenta"}</strong>
+                              <span>{notification.title}</span>
+                            </span>
+                            <span className="summary-priority">Urgente</span>
+                            <b>Atender</b>
+                          </summary>
+                          <AlertCard
+                            as="article"
+                            notification={notification}
+                            timeZone={notificationTimeZone}
+                            now={now}
+                            busy={busy}
+                            pending={pending?.id === notification.id ? pending.action : null}
+                            online={online}
+                            failure={
+                              cardFailure?.notificationId === notification.id ? cardFailure : null
+                            }
+                            onAction={(n, a) => void act(n, a)}
+                            onOpen={(n) => {
+                              const opening = openId !== n.id;
+                              setOpenId(opening ? n.id : null);
+                              // Opening an alert marks it read, never acknowledged (UI/UX 26.2).
+                              if (opening && n.status === "unread") void act(n, "read");
+                            }}
+                            onRefresh={() => {
+                              setActionFailure(null);
+                              void refresh();
+                            }}
+                            open={openId === notification.id}
+                          />
+                        </details>
+                      </li>
                     ))}
                   </ul>
+                  {expanded && alerts && alerts.pinnedCount > pinned.length && (
+                    <ButtonLink variant="tertiary" href={filterHref("urgentes-sin-enterado")}>
+                      Ver todos los avisos urgentes
+                    </ButtonLink>
+                  )}
                 </section>
               )}
             </>
           )}
-
-          {failureSource && (
-            <div className="summary-screen__notice">
-              <ServiceState
-                kind={online ? "error" : "offline"}
-                message="No fue posible consultar todos los datos del resumen."
-                correlationId={failureSource.correlationId}
-              />
+        </MachinesAttention>
+        {failureSource && (
+          <div className="summary-screen__notice">
+            <ServiceState
+              kind={online ? "error" : "offline"}
+              message="No fue posible consultar todos los datos del resumen."
+              correlationId={failureSource.correlationId}
+            />
+          </div>
+        )}
+        {visibleShortcuts.length > 0 && (
+          <section aria-labelledby="summary-shortcuts">
+            <div className="summary-heading">
+              <Icon name="tool" />
+              <h2 id="summary-shortcuts">Accesos rápidos</h2>
+            </div>
+            <div className="summary-actions">
+              {visibleShortcuts.map((item) => (
+                <ButtonLink key={item.href} icon={item.icon} variant="secondary" href={item.href}>
+                  {item.label}
+                </ButtonLink>
+              ))}
+            </div>
+          </section>
+        )}
+        <section aria-labelledby="summary-machines">
+          <div className="summary-heading">
+            <Icon name="machine" />
+            <h2 id="summary-machines">Tus máquinas</h2>
+            <ButtonLink variant="tertiary" href="/machines">
+              Ver todas
+            </ButtonLink>
+          </div>
+          {!machines ? (
+            <p>Sin datos</p>
+          ) : !machines.length ? (
+            <p>Tu cuenta todavía no tiene máquinas.</p>
+          ) : (
+            <div className="summary-states">
+              {Object.entries(OPERATIONAL_STATES).map(([state, look]) => {
+                const count = machines.filter((m) => m.operational_status === state).length;
+                return count || ["available", "maintenance", "out_of_service"].includes(state) ? (
+                  <a key={state} href={"/machines?estado=" + state}>
+                    <strong>{count}</strong>
+                    {look.label}
+                  </a>
+                ) : null;
+              })}
             </div>
           )}
-          <div className={expanded ? "summary-screen__expanded" : "summary-screen__overview"}>
-            {!expanded && (
-              <OperationalChart
-                title="Estado operativo de máquinas"
-                variant="stacked"
-                summary={
-                  machines
-                    ? `${machines.filter((m) => m.operational_status !== "available").length} de ${total} máquinas no están disponibles`
-                    : "No fue posible consultar las máquinas"
-                }
-                items={
-                  machines
-                    ? Object.entries(OPERATIONAL_STATES)
-                        .filter(
-                          ([state]) =>
-                            ["available", "maintenance", "out_of_service"].includes(state) ||
-                            machines.some((m) => m.operational_status === state),
-                        )
-                        .map(([state, look]) => ({
-                          label: look.label,
-                          value: machines.filter((m) => m.operational_status === state).length,
-                          tone: look.tone,
-                        }))
-                    : null
-                }
+        </section>
+        <Card title="Tareas por atender" titleAs="h2" icon="tool" className="summary-screen__tasks">
+          {maintenanceDisabled ? (
+            <EmptyState
+              title="Mantenimiento deshabilitado"
+              description="Las órdenes y actividades de mantenimiento aparecerán aquí cuando se active ese módulo."
+            />
+          ) : !maintenanceAllowed ? (
+            <EmptyState
+              title="Tareas no disponibles en este contexto"
+              description="Revisa el contexto y tus permisos de consulta."
+            />
+          ) : maintenanceTasks === null ? (
+            <ServiceState
+              kind="error"
+              message="No fue posible consultar las tareas de mantenimiento."
+            />
+          ) : !maintenanceTasks.length ? (
+            <EmptyState
+              title="No hay tareas por atender"
+              description="No hay órdenes ni actividades pendientes."
+            />
+          ) : (
+            <>
+              <Table
+                caption="Tareas por atender"
+                captionHidden
+                density="compact"
+                columns={TASK_COLUMNS}
+                rows={maintenanceTasks}
+                getRowId={(t) => t.id}
+                getRowLabel={(t) => t.label}
+                getRowHref={(t) => t.href}
               />
-            )}
-            {!data.attention.denied && (
-              <MachinesAttention rows={data.attention.data} expanded={expanded} />
-            )}
-          </div>
+              <ButtonLink icon="list" variant="tertiary" href={tasksHref}>
+                Ver todas las tareas
+              </ButtonLink>
+            </>
+          )}
+        </Card>
+
+        <details className="summary-detail" open={showDetail}>
+          <summary>Más detalle</summary>
           <Card
             title="Vista rápida de máquinas"
             titleAs="h2"
@@ -414,7 +545,7 @@ export function SummaryScreen({
               />
             ) : machines.length === 0 ? (
               <EmptyState
-                title="Tu cuenta todavía no tiene máquinas."
+                title="Sin máquinas"
                 description="Cuando ICE24 dé de alta tus máquinas aparecerán aquí."
               />
             ) : (
@@ -499,47 +630,8 @@ export function SummaryScreen({
               />
             )}
           </div>
-        </div>
-        <Card title="Tareas por atender" titleAs="h2" icon="tool" className="summary-screen__tasks">
-          {maintenanceDisabled ? (
-            <EmptyState
-              title="Mantenimiento deshabilitado"
-              description="Las órdenes y actividades de mantenimiento aparecerán aquí cuando se active ese módulo."
-            />
-          ) : !maintenanceAllowed ? (
-            <EmptyState
-              title="Tareas no disponibles en este contexto"
-              description="Revisa el contexto y tus permisos de consulta."
-            />
-          ) : maintenanceTasks === null ? (
-            <ServiceState
-              kind="error"
-              message="No fue posible consultar las tareas de mantenimiento."
-            />
-          ) : !maintenanceTasks.length ? (
-            <EmptyState
-              title="No hay tareas por atender"
-              description="No hay órdenes ni actividades pendientes en tu contexto."
-            />
-          ) : (
-            <>
-              <Table
-                caption="Tareas por atender"
-                captionHidden
-                density="compact"
-                columns={TASK_COLUMNS}
-                rows={maintenanceTasks}
-                getRowId={(t) => t.id}
-                getRowLabel={(t) => t.label}
-                getRowHref={(t) => t.href}
-              />
-              <ButtonLink icon="list" variant="tertiary" href={tasksHref}>
-                Ver todas las tareas
-              </ButtonLink>
-            </>
-          )}
-        </Card>
-      </DashboardLayout>
+        </details>
+      </div>
     </PageWidth>
   );
 }

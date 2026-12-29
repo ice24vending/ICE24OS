@@ -36,6 +36,7 @@ export default async function SummaryPage({
       technicianId: technician ? (shell.userId ?? "unavailable") : undefined,
     },
   );
+  const query = await searchParams;
   const now = data.now;
   return (
     <SummaryScreen
@@ -43,7 +44,20 @@ export default async function SummaryPage({
       contextId={session.contextId}
       csrfToken={session.csrfToken}
       data={data}
-      expanded={(await searchParams)?.pendientes === "todos"}
+      expanded={query?.pendientes === "todos"}
+      showDetail={typeof query?.volverA === "string" && query.volverA.startsWith("fila-vista-")}
+      userName={shell.userName}
+      canReport={Boolean(
+        permissions?.includes("maintenance.tickets-create") &&
+        permissions.includes("maintenance.tickets-read"),
+      )}
+      canRegister={Boolean(
+        shell.destinations?.some((item) => item.key === "bitacora") &&
+        permissions?.includes("maintenance.orders-review") &&
+        permissions.includes("files.upload"),
+      )}
+      canCalendar={permissions?.includes("maintenance.read") ?? false}
+      canOrders={permissions?.includes("maintenance.orders-read") ?? false}
       now={now}
       notificationTimeZone={await notificationTimeZonePromise}
       maintenanceDisabled={demoStateOf(session)?.maintenance === "disabled"}

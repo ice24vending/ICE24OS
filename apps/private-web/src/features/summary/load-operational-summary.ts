@@ -104,11 +104,16 @@ export function loadUrgentAlerts(call: SummaryCall, path = "notifications") {
     const cursors = new Set<string>();
     const pinned: Notification[] = [];
     let total = 0;
+    let pinnedCount = 0;
     for (;;) {
       const { items, page } = notificationPageSchema.parse(await get(path + "?" + params));
       total += items.length;
-      for (const item of items) if (item.pinned && pinned.length < 3) pinned.push(item);
-      if (!page.hasMore && !page.nextCursor) return { total, pinned };
+      for (const item of items) {
+        if (!item.pinned) continue;
+        pinnedCount++;
+        if (pinned.length < 3) pinned.push(item);
+      }
+      if (!page.hasMore && !page.nextCursor) return { total, pinned, pinnedCount };
       if (!page.nextCursor || cursors.has(page.nextCursor))
         throw new Error("Cursor de avisos no válido.");
       cursors.add(page.nextCursor);

@@ -1,6 +1,7 @@
 "use client";
+import type { ReactNode } from "react";
 import type { MachineAttention } from "@ice24/contracts";
-import { ButtonLink, Card, EmptyState, StatusTag } from "@ice24/ui";
+import { ButtonLink, Icon, StatusTag } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { SECTION_PARAM } from "../machines/detail-model";
 import { withOrigin } from "../navigation/deep-links";
@@ -58,7 +59,7 @@ function Group({
   if (!rows.length && !expanded) return null;
   return (
     <section className="summary-attention__group" aria-label={title}>
-      <h3>
+      <h3 className={expanded ? undefined : "ids-visually-hidden"}>
         {title}{" "}
         {expanded && <StatusTag tone={rows.length ? tone : "nodata"}>{rows.length}</StatusTag>}
       </h3>
@@ -67,27 +68,32 @@ function Group({
       ) : (
         <ul>
           {rows.map((row) => (
-            <li key={row.id}>
+            <li key={row.id} className="summary-row" data-urgent={tone === "danger" || undefined}>
+              <Icon name={tone === "danger" ? "machine" : "calendar"} size={20} />
               <div>
                 <strong>{row.name}</strong>
                 <p>
-                  {row.machine_code} · {row.branchName}
+                  {expanded && row.machine_code + " · "}
+                  {row.branchName}
                 </p>
-                {attentionCauses(row).map((cause) => (
-                  <p key={cause}>{cause}</p>
-                ))}
+                {attentionCauses(row)
+                  .slice(0, expanded ? undefined : 1)
+                  .map((cause) => (
+                    <p key={cause}>{cause}</p>
+                  ))}
               </div>
+              <span className="summary-priority">{tone === "danger" ? "Urgente" : "Próxima"}</span>
               <ButtonLink
                 id={rowLinkId(row.id)}
                 data-row-link
-                variant="secondary"
+                variant="tertiary"
                 size="sm"
                 href={withOrigin(
                   `/machines/${row.id}${row.overdue || row.upcoming ? `?${SECTION_PARAM}=frequencies` : ""}`,
                   expanded ? "/summary?pendientes=todos" : "/summary",
                 )}
               >
-                Ver máquina<span className="ids-visually-hidden"> {row.name}</span>
+                Atender<span className="ids-visually-hidden"> {row.name}</span>
               </ButtonLink>
             </li>
           ))}
@@ -100,64 +106,70 @@ function Group({
 export function MachinesAttention({
   rows,
   expanded = false,
+  pinnedCount = 0,
+  children,
+  alertsFailed = false,
+  denied = false,
 }: {
   rows: readonly MachineAttention[] | null;
   expanded?: boolean;
+  pinnedCount?: number;
+  children?: ReactNode;
+  alertsFailed?: boolean;
+  denied?: boolean;
 }) {
-  const all = rows && attentionGroups(rows);
-  const groups =
-    !all || expanded
-      ? all
-      : {
-          urgent: all.urgent.slice(0, PREVIEW_ROWS),
-          upcoming: all.upcoming.slice(0, Math.max(0, PREVIEW_ROWS - all.urgent.length)),
-        };
+  const groups = attentionGroups(rows ?? []);
+  const limit = expanded ? Infinity : Math.max(0, PREVIEW_ROWS - pinnedCount);
+  const count = pinnedCount + groups.urgent.length + groups.upcoming.length;
+  const incomplete = alertsFailed || (!denied && !rows);
+  if (denied && !children) return null;
   return (
-    <Card
-      title="Máquinas que requieren atención"
-      actions={
-        rows?.length ? (
-          <ButtonLink
-            variant="secondary"
-            size="sm"
-            href={expanded ? "/summary" : "/summary?pendientes=todos"}
+    <section className="summary-attention" aria-labelledby="summary-next">
+      <div className="summary-heading">
+        <Icon name="warning" />
+        <h2 id="summary-next">Lo que sigue</h2>
+        {!incomplete && (
+          <span
+            className="summary-count"
+            data-urgent={Boolean(pinnedCount || groups.urgent.length) || undefined}
           >
-            {expanded ? "Volver a Resumen" : "Ver pendientes"}
-          </ButtonLink>
-        ) : undefined
-      }
-      titleAs="h2"
-      icon="warning"
-      className="summary-attention"
-    >
-      {!groups ? (
+            {count}
+          </span>
+        )}
+      </div>
+      {children}
+      {!denied && !rows && (
         <ServiceState
           kind="error"
           message="No fue posible consultar las máquinas que requieren atención."
         />
-      ) : !groups.urgent.length && !groups.upcoming.length ? (
-        <EmptyState
-          title="Ninguna máquina requiere atención"
-          description="Sin actividades vencidas o por vencer ni tickets de prioridad alta o crítica."
-        />
-      ) : (
-        <div className="summary-attention__groups">
-          <Group
-            title="Urgentes"
-            tone="danger"
-            empty="Sin actividades vencidas ni tickets de prioridad alta o crítica."
-            expanded={expanded}
-            rows={groups.urgent}
-          />
-          <Group
-            title="Próximas"
-            tone="warning"
-            empty="Ninguna otra máquina tiene actividades por vencer según su aviso anticipado."
-            expanded={expanded}
-            rows={groups.upcoming}
-          />
-        </div>
       )}
-    </Card>
+      {!count && !incomplete && <p className="summary-clear">Todo al día. No hay pendientes.</p>}
+      <div className="summary-attention__groups">
+        <Group
+          title="Urgentes"
+          tone="danger"
+          empty="Sin actividades vencidas ni tickets de prioridad alta o crítica."
+          expanded={expanded && !denied && Boolean(rows)}
+          rows={groups.urgent.slice(0, limit)}
+        />
+        <Group
+          title="Próximas"
+          tone="warning"
+          empty="Ninguna otra máquina tiene actividades por vencer según su aviso anticipado."
+          expanded={expanded && !denied && Boolean(rows)}
+          rows={groups.upcoming.slice(0, Math.max(0, limit - groups.urgent.length))}
+        />
+      </div>
+      {(expanded || count > 0) && (
+        <ButtonLink
+          variant="tertiary"
+          size="sm"
+          href={expanded ? "/summary" : "/summary?pendientes=todos"}
+        >
+          {expanded ? "Volver a Resumen" : "Ver pendientes"}
+        </ButtonLink>
+      )}
+    </section>
   );
 }
