@@ -68,6 +68,13 @@
   --color-brand-950-a60: rgb(2 10 38 / 60%);
   --color-neutral-950-a8: rgb(16 24 32 / 8%);
   --color-neutral-950-a14: rgb(16 24 32 / 14%);
+  --color-menu-bg: var(--color-white);
+  --color-menu-fg: var(--color-neutral-900);
+  --color-menu-current-bg: var(--color-brand-100);
+  --color-menu-current-fg: var(--color-brand-600);
+  --color-summary-header: var(--color-brand-200);
+  --color-summary-urgent-bg: var(--color-danger-700);
+  --color-summary-urgent-fg: var(--color-white);
   --color-surface-canvas: var(--color-neutral-50);
   --color-surface-default: var(--color-white);
   --color-surface-subtle: var(--color-neutral-100);
@@ -160,7 +167,7 @@
   --color-overlay-shadow-soft: var(--color-neutral-950-a8);
   --color-overlay-shadow-strong: var(--color-neutral-950-a14);
   --font-family-sans:
-    "Montserrat Variable", Montserrat, Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    "Manrope Variable", Manrope, Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
   --font-family-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   --font-display-lg-size: 3rem;
   --font-display-lg-line-height: 3.5rem;
