@@ -31,6 +31,16 @@ Fuera de la demo solo `ICE24_BRANCH_MAPS=1` al compilar habilita el botón y el 
 
 La prueba temporal en Chrome usó el alta autenticada de la integración con estilo local y escuchó `securitypolicyviolation` desde el inicio. Abrir el mapa añadió cero violaciones. Antes del clic ya se registraba una de `script-src` por la comprobación de Zod con `Function("")`. Se mantuvo el bloqueo. Al retirar solo el origen del mapa de la respuesta de prueba, se registró además `connect-src` para Liberty.
 
+## Instrucciones y botones del mapa
+
+En Cumbres, comprueba en la página y en «Ampliar mapa» que la instrucción aparece arriba. Sin pin se destaca «Colocar pin en el centro». Al moverlo, solo «Usar esta ubicación». Al confirmar, ninguno. En detalle el pin es fijo y se omite la instrucción. Re Pág y Av Pág actualizan la distancia junto a «Flechas». El lector de pantalla recibe solo el aviso de cambio o movimiento.
+
+- Las 16 unitarias del mapa cubren también la laptop táctil con puntero fino. Chrome con eventos simulados y estilo local confirmó el desplazamiento con dos dedos en página y uno en grande, el pellizco en ambos modos, los eventos de trackpad y ⌘ con rueda al emular Mac. Queda pendiente la prueba en hardware físico.
+- Playwright oficial con OpenFreeMap interceptado pasó 20/20 al renovar referencias y 332/332 al comparar (188 de accesibilidad y teclado, 144 visuales). Incluye los seis tamaños con axe y zoom al 200 % y los cinco de UXD-14 del detalle. Se revisaron las 20 referencias y ambas capturas de Liberty.
+- `pnpm check` pasó con 1 901 pruebas en 233 archivos. Con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329` pasaron el build web apagado y el activo con `pnpm build --force` (14/14).
+
+- Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 265/265 en 24 archivos. Se restauraron por ruta 14 capturas de fase 5 y seis de fase 6. La suite visual completa queda para CI.
+
 ## Verificación de la ampliación
 
 - En el contenedor oficial de Playwright 1.62.1, el primer intento de generación pasó 20 de 24 casos. Los cuatro del alta sin pin esperaban el selector anterior. Tras corregirlo y restaurar por ruta las cuatro imágenes del fallo del proveedor, pasaron 23/23 (20 capturas del mapa y tres pruebas de interacción). Se revisaron 12 referencias actualizadas y ocho nuevas. Las capturas de página completa incluyen el contenido inerte por debajo del alto de la ventana.
