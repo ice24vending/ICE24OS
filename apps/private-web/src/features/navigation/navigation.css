@@ -1,10 +1,5 @@
-/*
- * F6-06 private shell (UI_UX §10–11, §16). Mobile first: topbar + bottom bar below `md` (48rem),
- * topbar + drawer on tablets, persistent full-height sidebar with the wordmark (224 px, collapsed
- * to 72 px from the topbar menu button) from `lg` (64rem), as in the approved reference (ADR-025).
- */
 .shell {
-  --shell-sidebar-width: 14rem;
+  --shell-sidebar-width: 16.5rem;
   --shell-sidebar-collapsed: 4.5rem;
   --shell-bottom-height: 4.5rem;
   /* Sticky bars of the layouts (field actions, F6-09) stop above the bottom bar. */
@@ -40,7 +35,7 @@ html:has(.shell-help:focus, .shell-guide) {
   gap: var(--space-2) var(--space-3);
   min-height: var(--space-16);
   padding: var(--space-2) var(--space-4);
-  border-bottom: var(--size-border-default) solid var(--color-border-brand);
+  border-bottom: var(--size-border-default) solid var(--color-border-subtle);
   background: var(--color-surface-default);
 }
 
@@ -80,14 +75,21 @@ html:has(.shell-help:focus, .shell-guide) {
   white-space: nowrap;
 }
 
-.shell-wordmark__suffix {
-  font-weight: 400;
+.shell-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
 }
-
-.shell-wordmark--inverse {
-  color: var(--color-text-inverse);
+.shell-logo img {
+  width: 4.75rem;
+  height: auto;
 }
-
+.shell-wordmark {
+  display: grid;
+  align-items: center;
+  min-height: var(--size-touch-target);
+}
 .shell-topbar__actions {
   display: flex;
   flex: none;
@@ -118,11 +120,6 @@ html:has(.shell-help:focus, .shell-guide) {
   white-space: nowrap;
 }
 
-.shell-user__chevron,
-.shell-topbar__collapse {
-  display: none;
-}
-
 .shell-avatar {
   display: inline-flex;
   flex: none;
@@ -138,93 +135,96 @@ html:has(.shell-help:focus, .shell-guide) {
 }
 
 .shell-menu,
-.shell-menu__children:not([hidden]) {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
+.shell-menu ul {
   padding: 0;
   list-style: none;
-}
-
-.shell-menu li {
-  min-width: 0;
-}
-
-.shell-menu > li > .ids-nav-item:not(.ids-nav-item--collapsed) {
-  gap: var(--space-2);
-  padding-inline: var(--space-2);
-  font-size: 0.875rem;
-}
-
-.shell-menu__parent {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: start;
-  cursor: pointer;
-}
-
-.shell-menu__parent[data-active] {
-  color: var(--color-text-inverse);
-  background: var(--color-surface-brand-hover);
-  font-weight: 600;
-}
-
-.shell-menu__arrow {
-  margin-inline-start: auto;
-}
-
-.shell-menu__parent[aria-expanded="true"] .shell-menu__arrow {
-  transform: rotate(180deg);
-}
-
-.shell-menu__children:not([hidden]) {
-  margin-block: var(--space-1);
-  margin-inline-start: var(--space-6);
-  padding-inline-start: var(--space-2);
-  border-inline-start: var(--size-border-default) solid var(--color-surface-brand-hover);
-}
-
-.shell-menu .ids-nav-item__icon,
-.shell-menu__arrow {
-  flex: none;
-}
-
-.shell-menu .ids-nav-item__label {
-  overflow-wrap: anywhere;
-}
-
-.shell-menu__children .ids-nav-item {
-  padding-inline: var(--space-2);
-  gap: var(--space-2);
-  font-size: 0.875rem;
-}
-
-.shell-menu__children .ids-nav-item__icon {
-  width: var(--space-4);
-  height: var(--space-4);
-}
-
-.shell-menu__demo {
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-3);
-  border-block-start: var(--size-border-default) solid var(--color-surface-brand-hover);
-}
-
-.shell-menu__group {
-  margin: 0 0 var(--space-1);
-  padding-inline: var(--space-3);
-  color: var(--color-text-inverse-muted);
-  font: var(--font-label-sm);
-}
-
-.shell-menu__unavailable {
   margin: 0;
-  padding: var(--space-3);
+}
+.shell-menu__group {
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  font: var(--font-label-sm);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.shell-menu .ids-nav-item {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  font-size: 0.92rem;
+  color: var(--color-menu-fg);
+  overflow-wrap: anywhere;
+  transition: background var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.shell-menu .ids-nav-item:focus-visible {
+  outline-color: var(--color-focus-ring);
+}
+.shell-menu .ids-nav-item__icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.shell-menu .ids-nav-item:hover,
+.shell-foot :is(button, a):hover {
+  background: var(--color-surface-brand-subtle);
+}
+.shell-menu .ids-nav-item[aria-current],
+.shell-foot a[aria-current] {
+  background: var(--color-menu-current-bg);
+  color: var(--color-menu-current-fg);
+  font-weight: 700;
+}
+.shell-menu .ids-nav-item[aria-current]::before {
+  background: currentColor;
+}
+.shell-menu .ids-nav-item .ids-badge {
+  background: var(--color-status-danger-emphasis);
   color: var(--color-text-inverse);
+  border-radius: var(--radius-pill);
+}
+.shell-menu__unavailable {
+  overflow-wrap: anywhere;
   font: var(--font-body-sm);
 }
-
+.shell-foot {
+  padding: 0 var(--space-2) var(--space-2);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.shell-foot :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-menu-bg);
+  color: var(--color-menu-fg);
+  font: var(--font-body-sm);
+  min-height: var(--size-touch-target);
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.shell-foot a {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  text-decoration: none;
+  font-weight: 700;
+}
+.shell-foot small {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+.shell-foot__name {
+  overflow-wrap: anywhere;
+}
+.shell-foot .shell-avatar {
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+}
+.shell[data-collapsed] .shell-foot :is(button, a) {
+  justify-content: center;
+  padding-inline: 0;
+}
 .shell-help {
   display: inline-flex;
   align-items: center;
@@ -254,6 +254,12 @@ html:has(.shell-help:focus, .shell-guide) {
     gap: 0;
   }
 
+  .shell-logo img {
+    width: 3.5rem;
+  }
+  .shell-logo {
+    gap: var(--space-1);
+  }
   .shell-topbar__wordmark {
     font-size: 1rem;
   }
@@ -311,7 +317,6 @@ html:has(.shell-help:focus, .shell-guide) {
     clip-path: inset(50%);
   }
 
-  .shell-topbar .shell-user__chevron,
   .shell-help svg {
     display: none;
   }
@@ -350,11 +355,19 @@ html:has(.shell-help:focus, .shell-guide) {
   margin: 0;
   padding: var(--space-3);
   border: 0;
-  background: var(--color-surface-brand);
-  color: var(--color-text-inverse);
+  background: var(--color-menu-bg);
+  color: var(--color-menu-fg);
   box-shadow: var(--shadow-lg);
 }
 
+.shell-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.shell-drawer nav {
+  overflow: auto;
+}
 .shell-drawer::backdrop {
   background: var(--color-surface-inverse);
   opacity: 0.5;
@@ -401,8 +414,7 @@ html:has(.shell-help:focus, .shell-guide) {
 
 .shell-bottom ul {
   display: grid;
-  /* minmax(0, …): a long label never pushes «Más» off a 320 px screen. */
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(max-content, 1fr);
   grid-auto-flow: column;
   margin: 0;
   padding: 0 0 env(safe-area-inset-bottom);
@@ -432,14 +444,19 @@ html:has(.shell-help:focus, .shell-guide) {
   cursor: pointer;
 }
 
-/* Long labels wrap instead of widening the bar. */
 .shell-bottom .ids-nav-item__label {
-  max-width: 100%;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(0.625rem, 2.95vw, 0.8125rem);
 }
-
+.shell-bottom .ids-nav-item[aria-current]::before {
+  display: none;
+}
+.shell-bottom .ids-nav-item[aria-current] .ids-nav-item__icon {
+  background: var(--color-menu-current-bg);
+  border-radius: var(--radius-pill);
+  width: var(--size-touch-target);
+  padding-inline: var(--space-2);
+}
 @media (width >= 48rem) {
   .shell {
     --ids-bottom-offset: 0px;
@@ -481,41 +498,16 @@ html:has(.shell-help:focus, .shell-guide) {
     display: none;
   }
 
-  .shell-topbar__collapse {
-    display: inline-flex;
-  }
-
-  /* Desktop has room for the name: the avatar reads as the way into «Mi perfil». */
-  .shell-user {
-    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
-  }
-
   .shell-user:hover {
-    background: var(--color-surface-brand-subtle);
+    background: var(--color-surface-selected);
   }
-
-  .shell-user__name {
-    position: static;
-    width: auto;
-    max-width: 12rem;
-    height: auto;
-    overflow: hidden;
-    clip-path: none;
-    font: var(--font-label-md);
-    text-overflow: ellipsis;
-  }
-
-  .shell-user__chevron {
-    display: block;
-    color: var(--color-text-muted);
-  }
-
   /* The column fills the page height; its content stays in view while the page scrolls. */
   .shell-sidebar {
     display: block;
     grid-row: 1 / -1;
     grid-column: 1;
-    background: var(--color-surface-brand);
+    background: var(--color-menu-bg);
+    border-inline-end: 1px solid var(--color-border-subtle);
   }
 
   .shell-sidebar__inner {
@@ -523,9 +515,7 @@ html:has(.shell-help:focus, .shell-guide) {
     top: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
     height: 100dvh;
-    padding-block-end: var(--space-4);
   }
 
   /* Same height as the topbar, so the wordmark lines up with the context selector. */
@@ -534,28 +524,14 @@ html:has(.shell-help:focus, .shell-guide) {
     align-items: center;
     min-height: var(--space-16);
     padding-inline: var(--space-6);
-    border-bottom: var(--size-border-default) solid var(--color-surface-brand-hover);
-    color: var(--color-text-inverse);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
-
-  .shell-sidebar__brand:hover {
-    color: var(--color-text-inverse);
-  }
-
   .shell-sidebar__nav {
     flex: 1;
     padding-inline: var(--space-3);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-text-inverse-muted) var(--color-surface-brand);
   }
-
-  /* Denser targets for the persistent sidebar. Nested lists scroll within its own frame. */
-  .shell-sidebar__nav .ids-nav-item {
-    min-height: var(--space-10);
-  }
-
-  /* Collapsed: only «ICE24» fits in 72 px. */
   .shell[data-collapsed] .shell-sidebar__brand {
     justify-content: center;
     padding-inline: 0;
@@ -563,10 +539,13 @@ html:has(.shell-help:focus, .shell-guide) {
     font-weight: 800;
   }
 
-  .shell[data-collapsed] .shell-wordmark__suffix {
-    display: none;
+  .shell[data-collapsed] .shell-sidebar .shell-logo {
+    flex-direction: column;
+    gap: 0;
   }
-
+  .shell[data-collapsed] .shell-sidebar img {
+    width: 3.5rem;
+  }
   .shell[data-collapsed] .shell-sidebar__nav {
     padding-inline: var(--space-2);
   }

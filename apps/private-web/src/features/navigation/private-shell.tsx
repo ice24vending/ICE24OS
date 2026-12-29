@@ -1,7 +1,8 @@
 "use client";
 import { Breadcrumbs, Icon, NavItem, PageWidth } from "@ice24/ui";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ContextSelector, FocusLostBanner } from "../context/context-selector";
 import type { ContextSelectorData } from "../context/model";
@@ -12,7 +13,7 @@ import {
   type OfflinePresentation,
 } from "./offline-presentation";
 import { NavigationHelp, type HelpTips } from "./navigation-help";
-import { NotificationBell } from "../notifications/bell";
+import { NotificationBell, useNotificationSummary } from "../notifications/bell";
 import { focusPageWhenReady } from "./page-focus";
 import { rememberListPosition, RETURN_FOCUS_PARAM } from "./return-focus";
 import {
@@ -59,10 +60,10 @@ function Avatar({ name }: { readonly name: string | null }) {
 }
 
 function Wordmark({ href, className }: { readonly href?: string; readonly className: string }) {
-  // One inline box: a flex parent (sidebar brand) would drop the space before «OS».
   const content = (
-    <span>
-      ICE24 <span className="shell-wordmark__suffix">OS</span>
+    <span role="img" aria-label="ICE24 OS" className="shell-logo">
+      <Image src="/ice24-logo.png" alt="" width={420} height={160} unoptimized loading="eager" />
+      <span aria-hidden="true">OS</span>
     </span>
   );
   return href ? (
@@ -105,64 +106,6 @@ function toggleSidebar() {
   collapsedListeners.forEach((listener) => listener());
 }
 
-function Submenu({
-  label,
-  icon,
-  items,
-  active,
-  collapsed,
-}: {
-  label: string;
-  icon: NavDestination["icon"];
-  items: readonly NavDestination[];
-  active: NavDestination | undefined;
-  collapsed: boolean;
-}) {
-  const id = useId();
-  const [open, setOpen] = useState(Boolean(active));
-  const expanded = open && !collapsed;
-  function toggle() {
-    if (collapsed) toggleSidebar();
-    setOpen(!expanded);
-  }
-  return (
-    <li>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={id}
-        className={`ids-nav-item ids-nav-item--sidebar shell-menu__parent${collapsed ? " ids-nav-item--collapsed" : ""}`}
-        data-active={active ? "" : undefined}
-        title={collapsed ? label : undefined}
-        onClick={toggle}
-      >
-        <Icon name={icon} size={24} className="ids-nav-item__icon" />
-        <span className={collapsed ? "ids-visually-hidden" : "ids-nav-item__label"}>{label}</span>
-        {!collapsed && <Icon name="chevron-down" size={16} className="shell-menu__arrow" />}
-      </button>
-      <ul className="shell-menu__children" id={id} aria-label={label} hidden={!expanded}>
-        {items.map((item) => (
-          <li key={item.key}>
-            <NavItem
-              href={item.href}
-              label={linkLabel(item)}
-              current={active === item}
-              icon={item.group === "Administración" || item.key === "ice24" ? item.icon : undefined}
-            />
-          </li>
-        ))}
-      </ul>
-    </li>
-  );
-}
-
-/**
- * Private shell (F6-06, UI_UX §10–11): full-height desktop sidebar with the wordmark and sections
- * (approved reference, ADR-025), collapsed to 72 px from the topbar menu button; the user lives
- * only in the topbar and opens «Mi perfil». Tablet and mobile open the same menu as a modal drawer
- * (native <dialog>: focus trap, Escape, focus returns to the trigger); mobile adds the bottom bar
- * with at most five items.
- */
 function PrivateShellView({
   destinations,
   tips,
@@ -197,10 +140,14 @@ function PrivateShellView({
   }
   function openDrawer() {
     drawer.current?.showModal();
-    revealCurrent(drawer.current);
+    revealCurrent(drawer.current?.querySelector("nav") ?? null);
   }
   useEffect(() => {
-    if (!collapsed) revealCurrent(sidebar.current);
+    const reveal = () => revealCurrent(sidebar.current);
+    reveal();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reveal);
+    if (sidebar.current) observer?.observe(sidebar.current);
+    return () => observer?.disconnect();
   }, [current, collapsed]);
 
   // Sticky bars change height with width, zoom and long names; scrolled-to targets (Ir al
@@ -240,7 +187,7 @@ function PrivateShellView({
     const reveal = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
-      if (target.closest(".shell-help, .shell-guide")) return;
+      if (target.closest(".shell-help, .shell-guide, .shell-sidebar, .shell-drawer")) return;
       const root = getComputedStyle(document.documentElement);
       const box = target.getBoundingClientRect();
       const start = Number.parseFloat(root.getPropertyValue("--shell-sticky-start")) || 0;
@@ -276,35 +223,46 @@ function PrivateShellView({
     );
   }, [pathname]);
 
+  const summary = useNotificationSummary(contextId);
   const home = destinations[0]?.href ?? "/access/context";
   const menu = (variant: "sidebar" | "drawer") =>
     menuAvailable ? (
       <ul className="shell-menu" key={current?.key}>
-        {groupsOf(destinations).map(([parent, items]) => {
+        {groupsOf(destinations).map(([section, items]) => {
           const compact = variant === "sidebar" && collapsed;
-          return "href" in parent ? (
-            <li
-              key={parent.key}
-              className={parent.key === "templates" ? "shell-menu__demo" : undefined}
-            >
-              {parent.key === "templates" && !compact && <p className="shell-menu__group">Demo</p>}
-              <NavItem
-                href={parent.href}
-                label={parent.label}
-                icon={parent.icon}
-                current={parent === current}
-                collapsed={compact}
-                title={compact ? parent.label : undefined}
-              />
+          return (
+            <li key={section}>
+              {!compact && <p className="shell-menu__group">{section}</p>}
+              <ul aria-label={section}>
+                {items.map((item) => {
+                  const label =
+                    item.key === "branches" || item.key === "machines"
+                      ? item.label
+                      : linkLabel(item);
+                  const badge = item.key === "notifications" ? summary?.badge : undefined;
+                  return (
+                    <li key={item.key}>
+                      <NavItem
+                        href={item.href}
+                        label={label}
+                        icon={item.icon}
+                        current={item === current}
+                        collapsed={compact}
+                        title={compact ? label : undefined}
+                        badge={badge}
+                        badgeLabel={
+                          badge
+                            ? badge === 1
+                              ? "1 aviso relevante"
+                              : badge + " avisos relevantes"
+                            : undefined
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
             </li>
-          ) : (
-            <Submenu
-              key={parent.label}
-              {...parent}
-              items={items}
-              active={items.find((item) => item === current)}
-              collapsed={compact}
-            />
           );
         })}
       </ul>
@@ -326,24 +284,13 @@ function PrivateShellView({
         >
           <Icon name="menu" />
         </button>
-        {/* Desktop: the same corner collapses the persistent sidebar instead of opening the drawer. */}
-        <button
-          type="button"
-          className="shell-icon-button shell-topbar__collapse"
-          aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
-          aria-expanded={!collapsed}
-          aria-controls="shell-sidebar"
-          onClick={toggleSidebar}
-        >
-          <Icon name="menu" />
-        </button>
         <Wordmark className="shell-wordmark shell-topbar__wordmark" href={home} />
         <ContextSelector data={selector} csrfToken={csrfToken} />
         <div className="shell-topbar__actions">
           {current && (
             <NavigationHelp key={current.key} destination={current} tip={tips[current.key]} />
           )}
-          <NotificationBell contextId={contextId} />
+          <NotificationBell summary={summary} />
           <a
             className="shell-user"
             href="/profile"
@@ -352,29 +299,48 @@ function PrivateShellView({
             <Avatar name={userName} />
             <span className="shell-user__name">{userName ?? "Mi perfil"}</span>
             {userName && <span className="ids-visually-hidden">, Mi perfil</span>}
-            <Icon name="chevron-right" size={16} className="shell-user__chevron" />
           </a>
         </div>
       </header>
 
-      <aside id="shell-sidebar" className="shell-sidebar ids-inverse">
+      <aside id="shell-sidebar" className="shell-sidebar">
         <div className="shell-sidebar__inner">
           <Wordmark className="shell-wordmark shell-sidebar__brand" href={home} />
           <nav ref={sidebar} aria-label="Navegación principal" className="shell-sidebar__nav">
             {menu("sidebar")}
           </nav>
+          <div className="shell-foot">
+            <button
+              type="button"
+              aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
+              aria-expanded={!collapsed}
+              aria-controls="shell-sidebar"
+              onClick={toggleSidebar}
+            >
+              <Icon name={collapsed ? "chevron-right" : "chevron-left"} size={16} />
+              {!collapsed && "Contraer menú"}
+            </button>
+            <a href="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>
+              <Avatar name={userName} />
+              <span className={collapsed ? "ids-visually-hidden" : "shell-foot__name"}>
+                <span className="ids-visually-hidden">Mi perfil </span>
+                {userName ?? "Perfil"}
+                <small>{selector.current?.roles}</small>
+              </span>
+            </a>
+          </div>
         </div>
       </aside>
 
       <dialog
         ref={drawer}
-        className="shell-drawer ids-inverse"
+        className="shell-drawer"
         aria-label="Menú"
         // A click on the backdrop lands on the <dialog> itself.
         onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
       >
         <div className="shell-drawer__header">
-          <Wordmark className="shell-wordmark shell-wordmark--inverse" />
+          <Wordmark className="shell-wordmark" />
           <button
             type="button"
             className="shell-icon-button"
@@ -389,7 +355,7 @@ function PrivateShellView({
 
       <div className="shell-content">
         {/* Breadcrumbs already name the place: no section label above them (UXD rule 5.2). */}
-        {sectionOf(pathname) && crumbs.length <= 1 && (
+        {pathname !== "/summary" && sectionOf(pathname) && crumbs.length <= 1 && (
           <PageWidth as="p" className="shell-section">
             {sectionOf(pathname)}
           </PageWidth>

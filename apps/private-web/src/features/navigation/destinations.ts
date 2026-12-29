@@ -297,29 +297,6 @@ export const authorizedDestinations = (capabilities: ContextCapabilities): NavDe
     }),
   );
 
-interface MenuParent {
-  readonly label: string;
-  readonly icon: IconName;
-}
-const PARENTS = {
-  branches: { label: "Sucursales", icon: "building" },
-  machines: { label: "Máquinas", icon: "machine" },
-  maintenance: { label: "Mantenimiento", icon: "tool" },
-  sanitary: { label: "Control sanitario", icon: "drop" },
-  documents: { label: "Documentos", icon: "document" },
-  administration: { label: "Administración", icon: "sliders" },
-} as const satisfies Record<string, MenuParent>;
-
-const parentOf = (item: NavDestination) => {
-  if (item.group === "Control sanitario") return PARENTS.sanitary;
-  if (item.group === "Administración" || item.key === "ice24") return PARENTS.administration;
-  if (item.key === "files") return PARENTS.documents;
-  if (item.href.startsWith("/maintenance")) return PARENTS.maintenance;
-  if (item.key === "machines" || item.key === "requests") return PARENTS.machines;
-  if (item.key === "branches") return PARENTS.branches;
-  return undefined;
-};
-
 export const linkLabel = (item: NavDestination) => {
   switch (item.key) {
     case "branches":
@@ -335,17 +312,23 @@ export const linkLabel = (item: NavDestination) => {
   }
 };
 
-/** A parent appears only after its first authorized child. Profile lives in the avatar and bottom bar. */
-export const groupsOf = (destinations: readonly NavDestination[]) => {
-  const groups = new Map<MenuParent | NavDestination, NavDestination[]>();
-  for (const item of destinations) {
-    if (item.key === "profile") continue;
-    const parent = parentOf(item);
-    if (!parent) groups.set(item, []);
-    else groups.set(parent, [...(groups.get(parent) ?? []), item]);
-  }
-  return [...groups];
-};
+const sections: ReadonlyArray<readonly [string, readonly NavDestination["key"][]]> = [
+  ["General", ["summary", "notifications"]],
+  ["Equipos", ["branches", "machines", "requests"]],
+  ["Mantenimiento", ["maintenance", "activities", "tickets", "orders", "parts"]],
+  ["Control sanitario", SANITARY_SECTIONS.map((item) => item.key)],
+  ["Documentos", ["files"]],
+  ["Administración", ["account", "users", "transfers", "subscription", "audit", "jobs", "ice24"]],
+  ["Demo", ["templates"]],
+];
+
+/** Presentation only. Keep the original objects so details retain their current link. */
+export const groupsOf = (destinations: readonly NavDestination[]) =>
+  sections
+    .map(
+      ([label, keys]) => [label, destinations.filter((item) => keys.includes(item.key))] as const,
+    )
+    .filter(([, items]) => items.length);
 
 export const bottomDestinations = (destinations: readonly NavDestination[]) =>
   destinations.filter((destination) => destination.placement === "bottom").slice(0, BOTTOM_LIMIT);
