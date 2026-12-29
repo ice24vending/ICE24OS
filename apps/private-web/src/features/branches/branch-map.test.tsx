@@ -48,7 +48,84 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+it.each([false, true])("emphasizes only the next pin action (expanded: %s)", async (expanded) => {
+  edit();
+  await open();
+  click("Quitar ubicación");
+  if (expanded) click("Ampliar mapa");
+  const region = document.querySelector(expanded ? ".branch-map-dialog" : ".branch-map")!;
+  const primary = () =>
+    Array.from(region.querySelectorAll(".ids-button--primary"), (b) => b.textContent);
+  expect(primary()).toEqual(["Colocar pin en el centro"]);
+  expect(
+    screen.getByText(
+      "Haz clic en el mapa para colocar el pin, o usa el botón para ponerlo en el centro.",
+    ),
+  ).toBeTruthy();
+  const center = screen.getByRole("button", { name: "Colocar pin en el centro" });
+  center.focus();
+  fireEvent.click(center);
+  expect(document.activeElement).toBe(center);
+  expect(primary()).toEqual(["Usar esta ubicación"]);
+  expect(center.classList.contains("ids-button--secondary")).toBe(true);
+  expect(screen.getByText("Arrastra el pin o haz clic en otro punto para moverlo.")).toBeTruthy();
+  click("Usar esta ubicación");
+  expect(primary()).toEqual([]);
+  expect(screen.getByText(/Arrastra el pin/)).toBeTruthy();
+});
+it.each([
+  ["Windows", 0, true, "Ctrl"],
+  ["Macintosh", 0, true, "⌘"],
+  ["Windows", 10, true, "Ctrl"],
+  ["Android", 5, false, null],
+] as const)(
+  "explains zoom on %s with %i touch points",
+  async (userAgent, maxTouchPoints, fine, key) => {
+    vi.stubGlobal("navigator", { userAgent, maxTouchPoints });
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: fine && query === "(any-pointer: fine)",
+    }));
+    edit();
+    await open();
+    click("Quitar ubicación");
+    expect(screen.getByText(key ? /^Haz clic en el mapa/ : /^Toca el mapa/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        key
+          ? `Acerca o aleja con ${key} y la rueda, o con dos dedos.`
+          : "Usa dos dedos para mover el mapa y acercarlo.",
+      ),
+    ).toBeTruthy();
+    click("Ampliar mapa");
+    expect(
+      screen.getByText(
+        key
+          ? "Acerca o aleja con la rueda, el trackpad o dos dedos."
+          : "Arrastra con un dedo para mover el mapa y usa dos para acercarlo.",
+      ),
+    ).toBeTruthy();
+  },
+);
+it("updates the inline step and announces only the latest change", async () => {
+  edit();
+  await open();
+  const events = adapter.mock.calls[0]![3];
+  const status = within(screen.getByRole("region", { name: "Ubicación en el mapa" })).getByRole(
+    "status",
+  );
+  expect(
+    screen.getByText("Flechas: mover 100 metros · Re Pág / Av Pág: cambiar distancia."),
+  ).toBeTruthy();
+  act(() => events.scale(1));
+  expect(
+    screen.getByText("Flechas: mover 1 metro · Re Pág / Av Pág: cambiar distancia."),
+  ).toBeTruthy();
+  expect(status.textContent).toBe("Pasos de 1 metro.");
+  act(() => events.announce("Te moviste 1 metro al este."));
+  expect(status.textContent).toBe("Te moviste 1 metro al este.");
 });
 it("keeps original precision until explicitly confirmed and blocks a provisional save", async () => {
   edit();
@@ -123,6 +200,7 @@ it("retries unavailable WebGL and releases a fixed map", async () => {
   fireEvent.click(await screen.findByText("Reintentar"));
   await screen.findByText("Acercar");
   expect(adapter.mock.calls[1]?.[1]).toBe(false);
+  expect(screen.queryByText(/Arrastra el pin|para colocar el pin/)).toBeNull();
   expect(screen.queryByText("Colocar pin en el centro")).toBeNull();
   click("Cerrar mapa");
   expect(destroy).toHaveBeenCalledOnce();

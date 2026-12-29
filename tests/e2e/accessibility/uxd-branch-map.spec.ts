@@ -33,8 +33,8 @@ for (const width of [320, 375, 768, 1280, 1920, 667]) {
         await expect(
           page.getByText(
             landscape
-              ? "Usa dos dedos para mover el mapa."
-              : "Usa Ctrl y la rueda para acercar o alejar.",
+              ? "Usa dos dedos para mover el mapa y acercarlo."
+              : "Acerca o aleja con Ctrl y la rueda, o con dos dedos.",
           ),
         ).toBeVisible();
         await expand.press("Enter");
@@ -42,8 +42,8 @@ for (const width of [320, 375, 768, 1280, 1920, 667]) {
         await expect(
           dialog.getByText(
             landscape
-              ? "Arrastra con un dedo para mover el mapa."
-              : "Usa la rueda para acercar o alejar.",
+              ? "Arrastra con un dedo para mover el mapa y usa dos para acercarlo."
+              : "Acerca o aleja con la rueda, el trackpad o dos dedos.",
           ),
         ).toBeVisible();
         await expect(dialog.locator("canvas")).toHaveCount(1);
