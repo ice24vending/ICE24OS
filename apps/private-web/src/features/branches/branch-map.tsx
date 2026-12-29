@@ -11,14 +11,18 @@ type Editor = {
   disabled: boolean;
 };
 
-function gestureHelp(expanded: boolean) {
-  if (navigator.maxTouchPoints > 0)
+function distance(meters: number) {
+  return `${meters} ${meters === 1 ? "metro" : "metros"}`;
+}
+
+function gestureHelp(expanded: boolean, touchOnly: boolean) {
+  if (touchOnly)
     return expanded
-      ? "Arrastra con un dedo para mover el mapa."
-      : "Usa dos dedos para mover el mapa.";
-  if (expanded) return "Usa la rueda para acercar o alejar.";
+      ? "Arrastra con un dedo para mover el mapa y usa dos para acercarlo."
+      : "Usa dos dedos para mover el mapa y acercarlo.";
+  if (expanded) return "Acerca o aleja con la rueda, el trackpad o dos dedos.";
   const key = navigator.userAgent.includes("Mac") ? "⌘" : "Ctrl";
-  return `Usa ${key} y la rueda para acercar o alejar.`;
+  return `Acerca o aleja con ${key} y la rueda, o con dos dedos.`;
 }
 
 export function BranchMap({ point, editor }: { point: Point | null; editor?: Editor }) {
@@ -37,6 +41,8 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
   const editable = !!editor;
   const draft = editor?.draft;
   const visible = draft ?? point;
+  const touchOnly =
+    open && navigator.maxTouchPoints > 0 && !window.matchMedia("(any-pointer: fine)").matches;
   const currentPoint = useEffectEvent(() => visible);
   useLayoutEffect(() => {
     if (container.current) map.current?.relocate(container.current, expanded);
@@ -71,7 +77,7 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
           announce,
           scale: (meters) => {
             setScale(meters);
-            announce("");
+            announce(`Pasos de ${distance(meters)}.`);
           },
         });
       })
@@ -120,6 +126,13 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
       {open && (
         <>
           {status === "loading" && <p role="status">Cargando mapa…</p>}
+          {status === "ready" && editable && (
+            <p className="branch-map-instruction">
+              {visible
+                ? "Arrastra el pin o haz clic en otro punto para moverlo."
+                : `${touchOnly ? "Toca" : "Haz clic en"} el mapa para colocar el pin, o usa el botón para ponerlo en el centro.`}
+            </p>
+          )}
           <div ref={container} inert={editor?.disabled} className="branch-map-view" />
           <div className="branch-map-credit">
             <a href="https://openfreemap.org/" rel="noreferrer" target="_blank">
@@ -139,11 +152,12 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
       <div className="branch-map-tools">
         {status === "ready" && (
           <>
-            <p>{gestureHelp(expanded)}</p>
+            <p>{gestureHelp(expanded, touchOnly)}</p>
             <div className="branches-actions" inert={editor?.disabled}>
               <Button
                 disabled={editor?.disabled}
                 variant="secondary"
+                icon="plus"
                 onClick={() => map.current?.zoom(1)}
               >
                 Acercar
@@ -151,6 +165,7 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
               <Button
                 disabled={editor?.disabled}
                 variant="secondary"
+                icon="minus"
                 onClick={() => map.current?.zoom(-1)}
               >
                 Alejar
@@ -168,7 +183,7 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
               {editable && (
                 <Button
                   disabled={editor.disabled}
-                  variant="secondary"
+                  variant={visible ? "secondary" : "primary"}
                   onClick={() => map.current?.center()}
                 >
                   Colocar pin en el centro
@@ -177,12 +192,9 @@ export function BranchMap({ point, editor }: { point: Point | null; editor?: Edi
             </div>
             {editable && (
               <>
-                <p>
-                  Toca el mapa o arrastra el pin. Con el pin enfocado, usa las flechas para moverlo
-                  y Re Pág o Av Pág para cambiar el paso.
-                </p>
-                <p role="status">
-                  Pasos de {scale} {scale === 1 ? "metro" : "metros"}. {message}
+                <p>Flechas: mover {distance(scale)} · Re Pág / Av Pág: cambiar distancia.</p>
+                <p role="status" className="ids-visually-hidden">
+                  {message}
                 </p>
               </>
             )}

@@ -162,7 +162,7 @@
   gap: var(--space-1);
 }
 .branch-map-dialog .branches-actions {
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 .branch-map-dialog .ids-button {
   padding-inline: var(--space-2);
@@ -177,6 +177,15 @@
   .branch-map-dialog .branch-map-tools {
     grid-area: 1 / 2 / 3;
     align-content: start;
+  }
+  .branch-map-dialog .ids-dialog__body:has(.branch-map-instruction) {
+    grid-template-rows: auto minmax(7rem, 1fr) auto;
+  }
+  .branch-map-dialog .branch-map-instruction {
+    grid-column: 1 / -1;
+  }
+  .branch-map-dialog .branch-map-instruction ~ .branch-map-tools {
+    grid-row: 2 / 4;
   }
 }
 @container branch-map (max-height: 20rem) and (max-width: 36rem) {
