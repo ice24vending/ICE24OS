@@ -1667,7 +1667,7 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
         id: "mapa",
         label: "Mapa sin pin",
         steps: [{ click: "Mostrar mapa" }],
-        readyAfterSteps: ".branch-map-view ~ .branches-actions",
+        readyAfterSteps: ".branch-map-tools .branches-actions",
       },
       {
         id: "mapa-error",
@@ -1706,6 +1706,23 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
           { click: "Colocar pin en el centro" },
         ],
         readyAfterSteps: ".branch-pin",
+      },
+      {
+        id: "mapa-ampliado",
+        label: "Mapa ampliado",
+        steps: [{ click: "Mostrar mapa" }, { click: "Ampliar mapa" }],
+        readyAfterSteps: ".branch-map-dialog .branch-pin",
+      },
+      {
+        id: "mapa-edicion-ampliado",
+        label: "Mapa ampliado en edición",
+        steps: [
+          { click: "Editar" },
+          { click: "Mostrar mapa" },
+          { click: "Colocar pin en el centro" },
+          { click: "Ampliar mapa" },
+        ],
+        readyAfterSteps: ".branch-map-dialog .branch-pin",
       },
       loading,
       failing,
