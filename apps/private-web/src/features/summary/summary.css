@@ -67,11 +67,6 @@
   height: var(--space-10);
   border-radius: var(--radius-md);
 }
-.summary-hero .summary-heading > svg {
-  background: var(--color-surface-default);
-  width: var(--space-12);
-  height: var(--space-12);
-}
 .summary-heading > :is(a, .summary-count) {
   margin-left: auto;
 }
@@ -99,6 +94,7 @@
 .summary-kpis .ids-kpi,
 .summary-states a,
 .summary-row,
+.summary-task,
 .summary-actions a,
 .summary-detail,
 .summary-screen .ids-card {
@@ -156,7 +152,8 @@
   border-color: var(--color-border-default);
 }
 .summary-actions svg,
-.summary-row b {
+.summary-link,
+.summary-attend {
   color: var(--color-text-link);
 }
 .summary-attention__group :is(p, h3, ul),
@@ -207,7 +204,7 @@
 .summary-row[data-urgent] .summary-priority {
   background: var(--color-surface-default);
 }
-.summary-row[data-urgent] :is(.summary-priority, a, b, svg) {
+.summary-row[data-urgent] :is(.summary-priority, .summary-attend, svg) {
   color: var(--color-status-danger-fg);
 }
 .summary-screen summary {
@@ -218,7 +215,8 @@
   align-content: center;
 }
 .summary-screen__board .ids-button,
-.summary-screen__tasks a {
+.summary-screen .summary-link,
+.summary-attend {
   min-height: var(--size-touch-target);
   display: inline-flex;
   align-items: center;
@@ -229,11 +227,48 @@
 .summary-screen__machines .ids-card__heading {
   flex: 1 1 12rem;
 }
-.summary-task__assignee {
+
+.summary-link,
+.summary-attend {
+  gap: var(--space-1);
+  font: var(--font-label-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+.summary-screen .summary-link {
+  color: var(--color-text-link);
+}
+.summary-link:hover,
+.summary-attend:hover,
+summary:hover .summary-attend,
+.summary-task:hover strong {
+  text-decoration: underline;
+}
+.summary-tasks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summary-task {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  font: var(--font-body-sm);
+  text-decoration: none;
+}
+.summary-task strong + span {
   display: block;
   color: var(--color-text-muted);
-  font: var(--font-body-sm);
 }
+.summary-task__due {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
 .summary-screen
   :is(.ids-kpi, .summary-row, .summary-states a, .summary-actions a, .summary-detail) {
   transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
@@ -242,6 +277,7 @@
   :is(
     .ids-kpi-link:hover .ids-kpi,
     .summary-row:hover,
+    .summary-task:hover,
     .summary-states a:hover,
     .summary-actions a:hover,
     .summary-detail[open]
@@ -249,6 +285,17 @@
   box-shadow: var(--shadow-md);
 }
 @container summary (width < 36rem) {
+  .summary-task {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .summary-task__due {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: var(--space-2);
+  }
   .summary-screen .summary-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }

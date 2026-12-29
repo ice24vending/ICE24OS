@@ -13,7 +13,6 @@ import {
   StatusTag,
   Table,
   type KpiCardProps,
-  type TableColumn,
 } from "@ice24/ui";
 
 import { useAccountAccess } from "../account-shell/access-provider";
@@ -24,7 +23,7 @@ import { ServiceState } from "../../components/system-state/service-state";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
 import { Unassigned } from "../shared/unassigned";
-import { MachinesAttention } from "./attention";
+import { MachinesAttention, AttendLabel, SummaryLink } from "./attention";
 import type { MaintenanceTask } from "./maintenance-tasks";
 import { machineColumns } from "../machines/machine-columns";
 import {
@@ -62,53 +61,46 @@ const PRIORITIES: Record<string, string> = {
   high: "Alta",
   critical: "Crítica",
 };
-const TASK_COLUMNS: readonly TableColumn<MaintenanceTask>[] = [
-  {
-    id: "activity",
-    header: "Actividad",
-    mobile: "title",
-    cell: (t) => (
-      <>
-        {t.label}
-        <span className="ids-visually-hidden">, {t.machine}</span>
-      </>
-    ),
-  },
-  {
-    id: "kind",
-    header: "Tipo y responsable",
-    cell: (t) => (
-      <>
-        {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}
-        <span className="summary-task__assignee">{t.assignee ?? <Unassigned />}</span>
-      </>
-    ),
-  },
-  { id: "machine", header: "Máquina", cell: (t) => t.machine },
-  { id: "branch", header: "Sucursal", cell: (t) => t.branch },
-  {
-    id: "priority",
-    header: "Prioridad",
-    cell: (t) => (
-      <StatusTag
-        tone={t.priority === "critical" ? "danger" : t.priority === "high" ? "warning" : "info"}
-      >
-        {t.priority === "medium" ? "Media" : (PRIORITIES[t.priority ?? ""] ?? "Sin prioridad")}
-      </StatusTag>
-    ),
-  },
-  {
-    id: "date",
-    header: "Fecha",
-    cell: (t) =>
-      t.dueAt
-        ? new Intl.DateTimeFormat("es-MX", {
-            dateStyle: "medium",
-            timeZone: "America/Mexico_City",
-          }).format(new Date(t.dueAt))
-        : "Sin fecha",
-  },
-];
+
+function TaskList({ tasks }: { tasks: readonly MaintenanceTask[] }) {
+  return (
+    <ul className="summary-tasks" aria-label="Tareas por atender">
+      {tasks.map((t) => (
+        <li key={t.id}>
+          <a className="summary-task" id={rowLinkId(t.id)} data-row-link href={t.href}>
+            <Icon name={t.kind === "order" ? "tool" : "list"} />
+            <span>
+              <span className="ids-visually-hidden">
+                {t.kind === "order" ? "Orden de trabajo" : "Actividad programada"}:{" "}
+              </span>
+              <strong>{t.label}</strong>
+              <span>
+                {t.machine} · {t.branch} · {t.assignee ?? <Unassigned />}
+              </span>
+            </span>
+            <span className="summary-task__due">
+              <StatusTag
+                tone={
+                  t.priority === "critical" ? "danger" : t.priority === "high" ? "warning" : "info"
+                }
+              >
+                {t.priority === "medium"
+                  ? "Media"
+                  : (PRIORITIES[t.priority ?? ""] ?? "Sin prioridad")}
+              </StatusTag>
+              {t.dueAt
+                ? new Intl.DateTimeFormat("es-MX", {
+                    dateStyle: "medium",
+                    timeZone: "America/Mexico_City",
+                  }).format(new Date(t.dueAt))
+                : "Sin fecha"}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 export function SummaryScreen({
   data,
   userName,
@@ -172,6 +164,7 @@ export function SummaryScreen({
 
   const total = machines?.length;
   const branches = new Set(machines?.map((m) => m.branch_id)).size;
+  const overdue = data.activityTotals?.overdue;
   const counts = operationalCounts(
     machines,
     data.tickets.data,
@@ -271,7 +264,7 @@ export function SummaryScreen({
     },
     {
       label: "Nueva lectura sanitaria",
-      icon: "drop",
+      icon: "edit",
       href: "/sanitario/bitacora",
       allowed: writable && canRegister && Boolean(machines?.length),
     },
@@ -325,7 +318,6 @@ export function SummaryScreen({
     >
       <header className="summary-hero">
         <div className="summary-heading">
-          <Icon name="home" />
           <div>
             <p className="summary-date">Inicio · {date}</p>
             <h1>{firstName ? "Hola, " + firstName : "Resumen"}</h1>
@@ -395,7 +387,9 @@ export function SummaryScreen({
                               <span>{notification.title}</span>
                             </span>
                             <span className="summary-priority">Urgente</span>
-                            <b>Atender</b>
+                            <span className="summary-attend">
+                              <AttendLabel />
+                            </span>
                           </summary>
                           <AlertCard
                             as="article"
@@ -463,9 +457,7 @@ export function SummaryScreen({
           <div className="summary-heading">
             <Icon name="machine" />
             <h2 id="summary-machines">Tus máquinas</h2>
-            <ButtonLink variant="tertiary" href="/machines">
-              Ver todas
-            </ButtonLink>
+            <SummaryLink href="/machines">Ver todas</SummaryLink>
           </div>
           {!machines ? (
             <p>Sin datos</p>
@@ -508,19 +500,8 @@ export function SummaryScreen({
             />
           ) : (
             <>
-              <Table
-                caption="Tareas por atender"
-                captionHidden
-                density="compact"
-                columns={TASK_COLUMNS}
-                rows={maintenanceTasks}
-                getRowId={(t) => t.id}
-                getRowLabel={(t) => t.label}
-                getRowHref={(t) => t.href}
-              />
-              <ButtonLink icon="list" variant="tertiary" href={tasksHref}>
-                Ver todas las tareas
-              </ButtonLink>
+              <TaskList tasks={maintenanceTasks} />
+              <SummaryLink href={tasksHref}>Ver todas las tareas</SummaryLink>
             </>
           )}
         </Card>
@@ -533,11 +514,7 @@ export function SummaryScreen({
             icon="machine"
             padding="flush"
             className="summary-screen__machines"
-            actions={
-              <ButtonLink icon="list" href="/machines" variant="tertiary" size="sm">
-                Ver todas
-              </ButtonLink>
-            }
+            actions={<SummaryLink href="/machines">Ver todas</SummaryLink>}
             footer={
               machines && machines.length > 0
                 ? `Mostrando ${Math.min(QUICK_VIEW_ROWS, machines.length)} de ${total} · ${branches} ${branches === 1 ? "sucursal" : "sucursales"}`
@@ -595,16 +572,16 @@ export function SummaryScreen({
                 title="Actividades programadas para los próximos 7 días"
                 variant="columns"
                 summary={
-                  counts.next && counts.overdue
-                    ? `${counts.next.length} programadas en 7 días y ${counts.overdue.length} vencidas por atender`
+                  counts.next && overdue != null
+                    ? `${counts.next.length} programadas en 7 días y ${overdue} vencidas por atender`
                     : "No fue posible consultar los mantenimientos"
                 }
                 items={
-                  counts.next && counts.overdue
+                  counts.next && overdue != null
                     ? [
                         {
                           label: "Vencidas",
-                          value: counts.overdue.length,
+                          value: overdue,
                           tone: "danger",
                           highlighted: true,
                         },

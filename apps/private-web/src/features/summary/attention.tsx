@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import type { MachineAttention } from "@ice24/contracts";
-import { ButtonLink, Icon, StatusTag } from "@ice24/ui";
+import { Icon, StatusTag } from "@ice24/ui";
 import { ServiceState } from "../../components/system-state/service-state";
 import { SECTION_PARAM } from "../machines/detail-model";
 import { withOrigin } from "../navigation/deep-links";
@@ -43,6 +43,22 @@ export function attentionCauses(row: MachineAttention): string[] {
   ];
 }
 
+export function AttendLabel() {
+  return (
+    <>
+      Atender
+      <Icon name="chevron-right" size={16} />
+    </>
+  );
+}
+export function SummaryLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="summary-link" href={href}>
+      {children}
+      <Icon name="chevron-right" size={16} />
+    </a>
+  );
+}
 function Group({
   title,
   tone,
@@ -83,18 +99,19 @@ function Group({
                   ))}
               </div>
               <span className="summary-priority">{tone === "danger" ? "Urgente" : "Próxima"}</span>
-              <ButtonLink
+              <a
+                className="summary-attend"
                 id={rowLinkId(row.id)}
                 data-row-link
-                variant="tertiary"
-                size="sm"
+
                 href={withOrigin(
                   `/machines/${row.id}${row.overdue || row.upcoming ? `?${SECTION_PARAM}=frequencies` : ""}`,
                   expanded ? "/summary?pendientes=todos" : "/summary",
                 )}
               >
-                Atender<span className="ids-visually-hidden"> {row.name}</span>
-              </ButtonLink>
+                <AttendLabel />
+                <span className="ids-visually-hidden"> {row.name}</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -162,13 +179,9 @@ export function MachinesAttention({
         />
       </div>
       {(expanded || count > 0) && (
-        <ButtonLink
-          variant="tertiary"
-          size="sm"
-          href={expanded ? "/summary" : "/summary?pendientes=todos"}
-        >
+        <SummaryLink href={expanded ? "/summary" : "/summary?pendientes=todos"}>
           {expanded ? "Volver a Resumen" : "Ver pendientes"}
-        </ButtonLink>
+        </SummaryLink>
       )}
     </section>
   );
