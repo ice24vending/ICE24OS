@@ -4,6 +4,7 @@ import {
   Button,
   Checkbox,
   Dialog,
+  Panel,
   FilterTextField,
   SegmentedControl,
   EmptyState,
@@ -13,6 +14,9 @@ import {
 } from "@ice24/ui";
 import type { StatusTone } from "@ice24/ui";
 
+import { TransferDetail } from "./transfer-detail";
+import { focusPanelRow } from "../navigation/return-focus-panel";
+
 export interface TransferRow {
   id: string;
   row_version: number;
@@ -20,6 +24,7 @@ export interface TransferRow {
   status?: string;
   machine_id?: string;
   created_at?: string;
+  executed_at?: string | null;
   data?: Record<string, unknown>;
 }
 
@@ -45,17 +50,29 @@ const active = (row: TransferRow) => row.status === "pending" || row.status === 
  */
 export function TransfersTable({
   rows,
+  contextId,
   machineNames,
   canCancel,
   hasMfa,
   cancel,
 }: {
   rows: TransferRow[];
+  contextId: string;
   machineNames: ReadonlyMap<string, string>;
   canCancel: boolean;
   hasMfa: boolean;
   cancel: (row: TransferRow, reason: string, key: string) => Promise<unknown>;
 }) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (!toolbar.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setCompact(entry.contentRect.width < 920);
+    });
+    observer.observe(toolbar.current);
+    return () => observer.disconnect();
+  }, []);
   const [search, setSearch] = useState(() => window.location.search);
   useEffect(() => {
     const restore = () => setSearch(window.location.search);
@@ -83,18 +100,32 @@ export function TransfersTable({
           text?.toLocaleLowerCase("es").includes(term),
         )),
   );
+  const folio = params.get("transferencia");
+  const selected = rows.find((row) => row.folio === folio);
+  const previous = useRef(folio);
+  useEffect(() => {
+    if (folio === null && previous.current !== null)
+      focusPanelRow("envio-" + previous.current, "transfer-search");
+    previous.current = folio;
+  }, [folio, history]);
   const [target, setTarget] = useState<TransferRow>();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const key = useRef("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!target || pending) return;
+    if (!target || pending || !hasMfa || !canCancel || target.status !== "pending") return;
     const reason = String(new FormData(event.currentTarget).get("reason") ?? "").trim();
     setPending(true);
     setMessage("");
     try {
       await cancel(target, reason, key.current);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("transferencia");
+      url.searchParams.set("envios", "historial");
+      window.history.replaceState(null, "", url);
+      previous.current = target.folio ?? null;
+      setSearch(url.search);
       setTarget(undefined);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No fue posible cancelar.");
@@ -102,9 +133,33 @@ export function TransfersTable({
       setPending(false);
     }
   }
+  function cancelButton(row: TransferRow) {
+    return (
+      canCancel &&
+      row.status === "pending" && (
+        <Button
+          variant="secondary"
+          icon="close"
+          disabled={!hasMfa}
+          aria-label={`Cancelar transferencia ${row.folio ?? ""}`}
+          onClick={() => {
+            key.current = crypto.randomUUID();
+            setMessage("");
+            setTarget(row);
+          }}
+        >
+          Cancelar
+        </Button>
+      )
+    );
+  }
+  function status(row: TransferRow) {
+    const [tone, label] = STATES[row.status ?? ""] ?? ["nodata", "Sin estado"];
+    return <StatusTag tone={tone}>{label}</StatusTag>;
+  }
   return (
     <>
-      <div className="transfer-tools">
+      <div ref={toolbar} className="transfer-tools">
         <SegmentedControl
           label="Transferencias enviadas por tu cuenta"
           options={[
@@ -115,6 +170,7 @@ export function TransfersTable({
           onChange={(value) => update("envios", value, true)}
         />
         <FilterTextField
+          id="transfer-search"
           label="Buscar por folio o máquina"
           type="search"
           value={query}
@@ -127,11 +183,32 @@ export function TransfersTable({
         </p>
       )}
       <Table
+        view={compact ? "bloques" : undefined}
         caption="Transferencias enviadas"
         captionHidden
         rows={visible}
         getRowId={(row) => row.id}
-        getRowLabel={(row) => row.folio ?? row.id}
+        getRowLabel={(row) => row.folio ?? "Transferencia"}
+        getRowLinkId={(row) => "envio-" + row.folio}
+        rowLinkLabel="Ver detalle"
+        getRowHref={(row) => {
+          const next = new URLSearchParams(search);
+          next.set("pestana", "transferencias");
+          next.set("transferencia", row.folio ?? "");
+          return "/account?" + next;
+        }}
+        onRowLinkClick={(row, event) => {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          )
+            return;
+          event.preventDefault();
+          update("transferencia", row.folio ?? "", true);
+        }}
         defaultSort={{ columnId: "created", direction: "descending" }}
         empty={
           <EmptyState
@@ -169,10 +246,7 @@ export function TransfersTable({
           {
             id: "status",
             header: "Estado",
-            cell: (row) => {
-              const [tone, label] = STATES[row.status ?? ""] ?? ["nodata", "Sin estado"];
-              return <StatusTag tone={tone}>{label}</StatusTag>;
-            },
+            cell: status,
             sortValue: (row) => STATES[row.status ?? ""]?.[1],
           },
           {
@@ -193,27 +267,29 @@ export function TransfersTable({
             cell: nextAction,
           },
         ]}
-        rowActions={
-          canCancel
-            ? (row) =>
-                row.status === "pending" && (
-                  <Button
-                    variant="secondary"
-                    icon="close"
-                    disabled={!hasMfa}
-                    aria-label={`Cancelar transferencia ${row.folio ?? ""}`}
-                    onClick={() => {
-                      key.current = crypto.randomUUID();
-                      setMessage("");
-                      setTarget(row);
-                    }}
-                  >
-                    Cancelar
-                  </Button>
-                )
-            : undefined
-        }
+        rowActions={canCancel && !history ? cancelButton : undefined}
       />
+      {folio !== null && !target && (
+        <Panel
+          mode="tarea"
+          open
+          title={selected ? "Transferencia " + selected.folio : "No encontrada"}
+          closeLabel="Cerrar detalle"
+          onClose={() => update("transferencia", "")}
+          footer={selected && cancelButton(selected)}
+        >
+          {selected && (
+            <TransferDetail
+              key={selected.id}
+              row={selected}
+              machine={machineNames.get(selected.machine_id ?? "")}
+              contextId={contextId}
+              state={status(selected)}
+              action={nextAction(selected)}
+            />
+          )}
+        </Panel>
+      )}
       <Dialog
         open={Boolean(target)}
         onClose={() => !pending && setTarget(undefined)}

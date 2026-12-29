@@ -536,7 +536,7 @@ export function EquipmentWorkspace({
       throw new Error((result as { message: string }).message);
     }
     if (!path.startsWith("equipment-files")) {
-      setLoading(true);
+      if (!path.startsWith("machine-transfers/")) setLoading(true);
       await load();
     }
     return result;
@@ -712,6 +712,7 @@ export function EquipmentWorkspace({
             )
           ) : tab === "transfers" && !access?.canAdmin ? (
             <TransfersTable
+              contextId={contextId}
               rows={rows as TransferRow[]}
               machineNames={machineNames}
               canCancel={!disabled}

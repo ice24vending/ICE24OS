@@ -785,3 +785,25 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+
+.transfer-detail {
+  overflow-wrap: anywhere;
+}
+.transfer-detail dl,
+.transfer-events {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+.transfer-detail dt {
+  font-weight: 600;
+}
+.transfer-detail dd {
+  margin: 0;
+}
+.transfer-events {
+  padding-inline-start: var(--space-5);
+}
+.transfer-events p {
+  margin: 0;
+}
