@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TransfersTable, type TransferRow } from "./transfers-table";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/account?pestana=transferencias");
+});
 
 const rows: TransferRow[] = (
   [
@@ -29,16 +32,33 @@ const names = new Map([
 ]);
 
 describe("TransfersTable (UXD-08)", () => {
-  it("lists every state in words, the machine and the reason", () => {
+  it("lists every state, machine and next action across both views", async () => {
     render(<TransfersTable rows={rows} machineNames={names} canCancel hasMfa cancel={vi.fn()} />);
     const table = screen.getByRole("table", { name: "Transferencias enviadas" });
-    for (const text of ["Pendiente", "Aprobada", "Ejecutada", "Rechazada", "Cancelada"])
+    for (const text of [
+      "Pendiente",
+      "Aprobada",
+      "Espera la aprobación de ICE24",
+      "Espera la ejecución de ICE24",
+    ])
       expect(within(table).getByText(text)).toBeTruthy();
-    expect(within(table).getByText("Ya no pertenece a la cuenta")).toBeTruthy();
-    expect(within(table).getAllByText("Expendedora Centro · PN-001")).toHaveLength(2);
+    expect(within(table).getByText("Expendedora Centro · PN-001")).toBeTruthy();
+    expect(screen.getByLabelText("En curso (2)")).toBeTruthy();
+    expect(screen.queryByText("Motivo 1")).toBeNull();
     // «Cancelar» only on the pending transfer.
     expect(screen.getAllByRole("button", { name: /^Cancelar transferencia/ })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Cancelar transferencia TRF-PN-0001" })).toBeTruthy();
+    await userEvent.click(screen.getByLabelText("Historial (3)"));
+    for (const text of [
+      "Ejecutada",
+      "Rechazada",
+      "Cancelada",
+      "Ya no pertenece a la cuenta",
+      "Expendedora Centro · PN-001",
+    ])
+      expect(within(table).getByText(text)).toBeTruthy();
+    expect(within(table).getAllByText("Sin acciones pendientes")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /Cancelar/ })).toBeNull();
   });
 
   it("keeps «Cancelar» disabled without the second factor and absent without permission", () => {
@@ -75,6 +95,6 @@ describe("TransfersTable (UXD-08)", () => {
 
   it("says when there are no transfers", () => {
     render(<TransfersTable rows={[]} machineNames={names} canCancel hasMfa cancel={vi.fn()} />);
-    expect(screen.getByText("Sin transferencias")).toBeTruthy();
+    expect(screen.getByText("Sin transferencias en curso")).toBeTruthy();
   });
 });

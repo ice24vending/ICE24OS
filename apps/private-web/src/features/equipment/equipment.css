@@ -773,3 +773,15 @@
     gap: var(--space-3);
   }
 }
+
+.transfer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.transfer-tools > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

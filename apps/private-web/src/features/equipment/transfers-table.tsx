@@ -1,6 +1,16 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
-import { Button, Checkbox, Dialog, EmptyState, StatusTag, Table, TextArea } from "@ice24/ui";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  FilterTextField,
+  SegmentedControl,
+  EmptyState,
+  StatusTag,
+  Table,
+  TextArea,
+} from "@ice24/ui";
 import type { StatusTone } from "@ice24/ui";
 
 export interface TransferRow {
@@ -21,6 +31,14 @@ const STATES: Record<string, [StatusTone, string]> = {
   cancelled: ["nodata", "Cancelada"],
 };
 
+export function nextAction(row: TransferRow) {
+  if (row.status === "pending") return "Espera la aprobación de ICE24";
+  if (row.status === "approved") return "Espera la ejecución de ICE24";
+  return "Sin acciones pendientes";
+}
+
+const active = (row: TransferRow) => row.status === "pending" || row.status === "approved";
+
 /**
  * Transfers sent by the account (UXD-08). «Cancelar» keeps the previous rules: only pending
  * transfers, only for whoever may manage equipment, and it needs the second factor.
@@ -38,6 +56,33 @@ export function TransfersTable({
   hasMfa: boolean;
   cancel: (row: TransferRow, reason: string, key: string) => Promise<unknown>;
 }) {
+  const [search, setSearch] = useState(() => window.location.search);
+  useEffect(() => {
+    const restore = () => setSearch(window.location.search);
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function update(name: string, value: string, push = false) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+    if (push) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
+    setSearch(url.search);
+  }
+  const params = new URLSearchParams(search);
+  const history = params.get("envios") === "historial";
+  const query = params.get("buscarEnvio") ?? "";
+  const term = query.trim().toLocaleLowerCase("es");
+  const count = rows.filter(active).length;
+  const visible = rows.filter(
+    (row) =>
+      active(row) !== history &&
+      (!term ||
+        [row.folio, machineNames.get(row.machine_id ?? "")].some((text) =>
+          text?.toLocaleLowerCase("es").includes(term),
+        )),
+  );
   const [target, setTarget] = useState<TransferRow>();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -59,17 +104,47 @@ export function TransfersTable({
   }
   return (
     <>
+      <div className="transfer-tools">
+        <SegmentedControl
+          label="Transferencias enviadas por tu cuenta"
+          options={[
+            { value: "curso", label: `En curso (${count})` },
+            { value: "historial", label: `Historial (${rows.length - count})` },
+          ]}
+          value={history ? "historial" : "curso"}
+          onChange={(value) => update("envios", value, true)}
+        />
+        <FilterTextField
+          label="Buscar por folio o máquina"
+          type="search"
+          value={query}
+          onValueChange={(value) => update("buscarEnvio", value)}
+        />
+      </div>
+      {rows.length >= 200 && (
+        <p>
+          Se muestran las 200 transferencias más recientes. La búsqueda se limita a estos envíos.
+        </p>
+      )}
       <Table
         caption="Transferencias enviadas"
         captionHidden
-        rows={rows}
+        rows={visible}
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.folio ?? row.id}
         defaultSort={{ columnId: "created", direction: "descending" }}
         empty={
           <EmptyState
-            title="Sin transferencias"
-            description="Cuando solicites transferir una máquina a otra cuenta, aparecerá aquí con su estado."
+            title={
+              term ? "Sin resultados" : history ? "Sin historial" : "Sin transferencias en curso"
+            }
+            description={
+              term
+                ? "Prueba con otro folio o nombre de máquina."
+                : history
+                  ? "Aquí aparecerán las transferencias ejecutadas, rechazadas o canceladas."
+                  : "Aquí aparecerán las solicitudes pendientes o aprobadas."
+            }
           />
         }
         columns={[
@@ -85,6 +160,11 @@ export function TransfersTable({
             id: "machine",
             header: "Máquina",
             cell: (row) => machineNames.get(row.machine_id ?? "") ?? "Ya no pertenece a la cuenta",
+          },
+          {
+            id: "destination",
+            header: "Destino",
+            cell: () => "Otra cuenta",
           },
           {
             id: "status",
@@ -108,10 +188,9 @@ export function TransfersTable({
             sortValue: (row) => row.created_at,
           },
           {
-            id: "reason",
-            header: "Motivo",
-            priority: "low",
-            cell: (row) => String(row.data?.reason ?? ""),
+            id: "action",
+            header: "Siguiente acción",
+            cell: nextAction,
           },
         ]}
         rowActions={
