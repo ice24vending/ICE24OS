@@ -51,6 +51,7 @@ import {
 export interface CatalogRow {
   id: string;
   kind?: string;
+  status?: string;
   code?: string;
   scope?: "OFFICIAL" | "ACCOUNT";
   data?: Record<string, unknown>;
@@ -192,11 +193,13 @@ function ComponentHistory({ history }: { history: MachineComponentConfig[] }) {
 function ComponentDetail({
   row,
   history,
+  installations,
   activity,
   onClose,
 }: {
   row: MachineComponentConfig;
   history: MachineComponents["history"];
+  installations: NonNullable<MachineComponents["installations"]>;
   activity: OwnActivity | undefined;
   onClose: () => void;
 }) {
@@ -215,6 +218,27 @@ function ComponentDetail({
           {activity.checklist.length} pasos
         </p>
       )}
+      {installations.length > 0 && (
+        <div className="config-history">
+          <h3>Instalaciones en órdenes</h3>
+          <ol>
+            {installations.map((movement) => (
+              <li key={movement.id}>
+                {movement.action === "review"
+                  ? "Instalado en la orden "
+                  : `Instalación revertida por ${{ correct: "corrección", reopen: "reapertura", cancel: "cancelación" }[movement.action]} de la orden `}
+                <a href={`/maintenance/work-orders/${movement.orderId}`}>{movement.folio}</a>
+                {" · "}
+                {movement.action === "review"
+                  ? recordDate(movement.installedOn)
+                  : formatDate(movement.createdAt)}
+                {" · Lote "}
+                {movement.lot || "Sin dato"}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <ComponentHistory
         history={history.filter((entry) => entry.componentCatalogId === row.componentCatalogId)}
       />
@@ -229,11 +253,13 @@ function ComponentDetail({
  */
 export function MachineComponentsPanel({
   machineId,
+  modelId,
   client,
   mode,
   canCreateOwn,
 }: {
   machineId: string;
+  modelId?: string | null | undefined;
   client: EquipmentClient;
   mode: ConfigurationMode;
   canCreateOwn: boolean;
@@ -269,7 +295,17 @@ export function MachineComponentsPanel({
   }
   const rows = [...components.current, ...previous.values()];
   const detail = rows.find((row) => row.componentCatalogId === detailId);
-  const available = catalog.filter((row) => row.kind === "component" && !configured.has(row.id));
+  const available = catalog.filter((row) => {
+    const compatible = row.data?.compatibleModelIds;
+    return (
+      row.kind === "component" &&
+      (!row.status || row.status === "active") &&
+      !configured.has(row.id) &&
+      (!Array.isArray(compatible) ||
+        !compatible.length ||
+        (!!modelId && compatible.includes(modelId)))
+    );
+  });
   const transition =
     (row: MachineComponentConfig, action: "activate" | "deactivate") =>
     async (form: FormData, key: string): Promise<ActionResult> => {
@@ -339,7 +375,7 @@ export function MachineComponentsPanel({
               )}
               {available.length === 0 && (
                 <p className="config-hint">
-                  Todos los componentes del catálogo ya están en la máquina.
+                  No hay otros componentes compatibles disponibles para esta máquina.
                 </p>
               )}
             </ActionForm>
@@ -506,7 +542,11 @@ export function MachineComponentsPanel({
                 const family = COMPONENT_ICONS[row.component.iconKey ?? "generic"];
                 return (
                   <span className="component-family">
-                    <Icon name={family.icon} />
+                    <span
+                      className={`component-family-icon component-family-icon--${row.component.iconKey ?? "generic"}`}
+                    >
+                      <Icon name={family.icon} />
+                    </span>
                     {family.label}
                   </span>
                 );
@@ -595,6 +635,9 @@ export function MachineComponentsPanel({
         <ComponentDetail
           row={detail}
           history={components.history}
+          installations={(components.installations ?? []).filter(
+            (entry) => entry.componentCatalogId === detail.componentCatalogId,
+          )}
           activity={detail.component ? activityOf(byId.get(detail.componentCatalogId)) : undefined}
           onClose={() => setDetailId(undefined)}
         />

@@ -47,7 +47,7 @@ export async function downloadOrder(
   attempt ??= { key: crypto.randomUUID(), deviceId, version: order.rowVersion };
   localStorage.setItem(attemptKey, JSON.stringify(attempt));
   const form = new FormData();
-  form.set("data", JSON.stringify({ deviceId: attempt.deviceId }));
+  form.set("data", JSON.stringify({ deviceId: attempt.deviceId, includePartCatalog: true }));
   form.set("key", attempt.key);
   form.set("version", String(attempt.version));
   form.set("csrfToken", options.csrfToken);

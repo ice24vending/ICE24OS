@@ -14,6 +14,8 @@ import {
   PreconditionFailedException,
 } from "@nestjs/common";
 import type { PoolClient } from "pg";
+import { authorize } from "@ice24/authorization";
+import { WORK_ORDER_SCOPE_SQL } from "@ice24/database";
 import { catalogMetadata } from "./catalog-metadata.js";
 import type { SecurityRequest } from "../../common/security/security-request.js";
 import {
@@ -24,7 +26,7 @@ import {
   type RecordRow,
 } from "./equipment.database.js";
 
-interface ConfigRow {
+export interface ConfigRow {
   id: string;
   machine_id: string;
   component_catalog_id: string;
@@ -49,7 +51,7 @@ interface ListedRow extends ConfigRow {
 
 const LISTED = `select c.*,e.code,e.data,e.scope,e.status as catalog_status,e.account_id as catalog_account_id
   from equipment.machine_component_configs c join equipment.catalog_entries e on e.id=c.component_catalog_id`;
-const dateOnly = (value: string | Date | null) =>
+export const dateOnly = (value: string | Date | null) =>
   value == null
     ? null
     : typeof value === "string"
@@ -102,7 +104,7 @@ async function ownedSince(client: PoolClient, machineId: string): Promise<Date> 
   return new Date(row.valid_from);
 }
 
-async function event(
+export async function componentEvent(
   client: PoolClient,
   op: Operation,
   accountId: string,
@@ -143,7 +145,39 @@ export async function listMachineComponents(
       [machineId],
     )
   ).rows.map((row) => toConfig(row, op.accountId, since));
-  return { machineId, current: rows.filter((row) => row.validTo === null), history: rows };
+  const canRead = authorize(op.subject, {
+    accountId: op.accountId,
+    permission: "maintenance.orders-read",
+    classification: "CONFIDENTIAL",
+    operation: "READ",
+  }).allowed;
+  const installations = canRead
+    ? (
+        await client.query<NonNullable<MachineComponents["installations"]>[number]>(
+          `select i.id, i.component_catalog_id as "componentCatalogId", i.order_id as "orderId", w.folio,
+      i.lot, i.action, i.installed_on::text as "installedOn",
+      to_char(i.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "createdAt"
+     from maintenance.component_installation_movements i
+     join maintenance.work_orders w on w.id=i.order_id and w.account_id=i.account_id
+     where ${WORK_ORDER_SCOPE_SQL} and i.machine_id=$5 and i.created_at >= $6
+     order by i.created_at desc,i.line_number`,
+          [
+            op.accountId,
+            op.subject.accountWide,
+            [...op.subject.branchIds],
+            [...op.subject.machineIds],
+            machineId,
+            since,
+          ],
+        )
+      ).rows
+    : [];
+  return {
+    machineId,
+    current: rows.filter((row) => row.validTo === null),
+    history: rows,
+    installations,
+  };
 }
 
 /** Activation (F4-08/F4-10): the template's default components, in the same transaction. */
@@ -160,7 +194,7 @@ export async function preloadTemplateComponents(
     select $1,unnest($2::uuid[]),'TEMPLATE_DEFAULT','active',now(),$3,$4`,
     [machine.id, ids, op.userId, reason],
   );
-  await event(
+  await componentEvent(
     client,
     op,
     machine.account_id,
@@ -198,7 +232,7 @@ export async function closeForeignCustomComponents(
     )
   ).rows;
   if (closed.length > 0)
-    await event(
+    await componentEvent(
       client,
       op,
       fromAccountId,
@@ -208,6 +242,57 @@ export async function closeForeignCustomComponents(
       { componentCatalogIds: closed.map((row) => row.component_catalog_id) },
       null,
     );
+}
+
+export function componentOrigin(
+  component: RecordRow,
+  definition: Record<string, unknown>,
+): MachineComponentOrigin {
+  const defaults = Array.isArray(definition.components) ? definition.components : [];
+  return component.scope === "ACCOUNT"
+    ? "ACCOUNT_CUSTOM"
+    : defaults.includes(component.id)
+      ? "TEMPLATE_DEFAULT"
+      : "TEMPLATE_OPTIONAL";
+}
+export async function insertComponent(
+  client: PoolClient,
+  op: Operation,
+  machineId: string,
+  componentId: string,
+  origin: MachineComponentOrigin,
+  status: "active" | "inactive",
+  options: {
+    reason: string;
+    time?: string;
+    version?: number;
+    model?: string | null;
+    installedOn?: string | null;
+    warrantyUntil?: string | null;
+  },
+): Promise<ConfigRow> {
+  const result = await client.query<ConfigRow>(
+    `insert into equipment.machine_component_configs
+        (machine_id,component_catalog_id,origin,status,valid_from,actor_id,reason,row_version,model,installed_on,warranty_until)
+      values($1,$2,$3,$4,coalesce($5::timestamptz,clock_timestamp()),$6,$7,
+        coalesce($8,(select coalesce(max(row_version),0)+1 from equipment.machine_component_configs
+          where machine_id=$1 and component_catalog_id=$2)),$9,$10,$11)
+      returning *`,
+    [
+      machineId,
+      componentId,
+      origin,
+      status,
+      options.time ?? null,
+      op.userId,
+      options.reason,
+      options.version ?? null,
+      options.model ?? null,
+      options.installedOn ?? null,
+      options.warrantyUntil ?? null,
+    ],
+  );
+  return result.rows[0]!;
 }
 
 @Injectable()
@@ -239,7 +324,7 @@ export class MachineComponentsStore {
           "update equipment.machine_component_configs set valid_to=$2 where id=$1",
           [before.id, time],
         );
-        const row = await this.insert(
+        const row = await insertComponent(
           client,
           op,
           machineId,
@@ -255,7 +340,7 @@ export class MachineComponentsStore {
             warrantyUntil: input.warrantyUntil,
           },
         );
-        await event(
+        await componentEvent(
           client,
           op,
           machine.account_id,
@@ -304,19 +389,11 @@ export class MachineComponentsStore {
           "select definition from equipment.template_versions where id=$1",
           [machine.template_id],
         );
-        const defaults = Array.isArray(template.definition.components)
-          ? template.definition.components
-          : [];
-        const origin: MachineComponentOrigin =
-          (component as RecordRow & { scope: string }).scope === "ACCOUNT"
-            ? "ACCOUNT_CUSTOM"
-            : defaults.includes(component.id)
-              ? "TEMPLATE_DEFAULT"
-              : "TEMPLATE_OPTIONAL";
-        const row = await this.insert(client, op, machine.id, component.id, origin, "active", {
+        const origin = componentOrigin(component, template.definition);
+        const row = await insertComponent(client, op, machine.id, component.id, origin, "active", {
           reason: input.reason,
         });
-        await event(
+        await componentEvent(
           client,
           op,
           machine.account_id,
@@ -374,15 +451,23 @@ export class MachineComponentsStore {
           "update equipment.machine_component_configs set valid_to=$2 where id=$1",
           [before.id, time],
         );
-        const row = await this.insert(client, op, machine.id, componentId, before.origin, status, {
-          reason: input.reason,
-          time,
-          version: Number(before.row_version) + 1,
-          model: before.model,
-          installedOn: dateOnly(before.installed_on),
-          warrantyUntil: dateOnly(before.warranty_until),
-        });
-        await event(
+        const row = await insertComponent(
+          client,
+          op,
+          machine.id,
+          componentId,
+          before.origin,
+          status,
+          {
+            reason: input.reason,
+            time,
+            version: Number(before.row_version) + 1,
+            model: before.model,
+            installedOn: dateOnly(before.installed_on),
+            warrantyUntil: dateOnly(before.warranty_until),
+          },
+        );
+        await componentEvent(
           client,
           op,
           machine.account_id,
@@ -403,46 +488,6 @@ export class MachineComponentsStore {
     if (machine.operational_status === "retired")
       throw new ConflictException("Retired machines cannot be changed");
     return machine;
-  }
-
-  private async insert(
-    client: PoolClient,
-    op: Operation,
-    machineId: string,
-    componentId: string,
-    origin: MachineComponentOrigin,
-    status: "active" | "inactive",
-    options: {
-      reason: string;
-      time?: string;
-      version?: number;
-      model?: string | null;
-      installedOn?: string | null;
-      warrantyUntil?: string | null;
-    },
-  ): Promise<ConfigRow> {
-    const result = await client.query<ConfigRow>(
-      `insert into equipment.machine_component_configs
-        (machine_id,component_catalog_id,origin,status,valid_from,actor_id,reason,row_version,model,installed_on,warranty_until)
-      values($1,$2,$3,$4,coalesce($5::timestamptz,clock_timestamp()),$6,$7,
-        coalesce($8,(select coalesce(max(row_version),0)+1 from equipment.machine_component_configs
-          where machine_id=$1 and component_catalog_id=$2)),$9,$10,$11)
-      returning *`,
-      [
-        machineId,
-        componentId,
-        origin,
-        status,
-        options.time ?? null,
-        op.userId,
-        options.reason,
-        options.version ?? null,
-        options.model ?? null,
-        options.installedOn ?? null,
-        options.warrantyUntil ?? null,
-      ],
-    );
-    return result.rows[0]!;
   }
 
   private async dto(

@@ -46,6 +46,19 @@ afterEach(() => {
 const loaded = () =>
   waitFor(() => expect(screen.getByRole("main").getAttribute("data-page-ready")).toBe("true"));
 describe("tickets list", () => {
+  it("combines a folio search with priority and drops the old cursor", async () => {
+    mock.query = "priority=critical&cursor=10000000-0000-4000-8000-000000000001";
+    render(<TicketsListScreen {...props} />);
+    await loaded();
+    const search = screen.getByRole("searchbox", { name: "Buscar por folio" });
+    fireEvent.change(search, { target: { value: "tkt-000001" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    const next = new URL(mock.replace.mock.lastCall![0], "https://ice24.invalid");
+    expect(Object.fromEntries(next.searchParams)).toEqual({
+      priority: "critical",
+      folio: "tkt-000001",
+    });
+  });
   it.each(["owner", "admin"] as const)(
     "matches the four scoped links with their complete lists for %s",
     async (persona) => {

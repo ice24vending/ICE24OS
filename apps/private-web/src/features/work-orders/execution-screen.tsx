@@ -2,6 +2,7 @@
 import { LiveRegion, PageWidth } from "@ice24/ui";
 import { useCallback, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  Banner,
   Button,
   Breadcrumbs,
   Icon,
@@ -22,6 +23,7 @@ import { useAccountAccess } from "../account-shell/access-provider";
 import { useUnsavedChanges } from "../context/unsaved-changes";
 import { request, toFailure } from "../../components/system-state/failure";
 import { useRestoreFocus } from "../../components/use-restore-focus";
+import { ExecutionParts } from "./execution-parts";
 import { ExecutionSignature, type SignatureFile } from "./execution-signature";
 import { DictationButton, DictationNotice } from "./dictation";
 import { EvidencePhoto } from "./evidence-photo";
@@ -83,7 +85,7 @@ function describeValue(
       value.parts
         .map(
           (part) =>
-            `${part.name}: ${part.quantity} ${part.unit}${part.lot ? ` · Lote ${part.lot}` : ""}`,
+            `${part.name}: ${part.quantity} ${part.unit}${part.lot ? ` · Lote ${part.lot}` : ""}${part.installed ? " · Se instaló en el equipo" : ""}`,
         )
         .join("; ") || "Sin refacciones"
     );
@@ -147,6 +149,7 @@ export function ExecutionScreen({
   backLink?: ReactNode;
   local?: {
     blocked: boolean;
+    blockedReason?: string;
     onChange: (data: WorkOrderExecution) => void;
     onClose: (data: WorkOrderExecution) => Promise<void>;
     onReview: () => void;
@@ -248,6 +251,65 @@ export function ExecutionScreen({
     if (local) local.onChange(currentData.current);
     setDirty(!local);
   };
+  const notice = (() => {
+    if (!access.canWrite) return ["La cuenta está en modo lectura.", "Cuenta en modo lectura."];
+    if (done) return;
+    if (local?.blocked)
+      return [local.blockedReason ?? "Este borrador no se puede editar.", "Borrador bloqueado."];
+    if (!local && !access.online)
+      return ["Usa la orden descargada para editar sin conexión.", "Sin conexión."];
+    if (order.state === "cancelled")
+      return ["Esta orden está anulada. Puedes consultar su ejecución.", "Orden anulada."];
+    if (!authorized) {
+      if (["scheduled", "upcoming", "overdue"].includes(order.state)) {
+        const start = detail.canStart
+          ? " Vuelve a la orden y pulsa Iniciar orden."
+          : access.userId && access.userId !== order.assigneeId
+            ? " Está asignada a otra persona."
+            : "";
+        return [`Esta orden aún no se ha iniciado.${start}`, "Orden sin iniciar."];
+      }
+      if (mode !== "review" && order.state !== "in_progress")
+        return ["Esta orden ya está cerrada. Puedes consultar su ejecución.", "Orden cerrada."];
+      if (mode === "review" && order.state === "in_progress")
+        return [
+          "La orden sigue en ejecución. Podrás revisarla después del cierre.",
+          "Orden sin cerrar.",
+        ];
+      if (mode !== "review" && access.userId && access.userId !== order.assigneeId)
+        return [
+          "Esta orden está asignada a otra persona. Sólo el técnico responsable puede editarla.",
+          "Orden asignada a otra persona.",
+        ];
+      return [
+        "Puedes consultar la ejecución. No tienes permiso para modificarla.",
+        "Sin permiso para editar.",
+      ];
+    }
+    if (mode === "close")
+      return [
+        "Estás comprobando el cierre. Vuelve a la ejecución para editar los datos.",
+        "Vista de cierre. Datos de sólo lectura.",
+      ];
+    if (!editing)
+      return [
+        detail.canReview && order.state !== "corrected"
+          ? "Para editar la ejecución, elige «Corregir con una nueva versión»."
+          : "La ejecución se muestra en modo de consulta durante la revisión.",
+        "Ejecución de sólo lectura durante la revisión.",
+      ];
+    return undefined;
+  })();
+  const approved = detail.reviews.some(
+    (r) => r.action === "review" && r.revisionId === detail.revisions[0]?.id,
+  );
+  const pending =
+    data.parts.some((p) => p.installed) &&
+    (done && mode === "review"
+      ? reviewAction === "correct" || (reviewAction === "request_correction" && !approved)
+      : !approved) &&
+    order.state !== "cancelled" &&
+    !(mode === "review" && order.state === "in_progress");
   const canDictate = editing && !blocked;
   const dictation = (field: (typeof textFields)[number]["key"] | "followup") =>
     canDictate && (
@@ -429,17 +491,19 @@ export function ExecutionScreen({
       {!local && mode === "execute" && (
         <DownloadOrder order={order} contextId={contextId} csrfToken={csrfToken} />
       )}
-      <LiveRegion id="execution-readonly" role="status">
-        {!authorized ? (
-          <> Puedes consultar la ejecución. No tienes autorización para modificarla. </>
-        ) : null}
-      </LiveRegion>
-      <LiveRegion role="status">
-        {!access.canWrite ? <> La cuenta está en modo lectura. </> : null}
-      </LiveRegion>
+      {notice && (
+        <Banner tone="readonly" role="status">
+          {notice[0]}
+        </Banner>
+      )}
       <LiveRegion role="status" ref={feedback} tabIndex={-1} data-announcement="execution-action">
         {message}
       </LiveRegion>
+      {pending && (
+        <p role="status">
+          <strong>Instalación pendiente de revisión</strong>
+        </p>
+      )}
       {mode === "review" && authorized && access.canWrite && (
         <section className="execution-panel">
           <h2>Acción de revisión</h2>
@@ -481,11 +545,7 @@ export function ExecutionScreen({
           </label>
         </section>
       )}
-      <fieldset
-        disabled={!editing || blocked}
-        className="execution-panel"
-        aria-describedby={!authorized ? "execution-readonly" : undefined}
-      >
+      <fieldset disabled={!editing || blocked} className="execution-panel">
         <legend>Registro de ejecución</legend>
         {canDictate && <DictationNotice />}
         <GuidedExecutionSection
@@ -639,54 +699,14 @@ export function ExecutionScreen({
           definition={order.definition}
           onChange={update}
         ></GuidedExecutionSection>
-        <section>
-          <h2>Refacciones utilizadas</h2>
-          {data.parts.map((part, index) => (
-            <div className="execution-part" key={index}>
-              {(["code", "name", "quantity", "unit", "lot"] as const).map((key, i) => (
-                <label key={key}>
-                  {["Código", "Nombre", "Cantidad", "Unidad", "Lote"][i]}
-                  <input
-                    type={key === "quantity" ? "number" : "text"}
-                    min={key === "quantity" ? 0.001 : undefined}
-                    step="any"
-                    value={part[key]}
-                    onChange={(e) =>
-                      update({
-                        parts: data.parts.map((p, n) =>
-                          n === index
-                            ? {
-                                ...p,
-                                [key]: key === "quantity" ? Number(e.target.value) : e.target.value,
-                              }
-                            : p,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-              ))}
-              <Button
-                icon="close"
-                variant="tertiary"
-                onClick={() => update({ parts: data.parts.filter((_, i) => i !== index) })}
-              >
-                Quitar refacción
-              </Button>
-            </div>
-          ))}
-          <Button
-            variant="secondary"
-            icon="plus"
-            onClick={() =>
-              update({
-                parts: [...data.parts, { code: "", name: "", quantity: 1, unit: "pieza", lot: "" }],
-              })
-            }
-          >
-            Agregar refacción
-          </Button>
-        </section>
+        <ExecutionParts
+          parts={data.parts}
+          catalog={detail.partCatalog}
+          onChange={(parts) => update({ parts })}
+          note={notice?.[1]}
+          disabled={!editing || blocked}
+          offline={!!local}
+        />
         <section id="evidence">
           <h2>Evidencia</h2>
           {photos.map((requirement) => (
@@ -863,6 +883,7 @@ export function ExecutionScreen({
         </section>
       )}
       <div className="execution-action-bar">
+        {notice && <p className="execution-help">{notice[1]}</p>}
         <p id="execution-blocking" aria-live="polite">
           {assessment.missing.length ? (
             <a href="#execution-missing">

@@ -27,6 +27,37 @@ type State = {
 };
 const runtime = globalThis as typeof globalThis & { ice24DemoMachineDetails?: Map<string, State> };
 const sessions = (runtime.ice24DemoMachineDetails ??= new Map<string, State>());
+function detailKey(request: DemoRequest, id: string) {
+  return `${request.state.csrf}:${request.account.id}:${id}:${request.state.scenario ?? "normal"}`;
+}
+
+export function demoPartCatalog(request: DemoRequest, machineId: string) {
+  const machine = request.machines.find((row) => row.id === machineId);
+  if (!machine) return [];
+  const components =
+    sessions.get(detailKey(request, machineId))?.components ??
+    equipmentComponents(request, machine);
+  const current = new Set(
+    components.current
+      .filter((row) => row.status === "active")
+      .map((row) => row.componentCatalogId),
+  );
+  return equipmentCatalog(request)
+    .filter(
+      (entry) =>
+        entry.kind === "component" &&
+        (!entry.data.compatibleModelIds?.length ||
+          entry.data.compatibleModelIds.includes(machine.modelId)),
+    )
+    .map((entry) => ({
+      id: entry.id,
+      scope: entry.scope,
+      name: entry.data.name,
+      code: entry.code,
+      onMachine: current.has(entry.id),
+    }));
+}
+
 export function machineDetailFixture(
   request: DemoRequest,
   id: string,
@@ -122,7 +153,7 @@ export function demoMachineDetailResponse(
     request.subject.assuranceLevel !== "aal2"
   )
     return fail(403, "FORBIDDEN", "Verifica tu segundo factor.");
-  const key = `${request.state.csrf}:${request.account.id}:${fixture.id}:${request.state.scenario ?? "normal"}`;
+  const key = detailKey(request, fixture.id);
   let state = sessions.get(key);
   if (!state) {
     if (sessions.size >= 200) sessions.delete(sessions.keys().next().value!);
@@ -241,7 +272,7 @@ export function demoMachineDetailResponse(
       return fail(409, "CONFLICT", "No se puede agregar el componente.");
     if (
       entry.data.compatibleModelIds?.length &&
-      !entry.data.compatibleModelIds.includes(fixture.model_id)
+      (!fixture.model_id || !entry.data.compatibleModelIds.includes(fixture.model_id))
     )
       return fail(409, "CONFLICT", "El componente no es compatible con este modelo.");
     const row: MachineComponents["current"][number] = {

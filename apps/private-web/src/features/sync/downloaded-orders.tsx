@@ -13,7 +13,8 @@ import {
 } from "./offline-scope";
 import { verifyOfflineAccess, PURGED_EVENT } from "./lifecycle";
 
-export function DownloadedOrders() {
+type DownloadFilters = Partial<Record<"folio" | "state" | "machineId" | "assigneeId", string>>;
+export function DownloadedOrders({ filters }: { filters?: DownloadFilters }) {
   const [items, setItems] = useState<OfflineOrderPackage[]>([]);
   const [expiredCount, setExpiredCount] = useState<number>();
   const [message, setMessage] = useState("Consultando descargas de este dispositivo…");
@@ -134,17 +135,33 @@ export function DownloadedOrders() {
       channel?.close();
     };
   }, []);
-  return <DownloadedOrdersList items={items} message={message} expiredCount={expiredCount} />;
+  return (
+    <DownloadedOrdersList
+      items={items}
+      message={message}
+      expiredCount={expiredCount}
+      filters={filters}
+    />
+  );
 }
 export function DownloadedOrdersList({
   items,
   message,
   expiredCount,
+  filters,
 }: {
+  filters?: DownloadFilters | undefined;
   items: OfflineOrderPackage[];
   message: string;
   expiredCount?: number | undefined;
 }) {
+  const visible = items.filter(
+    ({ order }) =>
+      (!filters?.folio || order.folio.toLowerCase().includes(filters.folio.toLowerCase())) &&
+      (!filters?.state || order.state === filters.state) &&
+      (!filters?.machineId || order.machineId === filters.machineId) &&
+      (!filters?.assigneeId || order.assigneeId === filters.assigneeId),
+  );
   const date = (value: string | number) =>
     new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(
       new Date(value),
@@ -163,9 +180,15 @@ export function DownloadedOrdersList({
       <LiveRegion role="status">
         {items.length > 0 ? <> Tus órdenes descargadas siguen disponibles. </> : null}
       </LiveRegion>
-      <LiveRegion>{message}</LiveRegion>
+      <LiveRegion>
+        {visible.length === items.length
+          ? message
+          : visible.length
+            ? `${visible.length} órdenes descargadas con estos filtros.`
+            : "No hay órdenes descargadas con estos filtros."}
+      </LiveRegion>
       <small role="note">{OFFLINE_TAB_NOTICE}</small>
-      {items.map((p) => (
+      {visible.map((p) => (
         <Card key={p.order.id} title={`${p.order.folio} · ${p.order.machineCode}`}>
           <p>
             Estado:{" "}

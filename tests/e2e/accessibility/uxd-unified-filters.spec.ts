@@ -180,7 +180,9 @@ for (const width of [360, 768, 1280, 1920]) {
       );
       await expect(active(page)).toHaveCount(0);
       await expect(
-        width < 768 ? toggle(page) : page.getByRole("combobox", { name: "Estado", exact: true }),
+        width < 768
+          ? toggle(page)
+          : page.getByRole("searchbox", { name: "Buscar por folio", exact: true }),
       ).toBeFocused();
       await expect(page.getByRole("radio", { name: "Tarjetas", exact: true })).toBeChecked();
     });
@@ -272,7 +274,7 @@ for (const width of [360, 768, 1280, 1920]) {
       await expect(
         width < 768
           ? toggle(page)
-          : page.getByRole("combobox", { name: "Alcance de órdenes", exact: true }),
+          : page.getByRole("searchbox", { name: "Buscar por folio", exact: true }),
       ).toBeFocused();
       await expect(page.getByRole("radio", { name: "Tablero", exact: true })).toBeChecked();
     });

@@ -234,7 +234,10 @@ export function equipmentCatalog(request: DemoRequest) {
           ? {
               iconKey: component.iconKey,
               description: "Ejemplo ficticio para revisar la captura del catálogo.",
-              compatibleModelIds: DEMO_MODELS.map((model) => model.id),
+              compatibleModelIds:
+                component.code === "CONDENSADOR"
+                  ? [demoIds.model(3)]
+                  : DEMO_MODELS.map((model) => model.id),
             }
           : {}),
       },
@@ -324,6 +327,8 @@ export function equipmentComponents(request: DemoRequest, machine: DemoMachine):
       warrantyUntil: null,
     },
   ];
+  const installed = machine.id === demoIds.machine(1) && request.state.maintenance !== "empty";
+  if (installed) current[2]!.installedOn = "2026-11-03";
   const previous = {
     ...current[1]!,
     id: demoIds.component(index * 10 + 4),
@@ -337,6 +342,21 @@ export function equipmentComponents(request: DemoRequest, machine: DemoMachine):
     machineId: machine.id,
     current,
     history: [current[0]!, previous, current[1]!, current[2]!],
+    installations:
+      installed && request.can("maintenance.orders-read")
+        ? [
+            {
+              id: demoIds.audit(2001),
+              orderId: demoIds.job(2004),
+              folio: "OT-000005",
+              componentCatalogId: own.id,
+              lot: "UV-26-04",
+              installedOn: "2026-11-03",
+              createdAt: "2026-11-03T19:00:00.000Z",
+              action: "review",
+            },
+          ]
+        : [],
   };
 }
 

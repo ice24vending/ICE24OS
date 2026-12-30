@@ -1,4 +1,6 @@
 import {
+  usedPartsQuerySchema,
+  usedPartsPageSchema,
   workOrderDetailSchema,
   workOrderOptionsSchema,
   workOrderPageSchema,
@@ -8,6 +10,7 @@ import {
   type WorkOrder,
 } from "@ice24/contracts";
 import { evaluateWorkOrderTransition, workOrderTransitions } from "@ice24/domain";
+import { demoPartCatalog } from "./machine-detail";
 import { isOperationScenario, operationOrders } from "./summary-fixtures";
 import type { DemoRequest } from "./api";
 import { demoIds, demoUserId } from "./fixtures";
@@ -97,6 +100,35 @@ export function demoWorkOrders(request: DemoRequest): WorkOrder[] {
         order,
     );
 }
+function demoUsedParts(request: DemoRequest, order: WorkOrder) {
+  if (request.state.maintenance === "empty") return [];
+  if (order.folio === "OT-000005" && order.state === "completed")
+    return [
+      {
+        code: "UV_40W",
+        name: "Lámpara ultravioleta de 40 W",
+        quantity: 1,
+        unit: "pieza",
+        lot: "UV-26-04",
+        componentCatalogId: demoIds.catalog(request.account.key === "polar" ? 102 : 202),
+        installed: true,
+      },
+      { code: "CINTA", name: "Cinta de sellado", quantity: 2, unit: "m", lot: "C-240" },
+    ];
+  if (["OT-000006", "OT-000026"].includes(order.folio) && order.state === "with_observations")
+    return [
+      {
+        code: "FILTRO_AGUA",
+        name: "Filtro de agua",
+        quantity: 1,
+        unit: "pieza",
+        lot: "FA-2605",
+        componentCatalogId: demoIds.catalog(4),
+        installed: true,
+      },
+    ];
+  return [];
+}
 export function demoWorkOrdersResponse(
   request: DemoRequest,
   route: string,
@@ -106,6 +138,52 @@ export function demoWorkOrdersResponse(
     Response.json(data, { status, headers: { "cache-control": "no-store" } });
   if (!request.can("maintenance.orders-read")) return json({}, 403);
   const orders = demoWorkOrders(request);
+  if (route === "work-orders/parts") {
+    const q = usedPartsQuerySchema.parse(Object.fromEntries(params));
+    const rows = orders.flatMap((order) =>
+      demoUsedParts(request, order).map((part, i) => ({
+        orderId: order.id,
+        folio: order.folio,
+        machineId: order.machineId,
+        machineCode: order.machineCode,
+        branchId: order.branchId,
+        branchName:
+          request.account.branches.find((branch) => branch.id === order.branchId)?.name ??
+          "Sucursal",
+        date: order.createdAt.slice(0, 10),
+        line: i + 1,
+        part,
+        installed: order.state === "completed" && !!part.installed,
+      })),
+    );
+    const items = rows.filter(
+      (item) =>
+        (!q.q ||
+          [item.part.name, item.part.code, item.folio].some((v) =>
+            v.toLowerCase().includes(q.q!.toLowerCase()),
+          )) &&
+        (!q.date || item.date === q.date) &&
+        (!q.machineId || item.machineId === q.machineId) &&
+        (!q.branchId || item.branchId === q.branchId) &&
+        (!q.installed || item.installed),
+    );
+    return json(
+      usedPartsPageSchema.parse({
+        items: items.slice((q.page - 1) * 50, q.page * 50),
+        hasMore: items.length > q.page * 50,
+        machines: [
+          ...new Map(
+            rows.map((r) => [r.machineId, { id: r.machineId, label: r.machineCode }]),
+          ).values(),
+        ],
+        branches: [
+          ...new Map(
+            rows.map((r) => [r.branchId, { id: r.branchId, label: r.branchName }]),
+          ).values(),
+        ],
+      }),
+    );
+  }
   if (route.startsWith("work-orders/options/")) {
     if (!request.can("maintenance.orders-assign")) return json({}, 403);
     const [, , sourceType, sourceId] = route.split("/");
@@ -151,6 +229,7 @@ export function demoWorkOrdersResponse(
         : orders
             .filter(
               (o) =>
+                (!q.folio || o.folio.toLowerCase().includes(q.folio.toLowerCase())) &&
                 (!q.state || q.state === o.state) &&
                 (!q.machineId || q.machineId === o.machineId) &&
                 (!q.assigneeId || q.assigneeId === o.assigneeId) &&
@@ -204,6 +283,7 @@ export function demoWorkOrdersResponse(
     );
     return json(
       workOrderExecutionDetailSchema.parse({
+        partCatalog: demoPartCatalog(request, order.machineId),
         revisions: drafts
           ? drafts.revisions
           : !synchronized &&
@@ -229,7 +309,7 @@ export function demoWorkOrdersResponse(
                     activitiesPerformed: sanitary
                       ? sanitation.definition.name
                       : "Se reemplazó el filtro",
-                    parts: [],
+                    parts: demoUsedParts(request, order),
                     tests: sanitary
                       ? "Inspección visual final"
                       : "Caudal y temperatura verificados",
@@ -281,6 +361,10 @@ export function demoWorkOrdersResponse(
         reviews: reviewed ? [review] : [],
         missing: [],
         outOfRange: [],
+        canStart:
+          request.authorize("maintenance.orders-execute", "WRITE").allowed &&
+          request.subject.userId === order.assigneeId &&
+          workOrderTransitions.some((t) => t.from === order.state && t.action === "start"),
         canExecute:
           request.authorize("maintenance.orders-execute", "WRITE").allowed &&
           request.subject.userId === order.assigneeId &&
@@ -329,6 +413,8 @@ export function demoWorkOrdersResponse(
     });
   return json(
     workOrderDetailSchema.parse({
+      installationPending:
+        !reviewed && demoUsedParts(request, order).some((part) => part.installed),
       order,
       actions,
       offlineLease: demoOfflinePackages.get(demoOfflineKey(request, order.id))?.lease ?? null,
