@@ -570,8 +570,8 @@ export function equipmentTransfers(request: DemoRequest) {
   // UXD-08: one per state. Only the first two are open, so machine records keep their notices;
   // the executed one names a machine that already left the account.
   const history = [
-    [machines[0]!.id, "pending", -2, "Reubicación propuesta por ajuste de capacidad"],
-    [machines[1]!.id, "approved", -9, "Transferencia aprobada para ampliar el servicio"],
+    [machines[0]!.id, "pending", -3, "Reubicación propuesta por ajuste de capacidad"],
+    [machines[1]!.id, "approved", -9, "Ampliar el servicio"],
     [
       demoIds.machine(90 + accountIndex(request)),
       "executed",

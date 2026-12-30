@@ -316,7 +316,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   requests: "Valida documentos y envía a revisión las solicitudes de alta de equipo.",
   account: "Consulta los datos de la cuenta y los módulos contratados.",
   users: "Invita personas y consulta su rol, alcance y último acceso.",
-  transfers: "Consulta y cancela las transferencias de máquinas enviadas.",
+  transfers: "Consulta los envíos de tu cuenta y cancela solicitudes pendientes.",
   configuration: "Define los componentes y las frecuencias de mantenimiento de cada modelo.",
 };
 const SECTION_TABS: Record<WorkspaceSection, readonly string[]> = {
@@ -536,7 +536,7 @@ export function EquipmentWorkspace({
       throw new Error((result as { message: string }).message);
     }
     if (!path.startsWith("equipment-files")) {
-      setLoading(true);
+      if (!path.startsWith("machine-transfers/")) setLoading(true);
       await load();
     }
     return result;
@@ -712,6 +712,7 @@ export function EquipmentWorkspace({
             )
           ) : tab === "transfers" && !access?.canAdmin ? (
             <TransfersTable
+              contextId={contextId}
               rows={rows as TransferRow[]}
               machineNames={machineNames}
               canCancel={!disabled}

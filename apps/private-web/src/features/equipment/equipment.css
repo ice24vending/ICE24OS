@@ -817,3 +817,56 @@
     gap: var(--space-3);
   }
 }
+
+.transfer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.transfer-tools > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+/* The shell spaces form labels; here both controls share one line and one height. */
+.equipment-shell .transfer-tools label {
+  margin: 0;
+}
+.transfer-tools .ids-field {
+  flex: 0 1 22rem;
+  gap: var(--space-1);
+}
+.equipment-shell .transfer-tools input[type="search"] {
+  min-block-size: calc(
+    var(--size-touch-target) + 2 * var(--space-1) + 2 * var(--size-border-default)
+  );
+}
+
+.transfer-detail {
+  overflow-wrap: anywhere;
+}
+.transfer-detail dl,
+.transfer-events {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+.transfer-detail dt {
+  font-weight: 600;
+}
+.transfer-detail dd {
+  margin: 0;
+}
+.transfer-events {
+  padding-inline-start: var(--space-5);
+}
+.transfer-events p {
+  margin: 0;
+}
+
+@media (width >= 48rem) {
+  .transfer-table:not(.ids-table--blocks) .ids-table__table :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+}

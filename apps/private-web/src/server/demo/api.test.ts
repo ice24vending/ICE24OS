@@ -149,8 +149,14 @@ describe("UXD-10 audit demo", () => {
     const second = auditPageSchema.parse(
       (await call(`audit-events?limit=10&cursor=${first.page.nextCursor}`, state())).body,
     );
-    expect(second.page.hasMore).toBe(false);
-    expect(new Set([...first.items, ...second.items].map((event) => event.id)).size).toBe(17);
+    expect(second.page.hasMore).toBe(true);
+    const third = auditPageSchema.parse(
+      (await call(`audit-events?limit=10&cursor=${second.page.nextCursor}`, state())).body,
+    );
+    expect(third.page.hasMore).toBe(false);
+    expect(
+      new Set([...first.items, ...second.items, ...third.items].map((event) => event.id)).size,
+    ).toBe(27);
     expect(new Set(first.items.map((event) => event.operation)).size).toBeGreaterThan(5);
     expect(
       auditPageSchema.parse((await call("audit-events?from=2027-01-01T00:00:00Z", state())).body)
@@ -956,4 +962,42 @@ describe("demo alert center (UXD-05)", () => {
     // Like the API, another recipient's alert is simply not found.
     expect((await call(`notifications/${demoIds.notification(999)}`, state())).status).toBe(404);
   });
+});
+
+it("cancels once per demo session and records the reason", async () => {
+  const session = state({ csrf: "t".repeat(32) });
+  const path = "machine-transfers/" + demoIds.transfer(10) + "/cancel";
+  const request = {
+    method: "POST",
+    headers: { "if-match": "1", "idempotency-key": "cancel-demo" },
+    body: JSON.stringify({ reason: "Se conserva el equipo", confirmation: true }),
+  };
+  expect((await call(path, state({ mode: "READ_ONLY" }), request)).status).toBe(403);
+  expect((await call(path, state({ persona: "readonly" }), request)).status).toBe(403);
+  expect((await call(path, session, request)).status).toBe(200);
+  expect((await call(path, session, request)).status).toBe(200);
+  expect(
+    (
+      await call(path, session, {
+        ...request,
+        headers: { ...request.headers, "idempotency-key": "retry" },
+      })
+    ).status,
+  ).toBe(412);
+  const page = auditPageSchema.parse(
+    (await call("audit-events?entityId=" + demoIds.transfer(10), session)).body,
+  );
+  expect(page.items.map((item) => item.operation)).toEqual([
+    "TRANSFER_CANCELLED",
+    "TRANSFER_REQUESTED",
+  ]);
+  expect(page.items[0]?.reason).toBe("Se conserva el equipo");
+  expect((await call("machine-transfers", session)).body).toMatchObject(
+    expect.arrayContaining([
+      expect.objectContaining({ folio: "TRF-PN-0001", status: "cancelled", row_version: 2 }),
+    ]),
+  );
+  expect((await call("machine-transfers", state())).body).toMatchObject(
+    expect.arrayContaining([expect.objectContaining({ folio: "TRF-PN-0001", status: "pending" })]),
+  );
 });

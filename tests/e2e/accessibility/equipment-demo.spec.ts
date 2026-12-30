@@ -160,10 +160,14 @@ for (const width of [375, 1440])
       await accessible(page);
       await page.getByRole("button", { name: "Transferencias", exact: true }).click();
       const transfers = page.getByRole("table", { name: "Transferencias enviadas" });
-      await expect(transfers.getByRole("row").filter({ hasText: "TRF-" })).toHaveCount(5);
-      for (const state of ["Pendiente", "Aprobada", "Ejecutada", "Rechazada", "Cancelada"])
-        await expect(transfers).toContainText(state);
+      await expect(transfers.getByRole("row").filter({ hasText: "TRF-" })).toHaveCount(2);
+      for (const state of ["Pendiente", "Aprobada"]) await expect(transfers).toContainText(state);
       await expect(page.getByRole("button", { name: /^Cancelar transferencia/ })).toHaveCount(1);
+      await accessible(page);
+      await page.getByLabel("Historial (3)").click();
+      await expect(transfers.getByRole("row").filter({ hasText: "TRF-" })).toHaveCount(3);
+      for (const state of ["Ejecutada", "Rechazada", "Cancelada"])
+        await expect(transfers).toContainText(state);
       await accessible(page);
       await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
       await expect(
@@ -238,7 +242,15 @@ for (const width of [375, 1440])
           .getByRole("table", { name: "Transferencias enviadas" })
           .getByRole("row")
           .filter({ hasText: "TRF-" }),
-      ).toHaveCount(5);
+      ).toHaveCount(2);
+      await expect(page.getByRole("button", { name: /Cancelar/ })).toHaveCount(0);
+      await page.getByLabel("Historial (3)").click();
+      await expect(
+        page
+          .getByRole("table", { name: "Transferencias enviadas" })
+          .getByRole("row")
+          .filter({ hasText: "TRF-" }),
+      ).toHaveCount(3);
       await expect(page.getByRole("button", { name: /Cancelar/ })).toHaveCount(0);
       await accessible(page);
     });

@@ -1,3 +1,4 @@
+import { cancelDemoTransfer, transferEvents, transferRows } from "./transfers";
 import { demoAdministrationResponse } from "./administration";
 import { demoCatalogResponse } from "./catalog";
 import { authorize, canDelegateRole, type AuthorizationDecision } from "@ice24/authorization";
@@ -63,7 +64,6 @@ import {
   equipmentModelFrequencies,
   equipmentSchedules,
   equipmentModules,
-  equipmentTransfers,
 } from "./equipment";
 
 /**
@@ -562,6 +562,7 @@ export function auditEvents(request: DemoRequest) {
     n: number,
     hours: number,
     input: {
+      occurredAt?: string;
       actor: DemoPersonaKey | "SYSTEM" | "STRIPE";
       entityType: string;
       operation: string;
@@ -575,7 +576,7 @@ export function auditEvents(request: DemoRequest) {
       entityId?: string;
     },
   ) => {
-    const occurredAt = at(now, 0, hours);
+    const occurredAt = input.occurredAt ?? at(now, 0, hours);
     const user = input.actor !== "SYSTEM" && input.actor !== "STRIPE";
     return {
       id: demoIds.audit((account.key === "polar" ? 0 : 100) + n),
@@ -762,6 +763,9 @@ export function auditEvents(request: DemoRequest) {
       machineId: last.id,
       branchId: last.branchId,
     }),
+    ...transferEvents(request).map(({ n, ...change }) =>
+      event(n, 0, { ...change, entityType: "EquipmentResource", origin: "WEB" }),
+    ),
     event(17, -720, {
       actor: "STRIPE",
       entityType: "Subscription",
@@ -1234,7 +1238,7 @@ const GET_ROUTES: readonly [RegExp, Handler][] = [
   ],
   [/^catalogs$/, read("equipment.read", equipmentCatalog)],
   [/^equipment-requests$/, read("equipment.read", () => [])],
-  [/^machine-transfers$/, accountRead(equipmentTransfers)],
+  [/^machine-transfers$/, accountRead(transferRows)],
   [
     /^account-modules$/,
     (r) =>
@@ -1420,6 +1424,19 @@ export async function demoApiResponse(
   ) {
     const result = demoFieldExecution(request, route, init);
     if (result) return result;
+  }
+  const cancellation = /^machine-transfers\/([0-9a-f-]{36})\/cancel$/.exec(route);
+  if (method === "POST" && cancellation) {
+    const refused = denied(request.authorize("equipment.manage", "WRITE"), now);
+    if (refused) return refused;
+    if (!request.subject.accountWide || request.subject.assuranceLevel !== "aal2")
+      return failure(403, "FORBIDDEN", "Forbidden", now);
+    const result = cancelDemoTransfer(request, cancellation[1]!, init);
+    if (result === "missing") return failure(404, "NOT_FOUND", "Not found", now);
+    if (result === "invalid") return failure(400, "VALIDATION_FAILED", "Invalid cancellation", now);
+    if (result === "version") return failure(412, "PRECONDITION_FAILED", "Version changed", now);
+    if (result === "conflict") return failure(409, "CONFLICT", "Invalid transfer state", now);
+    return json(result);
   }
   if (method !== "GET") return write(request, route, init.body);
   if (route === "tickets" || route.startsWith("tickets/"))
