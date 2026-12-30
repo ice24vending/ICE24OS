@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isDemoModeEnabled } from "./src/server/demo/mode";
 
 /**
  * Origin of private object storage, allowed only in connect-src so the browser can PUT to a
@@ -15,12 +16,16 @@ function storageOrigin(raw = process.env.ICE24_STORAGE_ORIGIN ?? process.env.SUP
     return "";
   }
 }
-const connectSrc = ["'self'", storageOrigin()].filter(Boolean).join(" ");
+const branchMaps = isDemoModeEnabled() || process.env.ICE24_BRANCH_MAPS === "1";
+const connectSrc = ["'self'", storageOrigin(), branchMaps && "https://tiles.openfreemap.org"]
+  .filter(Boolean)
+  .join(" ");
 // `next dev` only: React rebuilds server error stacks with eval; without it every page logs an
 // issue and Next pins its badge over the demo panel. Builds never get it (Next CSP guide).
 const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
 
 const nextConfig: NextConfig = {
+  env: { ICE24_BRANCH_MAPS_ENABLED: branchMaps ? "1" : "0" },
   // Isolate the field-test dev server from a developer's running .next/dev instance.
   ...(process.env.ICE24_FIELD_TEST === "1" && process.env.NODE_ENV !== "production"
     ? { distDir: ".next-field-test" }

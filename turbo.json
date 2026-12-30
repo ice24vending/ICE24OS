@@ -4,7 +4,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["ICE24_STORAGE_ORIGIN", "SUPABASE_URL", "NEXT_PUBLIC_ICE24_OFFLINE_SHELL"],
+      "env": [
+        "ICE24_STORAGE_ORIGIN",
+        "SUPABASE_URL",
+        "NEXT_PUBLIC_ICE24_OFFLINE_SHELL",
+        "ICE24_BRANCH_MAPS"
+      ],
       "outputs": [
         "dist/**",
         ".next/**",

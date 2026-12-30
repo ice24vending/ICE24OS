@@ -15,6 +15,7 @@
     "@ice24/domain": "workspace:*",
     "@ice24/offline": "workspace:*",
     "@ice24/ui": "workspace:*",
+    "maplibre-gl": "6.23.1",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

@@ -1721,6 +1721,18 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
     review: "Antes del alta, comparar la mensualidad y la parte proporcional en la demo.",
     states: [
       normal,
+      {
+        id: "mapa",
+        label: "Mapa sin pin",
+        steps: [{ click: "Mostrar mapa" }],
+        readyAfterSteps: ".branch-map-tools .branches-actions",
+      },
+      {
+        id: "mapa-error",
+        label: "Mapa no disponible",
+        steps: [{ click: "Mostrar mapa" }],
+        readyAfterSteps: ".branch-map [role=alert]",
+      },
       { id: "prueba", label: "Estimación al contratar", demo: { account: "bajio" } },
       loading,
       failing,
@@ -1737,6 +1749,39 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
       "Datos visibles, máquinas, próximos mantenimientos y edición sin perder cambios ante conflicto.",
     states: [
       normal,
+      {
+        id: "mapa",
+        label: "Pin fijo",
+        steps: [{ click: "Mostrar mapa" }],
+        readyAfterSteps: ".branch-pin",
+      },
+      {
+        id: "mapa-edicion",
+        label: "Ajuste del pin",
+        steps: [
+          { click: "Editar" },
+          { click: "Mostrar mapa" },
+          { click: "Colocar pin en el centro" },
+        ],
+        readyAfterSteps: ".branch-pin",
+      },
+      {
+        id: "mapa-ampliado",
+        label: "Mapa ampliado",
+        steps: [{ click: "Mostrar mapa" }, { click: "Ampliar mapa" }],
+        readyAfterSteps: ".branch-map-dialog .branch-pin",
+      },
+      {
+        id: "mapa-edicion-ampliado",
+        label: "Mapa ampliado en edición",
+        steps: [
+          { click: "Editar" },
+          { click: "Mostrar mapa" },
+          { click: "Colocar pin en el centro" },
+          { click: "Ampliar mapa" },
+        ],
+        readyAfterSteps: ".branch-map-dialog .branch-pin",
+      },
       loading,
       failing,
       offline,
