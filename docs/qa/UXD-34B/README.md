@@ -1,6 +1,6 @@
 # UXD-34 B · Transferencias enviadas
 
-Base `0e98a248`. Se revisaron el [#125](https://github.com/ice24vending/ICE24OS/issues/125) y sus dos imágenes. Los criterios de Auditoría se documentaron en [UXD-34 A](../UXD-34/README.md).
+Base inicial `0e98a248`. Se revisaron el [#125](https://github.com/ice24vending/ICE24OS/issues/125) y sus dos imágenes. Los criterios de Auditoría se documentaron en [UXD-34 A](../UXD-34/README.md).
 
 ## Criterios y demo
 
@@ -10,6 +10,16 @@ Base `0e98a248`. Se revisaron el [#125](https://github.com/ice24vending/ICE24OS/
 - **Pendiente.** Recibidas requiere decisión de Calixto sobre autorización y datos visibles para la cuenta destino. Sin cambios de API, permisos, contratos ni migraciones. La etiqueta genérica de eventos no catalogados en la propia pantalla de Auditoría queda fuera de esta parte.
 
 ## Validación local
+
+### Con main en f0028485 y el buscador de a173eec7
+
+- El lockfile coincide con main. La instalación congelada pasó. `pnpm check` con `VITEST_MAX_WORKERS=2` pasó 1 920/1 920 pruebas en 234 archivos. El build sin caché con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329` pasó 14/14 tareas.
+- Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 283/283 en 24 archivos. Se restauraron por ruta 14 imágenes de fase 5 y seis de fase 6.
+- Comparación inicial con Playwright 1.62.1 oficial, 422/446. Pasaron 234/234 de accesibilidad y teclado y 188/212 visuales. Las 24 diferencias persistieron tras un reintento automático por caso. Todas corresponden a la alineación del buscador y el ejemplo «Ej. TRF-PN-0001 o Juárez».
+- La actualización dirigida pasó 42/42 (18 de accesibilidad y 24 visuales). Se revisaron las 24 imágenes de lista normal, cuenta en modo lectura, lista vacía, Auditor, historial y detalle a 375, 768, 1280 y 1440 px. En la captura de página completa de 375 px de la lista normal, la barra fija de la demo cubre parte del buscador, como en la referencia anterior.
+- Comparación final sin actualizar referencias en Configuración de cuenta, Transferencias y Auditoría, 446/446 sin reintentos. Pasaron 212 visuales y 234 de accesibilidad y teclado, incluidos los 10 de UXD-34B. La suite visual completa queda para CI.
+
+### Validación inicial
 
 - `pnpm check` con `VITEST_MAX_WORKERS=2` pasó 1895/1895 pruebas en 232 archivos. Build con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329` pasó 14/14 tareas. Integración completa en serie con `ICE24_BROWSER_TESTS=1`, configuración temporal y Chrome instalado pasó 265/265 en 24 archivos (847,96 s). Se restauraron por ruta [20 imágenes](restauradas.txt) de fases 5 y 6.
 - [Playwright y axe](../../../tests/e2e/accessibility/uxd-34b-transferencias.spec.ts) en [Noble 1.62.1](../phase-6/ui-quality.md) pasaron 10/10 sin reintentos a 320, 360, 375, 640 (1280 al 200 % efectivo), 768, 1280, 1440 y 1920 px. El piloto inicial detectó una expectativa incorrecta de búsqueda, desbordamiento a 1280 y esperas de carga. Se corrigieron el caso y el espacio entre columnas.
