@@ -257,6 +257,8 @@ export interface SelectProps
   readonly options: readonly SelectOption[];
   /** Native optgroups preserve the structure of larger option catalogs. */
   readonly groups?: readonly SelectOptionGroup[];
+  /** Put standalone choices such as “Other” after the named groups. */
+  readonly optionsAfterGroups?: boolean;
   /** First, empty option ("Selecciona una sucursal"). */
   readonly placeholder?: string;
 }
@@ -278,6 +280,7 @@ export function Select({
   className,
   options,
   groups = [],
+  optionsAfterGroups = false,
   placeholder,
   value,
   defaultValue,
@@ -305,6 +308,11 @@ export function Select({
       </Field>
     );
   }
+  const standalone = options.map((option) => (
+    <option key={option.value} value={option.value} disabled={option.disabled}>
+      {option.label}
+    </option>
+  ));
   return (
     <Field {...field} ids={ids}>
       <span className="ids-select">
@@ -327,11 +335,7 @@ export function Select({
               {placeholder}
             </option>
           )}
-          {options.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
+          {!optionsAfterGroups && standalone}
           {groups.map((group) => (
             <optgroup key={group.label} label={group.label}>
               {group.options.map((option) => (
@@ -341,6 +345,7 @@ export function Select({
               ))}
             </optgroup>
           ))}
+          {optionsAfterGroups && standalone}
         </select>
         <Icon name="chevron-down" className="ids-select__chevron" />
       </span>

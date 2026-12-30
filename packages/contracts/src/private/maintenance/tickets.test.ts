@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { workOrderQuerySchema } from "./work-orders.js";
 import { ticketSchema, ticketPageSchema, ticketQuerySchema } from "./tickets.js";
 const id = "70000000-0000-4000-8000-000000000384";
 describe("additive tickets contracts", () => {
@@ -27,6 +28,10 @@ describe("additive tickets contracts", () => {
       items: [ticket],
       nextCursor: null,
     });
+    for (const query of [ticketQuerySchema, workOrderQuerySchema]) {
+      expect(query.parse({ folio: "  ot-00%_ " }).folio).toBe("ot-00%_");
+      expect(query.safeParse({ folio: "x".repeat(81) }).success).toBe(false);
+    }
     expect(ticketQuerySchema.parse({ machineId: id })).toEqual({ machineId: id, limit: 50 });
   });
   it("validates filters, dates and bounded pagination", () => {

@@ -75,6 +75,7 @@ export const workOrderSchema = z.object({
   ticketPriority: ticketPrioritySchema.nullish(),
 });
 export const workOrderQuerySchema = z.object({
+  folio: z.string().trim().max(80).optional(),
   state: workOrderStateSchema.optional(),
   machineId: z.uuid().optional(),
   assigneeId: z.uuid().optional(),
@@ -97,6 +98,7 @@ export const workOrderOptionsSchema = z.object({
   activities: z.array(workOrderDefinitionSchema),
 });
 export const workOrderDetailSchema = z.object({
+  installationPending: z.boolean().optional(),
   order: workOrderSchema,
   actions: z.array(
     z.object({ action: workOrderActionSchema, allowed: z.boolean(), message: z.string() }),

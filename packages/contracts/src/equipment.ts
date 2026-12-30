@@ -620,6 +620,20 @@ export const machineComponentConfigSchema = z.strictObject({
   warrantyUntil: z.iso.date().nullable().optional(),
 });
 export const machineComponentsSchema = z.strictObject({
+  installations: z
+    .array(
+      z.strictObject({
+        id: z.uuid(),
+        componentCatalogId: z.uuid(),
+        orderId: z.uuid(),
+        folio: z.string(),
+        lot: z.string(),
+        installedOn: z.iso.date(),
+        createdAt: z.iso.datetime(),
+        action: z.enum(["review", "correct", "cancel", "reopen"]),
+      }),
+    )
+    .optional(),
   machineId: id,
   current: z.array(machineComponentConfigSchema),
   history: z.array(machineComponentConfigSchema),
@@ -812,6 +826,7 @@ export type EquipmentConfigurationAccess = z.infer<typeof equipmentConfiguration
 
 // UXD-04: validated reads for the machine detail.
 export const machineDetailSchema = z.object({
+  model_id: z.uuid().nullish(),
   id: z.string().uuid(),
   machine_code: z.string(),
   branch_id: z.string().uuid(),

@@ -65,6 +65,20 @@ export const primitiveColors = {
   "offline-200": "#A8DCDD",
   "offline-50": "#E4F6F7",
 
+  "family-filter-100": "#DCEEFB",
+  "family-lamp-800": "#5B3596",
+  "family-lamp-100": "#EDE3F9",
+  "family-condenser-800": "#00616A",
+  "family-condenser-100": "#D6F1F2",
+  "family-pump-800": "#3440A0",
+  "family-pump-100": "#E2E6FD",
+  "family-valve-800": "#8A2A6B",
+  "family-valve-100": "#FBE3F2",
+  "family-compressor-800": "#6D4527",
+  "family-compressor-100": "#F3E7DC",
+  "family-tank-800": "#4C5A14",
+  "family-tank-100": "#ECF1D3",
+
   // Translucent shades for scrims and shadows; never used for text.
   "brand-950-a60": "rgb(2 10 38 / 60%)",
   "neutral-950-a8": "rgb(16 24 32 / 8%)",

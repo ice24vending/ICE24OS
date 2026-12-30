@@ -198,6 +198,7 @@ export async function queueLocalClosure(
     deviceId: packet.lease.deviceId,
     expectedVersion: packet.order.rowVersion,
     action: "close",
+    executedAt: new Date().toISOString(),
     execution,
   };
   await saveOfflineBundle(

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  apiErrorSchema,
   workOrderCreateSchema,
   workOrderAssignmentSchema,
   workOrderTransitionSchema,
@@ -94,6 +95,25 @@ export async function POST(request: Request, context: Context) {
           "No disponible en la demostración. Conservamos los datos del formulario.",
           503,
         );
+      if (response.status === 409 && review.success && review.data.action === "review") {
+        const parsedError = apiErrorSchema.safeParse(
+          await response
+            .clone()
+            .json()
+            .catch(() => null),
+        );
+        const details = parsedError.data?.error.details;
+        if (
+          typeof details?.part === "string" &&
+          (details.componentConflict === "retired" || details.componentConflict === "incompatible")
+        )
+          return failure(
+            `La pieza «${details.part}» ${details.componentConflict === "retired" ? "está retirada" : "no es compatible con esta máquina"}. Corrige la orden antes de aprobar.`,
+            409,
+            "CONFLICT",
+            parsedError.data?.error.correlationId,
+          );
+      }
       return upstreamFailure(
         response,
         messages,
