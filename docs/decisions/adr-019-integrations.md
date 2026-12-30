@@ -22,8 +22,11 @@ Así se evita descargar el motor o contactar al proveedor cuando basta la captur
 
 La instancia pública carece de garantía de servicio. Si falla, se pueden escribir
 coordenadas o guardar la ubicación pendiente y asociar máquinas. El servicio recibe
-la IP y la zona visible, que puede revelar la ubicación de la sucursal. Otros terceros
-en la distribución, incluido Cloudflare, pueden ver la IP. No se envían la dirección
+la IP y la zona visible, que puede revelar la ubicación de la sucursal. El dominio
+`tiles.openfreemap.org` responde a través de Cloudflare, que también puede recibir
+la IP. Las respuestas incluyen encabezados para reportar errores de red (NEL)
+a Cloudflare. El aviso de privacidad debe mencionar tanto a Cloudflare como
+estos reportes. No se envían la dirección
 ni el código postal. No se solicita la ubicación del dispositivo.
 
 La demo usa datos ficticios. **Antes de usarlo con personas reales**, Dirección y

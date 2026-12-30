@@ -25,11 +25,20 @@ En PowerShell desde `apps/private-web`, ejecutar `$env:ICE24_DEMO_MODE='1'` y de
 
 ## Red y CSP
 
+`tiles.openfreemap.org` responde a través de Cloudflare, que también puede recibir la IP. Las respuestas incluyen encabezados para reportar errores de red (NEL) a Cloudflare. El aviso de privacidad debe mencionar a Cloudflare y estos reportes. Sigue pendiente la aprobación de Dirección y Legal antes de usar el mapa con personas reales.
+
 La única ampliación es `https://tiles.openfreemap.org` en `connect-src` para el estilo, los mosaicos, las fuentes y los iconos. Sin ese origen Chrome bloqueó el estilo y apareció «Reintentar». El worker se sirve desde el mismo sitio bajo la política existente. No se añadió `blob:`, evaluación dinámica ni comodines. El service worker descarta las solicitudes de otros orígenes.
 
 Fuera de la demo solo `ICE24_BRANCH_MAPS=1` al compilar habilita el botón y el permiso. El build apagado omitió el origen. En la medición inicial con Chrome y el build activo, antes del clic se descargaron **0 B del motor, su CSS y su worker**. Después se descargaron 265 495 B de JavaScript, 10 118 B de CSS y 145 270 B del worker. En total **420 883 B** de cuerpos codificados y **422 083 B** transferidos según Resource Timing. Sin contar el proveedor. Los cuatro archivos suman 1 573 474 B sin comprimir. La ampliación traslada el mismo mapa al diálogo, sin crear otro motor ni cambiar la CSP.
 
 La prueba temporal en Chrome usó el alta autenticada de la integración con estilo local y escuchó `securitypolicyviolation` desde el inicio. Abrir el mapa añadió cero violaciones. Antes del clic ya se registraba una de `script-src` por la comprobación de Zod con `Function("")`. Se mantuvo el bloqueo. Al retirar solo el origen del mapa de la respuesta de prueba, se registró además `connect-src` para Liberty.
+
+## Validación con main en f0028485
+
+- El lockfile regenerado con pnpm añade 184 líneas y elimina cero frente a main. Solo incorpora MapLibre GL JS 6.23.1 y sus dependencias. Pasó la instalación congelada.
+- `pnpm check` con `VITEST_MAX_WORKERS=2` pasó 1 926/1 926 pruebas en 235 archivos. Con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329`, ambos builds sin caché pasaron 14/14 tareas cada uno. El origen del mapa solo apareció en la CSP con `ICE24_BRANCH_MAPS=1`.
+- Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 283/283 en 24 archivos. Se restauraron por ruta 14 capturas de fase 5 y seis de fase 6.
+- Playwright 1.62.1 oficial con el proveedor interceptado, 332/332 (188 de accesibilidad y teclado y 144 visuales). La comparación final del mapa y el detalle pasó 33/33. Ninguna ejecución actualizó referencias. La suite visual completa queda para CI.
 
 ## Instrucciones y botones del mapa
 
