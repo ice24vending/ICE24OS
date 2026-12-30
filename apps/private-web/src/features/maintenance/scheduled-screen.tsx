@@ -314,7 +314,7 @@ export function ScheduledScreen({
       <ListLayout
         title={calendar ? "Calendario de mantenimiento" : "Actividades de mantenimiento"}
         operational
-        description="Totales por sucursal y máquina, en todas las fechas."
+        description="Totales por sucursal y máquina de todas las fechas."
         actions={
           <ButtonLink
             variant="tertiary"
@@ -486,9 +486,7 @@ export function ScheduledScreen({
         {!failure && !validationError && (
           <p className="maintenance-summary">
             {items.length} {items.length === 1 ? "actividad" : "actividades"}{" "}
-            {calendar
-              ? "en el calendario."
-              : "en esta página, primero las abiertas por fecha de vencimiento."}{" "}
+            {calendar ? "en el calendario." : "en esta página. Abiertas primero."}{" "}
             {activeFilters > 0 &&
               `${activeFilters} ${activeFilters === 1 ? "filtro activo" : "filtros activos"}. `}
             {filters.period === "custom"

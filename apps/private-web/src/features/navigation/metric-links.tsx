@@ -55,6 +55,15 @@ export function MetricLinks({
             item.onSelect?.();
             onSelect?.(item.id);
           }}
+          aria-label={
+            urgentId
+              ? [
+                  item.label,
+                  loading ? "…" : (item.value ?? "—"),
+                  item.current ? "Quitar filtro" : action,
+                ].join(" ")
+              : undefined
+          }
           aria-current={item.current ? "true" : undefined}
           className={urgentId ? "ids-kpi-link" : "metric-links__item"}
         >

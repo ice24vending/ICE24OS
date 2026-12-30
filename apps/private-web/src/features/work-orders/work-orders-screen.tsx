@@ -807,115 +807,120 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         </div>
       ) : props.mode === "list" ? (
         <>
-          {props.canDownloadRoute &&
-            process.env.NEXT_PUBLIC_ICE24_OFFLINE_SHELL === "1" &&
-            appliedView === "assigned" && (
-              <DownloadRoute
-                key={`${props.contextId}:${access.userId}`}
-                contextId={props.contextId}
-                csrfToken={props.csrfToken}
-              />
-            )}
-          <FilterPanel chips={filterChips} onClear={clearFilters}>
-            <form
-              className="maintenance-filters work-order-filters"
-              aria-label="Filtrar órdenes"
-              aria-busy={!ready || props.filtering}
-              onSubmit={(event) => event.preventDefault()}
-            >
-              <input type="hidden" name="vista" value={collectionView} />
-              {props.filters?.limit && (
-                <input type="hidden" name="limit" value={props.filters.limit} />
-              )}
-              <FilterTextField
-                type="search"
-                label="Buscar por folio"
-                name="folio"
-                disabled={!ready}
-                maxLength={80}
-                value={filterQuery.get("folio") ?? ""}
-                resetKey={resetFolio}
-                onValueChange={(value) => changeFilter("folio", value.trim())}
-              />
-              <Select
-                label="Alcance de órdenes"
-                disabled={!ready}
-                name="view"
-                value={appliedView}
-                onChange={(event) => changeFilter("view", event.target.value)}
-                options={[
-                  { value: "assigned", label: "Asignadas" },
-                  { value: "pending", label: "Pendientes de iniciar" },
-                  { value: "downloaded", label: "Descargadas" },
-                ]}
-              />
-              <Select
-                label="Estado"
-                disabled={!ready}
-                name="state"
-                value={filterQuery.get("state") ?? ""}
-                onChange={(event) => changeFilter("state", event.target.value)}
-                options={[
-                  { value: "", label: "Todos" },
-                  ...Object.entries(ORDER_LABELS).map(([value, label]) => ({ value, label })),
-                ]}
-              />
-              <Select
-                label="Máquina"
-                disabled={!ready}
-                name="machineId"
-                readOnly={!!props.lockedMachineId}
-                value={filterQuery.get("machineId") ?? ""}
-                onChange={(event) => changeFilter("machineId", event.target.value)}
-                options={[{ value: "", label: "Todas" }, ...machineOptions]}
-              />
-              {!props.canDownloadRoute && (
-                <MoreFilters active={filterQuery.get("assigneeId") ? 1 : 0}>
-                  {" "}
-                  <Select
-                    label="Responsable"
+          <div className="work-order-search">
+            <div className="work-order-search__fields">
+              {" "}
+              <FilterPanel chips={filterChips} onClear={clearFilters}>
+                <form
+                  className="maintenance-filters work-order-filters"
+                  aria-label="Filtrar órdenes"
+                  aria-busy={!ready || props.filtering}
+                  onSubmit={(event) => event.preventDefault()}
+                >
+                  <input type="hidden" name="vista" value={collectionView} />
+                  {props.filters?.limit && (
+                    <input type="hidden" name="limit" value={props.filters.limit} />
+                  )}
+                  <FilterTextField
+                    type="search"
+                    label="Buscar por folio"
+                    name="folio"
                     disabled={!ready}
-                    name="assigneeId"
-                    value={filterQuery.get("assigneeId") ?? ""}
-                    onChange={(event) => changeFilter("assigneeId", event.target.value)}
+                    maxLength={80}
+                    value={filterQuery.get("folio") ?? ""}
+                    resetKey={resetFolio}
+                    onValueChange={(value) => changeFilter("folio", value.trim())}
+                  />
+                  <Select
+                    label="Alcance de órdenes"
+                    disabled={!ready}
+                    name="view"
+                    value={appliedView}
+                    onChange={(event) => changeFilter("view", event.target.value)}
                     options={[
-                      { value: "", label: "Todos" },
-                      ...(filterQuery.get("assigneeId") &&
-                      !(props.items ?? []).some(
-                        (item) => item.assigneeId === filterQuery.get("assigneeId"),
-                      )
-                        ? [
-                            {
-                              value: filterQuery.get("assigneeId")!,
-                              label: "Responsable seleccionado",
-                            },
-                          ]
-                        : []),
-                      ...assigneeOptions,
+                      { value: "assigned", label: "Asignadas" },
+                      { value: "pending", label: "Pendientes de iniciar" },
+                      { value: "downloaded", label: "Descargadas" },
                     ]}
                   />
-                </MoreFilters>
+                  <Select
+                    label="Estado"
+                    disabled={!ready}
+                    name="state"
+                    value={filterQuery.get("state") ?? ""}
+                    onChange={(event) => changeFilter("state", event.target.value)}
+                    options={[
+                      { value: "", label: "Todos" },
+                      ...Object.entries(ORDER_LABELS).map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                  <Select
+                    label="Máquina"
+                    disabled={!ready}
+                    name="machineId"
+                    readOnly={!!props.lockedMachineId}
+                    value={filterQuery.get("machineId") ?? ""}
+                    onChange={(event) => changeFilter("machineId", event.target.value)}
+                    options={[{ value: "", label: "Todas" }, ...machineOptions]}
+                  />
+                  {!props.canDownloadRoute && (
+                    <MoreFilters active={filterQuery.get("assigneeId") ? 1 : 0}>
+                      {" "}
+                      <Select
+                        label="Responsable"
+                        disabled={!ready}
+                        name="assigneeId"
+                        value={filterQuery.get("assigneeId") ?? ""}
+                        onChange={(event) => changeFilter("assigneeId", event.target.value)}
+                        options={[
+                          { value: "", label: "Todos" },
+                          ...(filterQuery.get("assigneeId") &&
+                          !(props.items ?? []).some(
+                            (item) => item.assigneeId === filterQuery.get("assigneeId"),
+                          )
+                            ? [
+                                {
+                                  value: filterQuery.get("assigneeId")!,
+                                  label: "Responsable seleccionado",
+                                },
+                              ]
+                            : []),
+                          ...assigneeOptions,
+                        ]}
+                      />
+                    </MoreFilters>
+                  )}
+                </form>
+              </FilterPanel>
+              <div className="work-order-filter-summary">
+                {props.lockedMachineId && (
+                  <p>
+                    La máquina está fijada por el contexto activo; cámbiala desde el selector de
+                    contexto.
+                  </p>
+                )}
+              </div>
+              <LiveRegion className="work-order-filter-status">
+                {props.filtering ? "Actualizando órdenes…" : ""}
+              </LiveRegion>
+              {appliedView !== "downloaded" && (
+                <p role="status" className="work-order-count">
+                  Mostrando {shownCount} de {loadedItems.length}{" "}
+                  {loadedItems.length === 1 ? "orden cargada" : "órdenes cargadas"} en esta página
+                  {props.nextCursor ? "; hay más páginas." : "."}
+                </p>
               )}
-            </form>
-          </FilterPanel>
-          <div className="work-order-filter-summary">
-            {props.lockedMachineId && (
-              <p>
-                La máquina está fijada por el contexto activo; cámbiala desde el selector de
-                contexto.
-              </p>
-            )}
+            </div>{" "}
+            {props.canDownloadRoute &&
+              process.env.NEXT_PUBLIC_ICE24_OFFLINE_SHELL === "1" &&
+              appliedView === "assigned" && (
+                <DownloadRoute
+                  key={`${props.contextId}:${access.userId}`}
+                  contextId={props.contextId}
+                  csrfToken={props.csrfToken}
+                />
+              )}
           </div>
-          <LiveRegion className="work-order-filter-status">
-            {props.filtering ? "Actualizando órdenes…" : ""}
-          </LiveRegion>
-          {appliedView !== "downloaded" && (
-            <p role="status" className="work-order-count">
-              Mostrando {shownCount} de {loadedItems.length}{" "}
-              {loadedItems.length === 1 ? "orden cargada" : "órdenes cargadas"} en esta página
-              {props.nextCursor ? "; hay más páginas." : "."}
-            </p>
-          )}
           {appliedView === "downloaded" && (
             <DownloadedOrders filters={Object.fromEntries(filterQuery)} />
           )}

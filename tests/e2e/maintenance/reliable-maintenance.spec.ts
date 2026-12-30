@@ -1,3 +1,4 @@
+import { measureMaintenanceTabs } from "./measure-tabs";
 import { expect, test } from "@playwright/test";
 import {
   DEMO_COOKIE,
@@ -104,6 +105,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
       const machine = page.getByRole("combobox", { name: "Máquina", exact: true });
       await machine.fill("juarez");
       await expect(page.getByRole("option", { name: /Despachadora Juárez/ })).toBeVisible();
+      if (width < 768) await measureMaintenanceTabs(page);
       expect(await seriousViolations(page)).toEqual([]);
       await machine.press("ArrowDown");
       await machine.press("Enter");
@@ -135,6 +137,7 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
         demoUserId("technician"),
       );
       await expect(page.getByRole("option", { name: "Ana Torres", exact: true })).toHaveCount(1);
+      if (width < 768) await measureMaintenanceTabs(page);
       expect(await seriousViolations(page)).toEqual([]);
       await clear.click();
       await expect(page.locator(".maintenance-summary")).toContainText("23 actividades");

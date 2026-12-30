@@ -171,12 +171,18 @@ for (const width of [375, 1280]) {
     await page.goto("/maintenance/work-orders?view=assigned");
     const nav = page.getByRole("navigation", { name: "Mantenimiento" });
     const sync = page.getByRole("link", { name: "Centro de sincronización", exact: true });
-    const tabsBox = await nav.boundingBox(),
+    if (width >= 1200) {
+      await expect(nav).toBeHidden();
+      await expect(page.locator('.shell-sidebar a[href="/maintenance/work-orders"]')).toBeVisible();
+    } else await expect(nav).toBeVisible();
+    const tabsBox = await (
+        width >= 1200 ? page.getByRole("form", { name: "Filtrar órdenes" }) : nav
+      ).boundingBox(),
       syncBox = await sync.boundingBox();
     expect(tabsBox).not.toBeNull();
     expect(syncBox).not.toBeNull();
     // UXD-29: compact list spacing (12 px) so results start in the first screen.
-    expect(syncBox!.y - tabsBox!.y - tabsBox!.height).toBeGreaterThanOrEqual(12);
+    expect(tabsBox!.y - syncBox!.y - syncBox!.height).toBeGreaterThanOrEqual(12);
     await page.getByRole("button", { name: "Ver mi ruta", exact: true }).click();
     const notice =
       "Si cierras el navegador, necesitarás conexión para volver a abrir tus descargas.";

@@ -405,13 +405,22 @@
 @media (width < 32rem) {
   .ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs a {
+    flex-direction: column;
+    padding: var(--space-1) 0;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
   }
   .ids-operational-header .ids-page-header__actions {
     gap: var(--space-1);
   }
 }
 @media (width >= 75rem) {
+  :is(.ids-list-layout, .work-orders-screen) .ids-operational-header .summary-heading {
+    align-items: flex-start;
+  }
   /* Only the expanded menu with all four destinations replaces the tabs. Keep scoped links. */
   .shell:not([data-collapsed]):has(.shell-sidebar a[href="/maintenance"]):has(
       .shell-sidebar a[href="/maintenance?view=list"]
@@ -420,7 +429,8 @@
     )
     :is(
       .ids-list-layout:not(:has(.ids-list-layout__filter-chips)),
-      .work-orders-screen:not(.tickets-screen)
+      .uxd-tickets .ids-detail-layout,
+      .work-orders-screen
     )
     > .ids-operational-header {
     & + .ids-page-header__navigation {
@@ -555,5 +565,71 @@
 @media (width < 23rem) {
   .maintenance-calendar__grid {
     margin-inline: calc(-1 * (var(--ids-page-gutter) + var(--space-2) - 2px));
+  }
+}
+
+.maintenance-screen .ids-button--tertiary[data-row-link],
+.maintenance-screen .ids-page-header__actions a,
+.work-order-card .ids-button--tertiary {
+  color: var(--color-text-link);
+}
+@media (width < 48rem) {
+  .ids-operational-header h1.ids-page-header__title {
+    font-size: 1.25rem;
+  }
+  .ids-operational-header .ids-page-header__description {
+    font-size: 0.8125rem;
+  }
+  .ids-operational-header .summary-kpis .ids-kpi__label {
+    font-size: 0.8125rem;
+  }
+  .maintenance-calendar__period .ids-button {
+    padding-inline: var(--space-2);
+  }
+  .maintenance-calendar__period .ids-button:last-child svg {
+    display: none;
+  }
+  .maintenance-calendar__period {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+}
+
+@media (width >= 80rem) {
+  :is(.maintenance-screen, .uxd-tickets) .ids-list-layout:has(> .ids-operational-header) {
+    gap: var(--space-2);
+  }
+  :is(.ids-list-layout, .work-orders-screen) .ids-page-header.ids-operational-header {
+    padding-block: var(--space-2);
+  }
+  .maintenance-calendar__legend,
+  .maintenance-calendar__hint {
+    display: inline-flex;
+    margin: var(--space-2) var(--space-3) var(--space-2) 0;
+  }
+}
+.ids-list-layout .ids-operational-header {
+  container: maintenance-header / inline-size;
+}
+@container maintenance-header (width >= 56rem) {
+  .ids-list-layout .ids-operational-header .ids-page-header__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-3);
+  }
+  .ids-list-layout .ids-operational-header .summary-kpis .ids-kpi {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding-block: var(--space-1);
+    padding-inline-end: calc(var(--space-6) + var(--space-1));
+    min-height: var(--size-touch-target);
+  }
+  .ids-operational-header .operational-metric-action {
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
   }
 }

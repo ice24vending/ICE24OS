@@ -297,6 +297,12 @@ export function TicketDetailScreen({
               <StatusTag tone={PRIORITIES[ticket.priority].tone}>
                 Prioridad {PRIORITIES[ticket.priority].label.toLowerCase()}
               </StatusTag>
+              {!mayWrite && access.online && (
+                <span className="uxd-tickets__mode">
+                  <strong>Consulta de ticket</strong> · Puedes consultar el reporte y su
+                  seguimiento.
+                </span>
+              )}
             </>
           )
         }
@@ -328,16 +334,9 @@ export function TicketDetailScreen({
         navigation={<MaintenanceNavigation current="tickets" />}
         banner={
           <>
-            {!loading && !failure && (!mayWrite || !access.online) && (
-              <StatusPanel
-                title={!access.online ? "Sin conexión" : "Consulta de ticket"}
-                tone="info"
-              >
-                <p>
-                  {!access.online
-                    ? "Puedes consultar la información visible. Los cambios requieren conexión."
-                    : "Puedes consultar el reporte y su seguimiento."}
-                </p>
+            {!loading && !failure && !access.online && (
+              <StatusPanel title="Sin conexión" tone="info">
+                <p>Puedes consultar la información visible. Los cambios requieren conexión.</p>
               </StatusPanel>
             )}
           </>

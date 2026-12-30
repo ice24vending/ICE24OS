@@ -39,8 +39,16 @@ const frame = (page: Page) =>
       const element = document.querySelector(`#main-content ${selector}`);
       return element ? Math.round(element.getBoundingClientRect().top + window.scrollY) : null;
     };
+    // Maintenance tabs follow a variable number of indicators. Compare their gap to the header.
+    const header = document.querySelector("#main-content .ids-operational-header");
+    const tabs = document.querySelector("#main-content .ids-page-header__navigation");
     return {
-      tabs: top(".ids-page-header__navigation"),
+      tabs:
+        header && tabs && !tabs.getClientRects().length
+          ? null
+          : header && tabs
+            ? Math.round(tabs.getBoundingClientRect().top - header.getBoundingClientRect().bottom)
+            : top(".ids-page-header__navigation"),
       title: top("h1"),
       left: Math.round(document.querySelector("#main-content h1")!.getBoundingClientRect().left),
     };
@@ -85,6 +93,20 @@ test.describe("UXD-15 · Marco común", () => {
           // The title still names the active screen; the tabs stay in the same place.
           await expect(page.getByRole("heading", { level: 1 })).toHaveText(screen.name);
           await expect(page.locator("main:visible")).toHaveCount(1);
+          if (screen.path.startsWith("/maintenance")) {
+            const navigation = page.locator("#main-content .ids-page-header__navigation");
+            await expect(navigation).toBeVisible({ visible: width === 390 });
+            if (width === 390) {
+              await expect(navigation.locator("a:visible")).toHaveCount(4);
+              expect((await frame(page)).tabs).toBeGreaterThan(0);
+            } else {
+              await expect(
+                page.locator(
+                  '.shell-sidebar :is(a[href="/maintenance"],a[href="/maintenance?view=list"],a[href="/maintenance/tickets"],a[href="/maintenance/work-orders"]):visible',
+                ),
+              ).toHaveCount(4);
+            }
+          }
           positions.push({ screen: screen.name, ...(await frame(page)) });
         }
         const [first, ...rest] = positions;

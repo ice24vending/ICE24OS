@@ -245,7 +245,12 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
       <ListLayout
         operational
         title="Tickets de mantenimiento"
-
+        description={
+          <>
+            {scope ? "Totales por sucursal, máquina y fechas." : "Totales de todos tus tickets."}{" "}
+            «Alta prioridad» incluye los críticos.
+          </>
+        }
         actions={
           <>
             {permissions.includes("maintenance.tickets-create") && canWrite && online && (
@@ -288,12 +293,6 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
                 };
               })}
             />
-            <p className="uxd-tickets__hint">
-              {scope
-                ? "Totales de la selección de sucursal, máquina y fechas."
-                : "Totales de todos tus tickets."}{" "}
-              «Alta prioridad» incluye los críticos.
-            </p>
           </div>
         }
         filters={
@@ -431,6 +430,7 @@ export function TicketsListScreen({ contextId, permissions, demoOffline = false 
           <div ref={table}>
             <Table
               caption="Tickets"
+              captionHidden
               density="compact"
               columns={columns}
               rows={data.items}

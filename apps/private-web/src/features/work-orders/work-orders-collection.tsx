@@ -132,7 +132,7 @@ function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }
     return null;
   if (now >= Date.parse(order.dueAt))
     return (
-      <span className="maintenance-overdue">
+      <span className="maintenance-overdue" data-family="due">
         <Icon name="danger" size={16} />
         Fecha límite superada
       </span>
@@ -140,7 +140,7 @@ function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }
   return order.alertAt !== null &&
     now >= Date.parse(order.alertAt) &&
     order.state !== "upcoming" ? (
-    <span>En periodo de aviso</span>
+    <span data-family="due">En periodo de aviso</span>
   ) : null;
 }
 function PriorityTag({ order }: { order: WorkOrder }) {
