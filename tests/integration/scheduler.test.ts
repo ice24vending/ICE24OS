@@ -248,7 +248,10 @@ describe("F5-13 scheduler: idempotent, exclusive and observable windows", () => 
       subscriptionCount,
     );
     const task = expirationsTask();
-    const tick = await runSchedulerTick(db(), [task]);
+    // Use two already closed windows so crossing a five-minute boundary cannot replay the first.
+    const firstEnd = new Date("2025-01-01T12:00:00Z");
+    const nextEnd = new Date("2025-01-01T12:05:00Z");
+    const tick = await runSchedulerTick(db(), [task], { now: firstEnd });
     expect(tick.enqueued).toBe(1);
     const summary = await processScheduledTasks(db(), [task], { owner: randomUUID() });
     expect(summary.succeeded).toBe(1);
@@ -318,7 +321,12 @@ describe("F5-13 scheduler: idempotent, exclusive and observable windows", () => 
     expect(await processScheduledTasks(db(), [task], { owner: randomUUID() })).toMatchObject({
       duplicates: 1,
     });
-    await enqueue(task, new Date(Math.floor(Date.now() / 300_000) * 300_000 - 300_000));
+    const nextTick = await runSchedulerTick(db(), [task], { now: nextEnd });
+    expect(nextTick.enqueued).toBe(1);
+    expect((await windowsOf(task.name)).map((row) => row.window_key)).toEqual([
+      firstEnd.toISOString(),
+      nextEnd.toISOString(),
+    ]);
     expect(await processScheduledTasks(db(), [task], { owner: randomUUID() })).toMatchObject({
       succeeded: 1,
     });
