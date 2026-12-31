@@ -186,6 +186,13 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
           await expect(charts.getByText("Por estado", { exact: true })).toBeVisible();
           await expect(charts.getByText("Por prioridad", { exact: true })).toBeVisible();
         }
+        // Enter scrolls the disclosure into view. Check the expanded page with the KPI
+        // links fully exposed below the sticky bar, as in the full-page capture.
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        const bar = (await page.locator(".shell-topbar").boundingBox())!;
+        const indicator = (await page.locator(".ids-kpi-link").nth(1).boundingBox())!;
+        expect(indicator.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+        expect(indicator.height).toBeGreaterThanOrEqual(24);
         expect(await seriousViolations(page)).toEqual([]);
         await expect(page).toHaveScreenshot(
           `uxd14-resumen-${maintenance}--${width}.png`,
@@ -260,6 +267,7 @@ test("sparse demo scenarios are selected through the existing panel", async ({ p
     );
     await selector.selectOption(scenario);
     await panel.getByRole("button", { name: "Aplicar", exact: true }).click();
+    await page.locator(".summary-detail>summary").press("Enter");
     const table = page.getByRole("table", { name: "Tickets de hoy por estado y prioridad: datos" });
     await expect(
       table.getByRole("cell", { name: String(count), exact: true }).first(),
