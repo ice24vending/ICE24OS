@@ -9,14 +9,7 @@ import { type PrimitiveColor, primitiveColors } from "./primitives.js";
  * `scripts/check-contrast.mjs` and recorded in docs/design-system/tokens.md.
  */
 export const semanticColorRefs = {
-  menu: {
-    bg: "white",
-    fg: "neutral-900",
-    "current-bg": "brand-100",
-    "current-fg": "brand-600",
-  },
   summary: {
-    header: "brand-200",
     "urgent-bg": "danger-700",
     "urgent-fg": "white",
   },
@@ -29,6 +22,7 @@ export const semanticColorRefs = {
     "brand-subtle": "brand-50",
     highlight: "brand-300",
     brand: "brand-900",
+    "header-end": "brand-700",
     // Hover and current destination of the navigation on brand-900 (F6-03, UI_UX §10.1).
     "brand-hover": "brand-800",
     "brand-accent": "brand-600",

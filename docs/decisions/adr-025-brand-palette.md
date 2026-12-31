@@ -10,7 +10,7 @@ Fecha: 12/10/2026. Estado: **aceptada** — paleta, foco y dirección visual apr
 | Tareas | [TASK-F6-01](../tasks/task-f6-01.md), [TASK-F6-02](../tasks/task-f6-02.md) |
 | Catálogo | [Tokens del ICE24 Design System](../design-system/tokens.md) |
 
-> Propuesta del 29/12/2026 (#180): menú claro, Manrope y logo con OS. Pendiente de la aprobación de Dirección en la demo.
+> El 30/12/2026 Dirección aprobó el ajuste de #180. El menú lateral y el cajón móvil usan azul marino liso. Los encabezados de Resumen y Mantenimiento usan un degradado de `surface-brand` a `surface-header-end`. Se conservan Manrope y el logo del piloto con OS.
 
 ## Aprobación de marca
 
@@ -41,7 +41,7 @@ Hasta F5-15 la web privada usaba diez variables propias (`--color-info: #0b5cab`
 1. **Paleta.** Se adoptan sin cambios los valores de UI_UX §6.1 (marca), §6.2 (neutros) y §6.3 (estados: éxito, advertencia, error, información, sin datos, auditoría y sin conexión). Se agregan solo los tonos `-800` de éxito, advertencia, error e información para hover y presionado, y tres tonos translúcidos para velo y sombras.
 2. **Dos capas.** Los componentes consumen tokens semánticos (`surface`, `text`, `border`, `action`, `focus`, `status`, `overlay`) que apuntan a la paleta. Un ajuste de marca cambia un valor primitivo sin tocar componentes.
 3. **Fuente única en TypeScript.** `packages/ui/src/tokens` genera `tokens.css` y exporta objetos tipados. Se rechazan los colores escritos a mano fuera de esa carpeta (`pnpm check:colors`).
-4. **Contraste verificable.** `pnpm check:contrast` evalúa 70 combinaciones en uso contra WCAG 2.2 AA y 6 combinaciones prohibidas. Todas las combinaciones en uso cumplen.
+4. **Contraste verificable.** `pnpm check:contrast` evalúa 96 combinaciones en uso contra WCAG 2.2 AA y 6 combinaciones prohibidas. Todas las combinaciones en uso cumplen.
 5. **Desviaciones de UI_UX por contraste**, propuestas para incorporarlas al documento:
    - Anillo de foco en `brand-600` sobre superficies claras; `brand-400` (2.70:1 sobre blanco) solo sobre azul noche (6.42:1).
    - Placeholder en `neutral-600` en lugar de `neutral-500` (4.04:1).

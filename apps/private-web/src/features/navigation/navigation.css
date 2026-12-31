@@ -147,36 +147,42 @@ html:has(.shell-help:focus, .shell-guide) {
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-text-inverse-muted);
 }
 .shell-menu .ids-nav-item {
   gap: var(--space-2);
   padding-inline: var(--space-2);
   font-size: 0.92rem;
-  color: var(--color-menu-fg);
+  color: var(--color-text-inverse);
   overflow-wrap: anywhere;
   transition: background var(--motion-duration-fast) var(--motion-easing-standard);
 }
+:is(.shell-sidebar, .shell-drawer) .shell-wordmark,
+.shell-menu__unavailable {
+  color: var(--color-text-inverse);
+}
+:is(.shell-sidebar, .shell-drawer) :focus-visible,
 .shell-menu .ids-nav-item:focus-visible {
-  outline-color: var(--color-focus-ring);
+  outline-color: var(--color-focus-ring-inverse);
 }
 .shell-menu .ids-nav-item__icon {
   flex: none;
   width: var(--space-5);
   height: var(--space-5);
 }
+.shell-drawer .shell-icon-button:hover,
 .shell-menu .ids-nav-item:hover,
 .shell-foot :is(button, a):hover {
-  background: var(--color-surface-brand-subtle);
+  background: var(--color-surface-brand-hover);
 }
 .shell-menu .ids-nav-item[aria-current],
 .shell-foot a[aria-current] {
-  background: var(--color-menu-current-bg);
-  color: var(--color-menu-current-fg);
+  background: var(--color-surface-brand-hover);
+  color: var(--color-text-inverse);
   font-weight: 700;
 }
 .shell-menu .ids-nav-item[aria-current]::before {
-  background: currentColor;
+  background: var(--color-border-brand-indicator);
 }
 .shell-menu .ids-nav-item .ids-badge {
   background: var(--color-status-danger-emphasis);
@@ -189,14 +195,14 @@ html:has(.shell-help:focus, .shell-guide) {
 }
 .shell-foot {
   padding: 0 var(--space-2) var(--space-2);
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--color-surface-brand-hover);
 }
 .shell-foot :is(button, a) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  background: var(--color-menu-bg);
-  color: var(--color-menu-fg);
+  background: var(--color-surface-brand);
+  color: var(--color-text-inverse);
   font: var(--font-body-sm);
   min-height: var(--size-touch-target);
   width: 100%;
@@ -206,13 +212,13 @@ html:has(.shell-help:focus, .shell-guide) {
 }
 .shell-foot a {
   padding: var(--space-2);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--color-surface-brand-hover);
   text-decoration: none;
   font-weight: 700;
 }
 .shell-foot small {
   display: block;
-  color: var(--color-text-muted);
+  color: var(--color-text-inverse-muted);
   font-weight: 500;
 }
 .shell-foot__name {
@@ -360,8 +366,8 @@ html:has(.shell-help:focus, .shell-guide) {
   margin: 0;
   padding: var(--space-3);
   border: 0;
-  background: var(--color-menu-bg);
-  color: var(--color-menu-fg);
+  background: var(--color-surface-brand);
+  color: var(--color-text-inverse);
   box-shadow: var(--shadow-lg);
 }
 
@@ -465,7 +471,7 @@ html:has(.shell-help:focus, .shell-guide) {
   display: none;
 }
 .shell-bottom .ids-nav-item[aria-current] .ids-nav-item__icon {
-  background: var(--color-menu-current-bg);
+  background: var(--color-surface-selected);
   border-radius: var(--radius-pill);
   width: var(--size-touch-target);
   padding-inline: var(--space-2);
@@ -519,8 +525,8 @@ html:has(.shell-help:focus, .shell-guide) {
     display: block;
     grid-row: 1 / -1;
     grid-column: 1;
-    background: var(--color-menu-bg);
-    box-shadow: inset -1px 0 var(--color-border-subtle);
+    background: var(--color-surface-brand);
+    box-shadow: inset -1px 0 var(--color-surface-brand-hover);
   }
 
   .shell-sidebar__inner {
@@ -537,14 +543,14 @@ html:has(.shell-help:focus, .shell-guide) {
     align-items: center;
     flex: 0 0 var(--shell-topbar-height);
     padding-inline: var(--space-6);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-surface-brand-hover);
   }
   .shell-sidebar__nav {
     flex: 1;
     padding-inline: var(--space-3);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border-control) var(--color-menu-bg);
+    scrollbar-color: var(--color-border-brand-indicator) var(--color-surface-brand);
   }
   .shell[data-collapsed] .shell-sidebar__brand {
     justify-content: center;

@@ -605,7 +605,6 @@
 }
 
 .maintenance-screen .ids-button--tertiary[data-row-link],
-.maintenance-screen .ids-page-header__actions a,
 .work-order-card .ids-button--tertiary {
   color: var(--color-text-link);
 }

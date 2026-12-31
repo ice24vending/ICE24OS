@@ -34,7 +34,6 @@
 .summary-date {
   font: var(--font-label-sm);
   letter-spacing: 0.04em;
-  color: var(--color-text-link-hover);
   text-transform: uppercase;
 }
 .summary-heading > svg {

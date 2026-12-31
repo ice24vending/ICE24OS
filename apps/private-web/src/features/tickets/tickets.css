@@ -213,5 +213,5 @@
 .uxd-tickets__mode {
   font: var(--font-body-sm);
   align-self: center;
-  color: var(--color-text-brand);
+  color: var(--color-text-inverse-muted);
 }

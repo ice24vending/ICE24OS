@@ -46,18 +46,18 @@ Estado: **paleta aprobada por Dirección el 15/10/2026** ([ADR-025](../decisions
 
 ## Piloto UXD-43A (#180)
 
-La paleta conserva sus valores. El menú usa `menu-bg` y `menu-fg` sobre blanco. La selección emplea `menu-current-bg` y `menu-current-fg`. El encabezado del Resumen parte de `summary-header` y termina en la superficie predeterminada. La única tarjeta prioritaria usa `summary-urgent-bg` y `summary-urgent-fg`. La tipografía base del Resumen es 0.96875rem con interlineado 1.5. El resto de la aplicación conserva su escala.
+El menú lateral y el cajón usan `surface-brand` y `surface-brand-hover`. El encabezado compartido va de `surface-brand` a `surface-header-end` (brand-700). En este extremo más claro el texto inverso alcanza 10.11:1, el secundario 7.83:1 y el foco inverso 3.74:1. La barra inferior blanca usa `text-link` sobre `surface-selected` para el ícono activo (6.05:1). La única tarjeta prioritaria usa `summary-urgent-bg` y `summary-urgent-fg`. La tipografía base del Resumen es 0.96875rem con interlineado 1.5. El resto de la aplicación conserva su escala.
 
 ## Contraste WCAG 2.2 AA
 
-Generado con `node scripts/check-contrast.mjs --markdown` el 12/10/2026 y regenerado el 16/10/2026 (F6-03: navegación sobre azul noche). Texto normal 4.5:1; texto grande, controles, foco y gráficos 3:1. Las razones se **truncan** a dos decimales (4.499 no cuenta como 4.5). La misma tabla se ve en Storybook, _Fundamentos/Colores › Contraste_.
+Generado con `node scripts/check-contrast.mjs --markdown` el 30/12/2026. Texto normal 4.5:1; texto grande, controles, foco y gráficos 3:1. Las razones se **truncan** a dos decimales (4.499 no cuenta como 4.5). La misma tabla se ve en Storybook, _Fundamentos/Colores › Contraste_.
 
 | Primer plano                      | Fondo                               | Uso                                       | Tipo         |   Razón | Mínimo | Resultado                |
 | --------------------------------- | ----------------------------------- | ----------------------------------------- | ------------ | ------: | -----: | ------------------------ |
-| `menu-fg` #17212B                 | `menu-bg` #FFFFFF                   | Menú del piloto                           | Texto normal | 16.29:1 |  4.5:1 | Cumple                   |
-| `menu-current-fg` #0455C4         | `menu-current-bg` #E4F5FD           | Opción actual                             | Texto normal |  6.05:1 |  4.5:1 | Cumple                   |
-| `text-brand` #04144C              | `summary-header` #C5E8F8            | Saludo del Resumen                        | Texto normal | 13.45:1 |  4.5:1 | Cumple                   |
-| `text-link-hover` #033B97         | `summary-header` #C5E8F8            | Fecha del Resumen                         | Texto normal |  7.83:1 |  4.5:1 | Cumple                   |
+| `text-inverse` #FFFFFF            | `surface-header-end` #033B97        | Título y acciones del encabezado          | Texto normal | 10.11:1 |  4.5:1 | Cumple                   |
+| `text-inverse-muted` #C5E8F8      | `surface-header-end` #033B97        | Descripción y texto auxiliar              | Texto normal |  7.83:1 |  4.5:1 | Cumple                   |
+| `text-inverse-muted` #C5E8F8      | `surface-brand-hover` #06226F       | Descripción y texto auxiliar              | Texto normal | 11.09:1 |  4.5:1 | Cumple                   |
+| `text-brand` #04144C              | `surface-selected` #E4F5FD          | Acción principal en hover                 | Texto normal | 15.52:1 |  4.5:1 | Cumple                   |
 | `summary-urgent-fg` #FFFFFF       | `summary-urgent-bg` #B42318         | Indicador urgente                         | Texto normal |  6.57:1 |  4.5:1 | Cumple                   |
 | `text-default` #17212B            | `surface-default` #FFFFFF           | Texto principal                           | Texto normal | 16.29:1 |  4.5:1 | Cumple                   |
 | `text-default` #17212B            | `surface-canvas` #F7F9FA            | Texto principal                           | Texto normal | 15.42:1 |  4.5:1 | Cumple                   |
@@ -71,6 +71,8 @@ Generado con `node scripts/check-contrast.mjs --markdown` el 12/10/2026 y regene
 | `text-muted` #556270              | `surface-subtle` #EDF0F3            | Texto auxiliar y metadatos                | Texto normal |  5.45:1 |  4.5:1 | Cumple                   |
 | `text-muted` #556270              | `surface-selected` #E4F5FD          | Texto auxiliar y metadatos                | Texto normal |  5.57:1 |  4.5:1 | Cumple                   |
 | `text-placeholder` #556270        | `surface-default` #FFFFFF           | Placeholder                               | Texto normal |  6.23:1 |  4.5:1 | Cumple                   |
+| `action-disabled-fg` #556270      | `action-disabled-bg` #EDF0F3        | Acción deshabilitada legible              | Texto normal |  5.45:1 |  4.5:1 | Cumple                   |
+| `action-disabled-fg` #556270      | `surface-default` #FFFFFF           | Acción deshabilitada legible              | Texto normal |  6.23:1 |  4.5:1 | Cumple                   |
 | `text-brand` #04144C              | `surface-default` #FFFFFF           | Texto de marca y encabezados              | Texto normal | 17.36:1 |  4.5:1 | Cumple                   |
 | `text-brand` #04144C              | `surface-highlight` #9CD5EF         | Texto de marca y encabezados              | Texto normal | 10.89:1 |  4.5:1 | Cumple                   |
 | `text-brand` #04144C              | `surface-brand-subtle` #F4FBFE      | Texto de marca y encabezados              | Texto normal | 16.59:1 |  4.5:1 | Cumple                   |
@@ -131,6 +133,7 @@ Generado con `node scripts/check-contrast.mjs --markdown` el 12/10/2026 y regene
 | `focus-ring` #0455C4              | `surface-selected` #E4F5FD          | Anillo de foco                            | UI / gráfico |  6.05:1 |    3:1 | Cumple                   |
 | `focus-ring-inverse` #35A6E8      | `surface-brand` #04144C             | Foco sobre azul noche                     | UI / gráfico |  6.42:1 |    3:1 | Cumple                   |
 | `focus-ring-inverse` #35A6E8      | `surface-brand-hover` #06226F       | Foco sobre azul noche                     | UI / gráfico |  5.30:1 |    3:1 | Cumple                   |
+| `focus-ring-inverse` #35A6E8      | `surface-header-end` #033B97        | Foco sobre azul noche                     | UI / gráfico |  3.74:1 |    3:1 | Cumple                   |
 | `border-brand-indicator` #35A6E8  | `surface-brand` #04144C             | Indicador del destino activo              | UI / gráfico |  6.42:1 |    3:1 | Cumple                   |
 | `border-brand-indicator` #35A6E8  | `surface-brand-hover` #06226F       | Indicador del destino activo              | UI / gráfico |  5.30:1 |    3:1 | Cumple                   |
 | `brand-300` #9CD5EF               | `white` #FFFFFF                     | Celeste hielo como texto, icono o borde   | UI / gráfico |  1.59:1 |    3:1 | No permitido (no cumple) |

@@ -56,10 +56,14 @@ const forbidden = (fg: string, bg: string, kind: ContrastKind, usage: string): C
  * to pass unnoticed, because the documentation would then be wrong.
  */
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
-  ...over("menu-fg", ["menu-bg"], "text", "Menú del piloto"),
-  ...over("menu-current-fg", ["menu-current-bg"], "text", "Opción actual"),
-  ...over("text-brand", ["summary-header"], "text", "Saludo del Resumen"),
-  ...over("text-link-hover", ["summary-header"], "text", "Fecha del Resumen"),
+  ...over("text-inverse", ["surface-header-end"], "text", "Título y acciones del encabezado"),
+  ...over(
+    "text-inverse-muted",
+    ["surface-header-end", "surface-brand-hover"],
+    "text",
+    "Descripción y texto auxiliar",
+  ),
+  ...over("text-brand", ["surface-selected"], "text", "Acción principal en hover"),
   ...over("summary-urgent-fg", ["summary-urgent-bg"], "text", "Indicador urgente"),
   ...over("component-generic-fg", ["component-generic-bg"], "ui", "Ícono de familia · Genérico"),
   ...over("component-filter-fg", ["component-filter-bg"], "ui", "Ícono de familia · Filtro"),
@@ -166,7 +170,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
   ...over(
     "focus-ring-inverse",
-    ["surface-brand", "surface-brand-hover"],
+    ["surface-brand", "surface-brand-hover", "surface-header-end"],
     "ui",
     "Foco sobre azul noche",
   ),
