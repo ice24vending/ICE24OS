@@ -1979,6 +1979,16 @@ th[aria-sort] .ids-table__sort {
   outline-offset: var(--size-focus-ring-offset);
 }
 
+@media (width >= 48rem) {
+  .ids-segmented .ids-radio-group__options {
+    width: fit-content;
+  }
+
+  .ids-segmented .ids-choice__row {
+    margin: 0;
+  }
+}
+
 @media (width < 48rem) {
   .ids-segmented .ids-radio-group__options {
     display: flex;
