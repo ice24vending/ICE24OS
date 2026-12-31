@@ -994,9 +994,7 @@ export function NotificationCenter({
                           {notification.title}
                         </h3>
                         <p className="alert-row-message">{notification.message}</p>
-                        {notification.place && (
-                          <p className="alert-table-place">{notification.place}</p>
-                        )}
+                        <p className="alert-table-place">{placeLabel(notification)}</p>
                         <div className="alert-row-footer">
                           <time dateTime={notification.occurredAt}>
                             {formatOperationalDate(notification.occurredAt, zone)}

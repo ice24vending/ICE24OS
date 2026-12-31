@@ -5,6 +5,17 @@ for (const width of widths) {
     await openList(page, width, "/notifications", { maintenance: "alert-announcement" });
     const cards = page.locator(".alert-row");
     await expect(cards).toHaveCount(3);
+    const positions = await cards.evaluateAll(async (nodes) => {
+      await document.fonts.ready;
+      return nodes.map((node) => ({
+        top: node.getBoundingClientRect().top,
+        action: node.querySelector("a")!.getBoundingClientRect().bottom,
+      }));
+    });
+    const columns = width >= 1280 ? 3 : width >= 768 ? 2 : 1;
+    const firstRow = positions.filter((item) => item.top === positions[0]!.top);
+    expect(firstRow).toHaveLength(columns);
+    expect(new Set(firstRow.map((item) => item.action)).size).toBe(1);
     // A long message stays compact and cannot push a sibling out of the viewport.
     const message = cards.first().locator(".alert-row-message");
     const lines = await message.evaluate(async (node) => {
