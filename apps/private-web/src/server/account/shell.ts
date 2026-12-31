@@ -108,9 +108,13 @@ const loadShell = cache(
     let subscription: SubscriptionView | null = null;
     if (current?.accessMode === "READ_ONLY")
       subscription = await parse(await get(session, "subscription"), subscriptionViewSchema);
+    // In demo mode shell probes stay fast so the page can display its own loading state.
+    const workspacePath = isDemoSession(session)
+      ? "equipment-workspace?limit=1"
+      : "equipment-workspace";
     const workspace =
       capabilities?.accountWide && capabilities.permissions.includes("equipment.read")
-        ? await parse(await get(session, "equipment-workspace"), machineAccessSchema)
+        ? await parse(await get(session, workspacePath), machineAccessSchema)
         : null;
     const destinations = capabilities ? authorizedDestinations(capabilities, workspace) : [];
     if (capabilities && isDemoSession(session)) {
