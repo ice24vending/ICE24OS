@@ -466,6 +466,11 @@
     .maintenance-calendar__grid--month + .maintenance-calendar__agenda .maintenance-calendar__more {
       display: inline-flex;
       vertical-align: middle;
+      align-items: center;
+      gap: var(--space-1);
+      color: var(--color-text-link);
+      font: var(--font-label-sm);
+      white-space: nowrap;
     }
     .maintenance-calendar__grid--month + .maintenance-calendar__agenda .ids-table__row {
       gap: var(--space-1);

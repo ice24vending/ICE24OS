@@ -1,5 +1,5 @@
 "use client";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Icon, StatusTag, LiveRegion } from "@ice24/ui";
 import { maintenanceQuerySchema, type ScheduledActivity } from "@ice24/contracts";
 import { ActivityTable } from "./activity-table";
@@ -20,6 +20,10 @@ const label = (day: string, options: Intl.DateTimeFormatOptions) => {
   return text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 };
 const countLabel = (count: number) => `${count} ${count === 1 ? "actividad" : "actividades"}`;
+export function activitiesBelow(bottoms: readonly number[], edge: number) {
+  return bottoms.filter((bottom) => bottom > edge).length;
+}
+
 export function MaintenanceCalendar({
   items,
   origin,
@@ -66,6 +70,37 @@ export function MaintenanceCalendar({
   }
   for (const bucket of grouped.values()) bucket.sort((a, b) => urgency(a) - urgency(b));
   const rows = grouped.get(selected) ?? [];
+  const agenda = useRef<HTMLElement>(null);
+  const [below, setBelow] = useState(0);
+  useEffect(() => {
+    const region = agenda.current?.querySelector<HTMLElement>(".ids-table__scroll");
+    if (!region || view !== "month" || typeof ResizeObserver === "undefined") {
+      setBelow(0);
+      return;
+    }
+    const entries = Array.from(region.querySelectorAll(".ids-table__row"));
+    const measure = () => {
+      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
+      const edge = region.getBoundingClientRect().top + region.clientTop + region.clientHeight;
+      setBelow(
+        remaining > 0.5 && getComputedStyle(region).overflowY === "auto"
+          ? activitiesBelow(
+              entries.map((row) => row.getBoundingClientRect().bottom),
+              edge,
+            )
+          : 0,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(region);
+    entries.forEach((row) => observer.observe(row));
+    region.addEventListener("scroll", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      region.removeEventListener("scroll", measure);
+    };
+  }, [selected, view, items]);
   const undated = grouped.get(null) ?? [];
   const select = (day: string, focus = false) => {
     setSelected(day);
@@ -220,13 +255,17 @@ export function MaintenanceCalendar({
             })}
           </div>
         )}
-        <section className="maintenance-calendar__agenda" aria-label="Actividades del día">
+        <section
+          ref={agenda}
+          className="maintenance-calendar__agenda"
+          aria-label="Actividades del día"
+        >
           <h3>
             {label(selected, { weekday: "long", day: "numeric", month: "long" })}{" "}
             <span>· {countLabel(rows.length)}</span>
-            {rows.length > 1 && (
+            {below > 0 && (
               <span className="maintenance-calendar__more" aria-hidden="true">
-                <Icon name="chevron-down" size={16} />
+                <Icon name="chevron-down" size={16} /> {below} más abajo
               </span>
             )}
           </h3>

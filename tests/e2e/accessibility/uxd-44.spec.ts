@@ -220,6 +220,11 @@ for (const width of [320, 375, 768, 1280, 1440, 1920]) {
     ] as const) {
       await page.locator(`[data-calendar-day="2026-10-${date}"]`).press("Enter");
       await expect(agenda.locator("h3")).toContainText(`${count} actividad`);
+      const more = agenda.locator(".maintenance-calendar__more");
+      if (width >= 1280 && count > 1) {
+        await expect(more).toHaveText(count - 1 + " más abajo");
+        await expect(more).toHaveAttribute("aria-hidden", "true");
+      } else await expect(more).toHaveCount(0);
       const month = (await grid.boundingBox())!;
       const panel = (await agenda.boundingBox())!;
       if (width >= 1280) {
@@ -248,6 +253,10 @@ for (const width of [320, 375, 768, 1280, 1440, 1920]) {
           return box.top - ring >= parent.top && box.bottom + ring <= parent.bottom;
         }),
       ).toBe(true);
+      await list.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await expect(agenda.locator(".maintenance-calendar__more")).toHaveCount(0);
       await page.locator("[data-calendar-day][aria-pressed=true]").press("ArrowRight");
       await expect(agenda.locator("h3")).toContainText("2 actividades");
       expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
