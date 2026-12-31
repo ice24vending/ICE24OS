@@ -183,8 +183,38 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     : back.href;
   const orderHref = (id: string) => withOrigin(`/maintenance/work-orders/${id}`, back.href);
   const startAction = props.detail?.actions.find((action) => action.action === "start");
+  const canStart = startAction?.allowed && access.canWrite && !props.readOnly && access.online;
+  const otherTechnician = order && access.userId !== order.assigneeId;
+  // Action results carry the domain message but no machine-readable reason code.
+  const assignmentOnly =
+    otherTechnician &&
+    startAction?.message === "Solo el técnico responsable con acceso vigente puede iniciar.";
+  const syncLink = (
+    <ButtonLink
+      icon="sync"
+      variant={props.mode === "detail" ? "tertiary" : "secondary"}
+      href="/maintenance/synchronization"
+    >
+      Centro de sincronización
+    </ButtonLink>
+  );
+  const executionLink = order && (
+    <ButtonLink
+      icon="edit"
+      variant={canStart ? "secondary" : "primary"}
+      id="order-execute"
+      data-row-link
+      href={withOrigin(`/maintenance/work-orders/${order.id}/execute`, detailOrigin)}
+    >
+      Consultar ejecución
+    </ButtonLink>
+  );
   const administrativeActions =
-    props.detail?.actions.filter((action) => ["notify", "expire"].includes(action.action)) ?? [];
+    props.detail?.actions.filter(
+      (action) =>
+        ["notify", "expire"].includes(action.action) &&
+        (action.allowed || action.message !== "No tienes permiso para esta acción."),
+    ) ?? [];
   const writeReason = !access.online
     ? "Conéctate para cambiar el estado de la orden."
     : props.readOnly || !access.canWrite
@@ -432,26 +462,30 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
           <>
             {/* Starting is the technician's first step: by the title, not under the whole order
                 on a phone (UXD-28). */}
-            {props.mode === "detail" && order && startAction?.allowed && (
-              <form onSubmit={(event) => void submit(event, "transitions")}>
-                <input type="hidden" name="action" value="start" />
-                <Button
-                  icon="play"
-                  variant="primary"
-                  type="submit"
-                  disabled={blocked}
-                  disabledReason={writeReason}
-                >
-                  Iniciar orden
-                </Button>
-              </form>
-            )}
-            <ButtonLink icon="sync" variant="secondary" href="/maintenance/synchronization">
-              Centro de sincronización
-            </ButtonLink>
+            {props.mode === "detail" &&
+              order &&
+              !saved &&
+              (canStart ? (
+                <form onSubmit={(event) => void submit(event, "transitions")}>
+                  <input type="hidden" name="action" value="start" />
+                  <Button
+                    icon="play"
+                    variant="primary"
+                    type="submit"
+                    disabled={blocked}
+                    disabledReason={writeReason}
+                  >
+                    Iniciar orden
+                  </Button>
+                </form>
+              ) : (
+                executionLink
+              ))}
+            {props.mode !== "detail" && syncLink}
           </>
         }
       />
+      {props.mode === "detail" && (!order || saved) && syncLink}
       {props.readOnly && <SystemState kind="read_only" />}
       {/* Read once by the alert; moving focus here too made NVDA read it twice (SR-03). */}
       <LiveRegion role="alert" data-announcement="order-error">
@@ -598,19 +632,36 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               >
                 {ORDER_LABELS[order.state]}
               </StatusTag>
-              <p>
-                {order.machineCode} · {order.definition.name}
-              </p>
-              <p>Responsable: {order.assigneeName}</p>
-              <p>
-                Fecha límite:{" "}
-                {order.dueAt
-                  ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
-                  : "Sin fecha programada"}
-              </p>
-              <p>
-                Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
-              </p>
+              <dl className="work-order-data">
+                <div>
+                  <dt>Máquina</dt>
+                  <dd>{order.machineCode}</dd>
+                </div>
+                <div>
+                  <dt>Actividad</dt>
+                  <dd>{order.definition.name}</dd>
+                </div>
+                <div>
+                  <dt>Responsable</dt>
+                  <dd>{order.assigneeName}</dd>
+                </div>
+                <div>
+                  <dt>Fecha límite</dt>
+                  <dd>
+                    {order.dueAt
+                      ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
+                      : "Sin fecha programada"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Plantilla</dt>
+                  <dd>v{order.templateVersion}</dd>
+                </div>
+                <div>
+                  <dt>Versión de orden</dt>
+                  <dd>{order.rowVersion}</dd>
+                </div>
+              </dl>
               {props.sanitaryHref && (
                 <div className="work-order-origin">
                   <ButtonLink
@@ -686,10 +737,19 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 <aside className="work-order-consultation" aria-label="Modo consulta">
                   <Icon name="info" />
                   <p>
-                    <strong>Modo consulta.</strong> {startAction.message}
-                    {access.userId !== order.assigneeId &&
-                      " Solo el técnico asignado puede iniciar esta orden."}
-                    {" Puedes consultar la ejecución y sus requisitos."}
+                    {assignmentOnly ? (
+                      <>
+                        <strong>Sólo consulta.</strong> {order.assigneeName} tiene asignada esta
+                        orden y es quien puede iniciarla.
+                      </>
+                    ) : (
+                      <>
+                        <strong>Modo consulta.</strong> {startAction.message}
+                        {otherTechnician &&
+                          ` Solo el técnico asignado (${order.assigneeName}) puede iniciar esta orden.`}
+                        {" Puedes consultar la ejecución y sus requisitos."}
+                      </>
+                    )}
                   </p>
                 </aside>
               )}
@@ -699,15 +759,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   El cierre requiere completar la ejecución y sus evidencias.
                 </p>
                 <div className="work-order-action-links">
-                  <ButtonLink
-                    icon="edit"
-                    variant={startAction?.allowed ? "secondary" : "primary"}
-                    id="order-execute"
-                    data-row-link
-                    href={withOrigin(`/maintenance/work-orders/${order.id}/execute`, detailOrigin)}
-                  >
-                    Consultar ejecución
-                  </ButtonLink>
+                  {canStart && executionLink}
                   {order.state === "in_progress" && (
                     <ButtonLink
                       icon="check-circle"
@@ -732,6 +784,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                       Revisar y corregir
                     </ButtonLink>
                   )}
+                  {syncLink}
                 </div>
               </section>
               {administrativeActions.length > 0 && (

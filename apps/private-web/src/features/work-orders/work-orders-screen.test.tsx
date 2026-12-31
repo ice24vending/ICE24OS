@@ -122,6 +122,42 @@ it("offers consultation instead of a blocked start and associates each administr
     "La fecha límite aún no se supera.",
   );
 });
+it.each([
+  [
+    "Solo el técnico responsable con acceso vigente puede iniciar.",
+    "Ana Torres tiene asignada esta orden",
+  ],
+  ["La orden cambió. Recarga antes de continuar.", "La orden cambió. Recarga antes de continuar."],
+  ["No tienes permiso para esta acción.", "No tienes permiso para esta acción."],
+])("keeps the specific reason for consultation: %s", (message, expected) => {
+  render(
+    <WorkOrdersScreen
+      mode="detail"
+      contextId="context"
+      csrfToken="csrf"
+      detail={{
+        ...detail,
+        order: { ...detail.order, assigneeName: "Ana Torres" },
+        actions: [
+          { action: "start", allowed: false, message },
+          { action: "notify", allowed: false, message: "No tienes permiso para esta acción." },
+          { action: "expire", allowed: false, message: "No tienes permiso para esta acción." },
+        ],
+      }}
+    />,
+  );
+  expect(screen.getByRole("complementary", { name: "Modo consulta" }).textContent).toContain(
+    expected,
+  );
+  expect(screen.queryByRole("button", { name: /Marcar/ })).toBeNull();
+  expect(screen.getByRole("link", { name: "Consultar ejecución" }).closest("header")).toBeTruthy();
+  expect(document.querySelectorAll(".ids-button--primary")).toHaveLength(1);
+  expect(
+    screen
+      .getByRole("link", { name: "Centro de sincronización" })
+      .classList.contains("ids-button--tertiary"),
+  ).toBe(true);
+});
 it("gives an allowed start primary priority while consultation remains secondary", () => {
   render(
     <WorkOrdersScreen
@@ -132,6 +168,8 @@ it("gives an allowed start primary priority while consultation remains secondary
     />,
   );
   const start = screen.getByRole("button", { name: "Iniciar orden" });
+  expect(start.closest("header")).toBeTruthy();
+  expect(document.querySelectorAll(".ids-button--primary")).toHaveLength(1);
   expect((start as HTMLButtonElement).disabled).toBe(false);
   expect(start.classList.contains("ids-button--primary")).toBe(true);
   expect(

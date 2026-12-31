@@ -107,6 +107,26 @@ export function ActivityTable({
   return (
     <div
       className="maintenance-activity-list"
+      onKeyDown={(event) => {
+        // Chromium can finish an animated page scroll after Tab has placed the next link.
+        const region = event.target;
+        if (
+          !agenda ||
+          !(region instanceof HTMLElement) ||
+          !region.matches(".ids-table__scroll") ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          region.scrollHeight <= region.clientHeight
+        )
+          return;
+        const page = Math.max(1, region.clientHeight - 40);
+        const step = { PageDown: page, PageUp: -page, ArrowDown: 40, ArrowUp: -40 }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        region.scrollBy({ top: step, behavior: "instant" });
+      }}
       onFocusCapture={(event) => {
         // Scrolling on pointer down would move the link before the click (UXD-28).
         if (event.target instanceof HTMLElement && event.target.matches(":focus-visible"))

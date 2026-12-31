@@ -402,6 +402,14 @@ html:has(.shell-help:focus, .shell-guide) {
   padding-block: var(--space-4) 0;
 }
 
+/* The shell already spaces its own trail. Streamed detail pages supply theirs inside main. */
+.shell-content #main-content[data-page-breadcrumbs="true"] .ids-breadcrumbs {
+  margin-block-start: var(--space-4);
+}
+.shell-content #main-content[data-page-breadcrumbs="true"] .ids-page-header__back {
+  padding-inline-start: 0;
+}
+
 /* The page declares ownership, including in server-rendered/streamed content. */
 .shell-content:has(#main-content[data-page-breadcrumbs="true"]) > .shell-breadcrumbs,
 .shell-content:has(#main-content[data-page-breadcrumbs="true"]) > .shell-section {

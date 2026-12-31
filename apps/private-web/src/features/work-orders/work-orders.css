@@ -262,9 +262,9 @@
     white-space: normal;
     text-align: start;
   }
-  .work-order-table .ids-tag[data-family="status"] {
-    min-height: var(--size-touch-target);
-  }
+}
+.work-order-table .ids-tag:is([data-family="status"], [data-family="priority"]) {
+  min-height: var(--size-touch-target);
 }
 .work-order-card .offline-download {
   margin: 0;
@@ -327,4 +327,23 @@
   .work-order-search:has(.route-download) .work-order-filters > .ids-field {
     flex: 1 1 45%;
   }
+}
+
+.work-order-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.work-order-data dt {
+  color: var(--color-text-muted);
+  font: var(--font-label-md);
+}
+.work-order-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.work-orders-screen [data-announcement="order-error"]:not(:empty) {
+  padding: var(--space-3);
+  border-inline-start: var(--space-1) solid var(--color-status-danger-fg);
+  font: var(--font-label-md);
 }

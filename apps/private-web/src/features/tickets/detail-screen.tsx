@@ -267,6 +267,10 @@ export function TicketDetailScreen({
   const originParams = new URLSearchParams(params.toString());
   originParams.delete(RETURN_FOCUS_PARAM);
   const currentHref = `/maintenance/tickets/${id}${originParams.size ? `?${originParams}` : ""}`;
+  const assignmentHref =
+    canAssign && access.online
+      ? withOrigin(`/maintenance/work-orders/new?sourceType=ticket&sourceId=${id}`, currentHref)
+      : undefined;
   return (
     <PageWidth
       as="main"
@@ -309,7 +313,7 @@ export function TicketDetailScreen({
         actions={
           ticket?.workOrderId && permissions.includes("maintenance.orders-read") ? (
             <ButtonLink
-              variant="secondary"
+              variant="primary"
               icon="document"
               id={rowLinkId(ticket.workOrderId)}
               data-row-link="true"
@@ -317,15 +321,13 @@ export function TicketDetailScreen({
             >
               Ver orden de trabajo
             </ButtonLink>
-          ) : canAssign && access.online ? (
+          ) : assignmentHref ? (
             <ButtonLink
+              variant="primary"
               icon="user-plus"
               id={rowLinkId("new-order")}
               data-row-link
-              href={withOrigin(
-                `/maintenance/work-orders/new?sourceType=ticket&sourceId=${id}`,
-                currentHref,
-              )}
+              href={assignmentHref}
             >
               Asignar técnico
             </ButtonLink>
@@ -351,88 +353,8 @@ export function TicketDetailScreen({
         summary={
           ticket && (
             <div className="uxd-tickets__stack">
-              {canDiagnose && (
-                <Card title="Registrar diagnóstico">
-                  <form onSubmit={(event) => void diagnose(event)} onChange={() => setDirty(true)}>
-                    <fieldset disabled={!access.online || busy}>
-                      <legend>Actualización con historial</legend>
-                      <label htmlFor="ticket-diagnosis">Diagnóstico</label>
-                      <textarea
-                        id="ticket-diagnosis"
-                        name="diagnosis"
-                        minLength={10}
-                        maxLength={4000}
-                        required
-                        defaultValue={ticket.diagnosis ?? ""}
-                      />
-                      <TextField
-                        label="Motivo de la actualización"
-                        name="reason"
-                        minLength={5}
-                        maxLength={1000}
-                        required
-                      />
-                      <Button icon="save" type="submit" loading={busy}>
-                        Guardar diagnóstico
-                      </Button>
-                    </fieldset>
-                  </form>
-                </Card>
-              )}
-              <LiveRegion role="status">{notice}</LiveRegion>
-              {actionFailure && <ServiceState {...actionFailure} />}
               <Card title="Descripción de la falla">
                 <p className="uxd-tickets__description">{ticket.description}</p>
-              </Card>
-              <Card title="Diagnóstico">
-                <p className="uxd-tickets__description">
-                  {ticket.diagnosis ?? "Aún no hay diagnóstico registrado."}
-                </p>
-              </Card>
-              <Card
-                title="Fotos del reporte"
-                description="Las fotos requieren permiso de consulta y verificación del archivo."
-              >
-                {!ticket.evidenceIds.length ? (
-                  <p>Sin fotos adjuntas.</p>
-                ) : !permissions.includes("files.read") ? (
-                  <p>No tienes permiso para consultar las fotos.</p>
-                ) : (
-                  <div className="uxd-tickets__photos">
-                    {ticket.evidenceIds.map((fileId, index) => (
-                      <TicketPhoto
-                        key={fileId}
-                        id={fileId}
-                        index={index}
-                        contextId={contextId}
-                        csrfToken={csrfToken}
-                        online={access.online}
-                      />
-                    ))}
-                  </div>
-                )}
-              </Card>
-              <Card title="Seguimiento cronológico">
-                {!detail.events.length && <p>Aún no hay seguimiento registrado.</p>}
-                <ol className="maintenance-timeline">
-                  {detail.events.map((event) => (
-                    <li key={event.id}>
-                      <h3>{EVENT_LABELS[event.operation] ?? "Seguimiento actualizado"}</h3>
-                      <time dateTime={event.occurredAt}>{ticketDate(event.occurredAt, zone)}</time>
-                      {event.actorName && <p>{event.actorName}</p>}
-                      {event.reason && <p>{ticketEventReason(event.operation, event.reason)}</p>}
-                      {event.diagnosis && <p>{event.diagnosis}</p>}
-                    </li>
-                  ))}
-                </ol>
-              </Card>
-            </div>
-          )
-        }
-        aside={
-          ticket && (
-            <div className="uxd-tickets__stack">
-              <Card title="Datos del reporte">
                 <dl className="uxd-tickets__data">
                   <div>
                     <dt>Máquina</dt>
@@ -472,17 +394,104 @@ export function TicketDetailScreen({
                   )}
                 </dl>
               </Card>
-              <Card title="Orden de trabajo">
-                <p>
-                  {ticket.assignedTo
-                    ? `Asignado a ${ticket.assignedTo.name}`
-                    : "Sin técnico asignado."}
+              <Card
+                title="Fotos del reporte"
+                description={
+                  ticket.evidenceIds.length
+                    ? "Las fotos requieren permiso de consulta y verificación del archivo."
+                    : undefined
+                }
+              >
+                {!ticket.evidenceIds.length ? (
+                  <p>Sin fotos adjuntas. Las fotos se adjuntan al reportar la falla.</p>
+                ) : !permissions.includes("files.read") ? (
+                  <p>No tienes permiso para consultar las fotos.</p>
+                ) : (
+                  <div className="uxd-tickets__photos">
+                    {ticket.evidenceIds.map((fileId, index) => (
+                      <TicketPhoto
+                        key={fileId}
+                        id={fileId}
+                        index={index}
+                        contextId={contextId}
+                        csrfToken={csrfToken}
+                        online={access.online}
+                      />
+                    ))}
+                  </div>
+                )}
+              </Card>
+
+              <Card title="Diagnóstico">
+                <p className="uxd-tickets__description">
+                  {ticket.diagnosis ?? "Falta registrar el diagnóstico."}
                 </p>
+                {canDiagnose && (
+                  <form onSubmit={(event) => void diagnose(event)} onChange={() => setDirty(true)}>
+                    <fieldset disabled={!access.online || busy}>
+                      <legend>Actualización con historial</legend>
+                      <label htmlFor="ticket-diagnosis">Diagnóstico</label>
+                      <textarea
+                        id="ticket-diagnosis"
+                        name="diagnosis"
+                        minLength={10}
+                        maxLength={4000}
+                        required
+                        defaultValue={ticket.diagnosis ?? ""}
+                      />
+                      <TextField
+                        label="Motivo de la actualización"
+                        name="reason"
+                        minLength={5}
+                        maxLength={1000}
+                        required
+                      />
+                      <Button variant="secondary" icon="save" type="submit" loading={busy}>
+                        Guardar diagnóstico
+                      </Button>
+                    </fieldset>
+                  </form>
+                )}
+                <LiveRegion role="status">{notice}</LiveRegion>
+                {actionFailure && <ServiceState {...actionFailure} />}
+              </Card>
+              <Card title="Técnico y orden">
+                <div className="uxd-tickets__assignment">
+                  <p>
+                    {ticket.assignedTo
+                      ? `Asignado a ${ticket.assignedTo.name}`
+                      : "Sin técnico asignado."}
+                  </p>
+                  {!ticket.assignedTo && assignmentHref && (
+                    <ButtonLink
+                      variant="secondary"
+                      icon="user-plus"
+                      href={assignmentHref}
+                      aria-label="Asignar técnico a este ticket"
+                    >
+                      Asignar técnico
+                    </ButtonLink>
+                  )}
+                </div>
                 {ticket.workOrderId ? (
                   <p>{ticket.workOrderFolio ?? "Orden vinculada"}</p>
                 ) : (
                   <p>Este ticket todavía no tiene una orden de trabajo.</p>
                 )}
+              </Card>
+              <Card title="Seguimiento cronológico">
+                {!detail.events.length && <p>Aún no hay seguimiento registrado.</p>}
+                <ol className="maintenance-timeline">
+                  {detail.events.map((event) => (
+                    <li key={event.id}>
+                      <h3>{EVENT_LABELS[event.operation] ?? "Seguimiento actualizado"}</h3>
+                      <time dateTime={event.occurredAt}>{ticketDate(event.occurredAt, zone)}</time>
+                      {event.actorName && <p>{event.actorName}</p>}
+                      {event.reason && <p>{ticketEventReason(event.operation, event.reason)}</p>}
+                      {event.diagnosis && <p>{event.diagnosis}</p>}
+                    </li>
+                  ))}
+                </ol>
               </Card>
             </div>
           )

@@ -110,6 +110,41 @@ describe("ticket detail", () => {
     await loaded();
     expectNavigation();
   });
+  it("orders the report, photos, diagnosis, assignment and history in one column", async () => {
+    const response = await fetch("/api/tickets/" + id);
+    const record = await response.json();
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json({ ...record, ticket: { ...record.ticket, diagnosis: null, evidenceIds: [] } }),
+    );
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Descripción de la falla",
+      "Fotos del reporte",
+      "Diagnóstico",
+      "Técnico y orden",
+      "Seguimiento cronológico",
+    ]);
+    expect(document.querySelector(".ids-detail-layout__aside")).toBeNull();
+    expect(screen.getByText(/se adjuntan al reportar/)).toBeTruthy();
+    expect(screen.getByText("Falta registrar el diagnóstico.")).toBeTruthy();
+    expect(screen.getByText("Sin técnico asignado.")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Guardar diagnóstico" })
+        .classList.contains("ids-button--secondary"),
+    ).toBe(true);
+  });
+  it("keeps the current diagnosis next to its labelled field and history", async () => {
+    render(<TicketDetailScreen {...props} />);
+    await loaded();
+    const input = screen.getByRole("textbox", { name: "Diagnóstico" }) as HTMLTextAreaElement;
+    expect(input.value.length).toBeGreaterThanOrEqual(10);
+    expect(
+      document.querySelector(".uxd-tickets__stack form")?.previousElementSibling?.textContent,
+    ).toBe(input.value);
+    expect(screen.getByText("Diagnóstico actualizado")).toBeTruthy();
+  });
   it("requests an audited file session and renders only its raster blob", async () => {
     vi.stubGlobal(
       "URL",
@@ -157,7 +192,13 @@ describe("ticket detail", () => {
       );
       expect(screen.queryByRole("link", { name: "Ver orden de trabajo" })).toBeNull();
       expect(screen.getByText("Este ticket todavía no tiene una orden de trabajo.")).toBeTruthy();
+      const links = screen.queryAllByRole("link", { name: /^Asignar técnico/ });
+      expect(links).toHaveLength(["owner", "admin"].includes(persona) ? 2 : 0);
       if (["owner", "admin"].includes(persona)) {
+        expect(links[0]!.getAttribute("href")).toBe(links[1]!.getAttribute("href"));
+        expect(links[0]!.id).not.toEqual(links[1]!.id);
+        expect(links[0]!.classList.contains("ids-button--primary")).toBe(true);
+        expect(links[1]!.classList.contains("ids-button--secondary")).toBe(true);
         const assign = screen.getByRole("link", { name: "Asignar técnico" });
         expect(assign.closest("header")).toBeTruthy();
         expect(assign.id).toBe("fila-new-order");
@@ -178,7 +219,7 @@ describe("ticket detail", () => {
     render(<TicketDetailScreen {...props} id={linkedTicketId} />);
     await loaded();
     expect(screen.queryByRole("button", { name: "Guardar diagnóstico" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Asignar técnico/ })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Ver orden de trabajo" }).closest("header"),
     ).toBeTruthy();
@@ -193,7 +234,7 @@ describe("ticket detail", () => {
     expect(screen.getByText("Asignado a Ana Torres")).toBeTruthy();
     expect(screen.getByText("OT-000014")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Ver orden de trabajo" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Asignar técnico/ })).toBeNull();
   });
   it("keeps one top return and carries a nested origin and focus target to the order", async () => {
     const origin =
@@ -212,7 +253,7 @@ describe("ticket detail", () => {
     expect(order.closest("header")).toBe(
       screen.getByRole("heading", { level: 1 }).closest("header"),
     );
-    expect(screen.queryByRole("link", { name: "Asignar técnico" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Asignar técnico/ })).toBeNull();
     expect(order.hasAttribute("data-row-link")).toBe(true);
     expect(order.id).toBe(`fila-${workOrderId}`);
     const href = new URL(order.getAttribute("href")!, "https://ice24.invalid");

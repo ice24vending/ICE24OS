@@ -187,6 +187,7 @@
   font: var(--font-body-sm);
 }
 .maintenance-calendar {
+  container: calendar / inline-size;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--color-surface-default);
@@ -319,9 +320,7 @@
   background: var(--color-status-info-bg);
   color: var(--color-status-info-fg);
 }
-.maintenance-calendar__agenda {
-  margin-top: var(--space-3);
-}
+
 .maintenance-calendar__agenda h3 {
   text-transform: none;
   overflow-wrap: anywhere;
@@ -441,6 +440,11 @@
     }
   }
 }
+.shell-section:has(
+  ~ :is(.maintenance-screen, .uxd-tickets, .work-orders-screen) .ids-operational-header
+) {
+  margin-block-end: var(--space-2);
+}
 .maintenance-calendar__content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -455,6 +459,7 @@
   margin: 0 0 var(--space-2);
   font: var(--font-heading-4);
 }
+.maintenance-calendar__agenda .maintenance-calendar__more,
 .maintenance-calendar__agenda .maintenance-table-hint {
   display: none;
 }
@@ -462,8 +467,39 @@
   margin-block-end: var(--space-2);
 }
 @media (width >= 75rem) {
-  .maintenance-calendar__content:has(.maintenance-calendar__grid) {
-    grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr);
+  @container calendar (width >= 54rem) {
+    .maintenance-calendar__content:has(.maintenance-calendar__grid--month) {
+      grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr);
+    }
+    /* Only the month contributes to the row height, even after a font or viewport change. */
+    .maintenance-calendar__grid--month + .maintenance-calendar__agenda {
+      contain: size;
+      align-self: stretch;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .maintenance-calendar__grid--month
+      + .maintenance-calendar__agenda
+      :is(.maintenance-activity-list, .ids-table, .ids-table__scroll) {
+      height: 100%;
+      min-height: 0;
+    }
+    .maintenance-calendar__grid--month + .maintenance-calendar__agenda .ids-table__scroll {
+      overflow: auto;
+      scrollbar-gutter: stable;
+      scroll-padding-block: var(--space-2);
+      padding: var(--space-1);
+      scrollbar-color: var(--color-border-control) var(--color-surface-subtle);
+    }
+    .maintenance-calendar__grid--month + .maintenance-calendar__agenda .maintenance-calendar__more {
+      display: inline-flex;
+      vertical-align: middle;
+    }
+    .maintenance-calendar__grid--month + .maintenance-calendar__agenda .ids-table__row {
+      gap: var(--space-1);
+      padding: var(--space-2);
+    }
   }
   .maintenance-calendar__select-day {
     padding: var(--space-1) var(--space-2);

@@ -27,6 +27,48 @@ for (const persona of ["owner", "admin", "technician", "readonly"] as const) {
           await ready();
           await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
           await expect(main.locator(".ids-operational-header")).toBeVisible();
+          if (width >= 768 && name.endsWith("-detail")) {
+            await page.evaluate(() => scrollTo(0, 0));
+            const bar = (await page.locator(".shell-topbar").boundingBox())!;
+            const banner = await page.locator(".read-only-banner:visible").count();
+            const trail = (await main.locator(".ids-breadcrumbs").boundingBox())!;
+            expect(trail.y - (await main.boundingBox())!.y).toBe(16);
+            if (!banner) expect(trail.y - bar.y - bar.height).toBe(16);
+            for (const selector of [".ids-page-header__back", ".ids-operational-header"])
+              expect((await main.locator(selector).boundingBox())!.x).toBe(trail.x);
+          }
+          if (name === "work-orders") {
+            const heights = await main
+              .locator(".work-order-table tr:has([data-family=priority])")
+              .evaluateAll((rows) =>
+                rows.map((row) =>
+                  ["status", "priority"].map(
+                    (family) =>
+                      row.querySelector(`[data-family=${family}]`)!.getBoundingClientRect().height,
+                  ),
+                ),
+              );
+            expect(heights.length).toBeGreaterThan(0);
+            for (const [status, priority] of heights) expect.soft(status).toBe(priority);
+          }
+          if (name === "tickets" && width >= 1280) {
+            expect(
+              await main
+                .locator(".ids-table__scroll")
+                .evaluate((el) => el.scrollWidth <= el.clientWidth),
+            ).toBe(true);
+            expect(
+              await main
+                .locator(".ids-table__go-label")
+                .evaluateAll((labels) =>
+                  labels.every(
+                    (el) =>
+                      el.getBoundingClientRect().height <=
+                      parseFloat(getComputedStyle(el).lineHeight) + 1,
+                  ),
+                ),
+            ).toBe(true);
+          }
           const content = main.locator(selector).first();
           await expect(content).toBeVisible();
           await page.evaluate(() => scrollTo(0, 0));
@@ -151,5 +193,68 @@ for (const width of [375, 1440]) {
     ).toBeVisible();
     await expect(page.locator(".summary-urgent")).toHaveCount(0);
     await capture("error");
+  });
+}
+
+for (const width of [320, 375, 768, 1280, 1440, 1920]) {
+  test("UXD-44 agenda y teclado a " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 1920 ? 970 : 900 });
+    await page.clock.setFixedTime(new Date(UI_QUALITY.demoNow));
+    await useReviewState(
+      page.context(),
+      route,
+      { id: "owner", label: "Dueño", demo: { persona: "owner", maintenance: "normal" } },
+      UI_QUALITY_BASES.web,
+    );
+    await page.goto("/maintenance?view=calendar");
+    const grid = page.locator(".maintenance-calendar__grid");
+    const agenda = page.locator(".maintenance-calendar__agenda");
+    const list = page.getByRole("region", { name: "Actividades del día seleccionado" });
+    await expect(grid).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [date, count] of [
+      ["01", 0],
+      ["12", 1],
+      ["20", 2],
+      ["19", 7],
+    ] as const) {
+      await page.locator(`[data-calendar-day="2026-10-${date}"]`).press("Enter");
+      await expect(agenda.locator("h3")).toContainText(`${count} actividad`);
+      const month = (await grid.boundingBox())!;
+      const panel = (await agenda.boundingBox())!;
+      if (width >= 1280) {
+        expect(panel.y).toBe(month.y);
+        expect(panel.height).toBe(month.height);
+      } else {
+        expect(panel.y).toBeGreaterThanOrEqual(month.y + month.height);
+        if (count)
+          expect(await list.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+      }
+    }
+    if (width >= 1280) {
+      await list.focus();
+      await expect(list).toBeFocused();
+      await list.press("PageDown");
+      await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await list.press("Tab");
+      const link = list.locator("a:focus");
+      await expect(link).toBeFocused();
+      expect(
+        await link.evaluate((el) => {
+          const box = el.getBoundingClientRect(),
+            parent = el.closest(".ids-table__scroll")!.getBoundingClientRect();
+          const style = getComputedStyle(el),
+            ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          return box.top - ring >= parent.top && box.bottom + ring <= parent.bottom;
+        }),
+      ).toBe(true);
+      await page.locator("[data-calendar-day][aria-pressed=true]").press("ArrowRight");
+      await expect(agenda.locator("h3")).toContainText("2 actividades");
+      expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+    }
+    for (const view of ["Semana", "Día"]) {
+      await page.getByRole("button", { name: view, exact: true }).click();
+      expect(await list.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
+    }
   });
 }

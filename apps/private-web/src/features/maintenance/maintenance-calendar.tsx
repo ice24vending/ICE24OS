@@ -164,7 +164,6 @@ export function MaintenanceCalendar({
           " Resultados parciales: hay más actividades en la siguiente página. Usa los filtros para acotar la consulta."}
       </p>
       <div className="maintenance-calendar__content">
-        {" "}
         {view !== "day" && (
           <div className={`maintenance-calendar__grid maintenance-calendar__grid--${view}`}>
             {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
@@ -225,12 +224,18 @@ export function MaintenanceCalendar({
           <h3>
             {label(selected, { weekday: "long", day: "numeric", month: "long" })}{" "}
             <span>· {countLabel(rows.length)}</span>
+            {rows.length > 1 && (
+              <span className="maintenance-calendar__more" aria-hidden="true">
+                <Icon name="chevron-down" size={16} />
+              </span>
+            )}
           </h3>
           {!rows.length && (
             <p>No hay actividades {partial ? "en esta página " : ""}para el día seleccionado.</p>
           )}
           {rows.length > 0 && (
             <ActivityTable
+              key={selected}
               items={rows}
               canAssign={canAssign}
               canReadMachines={canReadMachines}
@@ -239,7 +244,7 @@ export function MaintenanceCalendar({
             />
           )}
         </section>
-      </div>{" "}
+      </div>
       {undated.length > 0 && (
         <details className="maintenance-calendar__undated" open={query.get("sinFecha") === "1"}>
           <summary>Por uso o condición · {countLabel(undated.length)} sin fecha</summary>
