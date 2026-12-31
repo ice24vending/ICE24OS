@@ -19,4 +19,31 @@ Con Dueño, datos normales y el reloj del 20 de octubre de 2026, comparar 1440 �
 - Compilación con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329`, 14/14. Integración con Chrome instalado e `ICE24_BROWSER_TESTS=1`, 283/283 en 24 archivos. Se restauraron las 20 evidencias históricas.
 - Playwright 1.62.1 Noble, 12 grupos. Primera vuelta, 2850/2996. Las 134 diferencias visuales coinciden por nombre con UXD-44 (120 de UXD-14, 6 de UXD-20 y 8 de UXD-23). Cambian el menú, la barra de secciones, la ficha y la cuadrícula de Avisos dentro de referencias ya pendientes. Sin actualizar imágenes ni tolerancias.
 - Los 12 fallos funcionales pasaron en una repetición de 19/19. Se conserva la navegación en Reportar una falla y en Tickets filtrados. En móvil se mide cada enlace completo al desplazar la barra y se vuelve al activo. Los estados de carga usan el enlace visible y la prueba de Resumen espera el documento nuevo antes de abrir Más detalle.
-- El informe local de cierre `tmp/uxd45-report.md` registra los resultados sobre el commit final. Pendiente la aprobación visual de Calixto.
+- El informe local `tmp/uxd45-report.md` registra los resultados de `34ef1756`. Calixto aprobó esa demo y autorizó actualizar las referencias para esta entrega.
+
+## Cierre del ajuste visual y del menú
+
+- En `930f1129`, desde 48rem el fondo termina a 5 px de la última opción. En Chrome a 1530 y 800 px, Historial y los catálogos de cuenta y de ICE24 miden 54 px de alto por fila. A 375 px se conserva la distribución móvil. Pasaron los tres recorridos de teclado y foco. Capturas locales en `tmp/uxd45c-{1530,800,375}-{historial,componentes,ice24}.png`.
+- En `e45ffb26`, la consulta del enlace empieza al resolver las capacidades, solo con alcance de cuenta y `equipment.read`. El plazo elegido es un segundo. Si la API falla o excede ese plazo, puede faltar el enlace en esa visita. Pasaron 23/23 pruebas dirigidas, incluidas las cuatro del menú.
+
+### Referencias de 6ae27d1b
+
+En Playwright 1.62.1 Noble se actualizaron solo las diferencias. Las 134 registradas coinciden por nombre con las 120 de UXD-14, 6 de UXD-20 y 8 de UXD-23. Para la galería se comprobaron 54 estados y anchos con y sin las reglas nuevas. Se aceptaron 39 adicionales, para un total de 173.
+
+| Referencia                         | Estados                                                               | Anchos en px    | Imágenes | Cambio observado                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------- | --------------- | -------: | ----------------------------------------------------------------------------------------------- |
+| `machine-record-history`           | movimientos, ubicación, propiedad, mantenimientos, tickets, auditoría | 1280, 1440      |       12 | El fondo pasó de 934 y 1094 px a 696 px.                                                        |
+| `catalogo-componentes`             | alta, oficial, refacciones                                            | 768, 1280, 1440 |        9 | La barra del catálogo mide 212 × 54 px, también detrás del panel.                               |
+| `configuracion-cuenta-componentes` | normal, lectura, vacío                                                | 768, 1280, 1440 |        9 | El catálogo pierde el margen vertical de las etiquetas y el fondo se ajusta a las dos opciones. |
+| `configuracion-cuenta-modelo`      | normal, lectura, solo lectura                                         | 768, 1280, 1440 |        9 | El catálogo bajo el modelo conserva las dos opciones y pasa de 73 a 54 px de alto.              |
+
+Se restauraron por ruta en el contenedor 15 diferencias anteriores de navegación y pestañas. En los seis historiales a 768 px la barra siguió midiendo 686 × 102 px en dos filas. En las nueve vistas de carga, error y desconexión de Componentes no aparece el control. La carga sigue mostrando «Cargando». Esas referencias de la galería general quedan fuera de esta actualización.
+
+Se revisaron Avisos, Máquinas y Reportar una falla a 360, 768 y 1920 px con datos ficticios, contenido cargado y sin avisos de Next. UXD-20 y UXD-23 solo guardan los dos extremos, por lo que se tomaron muestras locales a 768 px. La comprobación auxiliar pasó 58/58, incluidos los 54 casos de comparación, las dos muestras, el recorrido móvil y el Técnico con cinco opciones, foco, indicador y salto de línea.
+
+### Verificación sobre 6ae27d1b
+
+- `pnpm check` pasó con 1952/1952 pruebas en 236 archivos, 102 pares de contraste y 66 componentes. Se dio formato temporal al encargo local de UXD-44 y se restauró por hash.
+- Compilación con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329`, 14/14 tareas, 11 en caché. Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 283/283 en 24 archivos. Se restauraron las 20 evidencias históricas por ruta.
+- Accesibilidad y mantenimiento en el contenedor oficial, sin actualizar referencias, 12/12 grupos con código 0. Los grupos 1 a 8 pasaron 250 cada uno y los grupos 9 a 12 completaron 249 cada uno. De 2996 pruebas, 2995 pasaron al primer intento y una de Tickets en el grupo 11 superó los 90 segundos y pasó al reintentar. Se repitió el grupo 11 completo con 249/249 al primer intento. Las 39 comparaciones adicionales de galería pasaron 39/39.
+- Registros locales en `tmp/uxd45c-*.log`. El commit posterior solo documenta los resultados y no se repitieron las suites.
