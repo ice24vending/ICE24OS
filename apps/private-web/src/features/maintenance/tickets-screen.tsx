@@ -184,7 +184,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
       <PageHeader
         title="Reportar una falla"
         description="Reporta una falla y consulta su diagnóstico y seguimiento."
-        navigation={<MaintenanceNavigation current="tickets" />}
+        navigation={<MaintenanceNavigation current="report" />}
         backLink={
           <ReturnLink
             href={returnHref}

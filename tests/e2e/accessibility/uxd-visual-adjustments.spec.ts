@@ -267,8 +267,15 @@ test("sparse demo scenarios are selected through the existing panel", async ({ p
       scenario,
     );
     await selector.selectOption(scenario);
-    await panel.getByRole("button", { name: "Aplicar", exact: true }).click();
+    // Applying the scenario posts a new document at the same URL. Wait for that
+    // document before opening the disclosure, so Enter cannot hit the old one.
+    await Promise.all([
+      page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
+      panel.getByRole("button", { name: "Aplicar", exact: true }).click(),
+    ]);
+    await page.locator("main:visible[data-page-ready=true]").waitFor();
     await page.locator(".summary-detail>summary").press("Enter");
+    await expect(page.locator(".summary-detail")).toHaveJSProperty("open", true);
     const table = page.getByRole("table", { name: "Tickets de hoy por estado y prioridad: datos" });
     await expect(
       table.getByRole("cell", { name: String(count), exact: true }).first(),

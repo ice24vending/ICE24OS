@@ -646,7 +646,9 @@ html:has(.shell-help:focus, .shell-guide) {
   .shell:not([data-collapsed]) {
     &
       .ids-page-header__navigation:has(> .shell-covered-tabs):not(
-        .maintenance-screen .ids-list-layout:has(.ids-list-layout__filter-chips) *
+        :is(.maintenance-screen, .uxd-tickets)
+          .ids-list-layout:has(.ids-list-layout__filter-chips)
+          *
       ),
     & .shell-covered-tabs:not(.ids-page-header__navigation > *) {
       display: none;
