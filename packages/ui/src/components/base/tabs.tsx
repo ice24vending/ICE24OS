@@ -1,9 +1,34 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { cx } from "./shared.js";
 import { Icon, type IconName } from "./icon.js";
+
+// Scroll only the bar. Opening a deep link must not move the page vertically.
+function useCurrentOption<T extends HTMLElement>(current: string | undefined) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const bar = ref.current;
+    const option = bar?.querySelector<HTMLElement>(
+      "[aria-selected=true], [aria-current=page], [aria-pressed=true]",
+    );
+    if (!bar || !option) return;
+    const reveal = () => {
+      const bounds = bar.getBoundingClientRect();
+      const item = option.getBoundingClientRect();
+      if (item.left < bounds.left || item.right > bounds.right)
+        bar.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2;
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(bar);
+    observer.observe(option);
+    return () => observer.disconnect();
+  }, [current]);
+  return ref;
+}
 
 /** Route navigation styled as tabs: links retain native keyboard and browser behavior. */
 export type NavigationTabItem = {
@@ -19,12 +44,16 @@ export type NavigationTabItem = {
 export function NavigationTabs({
   label,
   items,
+  className,
 }: {
   label: string;
   items: readonly NavigationTabItem[];
+  className?: string | undefined;
 }) {
+  const current = items.find((item) => item.current);
+  const ref = useCurrentOption<HTMLElement>(current?.href ?? current?.id);
   return (
-    <nav aria-label={label} className="ids-navigation-tabs">
+    <nav ref={ref} aria-label={label} className={cx("ids-navigation-tabs", className)}>
       {items.map((item) =>
         item.href !== undefined ? (
           <a key={item.href} href={item.href} aria-current={item.current ? "page" : undefined}>
@@ -50,6 +79,7 @@ export function NavigationTabs({
 export interface TabItem {
   readonly id: string;
   readonly label: ReactNode;
+  readonly icon?: IconName;
   readonly content: ReactNode;
   readonly disabled?: boolean;
   /** Count or StatusTag next to the label. */
@@ -88,6 +118,7 @@ export function Tabs({
   const enabled = items.filter((item) => !item.disabled);
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? enabled[0]?.id);
   const selected = value ?? uncontrolled;
+  const list = useCurrentOption<HTMLDivElement>(selected);
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const select = (id: string) => {
     if (value === undefined) setUncontrolled(id);
@@ -119,7 +150,13 @@ export function Tabs({
   };
   return (
     <div className={cx("ids-tabs", className)}>
-      <div role="tablist" aria-label={label} className="ids-tabs__list" onKeyDown={keyDown}>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label={label}
+        className="ids-tabs__list"
+        onKeyDown={keyDown}
+      >
         {items.map((item) => (
           <button
             key={item.id}
@@ -139,6 +176,7 @@ export function Tabs({
               if (!item.disabled) select(item.id);
             }}
           >
+            {item.icon && <Icon name={item.icon} />}
             {item.label}
             {item.badge}
           </button>

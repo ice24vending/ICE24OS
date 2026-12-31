@@ -122,6 +122,7 @@ export function MachineDetailScreen({
       if (document.activeElement === document.body) {
         const heading = main?.querySelector("h1");
         if (heading) {
+          heading.dataset.initialFocus = "";
           heading.tabIndex = -1;
           heading.focus({ preventScroll: true });
         }
@@ -243,6 +244,7 @@ export function MachineDetailScreen({
                 {
                   id: "summary",
                   label: "Resumen",
+                  icon: "home" as const,
                   content: (
                     <div className="machine-detail__columns">
                       <Condition machine={machine} />
@@ -274,6 +276,7 @@ export function MachineDetailScreen({
                 {
                   id: "components",
                   label: "Componentes",
+                  icon: "component" as const,
                   content: (
                     <MachineComponentsPanel
                       machineId={id}
@@ -287,6 +290,7 @@ export function MachineDetailScreen({
                 {
                   id: "frequencies",
                   label: "Frecuencias y alertas",
+                  icon: "bell" as const,
                   content: (
                     <MachineFrequenciesPanel
                       machineId={id}
@@ -299,6 +303,7 @@ export function MachineDetailScreen({
                 {
                   id: "calendar",
                   label: "Calendario",
+                  icon: "calendar" as const,
                   content: (
                     <MachineActivity
                       machineId={id}

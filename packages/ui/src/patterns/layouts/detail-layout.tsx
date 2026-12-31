@@ -62,7 +62,7 @@ export function DetailLayout({
   className,
 }: DetailLayoutProps) {
   const items: TabItem[] = history
-    ? [...tabs, { id: "historial", label: "Historial", content: history }]
+    ? [...tabs, { id: "historial", label: "Historial", icon: "clock", content: history }]
     : [...tabs];
   return (
     <div className={cx("ids-layout ids-detail-layout", className)}>

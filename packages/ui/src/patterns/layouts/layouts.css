@@ -47,16 +47,11 @@
   justify-content: space-between;
 }
 
-/* Section tabs keep their own width at the top of the frame instead of stretching. */
+/* Section navigation scrolls within the header. */
 .ids-page-header__navigation {
-  justify-self: start;
+  min-width: 0;
+  justify-self: stretch;
   max-width: 100%;
-}
-
-@media (width < 48rem) {
-  .ids-page-header__navigation {
-    justify-self: stretch;
-  }
 }
 
 .ids-page-header__back {

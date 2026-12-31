@@ -641,3 +641,8 @@ html:has(.shell-help:focus, .shell-guide) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* Initial reading position on a full document load, never an interactive control. */
+#main-content h1[data-initial-focus]:focus {
+  outline: none;
+}

@@ -58,6 +58,19 @@ const ITEMS: readonly TabItem[] = [
 const selected = () => screen.getByRole("tab", { selected: true }).textContent;
 
 describe("Tabs", () => {
+  it("keeps accessible names with and without decorative icons", () => {
+    render(
+      <Tabs
+        label="Ficha"
+        items={[
+          { id: "a", label: "Resumen", icon: "home", content: "A" },
+          { id: "b", label: "Detalle", content: "B" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "Resumen" }).querySelector("svg")).not.toBeNull();
+    expect(screen.getByRole("tab", { name: "Detalle" }).querySelector("svg")).toBeNull();
+  });
   it("has one tab stop and moves with arrow keys, Home and End", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
