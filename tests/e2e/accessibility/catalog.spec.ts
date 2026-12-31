@@ -1,3 +1,4 @@
+import { sectionOption } from "../../visual/section-option";
 import { expect, test, type Page } from "@playwright/test";
 import {
   defaultDemoState,
@@ -35,7 +36,7 @@ for (const width of [360, 375, 768, 1280, 1440, 1920])
     await persona(page, state);
     await page.goto("/account");
     await expect(page.locator('[data-page-ready="true"]')).toBeVisible();
-    await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
+    await sectionOption(page, "Componentes y frecuencias").click();
     const table = page.getByRole("table", { name: "Catálogo de componentes y refacciones" });
     await expect(table.getByText("Compresor", { exact: true })).toBeVisible();
     await page.addStyleTag({ content: HIDE_DEV_TOOLS });
@@ -103,7 +104,7 @@ for (const width of [360, 375, 768, 1280, 1440, 1920])
     await persona(page, { ...state, account: "bajio" });
     await page.reload();
     await expect(page.locator('[data-page-ready="true"]')).toBeVisible();
-    await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
+    await sectionOption(page, "Componentes y frecuencias").click();
     await expect(table.getByText("Compresor", { exact: true })).toBeVisible();
     await expect(table.getByText(name, { exact: true })).toHaveCount(0);
     await table.getByRole("button", { name: "Ver Compresor", exact: true }).click();
@@ -182,7 +183,7 @@ test("UXD-27 · ICE24 edita el oficial y el Dueño lo consulta", async ({ page }
   await persona(page, { ...state, persona: "owner" });
   await page.goto("/account");
   await expect(page.locator('[data-page-ready="true"]')).toBeVisible();
-  await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
+  await sectionOption(page, "Componentes y frecuencias").click();
   // UXD-29: the row shows icon and name; the description lives in the detail.
   await table.getByRole("button", { name: "Ver Compresor", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Compresor", exact: true })).toContainText(

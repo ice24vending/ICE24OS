@@ -81,6 +81,10 @@ const GUIDES: Record<NavDestination["key"], readonly [Step, Step]> = {
     ["Comprueba la cuenta", "Abre Mi cuenta para revisar los datos registrados."],
     ["Consulta los módulos", "Identifica qué servicios están habilitados en esta cuenta."],
   ],
+  configuration: [
+    ["Selecciona un modelo", "Consulta los componentes de las máquinas de ese modelo."],
+    ["Revisa las frecuencias", "Comprueba los intervalos de mantenimiento de cada componente."],
+  ],
   users: [
     ["Busca a la persona", "Localiza su nombre o correo en la lista de usuarios."],
     ["Comprueba el acceso", "Revisa el rol, el alcance asignado y el último acceso."],

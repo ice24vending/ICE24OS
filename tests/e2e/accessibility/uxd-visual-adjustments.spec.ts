@@ -229,6 +229,7 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
           "Configuración",
           "Usuarios",
           "Transferencias",
+          "Componentes y frecuencias",
           "Suscripción",
           "Auditoría",
           "Centro de trabajos",

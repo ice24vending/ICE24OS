@@ -67,6 +67,7 @@ test.describe("Shell", () => {
       "Configuración",
       "Usuarios",
       "Transferencias",
+      "Componentes y frecuencias",
       "Suscripción",
       "Auditoría",
       "Ejemplos de interfaz",

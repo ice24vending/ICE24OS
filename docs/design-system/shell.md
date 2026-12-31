@@ -13,7 +13,7 @@ Estado: implementado el 19/10/2026 ([TASK-F6-06](../tasks/task-f6-06.md), [TASK-
 
 - Componentes de `@ice24/ui`: `NavItem` (`sidebar`, `bottom`), `Breadcrumbs` e `Icon`. El shell vive en `apps/private-web/src/features/navigation` (`private-shell.tsx`, `navigation.css`) porque depende del router y de la campana de avisos.
 - El cajón es un `<dialog>` nativo con `showModal()`: atrapa el foco, hace inerte la página, cierra con Escape o clic en el fondo y devuelve el foco al botón que lo abrió. No se usa `Dialog` de F6-03 porque es una ventana centrada con título y pie, no un panel lateral.
-- Breakpoints: solo `48rem` y `64rem` de los tokens, con la sintaxis `width < 48rem` / `width >= 64rem`. F6-06 normalizó también los valores fuera de escala (`40rem`, `600px`, `767px`) de las pantallas de Fase 4–5.
+- El menú cambia a `48rem` y `64rem`, con la sintaxis `width < 48rem` / `width >= 64rem`. F6-06 normalizó también los valores fuera de escala (`40rem`, `600px`, `767px`) de las pantallas de Fase 4–5.
 - Banners globales de modo lectura y sin conexión (F5-15) se conservan dentro del contenido, debajo de la barra superior.
 
 ## Accesibilidad
@@ -58,6 +58,10 @@ La búsqueda global del encabezado (UI_UX §10.5) queda pendiente: requiere un e
 **Piloto del 29/12/2026 (#180).** El menú organiza enlaces directos en General, Equipos, Mantenimiento, Control sanitario, Documentos, Administración y Demo. Solo muestra secciones con destinos autorizados. Conserva el destino activo al entrar al detalle. En escritorio la franja del logo usa la altura medida de la barra superior, incluso con el menú contraído. Cada destino visible tiene un ícono distinto y lo conserva en pestañas y accesos rápidos. Avisos comparte la consulta y el contador rojo de la campana. La preferencia de contracción se recuerda en el navegador.
 
 **Ajuste del 30/12/2026 (#180).** El menú lateral y el cajón usan texto inverso, grupos atenuados, una marca lateral en la opción actual y foco inverso. La barra inferior sigue blanca con el ícono activo sobre la superficie de selección. El encabezado de Resumen y Mantenimiento usa un degradado vertical marino con indicadores blancos y el urgente en rojo.
+
+**Barras de sección (#180).** Desde 75rem, con el menú abierto, `SectionTabs` oculta la barra y su espacio si todos sus destinos figuran en el menú del contexto. Se aplica a Máquinas y Solicitudes, Control sanitario, Configuración y Mantenimiento, incluido el Centro de sincronización. Mantenimiento conserva los enlaces con filtros activos. Con el menú contraído, en anchos menores o con destinos ausentes se ve la barra. Administración ICE24 conserva sus secciones locales.
+
+En Administración, «Componentes y frecuencias» abre `/account?pestana=configuracion`. Además del acceso a Configuración, se comprueba `accountConfigurationMode` con los datos de `equipment-workspace`. Si esa consulta falla, se omite el enlace y la página conserva la barra cuando ofrece esa sección.
 
 **Resumen** (`/summary`). La fecha, el saludo y la descripción se alinean con los indicadores, sin ícono de inicio. Solo se destaca el primer valor positivo entre actividades vencidas y avisos urgentes. «Lo que sigue» ofrece hasta tres filas entre avisos críticos sin enterado y máquinas, primero las urgentes. «Atender» despliega las acciones del aviso o abre la ficha. Ambas acciones llevan flecha y tienen un área de al menos 44 px, igual que los enlaces azules para ver las listas completas. «Ver pendientes» muestra todas las máquinas y sus causas. Siguen los accesos permitidos, los estados del inventario y una lista de hasta cinco tareas con máquina, sucursal, responsable, prioridad y fecha. «Más detalle» reúne la vista rápida y tres gráficas con tablas. La gráfica y su texto usan el total de vencidas del indicador. El detalle se abre al regresar a una fila de la vista rápida.
 

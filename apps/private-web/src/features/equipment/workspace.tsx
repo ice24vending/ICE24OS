@@ -1,5 +1,5 @@
 "use client";
-import { LiveRegion, NavigationTabs, PageHeader, PageWidth } from "@ice24/ui";
+import { LiveRegion, PageHeader, PageWidth } from "@ice24/ui";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import {
@@ -13,6 +13,7 @@ import {
   type ModuleConfiguration,
 } from "@ice24/contracts";
 import { Button, Dialog, type IconName } from "@ice24/ui";
+import { SectionTabs } from "../navigation/section-tabs";
 import { useAccountAccess } from "../account-shell/access-provider";
 import { ServiceState } from "../../components/system-state/service-state";
 import { toFailure, type Failure } from "../../components/system-state/failure";
@@ -305,7 +306,7 @@ const TAB_ICONS: Record<string, IconName> = {
   users: "users",
   transfers: "transfer",
   machines: "machine",
-  configuration: "sliders",
+  configuration: "component",
   templates: "document",
   admin: "shield",
   "admin/accounts": "user",
@@ -328,6 +329,7 @@ const TAB_QUERY: Readonly<Record<string, string>> = {
   requests: "solicitudes",
   users: "usuarios",
   transfers: "transferencias",
+  configuration: "configuracion",
 };
 
 export function EquipmentWorkspace({
@@ -358,6 +360,7 @@ export function EquipmentWorkspace({
       ? requestedTab
       : SECTION_TABS[section][0]!,
   );
+  const [loading, setLoading] = useState(true);
   function selectTab(next: string, newRequest = false) {
     setTab(next);
     setRequesting(newRequest);
@@ -367,8 +370,22 @@ export function EquipmentWorkspace({
     const value = newRequest ? "requests" : TAB_QUERY[next];
     if (value) url.searchParams.set("pestana", value);
     else url.searchParams.delete("pestana");
-    window.history.replaceState(null, "", url);
+    if (section === "account" && next !== tab) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
   }
+  useEffect(() => {
+    if (section !== "account") return;
+    const restore = () => {
+      const value = new URL(window.location.href).searchParams.get("pestana");
+      const restored = SECTION_TABS.account.find((key) => TAB_QUERY[key] === value) ?? "account";
+      if (restored !== tab) {
+        setLoading(true);
+        setTab(restored);
+      }
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [section, tab]);
   const [rows, setRows] = useState<Row[]>([]);
   const [machineOverview, setMachineOverview] = useState<MachineOverview[]>([]);
   const [branches, setBranches] = useState<Row[]>([]);
@@ -378,7 +395,6 @@ export function EquipmentWorkspace({
   const [machineNames, setMachineNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [selected, setSelected] = useState<Row>();
   const [error, setError] = useState<Failure>();
-  const [loading, setLoading] = useState(true);
   const [updatedAt, setUpdatedAt] = useState<Date>();
   const client = useMemo(() => createEquipmentClient(contextId, csrfToken), [contextId, csrfToken]);
   const get = useCallback((path: string) => client.get<unknown>(path), [client]);
@@ -571,7 +587,8 @@ export function EquipmentWorkspace({
   const tabName = nav.find((n) => n.id === tab)?.name;
   // One set of section tabs for every tab of the section (UXD-15): same component, same place.
   const sectionNav = nav.length > 1 && (
-    <NavigationTabs
+    <SectionTabs
+      destinations={nav.map((item) => item.id)}
       label="Secciones"
       items={nav.map((item) => ({
         id: item.id,

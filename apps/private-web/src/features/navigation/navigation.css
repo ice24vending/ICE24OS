@@ -642,6 +642,25 @@ html:has(.shell-help:focus, .shell-guide) {
   text-underline-offset: 0.2em;
 }
 
+@media (width >= 75rem) {
+  .shell:not([data-collapsed]) {
+    &
+      .ids-page-header__navigation:has(> .shell-covered-tabs):not(
+        .maintenance-screen .ids-list-layout:has(.ids-list-layout__filter-chips) *
+      ),
+    & .shell-covered-tabs:not(.ids-page-header__navigation > *) {
+      display: none;
+    }
+    &
+      .maintenance-screen
+      .ids-list-layout:not(:has(.ids-list-layout__filter-chips))
+      .ids-operational-header:has(+ .ids-page-header__navigation > .shell-covered-tabs)
+      .ids-page-header__actions {
+      display: flex;
+    }
+  }
+}
+
 /* Initial reading position on a full document load, never an interactive control. */
 #main-content h1[data-initial-focus]:focus {
   outline: none;

@@ -1,3 +1,4 @@
+import { machineAccessSchema } from "@ice24/contracts";
 import type * as Bell from "../notifications/bell";
 import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("../notifications/bell", async (importOriginal) => ({
@@ -6,7 +7,7 @@ vi.mock("../notifications/bell", async (importOriginal) => ({
 }));
 import { describe, expect, it, vi } from "vitest";
 
-import { DemoRequest, capabilities } from "../../server/demo/api";
+import { DemoRequest, equipmentWorkspace, capabilities } from "../../server/demo/api";
 import { DEMO_PERSONAS, type DemoPersonaKey } from "../../server/demo/personas";
 import { defaultDemoState } from "../../server/demo/state";
 import {
@@ -34,8 +35,14 @@ vi.mock("next/navigation", () => ({
 /** Capabilities of a persona, decided by the real `authorize()` over the seeded role grants. */
 const capabilitiesOf = (persona: DemoPersonaKey, mode: "ACTIVE" | "SUSPENDED" = "ACTIVE") =>
   capabilities(new DemoRequest({ ...defaultDemoState(), persona, mode }, Date.now()));
-const keysOf = (persona: DemoPersonaKey) =>
-  authorizedDestinations(capabilitiesOf(persona)).map((destination) => destination.key);
+const menuOf = (persona: DemoPersonaKey) =>
+  authorizedDestinations(
+    capabilitiesOf(persona),
+    machineAccessSchema.parse(
+      equipmentWorkspace(new DemoRequest({ ...defaultDemoState(), persona }, Date.now())),
+    ),
+  );
+const keysOf = (persona: DemoPersonaKey) => menuOf(persona).map((destination) => destination.key);
 
 describe("destination registry", () => {
   it.each([
@@ -76,7 +83,7 @@ describe("destination registry", () => {
     "parts",
     "notifications",
   ];
-  const administration = ["account", "users", "transfers"];
+  const administration = ["account", "users", "transfers", "configuration"];
   it.each<[DemoPersonaKey, string[]]>([
     ["owner", [...operating, "files", ...administration, "subscription", "audit", "profile"]],
     ["admin", [...operating, "files", "profile"]],
@@ -105,7 +112,7 @@ describe("destination registry", () => {
     (persona) => {
       const access = capabilitiesOf(persona);
       const icons = groupsOf([
-        ...authorizedDestinations(access),
+        ...menuOf(persona),
         ...sanitaryDestinations(access.permissions),
         TEMPLATES_DESTINATION,
       ]).flatMap(([, items]) => items.map((item) => item.icon));
@@ -159,7 +166,7 @@ describe("destination registry", () => {
   });
 
   it("keeps administration last and exposes only authorized children", () => {
-    const menu = groupsOf(authorizedDestinations(capabilitiesOf("platform")));
+    const menu = groupsOf(menuOf("platform"));
     expect(
       menu.map(([parent, items]) => [
         parent,
@@ -181,6 +188,7 @@ describe("destination registry", () => {
           "Configuración",
           "Usuarios",
           "Transferencias",
+          "Componentes y frecuencias",
           "Suscripción",
           "Auditoría",
           "Centro de trabajos",
@@ -208,6 +216,7 @@ describe("destination registry", () => {
     ["/machines?pestana=requests", "requests"],
     ["/machines/abc", "machines"],
     ["/account?pestana=usuarios", "users"],
+    ["/account?pestana=configuracion", "configuration"],
     ["/account/users/invite", "users"],
     ["/account?pestana=transferencias", "transfers"],
     ["/maintenance?view=list", "activities"],
@@ -218,11 +227,7 @@ describe("destination registry", () => {
   ])("selects the correct child for %s", (path, key) => {
     const url = new URL(path, "https://example.test");
     const active = (persona: DemoPersonaKey) =>
-      currentDestination(
-        url.pathname,
-        url.searchParams,
-        authorizedDestinations(capabilitiesOf(persona)),
-      );
+      currentDestination(url.pathname, url.searchParams, menuOf(persona));
     expect(active("owner")?.key).toBe(key);
     if (path.startsWith("/account")) expect(active("technician")).toBeUndefined();
   });
@@ -278,7 +283,7 @@ describe("PrivateShell", () => {
   const render = (persona: DemoPersonaKey, menuAvailable = true) =>
     renderToStaticMarkup(
       <PrivateShell
-        destinations={menuAvailable ? authorizedDestinations(capabilitiesOf(persona)) : []}
+        destinations={menuAvailable ? menuOf(persona) : []}
         tips={{}}
         menuAvailable={menuAvailable}
         userName="Laura Méndez"
@@ -301,6 +306,16 @@ describe("PrivateShell", () => {
         <main id="main-content">Contenido</main>
       </PrivateShell>,
     );
+
+  it("exposes the configuration link only with confirmed workspace access", () => {
+    const href = 'href="/account?pestana=configuracion"';
+    expect(render("owner")).toContain(href);
+    expect(render("readonly")).toContain(href);
+    expect(render("admin")).not.toContain(href);
+    expect(
+      authorizedDestinations(capabilitiesOf("owner"), null).map((item) => item.key),
+    ).not.toContain("configuration");
+  });
 
   it("renders landmarks: header, main navigation, bottom navigation and the page main", () => {
     const html = render("owner");
@@ -327,6 +342,7 @@ describe("PrivateShell", () => {
       "/account",
       "/account?pestana=usuarios",
       "/account?pestana=transferencias",
+      "/account?pestana=configuracion",
     ])
       expect(html).not.toContain(`href="${href}"`);
     expect(html).toContain('href="/files"');

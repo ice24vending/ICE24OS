@@ -100,16 +100,29 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
     const editor = main(page).locator("details").filter({ hasText: "Nueva solicitud" });
     await expect(editor).toBeVisible();
     await expect(editor).toHaveJSProperty("open", false);
-    await main(page).getByRole("button", { name: "Máquinas", exact: true }).click();
+    await nav.getByRole("link", { name: "Máquinas", exact: true }).click();
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Máquinas");
+    await expect(main(page)).toHaveAttribute("data-page-ready", "true");
     await nav.getByRole("link", { name: "Transferencias" }).click();
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Transferencias");
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Transferencias");
-    await main(page).getByRole("button", { name: "Usuarios", exact: true }).click();
+    await expect(main(page)).toHaveAttribute("data-page-ready", "true");
+    await nav.getByRole("link", { name: "Usuarios", exact: true }).click();
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Usuarios");
+    await expect(main(page)).toHaveAttribute("data-page-ready", "true");
     await expect(page).toHaveURL(/account\?pestana=usuarios/);
     await page.reload();
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Usuarios");
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Usuarios");
+    await expect(main(page)).toHaveAttribute("data-page-ready", "true");
+    await nav.getByRole("link", { name: "Componentes y frecuencias" }).click();
+    await expect(page).toHaveURL(/account\?pestana=configuracion/);
+    await page.reload();
+    await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(
+      "Componentes y frecuencias",
+    );
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Componentes y frecuencias");
+    await page.goBack();
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Usuarios");
     await nav.getByRole("link", { name: "Ejemplos de interfaz" }).click();
     await expect(page).toHaveURL(/\/plantillas$/);
@@ -161,7 +174,10 @@ test.describe("UXD-31 · Navegación y ayuda", () => {
     page,
   }) => {
     await open(page, "/machines");
+    const tabs = main(page).getByRole("navigation", { name: "Secciones" });
+    await expect(tabs).toBeHidden();
     await page.getByRole("button", { name: "Contraer menú" }).click();
+    await expect(tabs).toBeVisible();
     await expect(page.getByRole("button", { name: "Expandir menú" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Expandir menú" })).toBeFocused();
     await menu(page).getByRole("link", { name: "Solicitudes" }).focus();

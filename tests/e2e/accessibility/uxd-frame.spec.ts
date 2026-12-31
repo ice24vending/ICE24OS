@@ -44,7 +44,7 @@ const frame = (page: Page) =>
     const tabs = document.querySelector("#main-content .ids-page-header__navigation");
     return {
       tabs:
-        header && tabs && !tabs.getClientRects().length
+        tabs && !tabs.getClientRects().length
           ? null
           : header && tabs
             ? Math.round(tabs.getBoundingClientRect().top - header.getBoundingClientRect().bottom)
@@ -82,7 +82,14 @@ test.describe("UXD-15 · Marco común", () => {
         const positions = [];
         for (const screen of group) {
           await open(page, screen.path);
-          if (screen.tab) {
+          if (screen.tab && width >= 1200) {
+            const link = page
+              .locator(".shell-sidebar")
+              .getByRole("link", { name: screen.tab, exact: true });
+            await link.click();
+            await expect(link).toHaveAttribute("aria-current", "page");
+            await ready(page);
+          } else if (screen.tab) {
             const tab = page
               .getByRole("navigation", { name: "Secciones" })
               .getByRole("button", { name: screen.tab, exact: true });
@@ -93,6 +100,9 @@ test.describe("UXD-15 · Marco común", () => {
           // The title still names the active screen; the tabs stay in the same place.
           await expect(page.getByRole("heading", { level: 1 })).toHaveText(screen.name);
           await expect(page.locator("main:visible")).toHaveCount(1);
+          await expect(page.locator("main .ids-page-header__navigation")).toBeVisible({
+            visible: width === 390,
+          });
           if (screen.path.startsWith("/maintenance")) {
             const navigation = page.locator("#main-content .ids-page-header__navigation");
             await expect(navigation).toBeVisible({ visible: width === 390 });

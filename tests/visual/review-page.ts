@@ -3,6 +3,7 @@
  * gallery (`pnpm ux:snapshots`, F6-00), the accessibility gate and the visual regression
  * (`pnpm test:ui`, F6-12): demo cookie, navigation, waiting for data and the state's steps.
  */
+import { sectionOption } from "./section-option";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -282,6 +283,14 @@ export async function openReviewState(
       for (const step of state.steps ?? []) {
         if ("expand" in step)
           await page.locator("summary").filter({ hasText: step.expand }).first().click();
+        else if (
+          "click" in step &&
+          !step.role &&
+          ["Usuarios", "Transferencias", "Componentes y frecuencias", "Solicitudes"].includes(
+            step.click,
+          )
+        )
+          await sectionOption(page, step.click).click({ timeout: 10000 });
         else if ("click" in step)
           await page
             .getByRole(step.role ?? "button", { name: step.click })

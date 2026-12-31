@@ -1,4 +1,5 @@
 "use client";
+import { MenuDestinations } from "./section-tabs";
 import { Breadcrumbs, Icon, NavItem, PageWidth } from "@ice24/ui";
 import { usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -369,7 +370,9 @@ function PrivateShellView({
           />
         )}
         {selector.focusLost && <FocusLostBanner csrfToken={csrfToken} />}
-        {children}
+        <MenuDestinations.Provider value={menuAvailable ? destinations : []}>
+          {children}
+        </MenuDestinations.Provider>
       </div>
 
       <nav ref={bottomBar} aria-label="Navegación inferior" className="shell-bottom">

@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import {
   accessContextSchema,
+  machineAccessSchema,
   contextCapabilitiesSchema,
   contextFocusOptionsSchema,
   subscriptionViewSchema,
@@ -107,7 +108,11 @@ const loadShell = cache(
     let subscription: SubscriptionView | null = null;
     if (current?.accessMode === "READ_ONLY")
       subscription = await parse(await get(session, "subscription"), subscriptionViewSchema);
-    const destinations = capabilities ? authorizedDestinations(capabilities) : [];
+    const workspace =
+      capabilities?.accountWide && capabilities.permissions.includes("equipment.read")
+        ? await parse(await get(session, "equipment-workspace"), machineAccessSchema)
+        : null;
+    const destinations = capabilities ? authorizedDestinations(capabilities, workspace) : [];
     if (capabilities && isDemoSession(session)) {
       const orders = destinations.findIndex((item) => item.key === "orders");
       // Without Órdenes the group goes last rather than above Resumen.

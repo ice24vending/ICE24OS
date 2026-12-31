@@ -402,16 +402,6 @@
   gap: var(--space-1);
 }
 @media (width < 32rem) {
-  .ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .ids-operational-header + .ids-page-header__navigation .ids-navigation-tabs a {
-    flex-direction: column;
-    padding: var(--space-1) 0;
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-  }
   .ids-operational-header .ids-page-header__actions {
     gap: var(--space-1);
   }
@@ -419,25 +409,6 @@
 @media (width >= 75rem) {
   :is(.ids-list-layout, .work-orders-screen) .ids-operational-header .summary-heading {
     align-items: flex-start;
-  }
-  /* Only the expanded menu with all four destinations replaces the tabs. Keep scoped links. */
-  .shell:not([data-collapsed]):has(.shell-sidebar a[href="/maintenance"]):has(
-      .shell-sidebar a[href="/maintenance?view=list"]
-    ):has(.shell-sidebar a[href="/maintenance/tickets"]):has(
-      .shell-sidebar a[href="/maintenance/work-orders"]
-    )
-    :is(
-      .ids-list-layout:not(:has(.ids-list-layout__filter-chips)),
-      .uxd-tickets .ids-detail-layout,
-      .work-orders-screen
-    )
-    > .ids-operational-header {
-    & + .ids-page-header__navigation {
-      display: none;
-    }
-    & .ids-page-header__actions {
-      display: flex;
-    }
   }
 }
 .shell-section:has(

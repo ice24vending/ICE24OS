@@ -1,3 +1,4 @@
+import { sectionOption } from "../../visual/section-option";
 import { expect, test, type Page } from "@playwright/test";
 import {
   DEMO_COOKIE,
@@ -128,7 +129,8 @@ for (const width of [375, 1440])
       await page.goto("/account");
       await expect(page).toHaveTitle("Configuración de cuenta · ICE24 OS");
       // UXD-08: the four tabs, each with data, and the account data visible without expanding.
-      const tabs = page.getByRole("navigation", { name: "Secciones" }).getByRole("button");
+      const tabs = page.locator("main .ids-navigation-tabs button");
+      await expect(tabs.first()).toBeVisible({ visible: width < 1200 });
       await expect(tabs).toHaveText([
         "Mi cuenta",
         "Usuarios",
@@ -151,7 +153,7 @@ for (const width of [375, 1440])
       await expect(modules).not.toContainText("Desactivado por ICE24");
       await expect(page.getByRole("checkbox")).toHaveCount(0);
       await accessible(page);
-      await page.getByRole("button", { name: "Usuarios", exact: true }).click();
+      await sectionOption(page, "Usuarios").click();
       // UXD-09: the tab is a table of people; each row opens their own page.
       const users = page.getByRole("table", { name: "Usuarios de la cuenta" });
       await expect(users).toContainText(/@demo\.invalid/);
@@ -159,14 +161,14 @@ for (const width of [375, 1440])
       await expect(users).toContainText("Operaciones ICE24");
       await expect(users).toContainText("Administración ICE24");
       await accessible(page);
-      await page.getByRole("button", { name: "Transferencias", exact: true }).click();
+      await sectionOption(page, "Transferencias").click();
       const transfers = page.getByRole("table", { name: "Transferencias enviadas" });
       await expect(transfers.getByRole("row").filter({ hasText: "TRF-" })).toHaveCount(5);
       for (const state of ["Pendiente", "Aprobada", "Ejecutada", "Rechazada", "Cancelada"])
         await expect(transfers).toContainText(state);
       await expect(page.getByRole("button", { name: /^Cancelar transferencia/ })).toHaveCount(1);
       await accessible(page);
-      await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
+      await sectionOption(page, "Componentes y frecuencias").click();
       await expect(
         page
           .getByRole("table", { name: "Catálogo de componentes y refacciones" })
@@ -233,7 +235,7 @@ for (const width of [375, 1440])
         "HPN240115AB1",
       );
       await expect(page.getByRole("button", { name: "Editar" })).toHaveCount(0);
-      await page.getByRole("button", { name: "Transferencias", exact: true }).click();
+      await sectionOption(page, "Transferencias").click();
       await expect(
         page
           .getByRole("table", { name: "Transferencias enviadas" })

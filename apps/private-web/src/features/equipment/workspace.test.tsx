@@ -182,6 +182,44 @@ describe("equipment workspace refresh", () => {
       expect(reads).toContain(section === "account" ? "accounts/account-a" : "technical-models");
     },
   );
+  it("opens the configuration deep link even if the shell lacks its menu entry", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const path = new URL(url, "http://local").searchParams.get("path");
+        return Response.json(
+          path === "equipment-workspace"
+            ? {
+                accessMode: "ACTIVE",
+                accountWide: true,
+                configuration: {
+                  accountCatalog: false,
+                  accountFrequencies: "read",
+                  machineBranches: [],
+                },
+              }
+            : [],
+        );
+      }),
+    );
+    render(
+      <EquipmentWorkspace
+        csrfToken="csrf"
+        contextId="context-a"
+        section="account"
+        initialTab="configuration"
+      />,
+    );
+    const name = "Componentes y frecuencias";
+    expect(await screen.findByRole("heading", { name, level: 1 })).toBeTruthy();
+    expect(screen.getByRole("button", { name, pressed: true })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("navigation", { name: "Secciones" })
+        .classList.contains("shell-covered-tabs"),
+    ).toBe(false);
+  });
+
   it("refreshes from the page header, reports progress and the update time", async () => {
     const reads: string[] = [];
     vi.stubGlobal(

@@ -134,7 +134,12 @@ test.describe("UXD-39 · Control sanitario", () => {
         if (key !== "bitacora") await page.goto(`/sanitario/${key}`);
         await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(label);
         await expect(
-          main(page).getByRole("navigation", { name: "Control sanitario" }).getByRole("link"),
+          width >= 1200
+            ? page
+                .locator(".shell-sidebar")
+                .getByRole("list", { name: "Control sanitario" })
+                .getByRole("link")
+            : main(page).getByRole("navigation", { name: "Control sanitario" }).getByRole("link"),
         ).toHaveCount(3);
         for (const detail of [false, true]) {
           if (detail) await main(page).getByRole("link", { name: linkName }).press("Enter");

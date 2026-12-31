@@ -13,7 +13,6 @@ import {
   FilterTextField,
   ListLayout,
   LiveRegion,
-  NavigationTabs,
   PageWidth,
   Select,
   StatusTag,
@@ -23,6 +22,7 @@ import {
 } from "@ice24/ui";
 import { withOrigin } from "../navigation/deep-links";
 import { ServiceState } from "../../components/system-state/service-state";
+import { SectionTabs } from "../navigation/section-tabs";
 import { SANITARY_SECTIONS, sanitaryPath } from "../navigation/destinations";
 import { filteredHref, MetricLinks } from "../navigation/metric-links";
 import { listOrigin, ReturnLink, rowLinkId } from "../navigation/return-focus";
@@ -267,7 +267,8 @@ export function SanitaryList({
           </>
         }
         navigation={
-          <NavigationTabs
+          <SectionTabs
+            destinations={SANITARY_SECTIONS.map((item) => item.key)}
             label="Control sanitario"
             items={SANITARY_SECTIONS.map((item) => ({
               href: sanitaryPath(item.key),

@@ -1,5 +1,6 @@
+import { accountConfigurationMode } from "../equipment/configuration-model";
 import type { BreadcrumbItem, IconName } from "@ice24/ui";
-import type { ContextCapabilities } from "@ice24/contracts";
+import type { ContextCapabilities, EquipmentConfigurationAccess } from "@ice24/contracts";
 
 /**
  * The only list of destinations of the private shell (F6-07). The server filters it with the
@@ -173,6 +174,17 @@ export const DESTINATIONS = [
     placement: "sidebar",
   },
   {
+    key: "configuration",
+    group: "Administración",
+    href: "/account?pestana=configuracion",
+    label: "Componentes y frecuencias",
+    icon: "component",
+    permission: "equipment.read",
+    requiresAccountWide: true,
+    module: "equipment",
+    placement: "sidebar",
+  },
+  {
     key: "subscription",
     group: "Administración",
     href: "/subscription",
@@ -285,17 +297,26 @@ export const isAuthorized = (destination: Destination, capabilities: ContextCapa
   (!destination.requiresMfa || capabilities.mfaVerified) &&
   (!destination.requiresAccountWide || capabilities.accountWide);
 
-export const authorizedDestinations = (capabilities: ContextCapabilities): NavDestination[] =>
-  DESTINATIONS.filter((destination) => isAuthorized(destination, capabilities)).map(
-    ({ key, href, label, icon, group, placement }) => ({
-      key,
-      href,
-      label,
-      icon,
-      group,
-      placement,
-    }),
-  );
+export const authorizedDestinations = (
+  capabilities: ContextCapabilities,
+  workspace?: {
+    configuration?: EquipmentConfigurationAccess | undefined;
+    accessMode: string;
+  } | null,
+): NavDestination[] =>
+  DESTINATIONS.filter(
+    (destination) =>
+      isAuthorized(destination, capabilities) &&
+      (destination.key !== "configuration" ||
+        accountConfigurationMode(workspace?.configuration, workspace?.accessMode) !== "hidden"),
+  ).map(({ key, href, label, icon, group, placement }) => ({
+    key,
+    href,
+    label,
+    icon,
+    group,
+    placement,
+  }));
 
 export const linkLabel = (item: NavDestination) => {
   switch (item.key) {
@@ -318,7 +339,10 @@ const sections: ReadonlyArray<readonly [string, readonly NavDestination["key"][]
   ["Mantenimiento", ["maintenance", "activities", "tickets", "orders", "parts"]],
   ["Control sanitario", SANITARY_SECTIONS.map((item) => item.key)],
   ["Documentos", ["files"]],
-  ["Administración", ["account", "users", "transfers", "subscription", "audit", "jobs", "ice24"]],
+  [
+    "Administración",
+    ["account", "users", "transfers", "configuration", "subscription", "audit", "jobs", "ice24"],
+  ],
   ["Demo", ["templates"]],
 ];
 
@@ -345,6 +369,7 @@ export function currentDestination(
   const byKey = (key: DestinationKey) => destinations.find((item) => item.key === key);
   if (pathname === "/machines" && (section === "requests" || section === "solicitudes"))
     return byKey("requests");
+  if (pathname === "/account" && section === "configuracion") return byKey("configuration");
   if (pathname === "/account" && section === "transferencias") return byKey("transfers");
   if ((pathname === "/account" && section === "usuarios") || pathname.startsWith("/account/users/"))
     return byKey("users");

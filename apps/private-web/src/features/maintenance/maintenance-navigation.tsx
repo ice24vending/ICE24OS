@@ -1,4 +1,4 @@
-import { NavigationTabs } from "@ice24/ui";
+import { SectionTabs } from "../navigation/section-tabs";
 export function MaintenanceNavigation({
   current,
   calendarHref = "/maintenance?view=calendar",
@@ -9,7 +9,8 @@ export function MaintenanceNavigation({
   listHref?: string;
 }) {
   return (
-    <NavigationTabs
+    <SectionTabs
+      destinations={["maintenance", "activities", "tickets", "orders"]}
       label="Mantenimiento"
       items={[
         {
