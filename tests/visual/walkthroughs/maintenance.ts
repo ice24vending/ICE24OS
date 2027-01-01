@@ -86,7 +86,7 @@ export const walkthroughs: readonly Walkthrough[] = [
       {
         label: "1. Resumen: Mantenimientos próximos, próximos 7 días",
         path: "/summary",
-        heading: "Resumen",
+        heading: "Hola, Laura",
       },
       {
         label: "2. Consultar el listado de próximos",
