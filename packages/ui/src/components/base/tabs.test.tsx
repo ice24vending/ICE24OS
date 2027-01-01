@@ -6,7 +6,78 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "./axe.test-utils.js";
 import { Tabs, NavigationTabs, type TabItem } from "./tabs.js";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("current option visibility", () => {
+  function renderBar(last = false) {
+    let resize!: () => void;
+    const observe = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe = observe;
+        disconnect() {}
+      },
+    );
+    render(
+      <NavigationTabs
+        label="Secciones"
+        items={[
+          { href: "/calendar", label: "Calendario", icon: "calendar" },
+          { href: "/list", label: "Lista", icon: "list", current: !last },
+          { href: "/history", label: "Historial", icon: "list", current: last },
+        ]}
+      />,
+    );
+    const bar = screen.getByRole("navigation");
+    const current = screen.getByRole("link", { current: "page" });
+    expect(observe).toHaveBeenCalledWith(screen.getByRole("link", { name: "Calendario" }));
+    bar.scrollTop = 7;
+    const layout = (start: number, width = 300, total = 500) => {
+      Object.defineProperties(bar, {
+        clientWidth: { configurable: true, value: width },
+        scrollWidth: { configurable: true, value: total },
+      });
+      bar.getBoundingClientRect = () => new DOMRect(16, 0, width, 44);
+      current.getBoundingClientRect = () => new DOMRect(16 + start - bar.scrollLeft, 0, 100, 44);
+      resize();
+    };
+    return { bar, layout };
+  }
+
+  it("returns to the start when a late font narrows the preceding option", () => {
+    const { bar, layout } = renderBar();
+    layout(220);
+    expect(bar.scrollLeft).toBe(120);
+    layout(190);
+    expect(bar.scrollLeft).toBe(0);
+    expect(bar.scrollTop).toBe(7);
+  });
+
+  it("reveals an active option at the end and starts at zero once everything fits", () => {
+    const { bar, layout } = renderBar(true);
+    layout(400);
+    expect(bar.scrollLeft).toBe(200);
+    layout(400, 500);
+    expect(bar.scrollLeft).toBe(0);
+  });
+
+  it("preserves a manual scroll through later layout changes", () => {
+    const { bar, layout } = renderBar();
+    layout(220);
+    bar.dispatchEvent(new Event("scroll"));
+    bar.scrollLeft = 65;
+    bar.dispatchEvent(new Event("scroll"));
+    layout(190);
+    expect(bar.scrollLeft).toBe(65);
+  });
+});
 
 it("keeps route tabs as named links with one current destination", async () => {
   const { container } = render(

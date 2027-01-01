@@ -14,18 +14,34 @@ function useCurrentOption<T extends HTMLElement>(current: string | undefined) {
       "[aria-selected=true], [aria-current=page], [aria-pressed=true]",
     );
     if (!bar || !option) return;
+    let automatic = bar.scrollLeft;
+    let manual = false;
+    const limit = () => Math.max(0, bar.scrollWidth - bar.clientWidth);
+    const trackScroll = () => {
+      // The browser clamps our previous offset when the available space grows.
+      if (bar.scrollLeft !== Math.min(automatic, limit())) manual = true;
+    };
     const reveal = () => {
+      if (manual) return;
       const bounds = bar.getBoundingClientRect();
       const item = option.getBoundingClientRect();
-      if (item.left < bounds.left || item.right > bounds.right)
-        bar.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2;
+      // Measure from the unscrolled start, even after a narrower layout centered the item.
+      const start = item.left - bounds.left - bar.clientLeft + bar.scrollLeft;
+      const centered = start - (bar.clientWidth - item.width) / 2;
+      bar.scrollLeft = start + item.width <= bar.clientWidth ? 0 : Math.min(centered, limit());
+      automatic = bar.scrollLeft;
     };
     reveal();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(reveal);
     observer.observe(bar);
-    observer.observe(option);
-    return () => observer.disconnect();
+    // A font change can move the active item by resizing only its siblings.
+    for (const child of bar.children) observer.observe(child);
+    bar.addEventListener("scroll", trackScroll);
+    return () => {
+      observer.disconnect();
+      bar.removeEventListener("scroll", trackScroll);
+    };
   }, [current]);
   return ref;
 }
