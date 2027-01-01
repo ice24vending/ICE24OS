@@ -37,7 +37,7 @@ En Playwright 1.62.1 Noble se actualizaron solo las diferencias. Las 134 registr
 | `configuracion-cuenta-componentes` | normal, lectura, vacío                                                | 768, 1280, 1440 |        9 | El catálogo pierde el margen vertical de las etiquetas y el fondo se ajusta a las dos opciones. |
 | `configuracion-cuenta-modelo`      | normal, lectura, solo lectura                                         | 768, 1280, 1440 |        9 | El catálogo bajo el modelo conserva las dos opciones y pasa de 73 a 54 px de alto.              |
 
-Se restauraron por ruta en el contenedor 15 diferencias anteriores de navegación y pestañas. En los seis historiales a 768 px la barra siguió midiendo 686 × 102 px en dos filas. En las nueve vistas de carga, error y desconexión de Componentes no aparece el control. La carga sigue mostrando «Cargando». Esas referencias de la galería general quedan fuera de esta actualización.
+En esa entrega se restauraron 15 diferencias anteriores de navegación y pestañas. La actualización completa de la galería ya incluye los seis historiales a 768 px y las nueve vistas de carga, error y desconexión de Componentes a 768, 1280 y 1440 px.
 
 Se revisaron Avisos, Máquinas y Reportar una falla a 360, 768 y 1920 px con datos ficticios, contenido cargado y sin avisos de Next. UXD-20 y UXD-23 solo guardan los dos extremos, por lo que se tomaron muestras locales a 768 px. La comprobación auxiliar pasó 58/58, incluidos los 54 casos de comparación, las dos muestras, el recorrido móvil y el Técnico con cinco opciones, foco, indicador y salto de línea.
 
@@ -47,3 +47,27 @@ Se revisaron Avisos, Máquinas y Reportar una falla a 360, 768 y 1920 px con dat
 - Compilación con `ICE24_STORAGE_ORIGIN=http://127.0.0.1:54329`, 14/14 tareas, 11 en caché. Integración con `ICE24_BROWSER_TESTS=1` y Chrome instalado, 283/283 en 24 archivos. Se restauraron las 20 evidencias históricas por ruta.
 - Accesibilidad y mantenimiento en el contenedor oficial, sin actualizar referencias, 12/12 grupos con código 0. Los grupos 1 a 8 pasaron 250 cada uno y los grupos 9 a 12 completaron 249 cada uno. De 2996 pruebas, 2995 pasaron al primer intento y una de Tickets en el grupo 11 superó los 90 segundos y pasó al reintentar. Se repitió el grupo 11 completo con 249/249 al primer intento. Las 39 comparaciones adicionales de galería pasaron 39/39.
 - Registros locales en `tmp/uxd45c-*.log`. El commit posterior solo documenta los resultados y no se repitieron las suites.
+
+### Galería completa de referencia
+
+Desde `f8f519e7`, el proyecto `visual` de Playwright 1.62.1 Noble enumeró 644 casos por ancho. En 12 partes sin actualización ni reintentos, 48 coincidieron y 2528 fallaron únicamente por diferencia de imagen estable. No hubo fallos funcionales que repetir. Se conservaron las capturas reales de esas diferencias en `0942e629`, `45bd403e` y `4b578b77`. No se añadieron ni eliminaron referencias. Las pruebas, los auxiliares y las tolerancias siguen iguales.
+
+| Grupo de capturas                            |  375 px |  768 px | 1280 px | 1440 px |    Total |
+| -------------------------------------------- | ------: | ------: | ------: | ------: | -------: |
+| Administración ICE24                         |      26 |      26 |      26 |      26 |      104 |
+| Avisos                                       |      14 |      14 |      14 |      14 |       56 |
+| Cuenta, usuarios, perfil y suscripción       |      77 |      71 |      71 |      71 |      290 |
+| Equipos, ficha y catálogo                    |      60 |      57 |      51 |      51 |      219 |
+| Mantenimiento, órdenes y campo               |     116 |     116 |     116 |     116 |      464 |
+| Navegación, resumen y ejemplos               |      74 |      74 |      74 |      74 |      296 |
+| Archivos, auditoría y trabajos               |      45 |      45 |      45 |      45 |      180 |
+| Control sanitario                            |       9 |       9 |       9 |       9 |       36 |
+| Sincronización, rutas y trabajo local        |      33 |      33 |      33 |      33 |      132 |
+| Componentes, patrones, matrices y plantillas |     118 |     118 |     118 |     117 |      471 |
+| Sucursales                                   |      28 |      28 |      28 |      28 |      112 |
+| Tickets                                      |      42 |      42 |      42 |      42 |      168 |
+| **Total**                                    | **642** | **633** | **627** | **626** | **2528** |
+
+La segunda pasada en los tres grupos de CI sobre `4b578b77`, con dos procesos y sin actualizar, dio **2574/2576** (857/859, 859/859 y 858/858). Dos casos a 375 px fallaron también en el reintento. En `ui-tkt-02--lectura--movil.png` (detalle del ticket en modo lectura) y `sanitario-analisis--normal--movil.png` (Dueño) cambió solo la posición horizontal de las opciones en la barra de secciones. Se conservaron las referencias de la primera pasada. Queda pendiente estabilizar el desplazamiento.
+
+Las 418 hojas locales están en `tmp/uxd45g-hojas/index.html`. El archivo `revision.tsv` identifica las capturas que requieren atención. En los cuatro anchos, `resumen--carga` muestra el esqueleto y el encabezado accesible «Cargando el resumen…», pero el título visible tiene poco contraste sobre el fondo azul. La historia de escritorio `maqueta-expediente--normal--movil.png` ocupa 537 px a 375 px. En las páginas móviles largas, la barra inferior fija puede cubrir contenido al capturar la página completa.
