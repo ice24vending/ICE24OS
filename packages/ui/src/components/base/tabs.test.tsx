@@ -77,6 +77,16 @@ describe("current option visibility", () => {
     layout(190);
     expect(bar.scrollLeft).toBe(65);
   });
+
+  it("allows a fractional browser clamp when the reported widths round at zoom", () => {
+    const { bar, layout } = renderBar();
+    layout(220);
+    Object.defineProperty(bar, "scrollWidth", { configurable: true, value: 360 });
+    bar.scrollLeft = 59.25;
+    bar.dispatchEvent(new Event("scroll"));
+    layout(190, 300, 360);
+    expect(bar.scrollLeft).toBe(0);
+  });
 });
 
 it("keeps route tabs as named links with one current destination", async () => {

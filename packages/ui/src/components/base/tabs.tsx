@@ -19,7 +19,8 @@ function useCurrentOption<T extends HTMLElement>(current: string | undefined) {
     const limit = () => Math.max(0, bar.scrollWidth - bar.clientWidth);
     const trackScroll = () => {
       // The browser clamps our previous offset when the available space grows.
-      if (bar.scrollLeft !== Math.min(automatic, limit())) manual = true;
+      // scrollLeft can be fractional at zoom levels where the two widths round to integers.
+      if (Math.abs(bar.scrollLeft - Math.min(automatic, limit())) > 1) manual = true;
     };
     const reveal = () => {
       if (manual) return;
