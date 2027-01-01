@@ -80,6 +80,10 @@ Las 418 hojas locales están en `tmp/uxd45g-hojas/index.html`. El archivo `revis
 - **Visual completo en `1510d76e`, 2576/2576**. Grupo 1, 859 al primer intento. Grupo 2, 856 al primero y tres al repetir (Transferencias, Ficha de usuario y Revisión de la ejecución). Grupo 3, 857 al primero y una al repetir (Plantilla Dashboard). En los cuatro casos de carga a 1280 px cambió el menú lateral. En Transferencias faltaba también el contador de avisos.
 - En `1a4b5d0a`, la prueba de carga espera la medición del encabezado por el marco, la posición estable del menú y su opción activa visible cuando existe. Solo exige el resumen de avisos si hay campana y la demora simulada afecta a una consulta específica. Comprueba que siga visible el estado de carga. Se repitieron los 180 casos de carga de los cuatro anchos cinco veces, **900/900** sin reintentos ni actualizaciones. Esta última verificación cubrió todos los casos afectados por la espera.
 
+### Vuelta visual final sobre `2a2eedb6`
+
+Pasaron **2576/2576**, 2575 al primer intento. Los grupos 1 y 2 pasaron 859/859 cada uno. El grupo 3 pasó 858/858, con un reintento de Fundamentos · Contraste · Tema claro a 1440 px. La imagen pasó de 6770 a 7178 px de alto y Playwright agotó los 15 segundos antes de confirmar dos capturas consecutivas estables. La última captura de ese intento ya coincidía por SHA-256 con `fundamentos-contraste--normal--escritorio-amplio.png`. Se conservó la referencia. Todos los estados de carga pasaron al primer intento.
+
 ### Accesibilidad, mantenimiento y pendientes
 
 - En 12 grupos, **2996/2996**. Pasaron 2993 al primer intento. En el grupo 1 se repitió la asignación desde ticket a 768 y 1280 px. En el 9 se repitió el reflujo de Suscripción en móvil y al 200 % porque coincidieron dos encabezados `h1` en `#main-content`.
