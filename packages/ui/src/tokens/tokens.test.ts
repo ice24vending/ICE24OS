@@ -51,6 +51,7 @@ describe("brand palette (F6-01)", () => {
 describe("semantic tokens (F6-02)", () => {
   it("covers every group the design system requires", () => {
     expect(Object.keys(semanticColorRefs)).toEqual([
+      "summary",
       "surface",
       "text",
       "border",
@@ -62,6 +63,13 @@ describe("semantic tokens (F6-02)", () => {
     ]);
   });
 
+  it("uses the approved navy surfaces for the menu and the shared header", () => {
+    expect(semanticColorRefs.surface).toMatchObject({
+      brand: "brand-900",
+      "brand-hover": "brand-800",
+      "header-end": "brand-700",
+    });
+  });
   it("gives every status tone the same four roles", () => {
     const tones = ["success", "warning", "danger", "info", "nodata", "audit", "offline"];
     expect(Object.keys(semanticColorRefs.status).sort()).toEqual(

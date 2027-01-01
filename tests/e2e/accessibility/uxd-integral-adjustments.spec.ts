@@ -1,3 +1,4 @@
+import { sectionOption } from "../../visual/section-option";
 import { expect, test, type Page } from "@playwright/test";
 import { UI_QUALITY, UI_QUALITY_BASES, useReviewState } from "../../visual/review-page";
 import { REVIEW_ROUTES, type ReviewState } from "../../visual/ux-review.routes";
@@ -71,7 +72,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
 
   test("N12: Usuarios y Transferencias se leen y operan a 768", async ({ page }) => {
     await open(page, "/account", 768);
-    await page.getByRole("button", { name: "Usuarios", exact: true }).click();
+    await sectionOption(page, "Usuarios").click();
     const users = page.getByRole("table", { name: "Usuarios de la cuenta" });
     await expect(users).toBeVisible();
     // Whole words: no word is split across lines (no «Administr-ador»). Hyphenated folios may
@@ -94,7 +95,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
       }),
     );
     expect(broken).toEqual([]);
-    await page.getByRole("button", { name: "Transferencias", exact: true }).click();
+    await sectionOption(page, "Transferencias").click();
     const cancel = page.getByRole("button", { name: /^Cancelar transferencia/ });
     await expect(cancel).toBeVisible();
     await expect(cancel).toBeInViewport({ ratio: 1 });
@@ -119,7 +120,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
     });
     const page = await context.newPage();
     await open(page, "/machines", 1280);
-    await page.getByRole("button", { name: "Solicitudes", exact: true }).click();
+    await sectionOption(page, "Solicitudes").click();
     const picker = page.locator(".request-document .file-picker");
     await expect(picker.getByRole("button", { name: "Seleccionar archivo" })).toBeVisible();
     await expect(picker.getByText("Ningún archivo seleccionado")).toBeVisible();
@@ -183,7 +184,7 @@ test.describe("UXD-19 · ajustes integrales", () => {
 
   test("10: Componentes usa el Select común con letra de 16 px", async ({ page }) => {
     await open(page, "/account", 1440);
-    await page.getByRole("button", { name: "Componentes y frecuencias", exact: true }).click();
+    await sectionOption(page, "Componentes y frecuencias").click();
     const model = page.getByRole("combobox", { name: "Modelo", exact: true });
     await expect(model).toHaveClass(/ids-input/);
     expect(await model.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");

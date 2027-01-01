@@ -1,4 +1,4 @@
-import { ButtonLink, StatusTag, Table, type TableColumn } from "@ice24/ui";
+import { RowIdentity, ButtonLink, StatusTag, Table, type TableColumn } from "@ice24/ui";
 import type { ScheduledActivity } from "@ice24/contracts";
 import { withOrigin } from "../navigation/deep-links";
 import { rowLinkId } from "../navigation/return-focus";
@@ -27,11 +27,15 @@ export function ActivityTable({
       mobile: "title",
       cell: (r) => (
         <div className="maintenance-machine-cell">
-          <strong>{r.name}</strong>
-          <span>
-            {r.componentName && `Componente: ${r.componentName} · `}
-            {r.branchName}
-          </span>
+          <RowIdentity
+            title={r.name}
+            secondary={
+              <>
+                {r.componentName && `Componente: ${r.componentName} · `}
+                {r.branchName}
+              </>
+            }
+          />
           <div className="maintenance-machine-actions">
             <MaintenanceMachineLink item={r} canRead={canReadMachines} origin={origin} />
           </div>
@@ -88,8 +92,9 @@ export function ActivityTable({
           <ButtonLink
             id={rowLinkId(`asignar-${r.id}`)}
             data-row-link
-            variant="secondary"
-            icon="user-plus"
+            variant="tertiary"
+            icon="chevron-right"
+            iconPosition="end"
             href={origin ? withOrigin(href, origin) : href}
           >
             Asignar técnico
@@ -102,6 +107,26 @@ export function ActivityTable({
   return (
     <div
       className="maintenance-activity-list"
+      onKeyDown={(event) => {
+        // Chromium can finish an animated page scroll after Tab has placed the next link.
+        const region = event.target;
+        if (
+          !agenda ||
+          !(region instanceof HTMLElement) ||
+          !region.matches(".ids-table__scroll") ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          region.scrollHeight <= region.clientHeight
+        )
+          return;
+        const page = Math.max(1, region.clientHeight - 40);
+        const step = { PageDown: page, PageUp: -page, ArrowDown: 40, ArrowUp: -40 }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        region.scrollBy({ top: step, behavior: "instant" });
+      }}
       onFocusCapture={(event) => {
         // Scrolling on pointer down would move the link before the click (UXD-28).
         if (event.target instanceof HTMLElement && event.target.matches(":focus-visible"))
@@ -113,6 +138,7 @@ export function ActivityTable({
       </p>
       <Table
         className="maintenance-activities-table"
+        view={agenda ? "bloques" : "lista"}
         density="compact"
         columns={columns}
         rows={items}

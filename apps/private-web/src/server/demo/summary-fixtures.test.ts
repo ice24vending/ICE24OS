@@ -186,6 +186,7 @@ it.each(["owner", "technician", "readonly", "admin"] as const)(
     ).items;
     expect(data.alerts.data).toEqual({
       total: alerts.length,
+      pinnedCount: alerts.filter((row) => row.pinned).length,
       pinned: alerts.filter((row) => row.pinned).slice(0, 3),
     });
     expect(data.machines?.map((m) => m.id)).toEqual(r.machines.map((m) => m.id));

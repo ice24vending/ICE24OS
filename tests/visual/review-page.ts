@@ -3,6 +3,7 @@
  * gallery (`pnpm ux:snapshots`, F6-00), the accessibility gate and the visual regression
  * (`pnpm test:ui`, F6-12): demo cookie, navigation, waiting for data and the state's steps.
  */
+import { sectionOption } from "./section-option";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -138,6 +139,13 @@ async function takeOverReturnScroll(page: Page) {
   await waitForFrames();
 }
 
+const sectionNames = new Set([
+  "Usuarios",
+  "Transferencias",
+  "Componentes y frecuencias",
+  "Solicitudes",
+]);
+
 export async function openReviewState(
   page: Page,
   route: ReviewRoute,
@@ -167,6 +175,8 @@ export async function openReviewState(
               ? page.getByRole(step.role, { name: step.fill, exact: true })
               : page.getByLabel(step.fill)
           ).fill(step.value);
+        else if (!step.role && sectionNames.has(step.click))
+          await sectionOption(page, step.click).click();
         else await page.getByRole(step.role ?? "button", { name: step.click, exact: true }).click();
       }
       await page
@@ -282,6 +292,8 @@ export async function openReviewState(
       for (const step of state.steps ?? []) {
         if ("expand" in step)
           await page.locator("summary").filter({ hasText: step.expand }).first().click();
+        else if ("click" in step && !step.role && sectionNames.has(step.click))
+          await sectionOption(page, step.click).click({ timeout: 10000 });
         else if ("click" in step)
           await page
             .getByRole(step.role ?? "button", { name: step.click })

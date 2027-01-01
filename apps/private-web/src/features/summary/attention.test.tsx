@@ -56,7 +56,7 @@ it("opens the machine at its cause and reveals the rest of a long group", () => 
   expect(within(urgent).getAllByRole("link")).toHaveLength(3);
   const href = (n: number) =>
     within(urgent)
-      .getByRole("link", { name: `Ver máquina Máquina ${n}` })
+      .getByRole("link", { name: `Atender Máquina ${n}` })
       .getAttribute("href");
   expect(href(1)).toMatch(/01\?desde=%2Fsummary$/);
   expect(href(2)).toMatch(/02\?apartado=frequencies&desde=%2Fsummary$/);
@@ -71,7 +71,7 @@ it("opens the machine at its cause and reveals the rest of a long group", () => 
 
 it("tells an empty answer from a failed one", () => {
   const { rerender } = render(<MachinesAttention rows={[]} />);
-  expect(screen.getByText("Ninguna máquina requiere atención")).toBeTruthy();
+  expect(screen.getByText("Todo al día. No hay pendientes.")).toBeTruthy();
   rerender(<MachinesAttention rows={null} />);
-  expect(screen.queryByText("Ninguna máquina requiere atención")).toBeNull();
+  expect(screen.queryByText("Todo al día. No hay pendientes.")).toBeNull();
 });

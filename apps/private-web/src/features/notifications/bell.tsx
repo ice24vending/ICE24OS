@@ -8,7 +8,7 @@ import { SUMMARY_REFRESH_MS, plural } from "./center";
  * Bell for the workspace header (UI/UX 26.2): the badge counts relevant alerts (unread plus
  * pinned critical ones), not the whole history, and refreshes while the tab is visible.
  */
-export function NotificationBell({ contextId }: { contextId: string }) {
+export function useNotificationSummary(contextId: string) {
   const [summary, setSummary] = useState<NotificationSummary | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +35,10 @@ export function NotificationBell({ contextId }: { contextId: string }) {
       document.removeEventListener("visibilitychange", load);
     };
   }, [contextId]);
+  return summary;
+}
+
+export function NotificationBell({ summary }: { summary: NotificationSummary | null }) {
   const badge = summary?.badge ?? 0;
   const critical = summary?.pinned ?? 0;
   return (
@@ -53,10 +57,7 @@ export function NotificationBell({ contextId }: { contextId: string }) {
     >
       <Icon name="bell" />
       {badge > 0 && (
-        <span
-          className={`alert-badge${critical ? " alert-badge--critical" : ""}`}
-          aria-hidden="true"
-        >
+        <span className="alert-badge" aria-hidden="true">
           {badge}
         </span>
       )}

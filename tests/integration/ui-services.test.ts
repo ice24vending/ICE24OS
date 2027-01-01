@@ -503,8 +503,8 @@ describe("F5-15 account services UI end to end", () => {
       const operatorNav = operatorView.page.getByRole("navigation", {
         name: "Navegación principal",
       });
-      await operatorNav.getByRole("button", { name: "Documentos" }).click();
-      expect(await operatorNav.getByRole("button", { name: "Administración" }).count()).toBe(0);
+      await operatorNav.getByRole("list", { name: "Documentos" }).waitFor();
+      expect(await operatorNav.getByRole("list", { name: "Administración" }).count()).toBe(0);
       await operatorNav.getByRole("link", { name: "Archivos privados" }).waitFor();
       for (const name of ["Auditoría", "Centro de trabajos", "Suscripción"])
         expect(await operatorNav.getByRole("link", { name }).count()).toBe(0);
@@ -741,7 +741,7 @@ describe("F5-15 account services UI end to end", () => {
       const open = page.getByRole("button", { name: "Abrir menú" });
       await open.click();
       const drawer = page.getByRole("dialog", { name: "Menú" });
-      await drawer.getByRole("button", { name: "Administración", exact: true }).click();
+      await drawer.getByRole("list", { name: "Administración", exact: true }).waitFor();
       await drawer.getByRole("link", { name: "Auditoría" }).waitFor();
       await page.keyboard.press("Escape");
       expect(await drawer.isVisible()).toBe(false);

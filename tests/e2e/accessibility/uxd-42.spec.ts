@@ -17,9 +17,7 @@ test("UXD-42 · el menú se desplaza en el borde sin mover sus opciones y admite
   await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");
   const sidebar = page.getByRole("complementary").filter({ has: page.locator("nav") });
   const nav = sidebar.getByRole("navigation", { name: "Navegación principal" });
-  for (const group of await nav.getByRole("button").all()) {
-    if ((await group.getAttribute("aria-expanded")) === "false") await group.press("Enter");
-  }
+  await expect(nav.getByRole("button")).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   const positions = () =>
     nav
@@ -40,7 +38,7 @@ test("UXD-42 · el menú se desplaza en el borde sin mover sus opciones y admite
     expect(await nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
   }
-  await checkWidth(224);
+  await checkWidth(264);
   await sidebar.getByRole("link", { name: /ICE24/ }).focus();
   for (const item of await nav.locator("a:visible, button:visible").all()) {
     await page.keyboard.press("Tab");

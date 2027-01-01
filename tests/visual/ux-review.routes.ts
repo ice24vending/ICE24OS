@@ -1823,7 +1823,9 @@ export const REVIEW_ROUTES: readonly ReviewRoute[] = [
         id: "anuncio-enterado",
         label: "Confirmación de alerta en el producto",
         demo: { maintenance: "alert-announcement" },
-        steps: [{ click: "Marcar enterado" }],
+        steps: [{ expand: "está fuera de servicio" }, { click: "Marcar enterado" }],
+        readyAfterSteps:
+          '[role="status"][data-announcement="summary-action"]:has-text("el cambio quedó auditado")',
       },
       ...PERSONA_STATES.map((state) => ({
         ...state,

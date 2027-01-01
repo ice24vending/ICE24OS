@@ -112,7 +112,7 @@ test("UXD-36B · la franja demo deja visibles el logo y el final del menú al ba
   const sidebar = page
     .getByRole("complementary")
     .filter({ has: page.getByRole("navigation", { name: "Navegación principal" }) });
-  const logo = sidebar.getByText(/^ICE24/).first();
+  const logo = sidebar.getByRole("img", { name: "ICE24 OS" });
   const banner = page.getByText("DEMO — datos ficticios", { exact: true });
   for (const collapsed of [false, true]) {
     if (collapsed) await page.getByRole("button", { name: "Contraer menú" }).click();

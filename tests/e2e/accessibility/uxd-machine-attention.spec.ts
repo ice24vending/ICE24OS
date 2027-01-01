@@ -27,7 +27,7 @@ test.describe("UXD-22 · Resumen, Sucursales y Máquinas", () => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/summary");
       const urgent = page.getByRole("region", { name: "Urgentes", exact: true });
-      const link = urgent.getByRole("link", { name: `Ver máquina ${machine.name}`, exact: true });
+      const link = urgent.getByRole("link", { name: `Atender ${machine.name}`, exact: true });
       await link.click();
       await expect(page.getByRole("heading", { level: 1, name: machine.name })).toBeVisible();
       await ready(page);

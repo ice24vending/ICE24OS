@@ -48,31 +48,26 @@ test.describe("Shell", () => {
       .locator("#shell-sidebar")
       .getByRole("navigation", { name: "Navegación principal", exact: true });
     const controls = menu.locator("button, a");
-    const expected = await controls.allTextContents();
+    const expected = await controls.locator(".ids-nav-item__label").allTextContents();
     expect(expected).toEqual([
       "Resumen",
+      "Avisos",
       "Sucursales",
-      "Directorio",
       "Máquinas",
-      "Inventario",
       "Solicitudes",
-      "Mantenimiento",
       "Calendario",
       "Actividades",
       "Tickets",
       "Órdenes",
       "Insumos y refacciones",
-      "Control sanitario",
       "Bitácora sanitaria",
       "Análisis de agua y hielo",
       "Verificaciones y acciones",
-      "Avisos",
-      "Documentos",
       "Archivos privados",
-      "Administración",
       "Configuración",
       "Usuarios",
       "Transferencias",
+      "Componentes y frecuencias",
       "Suscripción",
       "Auditoría",
       "Ejemplos de interfaz",
@@ -87,11 +82,8 @@ test.describe("Shell", () => {
         if (visited.length) break;
         continue;
       }
-      visited.push(stop.name);
-      if ((await control.getAttribute("aria-expanded")) === "false") {
-        await page.keyboard.press("Enter");
-        await expect(control).toHaveAttribute("aria-expanded", "true");
-      }
+      visited.push(await control.locator(".ids-nav-item__label").innerText());
+      await expect(control).toBeInViewport();
     }
     expect(visited).toEqual(expected);
   });

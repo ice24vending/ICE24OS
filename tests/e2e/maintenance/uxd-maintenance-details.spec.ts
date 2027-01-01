@@ -194,7 +194,8 @@ test.describe("UXD-23 · reportar, ticket, orden y regreso", () => {
             ? await lane.evaluate((element) => ({ x: element.scrollLeft, y: element.scrollTop }))
             : null;
         if (laneBefore) {
-          expect(laneBefore.x).toBeGreaterThan(0);
+          if (width < 768) expect(laneBefore.x).toBe(0);
+          else expect(laneBefore.x).toBeGreaterThan(0);
           expect(laneBefore.y).toBeGreaterThan(0);
         } else expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
         await target.press("Enter");

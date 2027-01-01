@@ -46,12 +46,23 @@ test.describe("UXD-01 · Resumen", () => {
         "2",
       );
       await expect(indicators.getByRole("link", { name: /Próximas a vencer/ })).toContainText("9");
+      const detail = page.locator(".summary-detail");
+      await expect(detail).toHaveJSProperty("open", false);
+      await detail.locator("summary").first().press("Enter");
+      await expect(detail).toHaveJSProperty("open", true);
+      await expect(
+        page
+          .getByRole("region", { name: "Tus máquinas" })
+          .getByRole("link", { name: /Disponible$/ }),
+      ).toHaveAttribute("href", "/machines?estado=available");
       await expect(
         page
           .getByRole("region", { name: "Tablero operativo" })
           .locator(".ids-operational-chart table"),
-      ).toHaveCount(4);
-      await expect(page.locator(".summary-screen__tasks tbody tr")).toHaveCount(5);
+      ).toHaveCount(3);
+      await expect(
+        page.getByRole("list", { name: "Tareas por atender" }).getByRole("listitem"),
+      ).toHaveCount(5);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
@@ -79,6 +90,7 @@ test.describe("UXD-01 · Resumen", () => {
         label: persona,
         demo: { persona, maintenance: "operation" },
       });
+      await page.locator(".alert-list summary").first().click();
       const permissions = ROLE_PERMISSIONS[DEMO_PERSONAS[persona].role];
       await expect(page.getByRole("button", { name: "Marcar enterado", exact: true })).toHaveCount(
         permissions.includes("notifications.attend") ? 1 : 0,

@@ -6,6 +6,7 @@ import { cx } from "../../components/base/shared.js";
 import { PageHeader } from "./page-header.js";
 
 export interface DetailLayoutProps {
+  readonly operational?: boolean;
   readonly title: ReactNode;
   /** Folio or code of the record (ICE24-MTY-0001), shown above the title. */
   readonly identifier?: ReactNode;
@@ -55,12 +56,13 @@ export function DetailLayout({
   backHref,
   backLabel,
   backLink,
+  operational,
   navigation,
   breadcrumbs,
   className,
 }: DetailLayoutProps) {
   const items: TabItem[] = history
-    ? [...tabs, { id: "historial", label: "Historial", content: history }]
+    ? [...tabs, { id: "historial", label: "Historial", icon: "clock", content: history }]
     : [...tabs];
   return (
     <div className={cx("ids-layout ids-detail-layout", className)}>
@@ -73,6 +75,7 @@ export function DetailLayout({
         />
       )}
       <PageHeader
+        operational={operational}
         eyebrow={identifier}
         title={title}
         description={description}

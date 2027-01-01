@@ -1,3 +1,4 @@
+import { sectionOption } from "../../visual/section-option";
 import { join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -186,16 +187,13 @@ test.describe("UXD-03 · Máquinas", () => {
         await expect(
           page.getByRole("main").getByRole("option", { name: "Cumbres", exact: true }),
         ).toHaveCount(0);
-      await page.getByRole("button", { name: "Solicitudes", exact: true }).click();
+      await sectionOption(page, "Solicitudes").click();
       await expect(page.getByRole("heading", { name: "Solicitudes", exact: true })).toBeVisible();
       if (persona !== "owner")
         await expect(page.getByRole("button", { name: /Guardar|Enviar a revisión/ })).toHaveCount(
           0,
         );
-      await page
-        .getByRole("navigation", { name: "Secciones" })
-        .getByRole("button", { name: "Máquinas", exact: true })
-        .click();
+      await sectionOption(page, "Máquinas").click();
       await expect(page.locator("main a[data-row-link]")).toHaveCount(allowed.length);
       await page.goto(`/machines?machineId=${machines[0]!.id}`);
       await expect(page.locator("main h1")).toBeFocused();
@@ -283,6 +281,8 @@ test.describe("UXD-20 · Máquinas → ficha → volver", () => {
       if (view === "lista" && width >= 768 && zoom === 1)
         await tableRow.getByRole("cell").nth(2).click();
       else await target.click();
+      await expect(page.locator("main:visible h1")).toBeFocused();
+      await expect(page.locator("main:visible h1")).toHaveCSS("outline-style", "none");
       await expect(page).toHaveURL(/\/machines\/[0-9a-f-]+\?desde=/);
       expect(new URL(page.url()).searchParams.get("desde")).toBe(list);
       await expect(page.locator("main:visible")).toHaveAttribute("data-page-ready", "true");

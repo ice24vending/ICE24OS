@@ -292,3 +292,15 @@ it("shows the component when known, the frequency of the activity and who is mis
   const tags = screen.getByRole("table").querySelectorAll('[data-tone="warning"]');
   expect([...tags].filter((tag) => tag.textContent === "Sin asignar")).toHaveLength(1);
 });
+
+it.each([0, 2])("reserves the solid alert for %i overdue activities", (overdue) => {
+  const { container } = render(
+    <ScheduledScreen {...props} totals={{ overdue, upcoming: 3, inProgress: 4, unassigned: 5 }} />,
+  );
+  const urgent = container.querySelectorAll(".summary-urgent");
+  expect(urgent).toHaveLength(overdue ? 1 : 0);
+  const link = screen.getByRole("link", { name: /^Vencidas/ });
+  expect(link.querySelector("strong")?.textContent).toBe(String(overdue));
+  expect(link.getAttribute("href")).toContain("due=overdue");
+  if (overdue) expect(link.contains(urgent[0]!)).toBe(true);
+});

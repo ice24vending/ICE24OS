@@ -5,11 +5,7 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
-.uxd-tickets__hint {
-  margin: var(--space-2) 0 0;
-  font: var(--font-body-sm);
-  color: var(--color-text-muted);
-}
+
 @media (width >= 48rem) {
   .uxd-tickets .ids-list-layout__filter-fields > * {
     flex-basis: 11rem;
@@ -21,7 +17,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-block: 0 var(--space-4);
+  margin: 0;
+}
+.uxd-tickets__toolbar p {
+  margin: 0;
+  font: var(--font-body-sm);
 }
 .uxd-tickets__stack {
   display: grid;
@@ -29,7 +29,10 @@
   min-width: 0;
 }
 .uxd-tickets__stack form {
-  max-width: var(--ids-page-reading-width);
+  max-width: 70ch;
+}
+.uxd-tickets__stack .maintenance-timeline p {
+  max-width: 70ch;
 }
 .uxd-tickets__description {
   white-space: pre-wrap;
@@ -49,20 +52,28 @@
   max-width: 100%;
   height: auto;
 }
-.uxd-tickets__timeline {
-  padding-inline-start: var(--space-5);
-}
-.uxd-tickets__timeline li {
-  padding-inline-start: var(--space-2);
-  padding-block-end: var(--space-4);
-}
-.uxd-tickets__timeline h3 {
+.maintenance-timeline h3 {
   font: var(--font-heading-4);
   margin-block: 0 var(--space-2);
 }
+.uxd-tickets__assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.uxd-tickets__assignment p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.uxd-tickets__data .ids-button {
+  padding-inline-start: 0;
+  color: var(--color-text-link);
+}
 .uxd-tickets__data {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2) var(--space-4);
 }
 .uxd-tickets__data dt {
   color: var(--color-text-muted);
@@ -116,87 +127,60 @@
 .uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__scroll {
   container-type: inline-size;
 }
-.uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__table {
-  /* Share the space between the fixed folio and detail link across the eight data columns. */
-  --ticket-folio: 6.5rem;
-  --ticket-detail: calc(var(--size-touch-target) + var(--space-3));
-  --ticket-fields: max(53.75rem, 100cqi - var(--ticket-folio) - var(--ticket-detail));
-  min-width: calc(var(--ticket-folio) + var(--ticket-fields) + var(--ticket-detail));
+
+/* Keep all ten named cells, aligning the two context fields under the identity.
+   The list switches to cards below 960px of available space. */
+.uxd-tickets .ids-table:not(.ids-table--blocks) :is(table, thead, tbody) {
+  display: block;
 }
-.uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td) {
-  padding-inline: var(--space-2);
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr 1.25fr 1fr 1fr minmax(9.5rem, 1.3fr) 7.5rem;
+  grid-template-rows: auto auto;
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :is(th, td) {
+  width: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   white-space: normal;
+  padding: var(--space-2);
   overflow-wrap: anywhere;
 }
-.uxd-tickets .ids-table__row-link {
-  overflow-wrap: normal;
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :nth-child(-n + 2) {
+  grid-row: 1;
+  align-items: end;
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :is(:nth-child(3), :nth-child(4)) {
+  grid-row: 2;
+  align-items: start;
+  border-block-start: 0;
+  padding-block-start: var(--space-1);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :nth-child(n + 5) {
+  grid-row: 1/3;
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :nth-child(4) {
+  padding-inline-end: var(--space-4);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :nth-child(6) {
+  padding-inline-start: var(--space-4);
+}
+.uxd-tickets .ids-table:not(.ids-table--blocks) tr > :nth-child(5) {
+  padding-inline-end: var(--space-3);
+}
+@media (width >= 80rem) {
+  .uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__go-link .ids-table__go-label {
+    white-space: nowrap;
+  }
 }
 .uxd-tickets .ids-table__go-link {
   position: relative;
 }
 .uxd-tickets .ids-table__go-link .ids-visually-hidden {
   inset-inline-start: 0;
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(1) {
-  width: var(--ticket-folio);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) td:first-child {
-  padding-inline-end: var(--space-1);
-  white-space: nowrap;
-}
-.uxd-tickets
-  .ids-table:not(.ids-table--blocks)
-  :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(5), :nth-child(7), :nth-child(8)) {
-  padding-inline: var(--space-1);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td):nth-child(4) {
-  padding-inline-start: var(--space-1);
-}
-@container (width >= 72rem) {
-  .uxd-tickets .ids-table:not(.ids-table--blocks) :is(th, td):nth-child(n + 4):nth-child(-n + 6) {
-    padding-inline: var(--space-3);
-  }
-}
-.uxd-tickets
-  .ids-table:not(.ids-table--blocks)
-  td:is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(7), :nth-child(8)) {
-  font: var(--font-body-sm);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(2) {
-  min-width: 5.875rem;
-  width: calc(var(--ticket-fields) * 0.11);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:is(:nth-child(3), :nth-child(7)) {
-  width: calc(var(--ticket-fields) * 0.1);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(3) {
-  min-width: 5.375rem;
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(4) {
-  width: calc(var(--ticket-fields) * 0.135);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) td:nth-child(4) .ids-table__value {
-  overflow-wrap: normal;
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(5) {
-  width: calc(var(--ticket-fields) * 0.12);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(6) {
-  width: calc(var(--ticket-fields) * 0.15);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) td:nth-child(6) .ids-tag {
-  min-block-size: var(--size-touch-target);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(8) {
-  width: calc(var(--ticket-fields) * 0.105);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) th:nth-child(9) {
-  min-width: 9.5rem;
-  width: calc(var(--ticket-fields) * 0.18);
-}
-.uxd-tickets .ids-table:not(.ids-table--blocks) .ids-table__go {
-  width: var(--ticket-detail);
-  padding-inline: 0 var(--space-3);
 }
 .uxd-tickets .ids-table .ids-table__head th {
   overflow-wrap: normal;
@@ -224,4 +208,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.uxd-tickets__mode {
+  font: var(--font-body-sm);
+  align-self: center;
+  color: var(--color-text-inverse-muted);
 }

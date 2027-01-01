@@ -213,14 +213,16 @@ for (const width of [375, 390, 768, 1280, 1440, 1920]) {
           documentFits: document.documentElement.scrollWidth <= innerWidth,
         };
       });
-      // Five progress columns fit on the wide desktop; narrower screens retain a scroll lane.
-      expect(geometry.overflow).toBe(width < 1920);
+      // Mobile stacks groups. Intermediate widths retain keyboard scrolling.
+      expect(geometry.overflow).toBe(width >= 768 && width < 1920);
       expect(geometry.verticalOverflow).toBe(true);
       expect(geometry.height).toBeLessThan(geometry.availableHeight);
-      expect(geometry.continuationVisible).toBe(width < 1920);
+      expect(geometry.continuationVisible).toBe(width >= 768 && width < 1920);
       expect(geometry.documentFits).toBe(true);
       expect(Math.min(...geometry.widths)).toBeGreaterThanOrEqual(280);
-      expect(Math.max(...geometry.tops) - Math.min(...geometry.tops)).toBeLessThan(2);
+      if (width < 768)
+        expect(geometry.tops.every((top, i) => !i || top > geometry.tops[i - 1]!)).toBe(true);
+      else expect(Math.max(...geometry.tops) - Math.min(...geometry.tops)).toBeLessThan(2);
       await lane.focus();
       await page.keyboard.press("ArrowRight");
       if (geometry.overflow)

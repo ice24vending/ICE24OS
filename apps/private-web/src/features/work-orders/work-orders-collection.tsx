@@ -2,6 +2,8 @@
 import { useId, useState, type ReactNode } from "react";
 import {
   Button,
+  Icon,
+  RowIdentity,
   ButtonLink,
   StatusTag,
   Table,
@@ -130,16 +132,15 @@ function TimingTag({ order, now }: { order: WorkOrder; now: number | undefined }
     return null;
   if (now >= Date.parse(order.dueAt))
     return (
-      <StatusTag family="due" tone="warning">
+      <span className="maintenance-overdue" data-family="due">
+        <Icon name="danger" size={16} />
         Fecha límite superada
-      </StatusTag>
+      </span>
     );
   return order.alertAt !== null &&
     now >= Date.parse(order.alertAt) &&
     order.state !== "upcoming" ? (
-    <StatusTag family="due" tone="info">
-      En periodo de aviso
-    </StatusTag>
+    <span data-family="due">En periodo de aviso</span>
   ) : null;
 }
 function PriorityTag({ order }: { order: WorkOrder }) {
@@ -302,10 +303,12 @@ export function WorkOrdersCollection({
     <ul className="work-order-board__cards">
       {orders.map((order) => (
         <li key={order.id} className="work-order-card">
-          <h3>{order.folio}</h3>
-          <p>
-            {order.machineCode} · {order.definition.name}
-          </p>
+          <h3>
+            <RowIdentity
+              title={order.folio}
+              secondary={order.machineCode + " · " + order.definition.name}
+            />
+          </h3>
           <Deadline order={order} now={now} card />
           <p>Responsable: {order.assigneeName}</p>
           <div className="work-order-card__tags">
@@ -317,6 +320,7 @@ export function WorkOrdersCollection({
             id={getOrderLinkId?.(order)}
             data-row-link
             href={getOrderHref(order)}
+            variant="tertiary"
             icon="chevron-right"
             iconPosition="end"
             fullWidth
@@ -331,9 +335,7 @@ export function WorkOrdersCollection({
   return (
     <>
       <div className="work-order-toolbar">
-        <p className="work-order-collection-scope">
-          Agrupadas por estado. Cada grupo cuenta sólo las órdenes cargadas con estos filtros.
-        </p>
+        <p className="work-order-collection-scope">Cada grupo cuenta sólo las órdenes cargadas.</p>
         <ViewSwitcher
           value={view}
           onChange={onViewChange}
@@ -360,7 +362,7 @@ export function WorkOrdersCollection({
       ) : (
         <div className="work-order-board-container">
           <p id={`${id}-board-help`} className="work-order-board__help">
-            Explora las columnas con el desplazamiento horizontal o las flechas del teclado.
+            Recorre los grupos con las flechas del teclado.
           </p>
           <div
             className="work-order-board-lane"

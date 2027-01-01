@@ -25,6 +25,7 @@ export interface FilterChip {
 }
 
 export interface ListLayoutProps {
+  readonly operational?: boolean;
   readonly title: ReactNode;
   readonly eyebrow?: ReactNode;
   readonly description?: ReactNode;
@@ -242,6 +243,7 @@ export function ListLayout({
   eyebrow,
   description,
   actions,
+  operational,
   navigation,
   summary,
   filtersFirst = false,
@@ -255,10 +257,14 @@ export function ListLayout({
   pagination,
   className,
 }: ListLayoutProps) {
-  const metrics = summary && <div className="ids-list-layout__summary">{summary}</div>;
+  const metrics = !operational && summary && (
+    <div className="ids-list-layout__summary">{summary}</div>
+  );
   return (
     <div className={cx("ids-layout ids-list-layout", className)}>
       <PageHeader
+        operational={operational}
+        indicators={operational && summary}
         title={title}
         eyebrow={eyebrow}
         description={description}

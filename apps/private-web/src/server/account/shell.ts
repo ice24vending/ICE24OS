@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import {
   accessContextSchema,
+  machineAccessSchema,
   contextCapabilitiesSchema,
   contextFocusOptionsSchema,
   subscriptionViewSchema,
@@ -54,8 +55,8 @@ export interface AccountShell {
 
 type ApiSession = Pick<BrowserSession, "accessToken" | "contextId">;
 
-const get = (session: ApiSession, path: string) =>
-  callPrivateApi(path, session, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+const get = (session: ApiSession, path: string, timeoutMs = 5000) =>
+  callPrivateApi(path, session, { signal: AbortSignal.timeout(timeoutMs) }).catch(() => null);
 
 const parse = async <T>(
   response: Response | null,
@@ -89,25 +90,34 @@ const loadShell = cache(
     machineId: string | null,
   ): Promise<AccountShell> => {
     const session: ApiSession = { accessToken, contextId };
-    const [currentResponse, capabilities, profile, contexts, options] = await Promise.all([
-      get(session, "session-contexts/current"),
-      get(session, "session-contexts/current/capabilities").then((r) =>
-        parse(r, contextCapabilitiesSchema),
-      ),
-      get(session, "me").then((r) => parse(r, userProfileSchema)),
-      get(session, "me/contexts").then((r) => parse(r, accessContextSchema.array())),
-      // Resolved by the API within the context's reach; 403 means the role cannot pick one.
-      get(session, "session-contexts/current/focus-options").then(
-        (r): Promise<ContextSelectorData["options"]> | "forbidden" =>
-          r?.status === 403 ? "forbidden" : parse(r, contextFocusOptionsSchema),
-      ),
-    ]);
+    const capabilitiesRequest = get(session, "session-contexts/current/capabilities").then((r) =>
+      parse(r, contextCapabilitiesSchema),
+    );
+    const workspaceRequest = capabilitiesRequest.then(async (access) => {
+      if (!access?.accountWide || !access.permissions.includes("equipment.read")) return null;
+      // Keep this optional link on a short deadline. The demo page simulates its own loading.
+      const path = isDemoSession(session) ? "equipment-workspace?limit=1" : "equipment-workspace";
+      return parse(await get(session, path, 1000), machineAccessSchema);
+    });
+    const [currentResponse, capabilities, profile, contexts, options, workspace] =
+      await Promise.all([
+        get(session, "session-contexts/current"),
+        capabilitiesRequest,
+        get(session, "me").then((r) => parse(r, userProfileSchema)),
+        get(session, "me/contexts").then((r) => parse(r, accessContextSchema.array())),
+        // Resolved by the API within the context's reach; 403 means the role cannot pick one.
+        get(session, "session-contexts/current/focus-options").then(
+          (r): Promise<ContextSelectorData["options"]> | "forbidden" =>
+            r?.status === 403 ? "forbidden" : parse(r, contextFocusOptionsSchema),
+        ),
+        workspaceRequest,
+      ]);
     const current = await parse(currentResponse, accessContextSchema);
     const billingOwner = current ? isBillingOwner(current) : false;
     let subscription: SubscriptionView | null = null;
     if (current?.accessMode === "READ_ONLY")
       subscription = await parse(await get(session, "subscription"), subscriptionViewSchema);
-    const destinations = capabilities ? authorizedDestinations(capabilities) : [];
+    const destinations = capabilities ? authorizedDestinations(capabilities, workspace) : [];
     if (capabilities && isDemoSession(session)) {
       const orders = destinations.findIndex((item) => item.key === "orders");
       // Without Órdenes the group goes last rather than above Resumen.

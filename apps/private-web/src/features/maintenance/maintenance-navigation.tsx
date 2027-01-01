@@ -1,15 +1,17 @@
-import { NavigationTabs } from "@ice24/ui";
+import { SectionTabs } from "../navigation/section-tabs";
 export function MaintenanceNavigation({
   current,
   calendarHref = "/maintenance?view=calendar",
   listHref = "/maintenance?view=list",
 }: {
-  current: "calendar" | "list" | "tickets" | "orders";
+  current: "calendar" | "list" | "tickets" | "orders" | "report";
   calendarHref?: string;
   listHref?: string;
 }) {
   return (
-    <NavigationTabs
+    <SectionTabs
+      // Keep the local exit on the report form, including when there are unsaved changes.
+      destinations={current === "report" ? [] : ["maintenance", "activities", "tickets", "orders"]}
       label="Mantenimiento"
       items={[
         {
@@ -22,8 +24,8 @@ export function MaintenanceNavigation({
         {
           href: "/maintenance/tickets",
           label: "Tickets",
-          icon: "inbox",
-          current: current === "tickets",
+          icon: "warning",
+          current: current === "tickets" || current === "report",
         },
         {
           href: "/maintenance/work-orders",

@@ -18,9 +18,6 @@
 body:has(.demo-banner) {
   padding-block-start: var(--space-6);
 }
-body:has(.demo-banner) .shell-topbar {
-  top: var(--space-6);
-}
 .demo-panel {
   position: fixed;
   inset-block-end: var(--space-4);
@@ -34,57 +31,40 @@ body:has(.demo-banner) .shell-topbar {
   font-size: 0.95rem;
 }
 
-/* Above the private shell's bottom bar (--shell-bottom-height, navigation.css) instead of
-   covering its destinations (F6-12, WCAG 2.5.8 target size). */
-@media (width < 48rem) {
-  body:has(.shell-bottom) .demo-panel {
-    inset-block-end: calc(4.5rem + var(--space-2));
-  }
-
-  /* Room under the last controls of the page, so the panel never covers them either. */
-  body:has(.demo-panel) .shell {
-    padding-bottom: calc(4.5rem + 4rem);
-  }
+/* Use the demo strip so the trigger never overlaps navigation or a row. */
+body:has(.shell):has(.demo-banner) {
+  --demo-strip: var(--size-touch-target);
+  padding-block-start: var(--demo-strip);
 }
-
-/* Desktop shell: the foot of the sidebar is empty, so the closed panel sits there instead of over
-   page content (D-03 review). Sizes mirror --shell-sidebar-width/-collapsed of navigation.css. */
-@media (width >= 64rem) {
-  body:has(.shell) .demo-panel {
-    inset-inline: var(--space-3) auto;
-  }
-
-  body:has(.shell) .demo-panel:not(:has(details[open])) {
-    max-inline-size: calc(14rem - 2 * var(--space-3));
-  }
-
-  /* Keep the brand aligned with the sticky topbar and leave the nav its own scroll area. */
-  body:has(.demo-banner) .shell-sidebar__inner {
-    top: var(--space-6);
-    height: calc(100dvh - var(--space-6));
-  }
-
-  body:has(.demo-panel) .shell-sidebar__inner {
-    padding-block-end: calc(2.75rem + 2 * var(--space-4));
-  }
-
-  /* Collapsed sidebar (72 px): only the «Demo» badge fits; the persona shows once opened. */
-  body:has(.shell[data-collapsed]) .demo-panel:not(:has(details[open])) {
-    inset-inline-start: var(--space-1);
-  }
-
-  body:has(.shell[data-collapsed]) .demo-panel:not(:has(details[open])) summary {
-    padding-inline: var(--space-1);
-  }
-
-  body:has(.shell[data-collapsed])
-    .demo-panel:not(:has(details[open]))
-    summary
-    > :not(.demo-panel__badge) {
-    display: none;
-  }
+body:has(.shell) .demo-banner {
+  height: var(--demo-strip);
+  display: grid;
+  place-items: center;
+  padding-inline-end: 5rem;
 }
-
+body:has(.demo-banner) .shell-topbar {
+  top: var(--demo-strip);
+}
+body:has(.demo-banner) .shell-sidebar__inner {
+  top: var(--demo-strip);
+  height: calc(100dvh - var(--demo-strip));
+}
+body:has(.shell) .demo-panel {
+  inset: 0 var(--space-2) auto auto;
+  max-height: 100dvh;
+  overflow: auto;
+}
+body:has(.shell) .demo-panel:not(:has(details[open])) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+body:has(.shell) .demo-panel:not(:has(details[open])) summary {
+  padding: var(--space-1);
+}
+body:has(.shell) .demo-panel:not(:has(details[open])) summary > :not(.demo-panel__badge) {
+  display: none;
+}
 .demo-panel summary {
   display: flex;
   gap: var(--space-2);

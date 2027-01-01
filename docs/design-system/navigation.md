@@ -21,6 +21,17 @@ Un enlace privado es la URL de la página. Si importa a qué cuenta o sucursal p
 
 **Cómo llega la URL al layout.** Los layouts de Next no reciben la URL. `src/proxy.ts` copia ruta y query en el encabezado `x-ice24-requested-path`, y solo en páginas (no en `/api`, `/_next`, `/access` ni en archivos). El proxy no decide nada: el layout valida la ruta y la API, los permisos.
 
+## Secciones y vistas
+
+Para cambiar de sección usa la barra de Connect. `NavigationTabs` conserva los enlaces con
+`aria-current` o los botones con `aria-pressed`. Para los paneles de una ficha, `Tabs` admite
+íconos opcionales y navegación con flechas, Inicio y Fin. La barra blanca con borde muestra
+la opción activa en azul con texto blanco y se desplaza por dentro en anchos reducidos.
+
+Para cambiar la vista de los mismos datos (Tabla o Tarjetas) o filtrar su tipo (Tipo de
+historial), usa un control segmentado. En la ficha de máquina, el título recibe el foco
+inicial sin marco al cargar el documento. Los controles conservan su indicador de foco.
+
 ## Regresar
 
 - `PageHeader` acepta `backHref` y dibuja «Regresar» arriba del título. `DetailLayout` y `WizardLayout` lo pasan tal cual.

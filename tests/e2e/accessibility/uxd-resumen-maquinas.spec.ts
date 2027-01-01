@@ -33,34 +33,20 @@ test.describe("UXD-32 · Resumen e inventario", () => {
         await page.setViewportSize({ width, height: 900 });
         const indicators = page.getByRole("region", { name: "Indicadores", exact: true });
         const alerts = page.getByRole("region", { name: "Avisos críticos sin enterado" });
-        const expanded = path.includes("pendientes");
-        const board = page.locator(
-          expanded ? ".summary-screen__expanded" : ".summary-screen__overview",
-        );
-        // Measure the actual space between sections, including any hidden but in-flow content.
+        const board = page.locator(".summary-attention");
         const checkOrder = async (pinned: boolean) => {
           await expect(alerts).toHaveCount(pinned ? 1 : 0);
-          await expect(
-            board.getByRole("heading", { name: "Máquinas que requieren atención" }),
-          ).toBeVisible();
-          await expect(
-            board.getByRole("heading", { name: "Estado operativo de máquinas" }),
-          ).toHaveCount(expanded ? 0 : 1);
-          const gap = await indicators.evaluate((node) =>
-            parseFloat(getComputedStyle(node.parentElement!).rowGap),
-          );
-          const sections = pinned ? [indicators, alerts, board] : [indicators, board];
-          for (const [index, section] of sections.slice(1).entries()) {
-            const previous = await sections[index]!.elementHandle();
-            const separation = await section.evaluate(
-              (node, before) =>
-                before.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING
-                  ? node.getBoundingClientRect().top - before.getBoundingClientRect().bottom
-                  : -1,
-              previous,
-            );
-            expect(separation).toBeCloseTo(gap, 0);
-          }
+          await expect(board.getByRole("heading", { name: "Lo que sigue" })).toBeVisible();
+          const states = page.getByRole("region", { name: "Tus máquinas" });
+          await expect(states).toBeVisible();
+          expect(
+            await indicators.evaluate((node) => node.getBoundingClientRect().bottom),
+          ).toBeLessThan((await board.boundingBox())!.y);
+          if (pinned) {
+            expect((await alerts.boundingBox())!.y).toBeGreaterThan((await board.boundingBox())!.y);
+            await expect(board.locator(".summary-row").first()).toHaveText(/Urgente.*Atender/);
+          } else await expect(board).toContainText("Todo al día");
+          expect((await states.boundingBox())!.y).toBeGreaterThan((await board.boundingBox())!.y);
           await reflow(page);
         };
         await open(page, path, { maintenance: "operation-empty" });
@@ -68,6 +54,9 @@ test.describe("UXD-32 · Resumen e inventario", () => {
         await open(page, path, { maintenance: "alert-announcement" });
         await checkOrder(true);
         await indicators.getByRole("link").last().focus();
+        await page.keyboard.press("Tab");
+        await expect(alerts.locator("summary").first()).toBeFocused();
+        await page.keyboard.press("Enter");
         await page.keyboard.press("Tab");
         await expect(alerts.getByRole("button", { name: "Ver detalle" })).toBeFocused();
         await page.keyboard.press("Tab");
@@ -106,11 +95,9 @@ test.describe("UXD-32 · Resumen e inventario", () => {
       await expect(preview.getByRole("region", { name: "Urgentes" }).locator("li")).toHaveCount(3);
       const firstThree = await rows.evaluateAll((links) => links.map((link) => link.id));
       const titles = await page.locator("main h2").allTextContents();
-      expect(titles).toContain("Estado operativo de máquinas");
-      expect(titles.indexOf("Estado operativo de máquinas")).toBeLessThan(
-        titles.indexOf("Máquinas que requieren atención"),
-      );
-      expect(titles.indexOf("Máquinas que requieren atención")).toBeLessThan(
+      expect(titles).toContain("Lo que sigue");
+      expect(titles.indexOf("Lo que sigue")).toBeLessThan(titles.indexOf("Tus máquinas"));
+      expect(titles.indexOf("Tus máquinas")).toBeLessThan(
         titles.indexOf("Vista rápida de máquinas"),
       );
       expect(titles.indexOf("Vista rápida de máquinas")).toBeLessThan(
@@ -150,7 +137,10 @@ test.describe("UXD-32 · Resumen e inventario", () => {
         await open(page, "/summary", { ...demo, maintenance: "operation" });
         const kpis = page.getByRole("region", { name: "Indicadores", exact: true });
         const count = async (name: RegExp) =>
-          Number(await kpis.getByRole("link", { name }).locator(".ids-kpi__value").textContent());
+          Number.parseInt(
+            await kpis.getByRole("link", { name }).locator(".ids-kpi__value").innerText(),
+            10,
+          );
         const available = await count(/^Máquinas disponibles/);
         const tickets = await count(/^Tickets abiertos hoy/);
         await kpis.getByRole("link", { name: /^Máquinas disponibles/ }).click();

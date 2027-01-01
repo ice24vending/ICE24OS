@@ -101,9 +101,10 @@ export const ContrastRow = ({ pair }: { readonly pair: ContrastPair }) => {
               ? {
                   background,
                   borderColor: foreground,
-                  color: pair.bg.startsWith("surface-brand")
-                    ? "var(--color-text-inverse)"
-                    : "var(--color-text-default)",
+                  color:
+                    truncatedContrast(tokenValue("text-default"), background) < THRESHOLDS.text
+                      ? "var(--color-text-inverse)"
+                      : "var(--color-text-default)",
                 }
               : { color: foreground, background }
           }

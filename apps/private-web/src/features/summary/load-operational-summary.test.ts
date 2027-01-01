@@ -104,6 +104,14 @@ it("counts every urgent page and keeps pinned alerts beyond the chart limit", as
   const state = { ...defaultDemoState(), maintenance: "operation" as const };
   const data = await loadUrgentAlerts((path) => demoApiResponse(path, {}, state, now));
   const alert = data.data!.pinned[0]!;
+  const multiple = await loadUrgentAlerts(async () =>
+    Response.json({
+      items: Array.from({ length: 5 }, () => alert),
+      page: { hasMore: false, nextCursor: null },
+    }),
+  );
+  expect(multiple.data?.pinnedCount).toBe(5);
+  expect(multiple.data?.pinned).toHaveLength(3);
   let index = 0;
   const call = vi.fn(async (path: string) => {
     const query = new URL(path, "http://test").searchParams;
@@ -123,7 +131,11 @@ it("counts every urgent page and keeps pinned alerts beyond the chart limit", as
       page: { hasMore: !last, nextCursor: last ? null : "page-" + index },
     });
   });
-  expect((await loadUrgentAlerts(call)).data).toEqual({ total: 501, pinned: [alert] });
+  expect((await loadUrgentAlerts(call)).data).toEqual({
+    total: 501,
+    pinned: [alert],
+    pinnedCount: 1,
+  });
   expect(call).toHaveBeenCalledTimes(6);
   const repeated = () =>
     Promise.resolve(

@@ -1,5 +1,6 @@
+import { accountConfigurationMode } from "../equipment/configuration-model";
 import type { BreadcrumbItem, IconName } from "@ice24/ui";
-import type { ContextCapabilities } from "@ice24/contracts";
+import type { ContextCapabilities, EquipmentConfigurationAccess } from "@ice24/contracts";
 
 /**
  * The only list of destinations of the private shell (F6-07). The server filters it with the
@@ -74,7 +75,7 @@ export const DESTINATIONS = [
     group: "Operación",
     href: "/maintenance",
     label: "Mantenimiento",
-    icon: "tool",
+    icon: "calendar",
     permission: "maintenance.read",
     module: "maintenance",
     placement: "bottom",
@@ -94,7 +95,7 @@ export const DESTINATIONS = [
     group: "Operación",
     href: "/maintenance/tickets",
     label: "Tickets",
-    icon: "inbox",
+    icon: "warning",
     permission: "maintenance.tickets-read",
     module: "maintenance",
     placement: "sidebar",
@@ -173,6 +174,17 @@ export const DESTINATIONS = [
     placement: "sidebar",
   },
   {
+    key: "configuration",
+    group: "Administración",
+    href: "/account?pestana=configuracion",
+    label: "Componentes y frecuencias",
+    icon: "component",
+    permission: "equipment.read",
+    requiresAccountWide: true,
+    module: "equipment",
+    placement: "sidebar",
+  },
+  {
     key: "subscription",
     group: "Administración",
     href: "/subscription",
@@ -208,7 +220,7 @@ export const DESTINATIONS = [
     group: "ICE24",
     href: "/ice24",
     label: "Administración ICE24",
-    icon: "shield",
+    icon: "lock",
     permission: "equipment.admin",
     module: "equipment",
     placement: "sidebar",
@@ -237,7 +249,7 @@ export type NavDestination = Pick<
 > & { readonly key: DestinationKey | "templates" | SanitarySection };
 
 export const SANITARY_SECTIONS = [
-  { key: "bitacora", label: "Bitácora sanitaria", tab: "Bitácora", icon: "list" },
+  { key: "bitacora", label: "Bitácora sanitaria", tab: "Bitácora", icon: "edit" },
   { key: "analisis", label: "Análisis de agua y hielo", tab: "Análisis", icon: "drop" },
   {
     key: "verificaciones",
@@ -275,7 +287,7 @@ export const TEMPLATES_DESTINATION: NavDestination = {
   key: "templates",
   href: "/plantillas",
   label: "Ejemplos de interfaz",
-  icon: "archive",
+  icon: "layers",
   group: "Demo",
   placement: "sidebar",
 };
@@ -285,40 +297,26 @@ export const isAuthorized = (destination: Destination, capabilities: ContextCapa
   (!destination.requiresMfa || capabilities.mfaVerified) &&
   (!destination.requiresAccountWide || capabilities.accountWide);
 
-export const authorizedDestinations = (capabilities: ContextCapabilities): NavDestination[] =>
-  DESTINATIONS.filter((destination) => isAuthorized(destination, capabilities)).map(
-    ({ key, href, label, icon, group, placement }) => ({
-      key,
-      href,
-      label,
-      icon,
-      group,
-      placement,
-    }),
-  );
-
-interface MenuParent {
-  readonly label: string;
-  readonly icon: IconName;
-}
-const PARENTS = {
-  branches: { label: "Sucursales", icon: "building" },
-  machines: { label: "Máquinas", icon: "machine" },
-  maintenance: { label: "Mantenimiento", icon: "tool" },
-  sanitary: { label: "Control sanitario", icon: "drop" },
-  documents: { label: "Documentos", icon: "document" },
-  administration: { label: "Administración", icon: "sliders" },
-} as const satisfies Record<string, MenuParent>;
-
-const parentOf = (item: NavDestination) => {
-  if (item.group === "Control sanitario") return PARENTS.sanitary;
-  if (item.group === "Administración" || item.key === "ice24") return PARENTS.administration;
-  if (item.key === "files") return PARENTS.documents;
-  if (item.href.startsWith("/maintenance")) return PARENTS.maintenance;
-  if (item.key === "machines" || item.key === "requests") return PARENTS.machines;
-  if (item.key === "branches") return PARENTS.branches;
-  return undefined;
-};
+export const authorizedDestinations = (
+  capabilities: ContextCapabilities,
+  workspace?: {
+    configuration?: EquipmentConfigurationAccess | undefined;
+    accessMode: string;
+  } | null,
+): NavDestination[] =>
+  DESTINATIONS.filter(
+    (destination) =>
+      isAuthorized(destination, capabilities) &&
+      (destination.key !== "configuration" ||
+        accountConfigurationMode(workspace?.configuration, workspace?.accessMode) !== "hidden"),
+  ).map(({ key, href, label, icon, group, placement }) => ({
+    key,
+    href,
+    label,
+    icon,
+    group,
+    placement,
+  }));
 
 export const linkLabel = (item: NavDestination) => {
   switch (item.key) {
@@ -335,17 +333,26 @@ export const linkLabel = (item: NavDestination) => {
   }
 };
 
-/** A parent appears only after its first authorized child. Profile lives in the avatar and bottom bar. */
-export const groupsOf = (destinations: readonly NavDestination[]) => {
-  const groups = new Map<MenuParent | NavDestination, NavDestination[]>();
-  for (const item of destinations) {
-    if (item.key === "profile") continue;
-    const parent = parentOf(item);
-    if (!parent) groups.set(item, []);
-    else groups.set(parent, [...(groups.get(parent) ?? []), item]);
-  }
-  return [...groups];
-};
+const sections: ReadonlyArray<readonly [string, readonly NavDestination["key"][]]> = [
+  ["General", ["summary", "notifications"]],
+  ["Equipos", ["branches", "machines", "requests"]],
+  ["Mantenimiento", ["maintenance", "activities", "tickets", "orders", "parts"]],
+  ["Control sanitario", SANITARY_SECTIONS.map((item) => item.key)],
+  ["Documentos", ["files"]],
+  [
+    "Administración",
+    ["account", "users", "transfers", "configuration", "subscription", "audit", "jobs", "ice24"],
+  ],
+  ["Demo", ["templates"]],
+];
+
+/** Presentation only. Keep the original objects so details retain their current link. */
+export const groupsOf = (destinations: readonly NavDestination[]) =>
+  sections
+    .map(
+      ([label, keys]) => [label, destinations.filter((item) => keys.includes(item.key))] as const,
+    )
+    .filter(([, items]) => items.length);
 
 export const bottomDestinations = (destinations: readonly NavDestination[]) =>
   destinations.filter((destination) => destination.placement === "bottom").slice(0, BOTTOM_LIMIT);
@@ -362,6 +369,7 @@ export function currentDestination(
   const byKey = (key: DestinationKey) => destinations.find((item) => item.key === key);
   if (pathname === "/machines" && (section === "requests" || section === "solicitudes"))
     return byKey("requests");
+  if (pathname === "/account" && section === "configuracion") return byKey("configuration");
   if (pathname === "/account" && section === "transferencias") return byKey("transfers");
   if ((pathname === "/account" && section === "usuarios") || pathname.startsWith("/account/users/"))
     return byKey("users");

@@ -1,6 +1,7 @@
 "use client";
 import {
   FilterPanel,
+  MoreFilters,
   FilterTextField,
   LiveRegion,
   PageHeader,
@@ -113,7 +114,7 @@ export function RoutedWorkOrdersScreen(props: WorkOrdersScreenProps) {
 }
 export function WorkOrderTimeline({ events }: { events: WorkOrderDetail["events"] }) {
   return (
-    <ol aria-label="Línea de estados de la orden">
+    <ol className="maintenance-timeline" aria-label="Línea de estados de la orden">
       {events.map((event) => (
         <li key={event.id}>
           <strong>{event.state ? ORDER_LABELS[event.state] : "Actualización"}</strong>
@@ -182,8 +183,38 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
     : back.href;
   const orderHref = (id: string) => withOrigin(`/maintenance/work-orders/${id}`, back.href);
   const startAction = props.detail?.actions.find((action) => action.action === "start");
+  const canStart = startAction?.allowed && access.canWrite && !props.readOnly && access.online;
+  const otherTechnician = order && access.userId !== order.assigneeId;
+  // Action results carry the domain message but no machine-readable reason code.
+  const assignmentOnly =
+    otherTechnician &&
+    startAction?.message === "Solo el técnico responsable con acceso vigente puede iniciar.";
+  const syncLink = (
+    <ButtonLink
+      icon="sync"
+      variant={props.mode === "detail" ? "tertiary" : "secondary"}
+      href="/maintenance/synchronization"
+    >
+      Centro de sincronización
+    </ButtonLink>
+  );
+  const executionLink = order && (
+    <ButtonLink
+      icon="edit"
+      variant={canStart ? "secondary" : "primary"}
+      id="order-execute"
+      data-row-link
+      href={withOrigin(`/maintenance/work-orders/${order.id}/execute`, detailOrigin)}
+    >
+      Consultar ejecución
+    </ButtonLink>
+  );
   const administrativeActions =
-    props.detail?.actions.filter((action) => ["notify", "expire"].includes(action.action)) ?? [];
+    props.detail?.actions.filter(
+      (action) =>
+        ["notify", "expire"].includes(action.action) &&
+        (action.allowed || action.message !== "No tienes permiso para esta acción."),
+    ) ?? [];
   const writeReason = !access.online
     ? "Conéctate para cambiar el estado de la orden."
     : props.readOnly || !access.canWrite
@@ -411,6 +442,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         />
       )}
       <PageHeader
+        operational={props.mode === "list" || props.mode === "detail"}
         title={title}
         eyebrow={props.mode === "detail" ? order?.folio : undefined}
         backLink={
@@ -424,36 +456,36 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
             />
           ) : undefined
         }
-        description={
-          props.mode === "list"
-            ? "Consulta las órdenes de trabajo, su estado, su fecha límite y su responsable."
-            : undefined
-        }
+        description={props.mode === "list" ? "Consulta fechas límite y responsables." : undefined}
         navigation={<MaintenanceNavigation current="orders" />}
         actions={
           <>
             {/* Starting is the technician's first step: by the title, not under the whole order
                 on a phone (UXD-28). */}
-            {props.mode === "detail" && order && startAction?.allowed && (
-              <form onSubmit={(event) => void submit(event, "transitions")}>
-                <input type="hidden" name="action" value="start" />
-                <Button
-                  icon="play"
-                  variant="primary"
-                  type="submit"
-                  disabled={blocked}
-                  disabledReason={writeReason}
-                >
-                  Iniciar orden
-                </Button>
-              </form>
-            )}
-            <ButtonLink icon="sync" variant="secondary" href="/maintenance/synchronization">
-              Centro de sincronización
-            </ButtonLink>
+            {props.mode === "detail" &&
+              order &&
+              !saved &&
+              (canStart ? (
+                <form onSubmit={(event) => void submit(event, "transitions")}>
+                  <input type="hidden" name="action" value="start" />
+                  <Button
+                    icon="play"
+                    variant="primary"
+                    type="submit"
+                    disabled={blocked}
+                    disabledReason={writeReason}
+                  >
+                    Iniciar orden
+                  </Button>
+                </form>
+              ) : (
+                executionLink
+              ))}
+            {props.mode !== "detail" && syncLink}
           </>
         }
       />
+      {props.mode === "detail" && (!order || saved) && syncLink}
       {props.readOnly && <SystemState kind="read_only" />}
       {/* Read once by the alert; moving focus here too made NVDA read it twice (SR-03). */}
       <LiveRegion role="alert" data-announcement="order-error">
@@ -600,19 +632,36 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
               >
                 {ORDER_LABELS[order.state]}
               </StatusTag>
-              <p>
-                {order.machineCode} · {order.definition.name}
-              </p>
-              <p>Responsable: {order.assigneeName}</p>
-              <p>
-                Fecha límite:{" "}
-                {order.dueAt
-                  ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
-                  : "Sin fecha programada"}
-              </p>
-              <p>
-                Plantilla v{order.templateVersion} · Versión de orden {order.rowVersion}
-              </p>
+              <dl className="work-order-data">
+                <div>
+                  <dt>Máquina</dt>
+                  <dd>{order.machineCode}</dd>
+                </div>
+                <div>
+                  <dt>Actividad</dt>
+                  <dd>{order.definition.name}</dd>
+                </div>
+                <div>
+                  <dt>Responsable</dt>
+                  <dd>{order.assigneeName}</dd>
+                </div>
+                <div>
+                  <dt>Fecha límite</dt>
+                  <dd>
+                    {order.dueAt
+                      ? `${formatOperationalDate(order.dueAt, "America/Mexico_City")} (Ciudad de México)`
+                      : "Sin fecha programada"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Plantilla</dt>
+                  <dd>v{order.templateVersion}</dd>
+                </div>
+                <div>
+                  <dt>Versión de orden</dt>
+                  <dd>{order.rowVersion}</dd>
+                </div>
+              </dl>
               {props.sanitaryHref && (
                 <div className="work-order-origin">
                   <ButtonLink
@@ -688,10 +737,19 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                 <aside className="work-order-consultation" aria-label="Modo consulta">
                   <Icon name="info" />
                   <p>
-                    <strong>Modo consulta.</strong> {startAction.message}
-                    {access.userId !== order.assigneeId &&
-                      " Solo el técnico asignado puede iniciar esta orden."}
-                    {" Puedes consultar la ejecución y sus requisitos."}
+                    {assignmentOnly ? (
+                      <>
+                        <strong>Sólo consulta.</strong> {order.assigneeName} tiene asignada esta
+                        orden y es quien puede iniciarla.
+                      </>
+                    ) : (
+                      <>
+                        <strong>Modo consulta.</strong> {startAction.message}
+                        {otherTechnician &&
+                          ` Solo el técnico asignado (${order.assigneeName}) puede iniciar esta orden.`}
+                        {" Puedes consultar la ejecución y sus requisitos."}
+                      </>
+                    )}
                   </p>
                 </aside>
               )}
@@ -701,15 +759,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                   El cierre requiere completar la ejecución y sus evidencias.
                 </p>
                 <div className="work-order-action-links">
-                  <ButtonLink
-                    icon="edit"
-                    variant={startAction?.allowed ? "secondary" : "primary"}
-                    id="order-execute"
-                    data-row-link
-                    href={withOrigin(`/maintenance/work-orders/${order.id}/execute`, detailOrigin)}
-                  >
-                    Consultar ejecución
-                  </ButtonLink>
+                  {canStart && executionLink}
                   {order.state === "in_progress" && (
                     <ButtonLink
                       icon="check-circle"
@@ -734,6 +784,7 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
                       Revisar y corregir
                     </ButtonLink>
                   )}
+                  {syncLink}
                 </div>
               </section>
               {administrativeActions.length > 0 && (
@@ -809,112 +860,120 @@ export function WorkOrdersScreen(props: WorkOrdersScreenProps) {
         </div>
       ) : props.mode === "list" ? (
         <>
-          {props.canDownloadRoute &&
-            process.env.NEXT_PUBLIC_ICE24_OFFLINE_SHELL === "1" &&
-            appliedView === "assigned" && (
-              <DownloadRoute
-                key={`${props.contextId}:${access.userId}`}
-                contextId={props.contextId}
-                csrfToken={props.csrfToken}
-              />
-            )}
-          <FilterPanel chips={filterChips} onClear={clearFilters}>
-            <form
-              className="maintenance-filters work-order-filters"
-              aria-label="Filtrar órdenes"
-              aria-busy={!ready || props.filtering}
-              onSubmit={(event) => event.preventDefault()}
-            >
-              <input type="hidden" name="vista" value={collectionView} />
-              {props.filters?.limit && (
-                <input type="hidden" name="limit" value={props.filters.limit} />
+          <div className="work-order-search">
+            <div className="work-order-search__fields">
+              {" "}
+              <FilterPanel chips={filterChips} onClear={clearFilters}>
+                <form
+                  className="maintenance-filters work-order-filters"
+                  aria-label="Filtrar órdenes"
+                  aria-busy={!ready || props.filtering}
+                  onSubmit={(event) => event.preventDefault()}
+                >
+                  <input type="hidden" name="vista" value={collectionView} />
+                  {props.filters?.limit && (
+                    <input type="hidden" name="limit" value={props.filters.limit} />
+                  )}
+                  <FilterTextField
+                    type="search"
+                    label="Buscar por folio"
+                    name="folio"
+                    disabled={!ready}
+                    maxLength={80}
+                    value={filterQuery.get("folio") ?? ""}
+                    resetKey={resetFolio}
+                    onValueChange={(value) => changeFilter("folio", value.trim())}
+                  />
+                  <Select
+                    label="Alcance de órdenes"
+                    disabled={!ready}
+                    name="view"
+                    value={appliedView}
+                    onChange={(event) => changeFilter("view", event.target.value)}
+                    options={[
+                      { value: "assigned", label: "Asignadas" },
+                      { value: "pending", label: "Pendientes de iniciar" },
+                      { value: "downloaded", label: "Descargadas" },
+                    ]}
+                  />
+                  <Select
+                    label="Estado"
+                    disabled={!ready}
+                    name="state"
+                    value={filterQuery.get("state") ?? ""}
+                    onChange={(event) => changeFilter("state", event.target.value)}
+                    options={[
+                      { value: "", label: "Todos" },
+                      ...Object.entries(ORDER_LABELS).map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                  <Select
+                    label="Máquina"
+                    disabled={!ready}
+                    name="machineId"
+                    readOnly={!!props.lockedMachineId}
+                    value={filterQuery.get("machineId") ?? ""}
+                    onChange={(event) => changeFilter("machineId", event.target.value)}
+                    options={[{ value: "", label: "Todas" }, ...machineOptions]}
+                  />
+                  {!props.canDownloadRoute && (
+                    <MoreFilters active={filterQuery.get("assigneeId") ? 1 : 0}>
+                      {" "}
+                      <Select
+                        label="Responsable"
+                        disabled={!ready}
+                        name="assigneeId"
+                        value={filterQuery.get("assigneeId") ?? ""}
+                        onChange={(event) => changeFilter("assigneeId", event.target.value)}
+                        options={[
+                          { value: "", label: "Todos" },
+                          ...(filterQuery.get("assigneeId") &&
+                          !(props.items ?? []).some(
+                            (item) => item.assigneeId === filterQuery.get("assigneeId"),
+                          )
+                            ? [
+                                {
+                                  value: filterQuery.get("assigneeId")!,
+                                  label: "Responsable seleccionado",
+                                },
+                              ]
+                            : []),
+                          ...assigneeOptions,
+                        ]}
+                      />
+                    </MoreFilters>
+                  )}
+                </form>
+              </FilterPanel>
+              <div className="work-order-filter-summary">
+                {props.lockedMachineId && (
+                  <p>
+                    La máquina está fijada por el contexto activo; cámbiala desde el selector de
+                    contexto.
+                  </p>
+                )}
+              </div>
+              <LiveRegion className="work-order-filter-status">
+                {props.filtering ? "Actualizando órdenes…" : ""}
+              </LiveRegion>
+              {appliedView !== "downloaded" && (
+                <p role="status" className="work-order-count">
+                  Mostrando {shownCount} de {loadedItems.length}{" "}
+                  {loadedItems.length === 1 ? "orden cargada" : "órdenes cargadas"} en esta página
+                  {props.nextCursor ? "; hay más páginas." : "."}
+                </p>
               )}
-              <FilterTextField
-                type="search"
-                label="Buscar por folio"
-                name="folio"
-                disabled={!ready}
-                maxLength={80}
-                value={filterQuery.get("folio") ?? ""}
-                resetKey={resetFolio}
-                onValueChange={(value) => changeFilter("folio", value.trim())}
-              />
-              <Select
-                label="Alcance de órdenes"
-                disabled={!ready}
-                name="view"
-                value={appliedView}
-                onChange={(event) => changeFilter("view", event.target.value)}
-                options={[
-                  { value: "assigned", label: "Asignadas" },
-                  { value: "pending", label: "Pendientes de iniciar" },
-                  { value: "downloaded", label: "Descargadas" },
-                ]}
-              />
-              <Select
-                label="Estado"
-                disabled={!ready}
-                name="state"
-                value={filterQuery.get("state") ?? ""}
-                onChange={(event) => changeFilter("state", event.target.value)}
-                options={[
-                  { value: "", label: "Todos" },
-                  ...Object.entries(ORDER_LABELS).map(([value, label]) => ({ value, label })),
-                ]}
-              />
-              <Select
-                label="Máquina"
-                disabled={!ready}
-                name="machineId"
-                readOnly={!!props.lockedMachineId}
-                value={filterQuery.get("machineId") ?? ""}
-                onChange={(event) => changeFilter("machineId", event.target.value)}
-                options={[{ value: "", label: "Todas" }, ...machineOptions]}
-              />
-              {!props.canDownloadRoute && (
-                <Select
-                  label="Responsable"
-                  disabled={!ready}
-                  name="assigneeId"
-                  value={filterQuery.get("assigneeId") ?? ""}
-                  onChange={(event) => changeFilter("assigneeId", event.target.value)}
-                  options={[
-                    { value: "", label: "Todos" },
-                    ...(filterQuery.get("assigneeId") &&
-                    !(props.items ?? []).some(
-                      (item) => item.assigneeId === filterQuery.get("assigneeId"),
-                    )
-                      ? [
-                          {
-                            value: filterQuery.get("assigneeId")!,
-                            label: "Responsable seleccionado",
-                          },
-                        ]
-                      : []),
-                    ...assigneeOptions,
-                  ]}
+            </div>{" "}
+            {props.canDownloadRoute &&
+              process.env.NEXT_PUBLIC_ICE24_OFFLINE_SHELL === "1" &&
+              appliedView === "assigned" && (
+                <DownloadRoute
+                  key={`${props.contextId}:${access.userId}`}
+                  contextId={props.contextId}
+                  csrfToken={props.csrfToken}
                 />
               )}
-            </form>
-          </FilterPanel>
-          <div className="work-order-filter-summary">
-            {props.lockedMachineId && (
-              <p>
-                La máquina está fijada por el contexto activo; cámbiala desde el selector de
-                contexto.
-              </p>
-            )}
           </div>
-          <LiveRegion className="work-order-filter-status">
-            {props.filtering ? "Actualizando órdenes…" : ""}
-          </LiveRegion>
-          {appliedView !== "downloaded" && (
-            <p role="status" className="work-order-count">
-              Mostrando {shownCount} de {loadedItems.length}{" "}
-              {loadedItems.length === 1 ? "orden cargada" : "órdenes cargadas"} en esta página
-              {props.nextCursor ? "; hay más páginas." : "."}
-            </p>
-          )}
           {appliedView === "downloaded" && (
             <DownloadedOrders filters={Object.fromEntries(filterQuery)} />
           )}

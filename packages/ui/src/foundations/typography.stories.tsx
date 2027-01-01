@@ -31,7 +31,7 @@ export const Escala: Story = {
   render: () => (
     <Page
       title="Escala tipográfica"
-      intro="Montserrat aproxima la sans geométrica de las referencias ICE24 hasta recibir la tipografía oficial. No se distribuye todavía: si no está instalada, se usa la fuente del sistema."
+      intro="Manrope variable se sirve localmente. Pendiente de aprobación por Dirección."
     >
       <Section title="Estilos">
         {(Object.keys(typeScale) as TypeStyleName[]).map((name) => {

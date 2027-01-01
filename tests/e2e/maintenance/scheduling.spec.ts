@@ -1,3 +1,4 @@
+import { measureMaintenanceTabs } from "./measure-tabs";
 import { expect, test } from "@playwright/test";
 import {
   defaultDemoState,
@@ -81,6 +82,7 @@ for (const width of [375, 768, 1280, 1440]) {
       await page.reload();
       await expect(page.getByLabel("Estado", { exact: true })).toHaveValue("overdue");
       if (width === 375) await expect(toggle).toBeEnabled();
+      if (width < 768) await measureMaintenanceTabs(page);
       expect(await seriousViolations(page)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,

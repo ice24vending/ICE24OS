@@ -64,6 +64,8 @@ it.each(["lista", "bloques"] as const)(
     );
     const warning = screen.getByText("Fecha límite superada");
     expect(warning.closest(".work-order-deadline")).toBeTruthy();
+    expect(warning.querySelector("svg")).toBeTruthy();
+    expect(warning.closest(".ids-tag")).toBeNull();
     expect(warning.textContent).toBe("Fecha límite superada");
     const summary = screen.getByText(/Hora y zona de OT-2/).closest("summary")!;
     await userEvent.setup().click(summary);

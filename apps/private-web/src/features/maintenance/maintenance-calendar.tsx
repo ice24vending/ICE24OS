@@ -1,5 +1,5 @@
 "use client";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Icon, StatusTag, LiveRegion } from "@ice24/ui";
 import { maintenanceQuerySchema, type ScheduledActivity } from "@ice24/contracts";
 import { ActivityTable } from "./activity-table";
@@ -20,6 +20,10 @@ const label = (day: string, options: Intl.DateTimeFormatOptions) => {
   return text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 };
 const countLabel = (count: number) => `${count} ${count === 1 ? "actividad" : "actividades"}`;
+export function activitiesBelow(bottoms: readonly number[], edge: number) {
+  return bottoms.filter((bottom) => bottom > edge).length;
+}
+
 export function MaintenanceCalendar({
   items,
   origin,
@@ -66,6 +70,37 @@ export function MaintenanceCalendar({
   }
   for (const bucket of grouped.values()) bucket.sort((a, b) => urgency(a) - urgency(b));
   const rows = grouped.get(selected) ?? [];
+  const agenda = useRef<HTMLElement>(null);
+  const [below, setBelow] = useState(0);
+  useEffect(() => {
+    const region = agenda.current?.querySelector<HTMLElement>(".ids-table__scroll");
+    if (!region || view !== "month" || typeof ResizeObserver === "undefined") {
+      setBelow(0);
+      return;
+    }
+    const entries = Array.from(region.querySelectorAll(".ids-table__row"));
+    const measure = () => {
+      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
+      const edge = region.getBoundingClientRect().top + region.clientTop + region.clientHeight;
+      setBelow(
+        remaining > 0.5 && getComputedStyle(region).overflowY === "auto"
+          ? activitiesBelow(
+              entries.map((row) => row.getBoundingClientRect().bottom),
+              edge,
+            )
+          : 0,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(region);
+    entries.forEach((row) => observer.observe(row));
+    region.addEventListener("scroll", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      region.removeEventListener("scroll", measure);
+    };
+  }, [selected, view, items]);
   const undated = grouped.get(null) ?? [];
   const select = (day: string, focus = false) => {
     setSelected(day);
@@ -159,84 +194,96 @@ export function MaintenanceCalendar({
         <StatusTag tone="success">Completada</StatusTag>
       </div>
       <p className="maintenance-calendar__hint">
-        Fechas locales de cada sucursal. Selecciona un día para consultar sus actividades.
+        Fechas locales de cada sucursal.
         {partial &&
           " Resultados parciales: hay más actividades en la siguiente página. Usa los filtros para acotar la consulta."}
       </p>
-      {view !== "day" && (
-        <div className={`maintenance-calendar__grid maintenance-calendar__grid--${view}`}>
-          {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
-            <span key={day} className="maintenance-calendar__weekday">
-              {day}
-            </span>
-          ))}
-          {days.map((day) => {
-            const activities = grouped.get(day) ?? [];
-            const urgent = activities.some((item) => item.state === "critical");
-            return (
-              <div
-                key={day}
-                className="maintenance-calendar__day"
-                data-outside={day.slice(0, 7) !== selected.slice(0, 7)}
-                data-selected={selected === day}
-                data-today={day === today}
-              >
-                <button
-                  type="button"
-                  className="maintenance-calendar__select-day"
-                  data-calendar-day={day}
-                  title={
-                    activities.length
-                      ? activities
-                          .slice(0, 2)
-                          .map(
-                            (item) =>
-                              `${item.machineCode} · ${item.machineName} · ${item.name} · ${MAINTENANCE_LABELS[item.state]}`,
-                          )
-                          .join("\n")
-                      : undefined
-                  }
-                  aria-pressed={selected === day}
-                  aria-current={day === today ? "date" : undefined}
-                  tabIndex={selected === day ? 0 : -1}
-                  aria-label={`${label(day, { dateStyle: "full" })}, ${countLabel(activities.length)}${urgent ? ", incluye críticas" : ""}`}
-                  onClick={() => select(day)}
-                  onKeyDown={(event) => keyDown(event, day)}
+      <div className="maintenance-calendar__content">
+        {view !== "day" && (
+          <div className={`maintenance-calendar__grid maintenance-calendar__grid--${view}`}>
+            {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
+              <span key={day} className="maintenance-calendar__weekday">
+                {day}
+              </span>
+            ))}
+            {days.map((day) => {
+              const activities = grouped.get(day) ?? [];
+              const urgent = activities.some((item) => item.state === "critical");
+              return (
+                <div
+                  key={day}
+                  className="maintenance-calendar__day"
+                  data-outside={day.slice(0, 7) !== selected.slice(0, 7)}
+                  data-selected={selected === day}
+                  data-today={day === today}
                 >
-                  <span className="maintenance-calendar__number">{Number(day.slice(8))}</span>
-                  {activities.length > 0 && (
-                    <span
-                      className="maintenance-calendar__count"
-                      data-tone={maintenanceTone(activities[0]!.state)}
-                    >
-                      <Icon name={urgent ? "danger" : "activity"} size={16} />
-                      {activities.length}
-                    </span>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      <section className="maintenance-calendar__agenda" aria-label="Actividades del día">
-        <h3>
-          {label(selected, { weekday: "long", day: "numeric", month: "long" })}{" "}
-          <span>· {countLabel(rows.length)}</span>
-        </h3>
-        {!rows.length && (
-          <p>No hay actividades {partial ? "en esta página " : ""}para el día seleccionado.</p>
+                  <button
+                    type="button"
+                    className="maintenance-calendar__select-day"
+                    data-calendar-day={day}
+                    title={
+                      activities.length
+                        ? activities
+                            .slice(0, 2)
+                            .map(
+                              (item) =>
+                                `${item.machineCode} · ${item.machineName} · ${item.name} · ${MAINTENANCE_LABELS[item.state]}`,
+                            )
+                            .join("\n")
+                        : undefined
+                    }
+                    aria-pressed={selected === day}
+                    aria-current={day === today ? "date" : undefined}
+                    tabIndex={selected === day ? 0 : -1}
+                    aria-label={`${label(day, { dateStyle: "full" })}, ${countLabel(activities.length)}${urgent ? ", incluye críticas" : ""}`}
+                    onClick={() => select(day)}
+                    onKeyDown={(event) => keyDown(event, day)}
+                  >
+                    <span className="maintenance-calendar__number">{Number(day.slice(8))}</span>
+                    {activities.length > 0 && (
+                      <span
+                        className="maintenance-calendar__count"
+                        data-tone={maintenanceTone(activities[0]!.state)}
+                      >
+                        <Icon name={urgent ? "danger" : "activity"} size={16} />
+                        {activities.length}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         )}
-        {rows.length > 0 && (
-          <ActivityTable
-            items={rows}
-            canAssign={canAssign}
-            canReadMachines={canReadMachines}
-            origin={dayOrigin}
-            agenda
-          />
-        )}
-      </section>
+        <section
+          ref={agenda}
+          className="maintenance-calendar__agenda"
+          aria-label="Actividades del día"
+        >
+          <h3>
+            {label(selected, { weekday: "long", day: "numeric", month: "long" })}{" "}
+            <span>· {countLabel(rows.length)}</span>
+            {below > 0 && (
+              <span className="maintenance-calendar__more" aria-hidden="true">
+                <Icon name="chevron-down" size={16} /> {below} más abajo
+              </span>
+            )}
+          </h3>
+          {!rows.length && (
+            <p>No hay actividades {partial ? "en esta página " : ""}para el día seleccionado.</p>
+          )}
+          {rows.length > 0 && (
+            <ActivityTable
+              key={selected}
+              items={rows}
+              canAssign={canAssign}
+              canReadMachines={canReadMachines}
+              origin={dayOrigin}
+              agenda
+            />
+          )}
+        </section>
+      </div>
       {undated.length > 0 && (
         <details className="maintenance-calendar__undated" open={query.get("sinFecha") === "1"}>
           <summary>Por uso o condición · {countLabel(undated.length)} sin fecha</summary>

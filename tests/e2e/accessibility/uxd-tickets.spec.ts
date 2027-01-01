@@ -82,13 +82,19 @@ test.describe("UXD-07 · Tickets", () => {
             expect(target.focusLeft).toBeGreaterThanOrEqual(target.containerLeft);
             expect(target.focusRight).toBeLessThanOrEqual(target.containerRight);
           }
-          const navigation = await page
-            .getByRole("navigation", { name: "Mantenimiento", exact: true })
-            .boundingBox();
-          const summary = await page
-            .getByRole("region", { name: "Resumen de tickets" })
-            .boundingBox();
-          expect(navigation!.y + navigation!.height).toBeLessThanOrEqual(summary!.y);
+          const navigation = page.locator("main .ids-navigation-tabs");
+          const summary = page.getByRole("region", { name: "Resumen de tickets" });
+          await expect(summary).toBeVisible();
+          if (size.width < 1200) {
+            await expect(navigation).toBeVisible();
+            const box = (await summary.boundingBox())!;
+            expect(box.y + box.height).toBeLessThanOrEqual((await navigation.boundingBox())!.y);
+          } else {
+            await expect(navigation).toBeHidden();
+            await expect(
+              page.locator('.shell-sidebar a[href="/maintenance/tickets"]'),
+            ).toBeVisible();
+          }
         }
         const link = page.locator("main a:visible").first();
         await link.focus();

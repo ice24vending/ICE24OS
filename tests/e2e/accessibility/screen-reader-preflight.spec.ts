@@ -113,7 +113,9 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       await expect(page.getByRole("status")).toContainText("Si la cuenta existe");
       await useReviewState(context, shell, { id: "normal", label: "Owner" }, UI_QUALITY_BASES.web);
       await page.goto("/summary");
-      await expect(page.getByRole("heading", { name: "Resumen", exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Hola, Laura", level: 1, exact: true }),
+      ).toBeVisible();
     });
     test(`SR-${String(index + 4).padStart(2, "0")} context: dialog focus, labels, error and successful switch`, async ({
       page,
@@ -185,10 +187,12 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       await audit(page, info, "f6-dashboard-empty");
       await page.goto("/summary");
       await ready(page);
-      await expect(page.getByRole("heading", { name: "Resumen", exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Hola, Laura", level: 1, exact: true }),
+      ).toBeVisible();
       await expect(page.getByText("No hay tareas por atender", { exact: true })).toBeVisible();
-      await expect(page.locator(".summary-task-list li")).toHaveCount(0);
-      await expect(page.getByRole("table", { name: "Tareas por atender" })).toHaveCount(0);
+      await expect(page.locator(".summary-tasks li")).toHaveCount(0);
+      await expect(page.getByRole("list", { name: "Tareas por atender" })).toHaveCount(0);
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "Ir al contenido" })).toBeFocused();
       await page.keyboard.press("Enter");
@@ -201,6 +205,7 @@ for (const [index, width] of [375, 768, 1280].entries()) {
         "true",
       );
       await expect(page.getByRole("region", { name: "Tablero operativo" })).toBeVisible();
+      await page.locator(".summary-detail>summary").press("Enter");
       await expect(
         page.getByRole("table", { name: "Tickets de hoy por estado y prioridad: datos" }),
       ).toHaveCount(1);
@@ -226,6 +231,7 @@ for (const [index, width] of [375, 768, 1280].entries()) {
       const productRegion = page.locator('[data-announcement="summary-action"]');
       await expect(productRegion).toHaveText("");
       const originalRegion = await productRegion.elementHandle();
+      await page.locator(".summary-row").first().click();
       await page.getByRole("button", { name: "Marcar enterado", exact: true }).first().click();
       await expect(productRegion).toContainText("el cambio quedó auditado");
       expect(await originalRegion!.evaluate((node) => node.isConnected)).toBe(true);
@@ -278,11 +284,8 @@ for (const [index, width] of [375, 768, 1280].entries()) {
         if (width < 1280) await page.getByRole("button", { name: "Abrir menú" }).click();
         const navigation =
           width < 1280 ? page.getByRole("dialog", { name: "Menú", exact: true }) : page;
-        const machinesMenu = navigation.getByRole("button", { name: "Máquinas", exact: true });
-        await machinesMenu.focus();
-        await page.keyboard.press("Enter");
-        await expect(machinesMenu).toHaveAttribute("aria-expanded", "true");
-        const machines = navigation.getByRole("link", { name: "Inventario", exact: true });
+        await navigation.getByRole("link", { name: "Sucursales", exact: true }).focus();
+        const machines = navigation.getByRole("link", { name: "Máquinas", exact: true });
         await page.keyboard.press("Tab");
         await expect(machines).toBeFocused();
         await page.keyboard.press("Enter");

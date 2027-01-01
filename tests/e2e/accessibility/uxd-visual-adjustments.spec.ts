@@ -75,8 +75,10 @@ async function checkFrame(page: Page, width: number) {
     };
     return {
       // Without either on narrow details, the title itself carries the frame edge.
-      section: box(".shell-section, .shell-content .ids-breadcrumbs, #main-content h1"),
-      title: box("#main-content h1"),
+      section: box(
+        ".shell-section, .shell-content .ids-breadcrumbs, .summary-hero, #main-content h1",
+      ),
+      title: box(".summary-hero, #main-content h1"),
       host: box(".shell-content"),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
     };
@@ -173,8 +175,9 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         const route = REVIEW_ROUTES.find((item) => item.id === "resumen")!;
         await open(page, route, { id: maintenance, label: maintenance, demo: { maintenance } });
         await checkFrame(page, width);
+        await page.locator(".summary-detail>summary").press("Enter");
         const charts = page.getByRole("region", { name: "Tablero operativo" });
-        await expect(charts.locator(".ids-operational-chart table")).toHaveCount(4);
+        await expect(charts.locator(".ids-operational-chart table")).toHaveCount(3);
         if (maintenance === "operation-empty") {
           await expect(
             charts.getByText("Sin tickets reportados hoy", { exact: true }),
@@ -183,6 +186,13 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
           await expect(charts.getByText("Por estado", { exact: true })).toBeVisible();
           await expect(charts.getByText("Por prioridad", { exact: true })).toBeVisible();
         }
+        // Enter scrolls the disclosure into view. Check the expanded page with the KPI
+        // links fully exposed below the sticky bar, as in the full-page capture.
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        const bar = (await page.locator(".shell-topbar").boundingBox())!;
+        const indicator = (await page.locator(".ids-kpi-link").nth(1).boundingBox())!;
+        expect(indicator.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+        expect(indicator.height).toBeGreaterThanOrEqual(24);
         expect(await seriousViolations(page)).toEqual([]);
         await expect(page).toHaveScreenshot(
           `uxd14-resumen-${maintenance}--${width}.png`,
@@ -204,21 +214,22 @@ for (const width of PAGE_FRAME_VIEWPORTS) {
         width < 1024
           ? page.getByRole("dialog", { name: "Menú", exact: true })
           : page.locator("#shell-sidebar");
-      const parents = menu.locator(".shell-menu__parent");
+      const parents = menu.locator(".shell-menu__group");
       await expect(parents).toHaveText([
-        "Sucursales",
-        "Máquinas",
+        "General",
+        "Equipos",
         "Mantenimiento",
         "Control sanitario",
         "Documentos",
         "Administración",
+        "Demo",
       ]);
-      await menu.getByRole("button", { name: "Administración", exact: true }).click();
       await expect(menu.getByRole("list", { name: "Administración" }).getByRole("link")).toHaveText(
         [
           "Configuración",
           "Usuarios",
           "Transferencias",
+          "Componentes y frecuencias",
           "Suscripción",
           "Auditoría",
           "Centro de trabajos",
@@ -256,7 +267,15 @@ test("sparse demo scenarios are selected through the existing panel", async ({ p
       scenario,
     );
     await selector.selectOption(scenario);
-    await panel.getByRole("button", { name: "Aplicar", exact: true }).click();
+    // Applying the scenario posts a new document at the same URL. Wait for that
+    // document before opening the disclosure, so Enter cannot hit the old one.
+    await Promise.all([
+      page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
+      panel.getByRole("button", { name: "Aplicar", exact: true }).click(),
+    ]);
+    await page.locator("main:visible[data-page-ready=true]").waitFor();
+    await page.locator(".summary-detail>summary").press("Enter");
+    await expect(page.locator(".summary-detail")).toHaveJSProperty("open", true);
     const table = page.getByRole("table", { name: "Tickets de hoy por estado y prioridad: datos" });
     await expect(
       table.getByRole("cell", { name: String(count), exact: true }).first(),

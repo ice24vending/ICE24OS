@@ -3,7 +3,44 @@ import type { ReactNode } from "react";
 import { ButtonLink } from "../../components/base/button.js";
 import { cx } from "../../components/base/shared.js";
 
+export function RowIdentity({
+  title,
+  secondary,
+  prefix,
+}: {
+  title: ReactNode;
+  secondary: ReactNode;
+  prefix?: ReactNode;
+}) {
+  return (
+    <span className="ids-row-identity">
+      {prefix}
+      <strong>{title}</strong>
+      <span>{secondary}</span>
+    </span>
+  );
+}
+
+export function OperationalHeader({
+  children,
+  indicators,
+  compact = false,
+}: {
+  children: ReactNode;
+  indicators?: ReactNode;
+  compact?: boolean;
+}) {
+  return (
+    <header className={cx("summary-hero", compact && "ids-page-header ids-operational-header")}>
+      <div className="summary-heading">{children}</div>
+      {indicators}
+    </header>
+  );
+}
+
 export interface PageHeaderProps {
+  readonly operational?: boolean | undefined;
+  readonly indicators?: ReactNode;
   readonly title: ReactNode;
   /** Small line above the title (module, folio). */
   readonly eyebrow?: ReactNode;
@@ -18,8 +55,7 @@ export interface PageHeaderProps {
   readonly backLink?: ReactNode;
   readonly backLabel?: string | undefined;
   /**
-   * Section tabs (NavigationTabs) shared by sibling screens. They sit above the title so they keep
-   * the same place when the title, description or actions of the active screen change (UXD-15).
+   * Section tabs follow the compact operational header and precede the standard header.
    */
   readonly navigation?: ReactNode;
   readonly className?: string | undefined;
@@ -27,6 +63,8 @@ export interface PageHeaderProps {
 
 /** Page title block shared by every layout (F6-09): the page's only `h1`. */
 export function PageHeader({
+  operational,
+  indicators,
   title,
   eyebrow,
   description,
@@ -38,7 +76,17 @@ export function PageHeader({
   navigation,
   className,
 }: PageHeaderProps) {
-  // Above the header, not inside its flex row: the layout grid stacks it over the title.
+  const heading = (
+    <>
+      <div className="ids-page-header__text">
+        {eyebrow && <p className="ids-page-header__eyebrow">{eyebrow}</p>}
+        <h1 className="ids-page-header__title">{title}</h1>
+        {description && <p className="ids-page-header__description">{description}</p>}
+        {meta && <div className="ids-page-header__meta">{meta}</div>}
+      </div>
+      {actions && <div className="ids-page-header__actions">{actions}</div>}
+    </>
+  );
   return (
     <>
       {backLink ??
@@ -53,16 +101,17 @@ export function PageHeader({
             {backLabel}
           </ButtonLink>
         ))}
-      {navigation && <div className="ids-page-header__navigation">{navigation}</div>}
-      <header className={cx("ids-page-header", className)}>
-        <div className="ids-page-header__text">
-          {eyebrow && <p className="ids-page-header__eyebrow">{eyebrow}</p>}
-          <h1 className="ids-page-header__title">{title}</h1>
-          {description && <p className="ids-page-header__description">{description}</p>}
-          {meta && <div className="ids-page-header__meta">{meta}</div>}
-        </div>
-        {actions && <div className="ids-page-header__actions">{actions}</div>}
-      </header>
+      {!operational && navigation && (
+        <div className="ids-page-header__navigation">{navigation}</div>
+      )}
+      {operational ? (
+        <OperationalHeader compact indicators={indicators}>
+          {heading}
+        </OperationalHeader>
+      ) : (
+        <header className={cx("ids-page-header", className)}>{heading}</header>
+      )}
+      {operational && navigation && <div className="ids-page-header__navigation">{navigation}</div>}
     </>
   );
 }

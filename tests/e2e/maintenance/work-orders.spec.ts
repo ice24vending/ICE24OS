@@ -25,7 +25,7 @@ for (const width of [375, 768, 1280, 1440])
     });
     test("assigns from ticket and displays frozen requirements accessibly", async ({ page }) => {
       await page.goto("/maintenance/tickets/70000000-0000-4000-8000-000000000384");
-      await page.getByRole("link", { name: "Asignar técnico" }).click();
+      await page.getByRole("link", { name: "Asignar técnico", exact: true }).click();
       await assignDemoWorkOrder(page);
       await page.getByRole("link", { name: "Ver orden actualizada" }).click();
       await expect(page.getByRole("heading", { name: "Procedimiento y requisitos" })).toBeVisible();

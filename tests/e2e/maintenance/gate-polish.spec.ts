@@ -96,9 +96,9 @@ for (const width of [390, 1280])
             );
           }
           if (route === "/summary") {
-            const tasks = page.getByRole("table", { name: "Tareas por atender", exact: true });
+            const tasks = page.getByRole("list", { name: "Tareas por atender", exact: true });
             await expect(tasks).toBeVisible();
-            await expect(tasks.locator("tbody tr")).toHaveCount(5);
+            await expect(tasks.getByRole("listitem")).toHaveCount(5);
             await expect(main).not.toContainText("cuando se active ese módulo");
           }
         });
