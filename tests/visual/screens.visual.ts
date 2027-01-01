@@ -30,6 +30,12 @@ for (const viewport of REVIEW_VIEWPORTS)
           await useReviewState(context, route, state, UI_QUALITY_BASES.web);
           const { problems } = await openReviewState(page, route, state, UI_QUALITY_BASES);
           expect(problems, "La pantalla no llegó al estado esperado").toEqual([]);
+          // The server can render the links before hydration reveals the current section.
+          // Let the page position its own bar, preserving intentional loading captures.
+          if (state.capture !== "loading" && !route.storybook)
+            await expect(
+              page.locator('main[data-page-ready="false"]:visible .ids-navigation-tabs:visible'),
+            ).toHaveCount(0);
           // The desktop notice panel can refocus its title during the full-page capture.
           // Keep the same page origin as openReviewState, including the sticky navigation.
           if (route.id === "avisos-panel" && (await page.locator("#alert-panel").isVisible()))
