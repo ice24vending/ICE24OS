@@ -9,7 +9,7 @@
  */
 import { join } from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import {
   UI_QUALITY,
@@ -19,6 +19,39 @@ import {
   useReviewState,
 } from "./review-page";
 import { REVIEW_VIEWPORTS } from "./ux-review.routes";
+
+async function waitForLoadingShell(page: Page, liveSummary: boolean) {
+  if (await page.locator(".shell-topbar").isVisible()) {
+    // PrivateShell measures the header in its hydration effect. The page data stays pending.
+    await page.waitForFunction(() =>
+      Boolean(document.documentElement.style.getPropertyValue("--shell-topbar-height")),
+    );
+    // Only a targeted request delay leaves the notification service running normally.
+    const bell = page.locator(".shell-topbar .alert-bell");
+    if (liveSummary && (await bell.isVisible()))
+      await expect(bell).toHaveAccessibleName(/^Avisos:/);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(async () => {
+      const nav = document.querySelector<HTMLElement>(".shell-sidebar__nav");
+      const active = nav?.querySelector('[aria-current="page"]');
+      if (!nav?.clientHeight || !active) return true;
+      // Let ResizeObserver reveal the destination after the last layout change.
+      const offset = nav.scrollTop;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      const frame = nav.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      return (
+        nav.scrollTop === offset &&
+        item.height > 0 &&
+        item.top >= frame.top - 1 &&
+        item.bottom <= frame.bottom + 1
+      );
+    });
+  }
+  expect(await page.locator('[aria-busy="true"]').first().isVisible()).toBe(true);
+}
 
 for (const viewport of REVIEW_VIEWPORTS)
   test.describe(viewport.label, () => {
@@ -30,6 +63,8 @@ for (const viewport of REVIEW_VIEWPORTS)
           await useReviewState(context, route, state, UI_QUALITY_BASES.web);
           const { problems } = await openReviewState(page, route, state, UI_QUALITY_BASES);
           expect(problems, "La pantalla no llegó al estado esperado").toEqual([]);
+          if (state.capture === "loading")
+            await waitForLoadingShell(page, state.equipmentRequestState?.state === "loading");
           // The server can render the links before hydration reveals the current section.
           // Let the page position its own bar, preserving intentional loading captures.
           if (state.capture !== "loading" && !route.storybook)
